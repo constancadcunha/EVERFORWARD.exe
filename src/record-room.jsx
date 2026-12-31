@@ -1,7 +1,8 @@
 import React,{ useEffect,useMemo,useRef,useState } from 'react';
-import { Disc3,ExternalLink,Heart,Pause,Pencil,Play,Plus,SkipBack,SkipForward,Volume2 } from 'lucide-react';
+import { Disc3,ExternalLink,Heart,Pause,Pencil,Play,Plus,SkipBack,SkipForward,Volume2 } from './glyphs.js';
 import { api,fileUrl,kinds,plural,shortDate } from './model';
-import { RecordList,Stars,TextButton,Window,pinnedFirst } from './components';
+import { RecordList,Stars,TextButton,Window,pinnedFirst,useLayout } from './components';
+import { CassetteDeck } from './cassette';
 import { useDesk } from './desk';
 import { Failure } from './forms';
 import { FilePicker,useFileTypes } from './fields';
@@ -22,7 +23,7 @@ function useStep(id,profile,before) {
   return step;
 }
 function RecordStage({album,before,player,close,find,busy,error}) {
-  const {profile,edit,save,say}=useDesk();
+  const {profile,edit,save,say}=useDesk(),old=useLayout().look==='os';
   const step=useStep(album.id,profile,before),returning=['returning','lifted','home'].includes(step),shown=returning?before:album;
   const types=useFileTypes(album.assets||[]);
   const own=(album.assets||[]).filter(id=>types[id]?.startsWith('audio/')).map((id,index)=>({title:'My file '+(index+1),src:fileUrl(id)}));
@@ -40,14 +41,14 @@ function RecordStage({album,before,player,close,find,busy,error}) {
   const place={sleeve:[9,35],out:[70,35],platter:[161,30],returning:[161,30],lifted:[70,35],home:[9,35]}[step];
   const play=index=>player.start(tracks,index,album.id);
   const listens=album.data?.listens||[];
-  return <Stage label={album.title+' on the turntable'} close={close} className="record-stage">
-    <div className="stage-art" data-step={step}><div className="stage-units" style={{'--wide':360}}>
+  return <Stage label={album.title+(old?' in the cassette deck':' on the turntable')} close={close} className="record-stage">
+    {old?<div className="stage-art"><CassetteDeck title={shown.title} maker={shown.creator} playing={Boolean(playing)} ready={Boolean(chosen)} share={share} time={mine?player.time:0}/></div>:<div className="stage-art" data-step={step}><div className="stage-units" style={{'--wide':360}}>
       <Sprite name="turntable" x={130} y={12}/>
       <span className="sleeve" key={shown.id} style={at(8,34,112,112)}><Jacket entry={shown} shape="album"/></span>
       <span className="disc-spot" key={'disc'+shown.id} style={{width:'calc(var(--u)*110)',height:'calc(var(--u)*110)',transform:`translate(calc(var(--u)*${place[0]}),calc(var(--u)*${place[1]}))`}}><span className={'vinyl'+(playing?' spinning':'')}><img src="/rooms/disc.png" alt=""/>{coverOf(shown)?<img className="vinyl-label" src={fileUrl(coverOf(shown))} alt="" onError={event=>{event.currentTarget.hidden=true;}}/>:null}<i/></span></span>
       <Sprite name="tonearm" x={279} y={25} className="tonearm" style={{transformOrigin:`${31/sizes.tonearm[0]*100}% ${16/sizes.tonearm[1]*100}%`,transform:`rotate(${step==='platter'&&down?22+share*16:0}deg)`}}/>
-    </div></div>
-    <div className="stage-side form"><p className="eyebrow">{returning?'Putting '+before.title+' back in its sleeve':playing?'Now playing':mine&&player.waiting?'Waiting for the sound…':chosen?'On the turntable':'In your collection'}</p><h2>{album.title}</h2><p>{[album.creator,album.data?.year,album.category].filter(Boolean).join(' · ')}</p><Stars value={album.rating}/>
+    </div></div>}
+    <div className="stage-side form"><p className="eyebrow">{returning?'Putting '+before.title+' back in its sleeve':playing?'Now playing':mine&&player.waiting?'Waiting for the sound…':chosen?(old?'In the deck':'On the turntable'):'In your collection'}</p><h2>{album.title}</h2><p>{[album.creator,album.data?.year,album.category].filter(Boolean).join(' · ')}</p><Stars value={album.rating}/>
       {ways.length>1&&<div className="tabs" role="group" aria-label="Play from">{ways.map(([id,label])=><button type="button" key={id} className={chosen===id?'active':''} aria-pressed={chosen===id} onClick={()=>{player.pause();setWay(id);}}>{label}</button>)}</div>}
       {tracks.length>0&&<div className="deck">
         <div className="deck-keys"><button className="square" aria-label="Previous track" disabled={!mine||tracks.length<2} onClick={()=>player.go(-1)}><SkipBack size={16}/></button><button className="deck-play" aria-label={playing?'Pause':'Play'} disabled={step!=='platter'} onClick={()=>mine&&player.track?player.toggle():play(0)}>{playing?<Pause size={22}/>:<Play size={22}/>}</button><button className="square" aria-label="Next track" disabled={!mine||tracks.length<2} onClick={()=>player.go(1)}><SkipForward size={16}/></button><label className="volume"><Volume2 size={15}/><input type="range" aria-label="Volume" min="0" max="1" step=".05" value={player.volume} onChange={event=>player.setVolume(Number(event.target.value))}/></label></div>

@@ -35,7 +35,7 @@ describe('companion',{concurrency:3},()=>{
   test('a countdown that ends says so and can be saved in full',async t=>{
     const {person}=await visit(t);
     const {page,reload,dialog,records}=await person();
-    await page.clock.install();await reload('home');await page.clock.runFor(500);await command(page,dialog,'focus session');await dialog.getByRole('button',{name:'5 min',exact:true}).click();
+    await page.clock.install();await reload('home');for(let i=0;i<6;i++){await page.clock.runFor(300);await page.waitForTimeout(60);}await command(page,dialog,'focus session');await dialog.getByRole('button',{name:'5 min',exact:true}).click();
     await dialog.getByRole('button',{name:'Start',exact:true}).click();await page.clock.fastForward(301000);await page.clock.runFor(1500);
     await page.getByText(/Time’s up/).first().waitFor();assert.equal(await dialog.getByRole('timer').innerText(),'00:00');await dialog.getByRole('button',{name:'Save 5 min session'}).click();await page.clock.runFor(500);
     for(let i=0;i<20&&!(await records('focus')).length;i++)await page.clock.runFor(100);assert.equal((await records('focus'))[0].amount,5);

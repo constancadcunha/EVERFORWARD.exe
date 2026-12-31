@@ -1,5 +1,5 @@
 import React,{ useState } from 'react';
-import { Folder,Plus } from 'lucide-react';
+import { Folder,Plus } from './glyphs.js';
 import { downloadTable,fileUrl,shortDate } from './model';
 import { Actions,Empty,Stars,Tabs,TextButton,Waiting,Window,useLayout } from './components';
 import { Failure } from './forms';

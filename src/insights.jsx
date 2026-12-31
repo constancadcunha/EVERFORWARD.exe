@@ -1,5 +1,5 @@
 import React,{ useMemo,useState } from 'react';
-import { Lightbulb,Plus } from 'lucide-react';
+import { Lightbulb,Plus } from './glyphs.js';
 import { kinds,shortDate } from './model';
 import { Empty,Fold,TextButton,Window,useLayout } from './components';
 import { useDesk } from './desk';

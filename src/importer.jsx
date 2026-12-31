@@ -1,5 +1,5 @@
 import React,{ useEffect,useMemo,useState } from 'react';
-import { ArrowDownToLine,ArrowRight,Trash2 } from 'lucide-react';
+import { ArrowDownToLine,ArrowRight,Trash2 } from './glyphs.js';
 import { api,careerCategories,download,kinds,plural,preparePhoto,shortDate,uploadFile } from './model';
 import { details,forms } from './catalogue';
 import { addDays,dateKey,weekStart } from './dates';

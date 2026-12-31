@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowDownToLine, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, DoorOpen, Ellipsis, Maximize2, Minimize2, Minus, Pin, Plus, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, DoorOpen, Ellipsis, Maximize2, Minimize2, Minus, Pin, Plus, X } from './glyphs.js';
 import { dateKey, eventOnDate, fileUrl, fullDate, kinds, localDate, money, monthKey, route, shortDate } from './model';
 import { PixelIcon } from './pixels';
+import { InkView } from './ink';
 import { useDesk } from './desk';
 import { currentTab,keepPanel,layoutStore,panelKept,tabsOf,worlds } from './worlds';
 
@@ -74,7 +75,7 @@ export function Filters({using,children}) {
   return useLayout().panels==='open'?children:<Drop stay className="filter-drop" label={'Filters'+(using?' ('+using+')':'')}><span className="sheet-title">Filters</span>{children}</Drop>;
 }
 export function Stars({value}) {
-  return value?<span className="stars" role="img" aria-label={value+' of 5 stars'}><i style={{width:value*20+'%'}}>★★★★★</i>☆☆☆☆☆</span>:null;
+  return value?<span className="stars" role="img" aria-label={value+' of 5 stars'}><i aria-hidden="true" style={{width:value*20+'%'}}>★★★★★</i>☆☆☆☆☆</span>:null;
 }
 export function Photo({entry,className=''}) {
   const id=entry.assets?.[0]||(['vision','photostrip'].includes(entry.kind)?entry.asset:'');
@@ -172,6 +173,7 @@ export function RecordList({entries:given,empty,limit=60,...props}) {
       </button>
       {steps?.total>0 && <div className="record-progress"><progress aria-label={entry.title+' progress'} value={steps.done} max={steps.total}/><span>{steps.done}/{steps.total} {steps.unit}</span></div>}
       {entry.notes && <p>{entry.notes.length>400?entry.notes.slice(0,400)+'…':entry.notes}</p>}
+      {entry.data?.ink&&<InkView ink={entry.data.ink} className="ink-scrap"/>}
       {!!entry.tags?.length&&<p className="tag-line">{entry.tags.map(tag=>'#'+tag).join(' ')}</p>}
       {entry.asset && <a className="file-link" href={'/api/assets/'+entry.asset}><ArrowDownToLine size={14}/> Download file</a>}
       {entry.url && <a className="file-link" href={entry.url} target="_blank" rel="noreferrer">Open link <ArrowRight size={14}/></a>}

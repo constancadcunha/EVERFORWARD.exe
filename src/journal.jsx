@@ -1,5 +1,5 @@
 import React,{ useMemo,useState } from 'react';
-import { CalendarDays,ChevronLeft,ChevronRight,Heart,Mail,MailOpen,NotebookPen,Plus,Sparkles,Star } from 'lucide-react';
+import { CalendarDays,ChevronLeft,ChevronRight,Heart,Mail,MailOpen,NotebookPen,Plus,Sparkles,Star } from './glyphs.js';
 import { fullDate,localDate,plural,shortDate } from './model';
 import { Fold,Empty,RecordList,Tabs,TextButton,Window,useTab,Waiting } from './components';
 import { JournalRoom } from './rooms';
@@ -10,6 +10,7 @@ import { reviewTypes } from './catalogue';
 import { DayGrid } from './charts';
 import { Attachments } from './fields';
 import { Pixel } from './pixels';
+import { InkView } from './ink';
 import { Notebook } from './notebook';
 
 const of=(records,kind)=>records.filter(entry=>entry.kind===kind);
@@ -32,7 +33,7 @@ function Letters() {
   const letters=of(records,'letter').sort((a,b)=>a.data.opens.localeCompare(b.data.opens));
   return <Window title="letters_to_the_future.box" icon={Mail} collapsible={false}><div className="window-body"><div className="widget-heading"><p className="muted">A sealed letter stays closed until its date.</p><div className="button-group"><button className="button" onClick={()=>edit('letter',null,{title:'Time capsule '+today.slice(0,4),date:today,data:{type:'Annual time capsule',opens:(Number(today.slice(0,4))+1)+today.slice(4).replace('02-29','02-28')}})}>Annual capsule</button></div></div>
     <div className="letter-shelf">{letters.map(entry=>{const ready=entry.data.opens<=today,opened=entry.data.opened;return <article key={entry.id} className={ready?'ready':''}><button disabled={!ready} onClick={async()=>{setOpen(open===entry.id?'':entry.id);if(!opened)await save({...entry,data:{...entry.data,opened:today}},true,true);}}><Pixel name="envelope" size={72}/><strong>{ready||opened?entry.title:'Sealed letter'}</strong><small>{opened?'Opened '+shortDate(opened):ready?'Ready to open':'Opens '+shortDate(entry.data.opens)}</small></button></article>;})}</div>
-    {letters.filter(entry=>entry.id===open).map(entry=><article className="opened-letter" key={entry.id}><MailOpen size={18}/><small>Written {shortDate(entry.date||entry.created?.slice(0,10))}</small><h3>{entry.title}</h3><p style={{whiteSpace:'pre-wrap'}}>{entry.notes}</p><Attachments ids={entry.assets}/><div className="action-list"><TextButton onClick={()=>edit('journal',null,{title:'Reply to “'+entry.title+'”',date:today,links:[entry.id]})}>Write back</TextButton><TextButton onClick={()=>edit('letter',entry)}>Edit or delete</TextButton></div></article>)}
+    {letters.filter(entry=>entry.id===open).map(entry=><article className="opened-letter" key={entry.id}><MailOpen size={18}/><small>Written {shortDate(entry.date||entry.created?.slice(0,10))}</small><h3>{entry.title}</h3><p style={{whiteSpace:'pre-wrap'}}>{entry.notes}</p><InkView ink={entry.data.ink}/><Attachments ids={entry.assets}/><div className="action-list"><TextButton onClick={()=>edit('journal',null,{title:'Reply to “'+entry.title+'”',date:today,links:[entry.id]})}>Write back</TextButton><TextButton onClick={()=>edit('letter',entry)}>Edit or delete</TextButton></div></article>)}
     {!letters.length&&<Waiting as="letters">What would you like to tell yourself a year from now?</Waiting>}</div></Window>;
 }
 function Reflections() {

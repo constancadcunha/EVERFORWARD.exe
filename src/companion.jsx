@@ -1,5 +1,5 @@
 import React,{ useEffect,useRef,useState } from 'react';
-import { ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Plus,Send,Trash2 } from 'lucide-react';
+import { ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Plus,Send,Trash2 } from './glyphs.js';
 import { api,kinds,plural,shortDate } from './model';
 import { Dictate } from './rich';
 import { Empty,Tabs,TextButton } from './components';

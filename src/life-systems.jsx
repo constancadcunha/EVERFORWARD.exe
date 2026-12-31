@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import { ArrowDownToLine, BookOpen, Folder, Heart, Plus, Sparkles } from 'lucide-react';
+import { ArrowDownToLine, BookOpen, Folder, Heart, Plus, Sparkles } from './glyphs.js';
 import { api,careerCategories,download,fullDate,identityTopics,lifeAreas,localDate,planningPeriods,plural,shortDate,taskStates } from './model';
 import { Actions,Empty,Fold,RecordList,Tabs,TaskRow,TextButton,Waiting,Window,useLayout,useTab } from './components';
 import { Insights } from './insights';

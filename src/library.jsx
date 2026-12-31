@@ -1,5 +1,5 @@
 import React,{ useRef,useState } from 'react';
-import { BookOpen,Film,Heart,Lightbulb,Link2,Music,Plus,Search,Sparkles,Star,Tv } from 'lucide-react';
+import { BookOpen,Film,Heart,Lightbulb,Link2,Music,Plus,Search,Sparkles,Star,Tv } from './glyphs.js';
 import { api,downloadTable,fileUrl,kinds,plural,shortDate } from './model';
 import { Actions,Empty,Fold,Photo,RecordList,Stars,Tabs,TextButton,Waiting,Window,pinnedFirst,useTab } from './components';
 import { Extras,Name,Pile,Slip } from './slips';

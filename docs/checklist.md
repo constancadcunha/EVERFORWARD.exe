@@ -47,16 +47,27 @@ Before-and-after pictures of every section: [laptop 1](calmer-layout/laptop-1.jp
 - [x] On a phone, lists come up from the bottom and the page list is one button. An upright tablet has its own narrow sidebar.
 - [x] The companion never covers a control for good, and comes back when asked.
 - [x] A separate layout for phones. No page scrolls sideways, from a small phone to a large one, upright or on its side. Rooms fit the screen with their covers listed below, and months, weeks, meals and years show one part at a time.
-- [x] An [iPhone app](../README.md#on-an-iphone-from-your-mac) that opens the workspace on your Mac over an encrypted connection only that phone can use.
+- [x] An [iPhone app](../README.md#on-an-iphone-or-ipad-from-your-mac) that opens the workspace on your Mac over an encrypted connection only that phone can use.
+
+## Added by the old computer
+
+Pictures: [desktop](old-computer/desktop.jpg), [phone](old-computer/phone.jpg). They use the fictional example.
+
+- [x] A new look to start with: grey windows, blue and pink title bars, flat outlined icons, folders you open, a Start menu, a pixel typeface and a cassette deck. It covers every page, in all seven themes, with five desktop backgrounds.
+- [x] The painted rooms are still there, in **Settings → Look**.
+- [x] Handwriting on journal pages, and in letters, reflections, study notes, ideas, memories and a few others: pen, highlighter, eraser, colors, widths, undo, and lines that follow how hard you press. A palm leaves no marks once a pen has been used.
+- [x] A new app icon.
 
 ## Partly there
+
+- [ ] **Apple Pencil and iPad.** The pen was checked with simulated pen input in Chrome, WebKit and Firefox, at iPad sizes. The iPad app was also tried in Apple’s simulator, where lines drawn by touch were kept after closing it. No real iPad or Pencil has been tried.
 
 - [ ] **The iPhone app.** It is installed on one real iPhone and loads the workspace there. With a free Apple ID it has to be installed again every seven days, and it needs the Mac awake on the same Wi-Fi. It has no notices while closed and doesn’t work offline.
 
 - [ ] **Music.** The turntable plays 30-second previews from Apple. Your own audio files play in full. Whole albums otherwise need a linked service: a Spotify album page opened here, and playing it wasn’t tried. Apple’s terms allow previews only to promote its store, so [decide on this](foundation.md#what-needs-you) before other people use the app.
 - [ ] **Film posters.** Facts and trailers work without a key. Posters need a TMDB key or your own picture. Some films have no trailer on Wikidata, and then you can paste a link.
-- [ ] **Artwork.** The rooms are drawn by code. They are original and share one style, but only you can say whether they reach the level of the homepage painting.
-- [ ] **Handwriting.** It needs the AI option, which hasn’t been tried with a real key.
+- [ ] **Artwork.** The rooms and icons are drawn by code. They are original and share one style, but only you can say whether they reach the level of the homepage painting.
+- [ ] **Reading handwriting from pictures.** It needs the AI option, which hasn’t been tried with a real key.
 - [ ] **Languages.** Dates, numbers, money and temperature can follow another region. The words on the screen are in English only.
 - [ ] **Accessibility.** Labels, contrast and target sizes pass an automatic scan in all seven themes, and every room works by keyboard. No one has tried the app with a screen reader. The small year-in-pixels squares stay under 24 pixels, and the month calendar beside them is the larger version.
 - [ ] **Outside calendars.** One calendar can stay in step both ways, over the open CalDAV standard. It was tested with Radicale, a real calendar server, on this computer. iCloud and Fastmail use the same standard and weren’t tried. Google doesn’t accept app passwords for this, so editing its events needs developer access. You can still follow any private calendar address and publish yours.
@@ -85,7 +96,7 @@ These are explained in [What needs you](foundation.md#what-needs-you).
 
 ### By automated tests
 
-`npm test` runs 61 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, and twelve people writing at once.
+`npm test` runs 67 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, and twelve people writing at once.
 
 ### What was checked in a browser
 
@@ -114,13 +125,13 @@ Those early scripts weren’t kept. The checks below are part of the project, so
 
 ### By repeatable browser checks
 
-The browser checks hold 118 tests, which use the whole app against a real server and a temporary database. They need about ten minutes in each browser. Run on 31 December 2026:
+The browser checks hold 126 tests, which use the whole app against a real server and a temporary database. They need about ten minutes in each browser. Run on 31 December 2026:
 
-- **Chrome** (`npm run check`): all 118 pass.
-- **WebKit, the engine inside Safari** (`npm run check:safari`): 116 pass and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page.
-- **Firefox** (`npm run check:firefox`): 116 pass and 2 are skipped, because only Chrome can draw the printed page here, and Firefox can’t pretend to be a phone on its side.
+- **Chrome** (`npm run check`): all 126 pass.
+- **WebKit, the engine inside Safari** (`npm run check:safari`): 124 pass and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page.
+- **Firefox** (`npm run check:firefox`): 124 pass and 2 are skipped, because only Chrome can draw the printed page here, and Firefox can’t pretend to be a phone on its side.
 
-In Firefox, nine tests ran out of time while the computer was busy and passed when they were run again on their own.
+In WebKit, two tests failed in the last full run and passed on their own once they were corrected: a menu too narrow for its text, and a check that didn’t wait for the page. The rooms are checked in both looks.
 
 Each file in [checks/](../checks/) covers one part of the app:
 
@@ -139,6 +150,8 @@ Each file in [checks/](../checks/) covers one part of the app:
 - [x] A file from each module, printed pages, sharing and deleting a photo strip, and PNG, JPG and WebP pictures.
 - [x] Every page on five phone sizes: nothing scrolls sideways, is cut off or makes an iPhone zoom in. This includes everything open, all three workspaces, an empty workspace, and very long names and large amounts.
 - [x] The calm layout: every page on a small laptop and a phone, with and without records, folded things, the three workspaces, quick adding, finding pages by name and accessibility.
+- [x] The old computer: changing the look and the background, the Start menu, and every folder by keyboard, on a desk and a phone.
+- [x] Handwriting: a pen, a palm, the eraser, undo, a highlighter, a long page, typed words beside it, letters, and a finger on a phone.
 - [x] Yearbook, vision board, canceled and delegated tasks, snoozing, private notes, receipts, undo, recipe links and every companion.
 
 `npm run check:outside` asks the real public services a few general questions. Books, films, series, albums, the weather and 18 of the 19 news sources answered on the last run. Nature didn’t that time, and had answered earlier.

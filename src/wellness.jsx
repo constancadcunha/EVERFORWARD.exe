@@ -1,5 +1,5 @@
 import React,{ useEffect,useMemo,useRef,useState } from 'react';
-import { ChevronLeft,ChevronRight,Check,Droplets,Dumbbell,Heart,Import,Moon,Play,Plus,ShoppingBasket,Sparkles,Star,Timer,Utensils } from 'lucide-react';
+import { ChevronLeft,ChevronRight,Check,Droplets,Dumbbell,Heart,Import,Moon,Play,Plus,ShoppingBasket,Sparkles,Star,Timer,Utensils } from './glyphs.js';
 import { api,download,money,plural,shortDate } from './model';
 import { drawCertificate } from './certificate';
 import { canShareFiles,shareImage } from './pdf';

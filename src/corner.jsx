@@ -1,6 +1,6 @@
 import React,{ Suspense,lazy,useEffect,useRef,useState } from 'react';
 import { createPortal } from 'react-dom';
-import { EyeOff,Maximize2,X } from 'lucide-react';
+import { EyeOff,Maximize2,X } from './glyphs.js';
 import { useDesk } from './desk';
 import { Friend,moods } from './pixels';
 import { roomMood } from './home';

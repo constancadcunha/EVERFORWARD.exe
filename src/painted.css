@@ -1,0 +1,8 @@
+/* Everything the first look is made of, in one layer, so the old computer in os.css can lie over it. */
+@import './style.css' layer(painted);
+@import './worlds.css' layer(painted);
+@import './objects.css' layer(painted);
+@import './slips.css' layer(painted);
+@import './home.css' layer(painted);
+@import './shell.css' layer(painted);
+@import './ink.css' layer(painted);

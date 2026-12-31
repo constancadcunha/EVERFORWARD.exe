@@ -1,5 +1,5 @@
 import React,{ useState } from 'react';
-import { ArrowDownToLine,CalendarDays,Coins,Gift,Import,Plus,Sparkles,Wallet } from 'lucide-react';
+import { ArrowDownToLine,CalendarDays,Coins,Gift,Import,Plus,Sparkles,Wallet } from './glyphs.js';
 import { downloadTable,money,plural,shortDate } from './model';
 import { Empty,Fold,RecordList,Tabs,TextButton,Waiting,Window,useTab } from './components';
 import { BudgetRoom } from './rooms';

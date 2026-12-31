@@ -1,5 +1,5 @@
 import React,{ useEffect,useState } from 'react';
-import { PenLine } from 'lucide-react';
+import { PenLine } from './glyphs.js';
 import { datedTasks,fileUrl,fullDate,localDate,money,plural,shortDate } from './model';
 import { useDesk } from './desk';
 import { addDays,daysBetween,daysIn,monthEnd,weekday } from './dates';

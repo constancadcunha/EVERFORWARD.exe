@@ -1,5 +1,5 @@
 import React,{ useState } from 'react';
-import { ArrowDownToLine,Bookmark,CalendarDays,Check,Gift,House,Lightbulb,Pencil,Plus,Shirt,ShoppingBasket,Sparkles,UserRound,Archive } from 'lucide-react';
+import { ArrowDownToLine,Bookmark,CalendarDays,Check,Gift,House,Lightbulb,Pencil,Plus,Shirt,ShoppingBasket,Sparkles,UserRound,Archive } from './glyphs.js';
 import { downloadTable,fullDate,kinds,localDate,money,plural,shortDate } from './model';
 import { Photo,RecordList,TextButton,Window,useTab,Waiting } from './components';
 import { Extras,Garment,Name,Pile,Slip } from './slips';

@@ -1,5 +1,5 @@
 import React,{ useEffect,useState } from 'react';
-import { ArrowDown,ArrowDownToLine,ArrowLeft,ArrowRight,ArrowUp,Copy } from 'lucide-react';
+import { ArrowDown,ArrowDownToLine,ArrowLeft,ArrowRight,ArrowUp,Copy } from './glyphs.js';
 import { api,fileUrl,isWide,lifeAreas as defaultAreas,preparePhoto,spaces,themes,uploadFile } from './model';
 import { digests,insightTopics,noticeTopics,nudgeTypes,topics } from './engine';
 import { regions } from './dates';
@@ -9,7 +9,7 @@ import { Failure } from './forms';
 import { TagInput } from './fields';
 import { Mascot,Pixel,mascots,nameOf,outfits,stickers } from './pixels';
 import { Fold,useLayout } from './components';
-import { arrange,modes } from './worlds';
+import { arrange,backdrops,looks,modes } from './worlds';
 import { useDesk } from './desk';
 import { lockNow } from './lock';
 
@@ -64,6 +64,11 @@ function DesktopSettings({draft,set}) {
     <Fold label="Rename, hide or pin folders">{spaces.map(([id,label])=><div className="folder-setting" key={id}><label>{label}<input value={draft.labels[id]||''} placeholder={label} maxLength={24} onChange={event=>{const next={...draft.labels};if(event.target.value.trim())next[id]=event.target.value;else delete next[id];set({labels:next});}}/></label>{id!=='home'&&<label className="inline"><input type="checkbox" checked={!draft.hiddenSpaces.includes(id)} onChange={event=>set({hiddenSpaces:event.target.checked?draft.hiddenSpaces.filter(item=>item!==id):[...draft.hiddenSpaces,id]})}/>Show</label>}{id!=='home'&&<label className="inline"><input type="checkbox" aria-label={'Pin '+label} checked={draft.pinnedSpaces.includes(id)} disabled={!draft.pinnedSpaces.includes(id)&&draft.pinnedSpaces.length>=4} onChange={event=>set({pinnedSpaces:event.target.checked?[...draft.pinnedSpaces,id]:draft.pinnedSpaces.filter(item=>item!==id)})}/>Pin</label>}</div>)}
     <p className="muted">Hiding a folder keeps everything inside it. Pin up to four to keep them at the top of the list and in the bar on your phone.</p></Fold>
   </>;
+}
+function LookSettings() {
+  const layout=useLayout();
+  return <fieldset className="choice-field"><legend>Look</legend><div className="toolbar-fields"><label>Style<select value={layout.look} onChange={event=>arrange({look:event.target.value})}>{Object.entries(looks).map(([id,[name,about]])=><option key={id} value={id}>{name+'. '+about}</option>)}</select></label>
+    {layout.look==='os'&&<label>Desktop background<select value={layout.backdrop} onChange={event=>arrange({backdrop:event.target.value})}>{Object.entries(backdrops).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>}</div></fieldset>;
 }
 // How the workspace is arranged. It belongs to this device, so it changes straight away and isn’t part of the profile.
 function WorkspaceSettings() {
@@ -209,6 +214,7 @@ export function ProfileForm({profile,emailStatus,onSave,onSkip,onLogout,onDelete
       <div className="form-grid">{field('A favorite book',hopes.book,book=>hope({book}),{maxLength:200})}{field('A favorite film',hopes.movie,movie=>hope({movie}),{maxLength:200})}{field('A favorite song',hopes.song,song=>hope({song}),{maxLength:200})}{field('An aesthetic you love',hopes.aesthetic,aesthetic=>hope({aesthetic}),{maxLength:200})}</div>
     </>}
     {tab==='look'&&<>
+      {!onboarding&&<LookSettings/>}
       <div className="theme-choices" role="group" aria-label="Theme">{Object.entries(themes).map(([id,label])=><button type="button" key={id} data-swatch={id} aria-pressed={draft.theme===id} onClick={()=>set({theme:id})}><i/><span>{label}</span></button>)}</div>
       <label>Accent color<span className="form-inline"><input type="color" value={draft.accent||'#253d50'} onChange={event=>set({accent:event.target.value})}/>{draft.accent&&<button type="button" className="button" onClick={()=>set({accent:''})}>Use the theme’s color</button>}</span></label>
       <Fold label="Wallpaper and desktop icon"><PhotoSetting working={setUploading} label="Choose a wallpaper" value={draft.wallpaper} onChange={wallpaper=>set({wallpaper})} hint="Shown on your Home screen."/>

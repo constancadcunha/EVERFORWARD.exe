@@ -1,5 +1,5 @@
 import React,{ useRef,useState } from 'react';
-import { Paperclip } from 'lucide-react';
+import { Paperclip } from './glyphs.js';
 import { fileUrl,money,shortDate } from './model';
 import { Empty,Tabs } from './components';
 import { useDesk } from './desk';

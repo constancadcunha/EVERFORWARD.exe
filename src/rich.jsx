@@ -1,5 +1,5 @@
 import React,{ useEffect,useRef,useState } from 'react';
-import { AudioLines,Bold,Heading2,Image,Italic,List,ListOrdered,Mic,Quote,Square,Strikethrough,Underline } from 'lucide-react';
+import { AudioLines,Bold,Heading2,Image,Italic,List,ListOrdered,Mic,Quote,Square,Strikethrough,Underline } from './glyphs.js';
 import { fileUrl,preparePhoto,uploadFile } from './model';
 import { currentRegion } from './dates';
 

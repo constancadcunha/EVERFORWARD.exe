@@ -1,5 +1,5 @@
 import React,{ useEffect,useId,useRef,useState } from 'react';
-import { ChevronLeft,ChevronRight } from 'lucide-react';
+import { ChevronLeft,ChevronRight } from './glyphs.js';
 import { currentRegion } from './dates';
 import { usePhone } from './components';
 

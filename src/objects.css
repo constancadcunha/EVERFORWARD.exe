@@ -8,7 +8,7 @@
 /* ---------- The agenda ---------- */
 .spread { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); } .agenda-spread { display:grid; gap:20px; }
 .in-world .spread > .window { border-radius:0; box-shadow:none; } .in-world .spread > .window.maximized { border-radius:3px; }
-.spread > .left-leaf { background:var(--paper) linear-gradient(90deg,transparent 88%,#5b402833)!important; border-right:0; } .spread > .right-leaf { background:var(--paper) linear-gradient(270deg,transparent 88%,#5b402833)!important; border-left:1px solid #5b402844; }
+.spread > .left-leaf { background:var(--paper) linear-gradient(90deg,transparent 88%,var(--leaf,#5b402833))!important; border-right:0; } .spread > .right-leaf { background:var(--paper) linear-gradient(270deg,transparent 88%,var(--leaf,#5b402833))!important; border-left:1px solid #5b402844; }
 .spread > .window { background-blend-mode:multiply!important; } .leaf > .window-body { display:grid; gap:12px; align-content:start; } .leaf h4 { margin:2px 0 0; }
 .date-plate { position:relative; display:flex; align-items:center; gap:13px; overflow:hidden; margin:-15px -15px 2px; padding:15px; color:#26394a; background:#cfe0ea url(/countryside.jpg) 55% 62%/cover; image-rendering:pixelated; border-bottom:1px solid var(--line); }
 .date-plate[data-sky=dusk] { background-color:#f0bd9d; background-blend-mode:multiply; } .date-plate[data-sky=night] { background-color:#4d5f9b; background-blend-mode:multiply; }
@@ -148,3 +148,4 @@
 @media (max-width:760px),(max-height:500px) and (pointer:coarse) { .page-top { gap:2px; padding:7px 6px; } .page-top .square { width:38px; min-width:38px; padding:0; } .page-top .button-group { gap:0; } .page-top .page-date { flex:0 1 auto; min-width:0; } .page-date input { width:132px; font-size:14px; } }
 @media (max-width:760px),(max-height:500px) and (pointer:coarse) { .page-date input { width:104px; } .page-date input::-webkit-calendar-picker-indicator { display:none; } }
 .picture-drop { position:relative; } .picture-drop.over { outline:3px dashed var(--brick); outline-offset:4px; } .drop-word { position:absolute; z-index:6; left:50%; top:26px; margin:0; padding:9px 17px; background:#fffcf3; color:#26394a; border:1px solid #26394a; box-shadow:3px 3px 0 #0003; transform:translateX(-50%) rotate(-1deg); font:italic 17px var(--serif); pointer-events:none; }
+@media (max-width:760px),(max-height:500px) and (pointer:coarse) { .page-top { flex-wrap:wrap; justify-content:space-between; row-gap:6px; } .page-top .page-date { flex:1 1 150px; min-width:150px; } .page-top .page-date input { width:100%; } .page-top .page-marks { flex:1 0 100%; justify-content:space-between; } }

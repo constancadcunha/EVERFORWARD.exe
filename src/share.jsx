@@ -1,5 +1,5 @@
 import React,{ useEffect,useState } from 'react';
-import { Copy,Link2 } from 'lucide-react';
+import { Copy,Link2 } from './glyphs.js';
 import { api,kinds,plural,shortDate,uploadFile } from './model';
 import { Empty } from './components';
 import { Failure } from './forms';

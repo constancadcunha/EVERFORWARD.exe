@@ -1,5 +1,5 @@
 import React,{ useEffect,useMemo,useState } from 'react';
-import { ArrowDown,ArrowUp,CalendarDays,Check,ClipboardList,Clock3,Droplets,EyeOff,FileText,FolderClosed,Heart,Inbox,LayoutDashboard,Moon,Music,Newspaper,Pin,Plus,Quote,Sparkles,Star,Wallet,Archive,BookOpen,ShoppingBasket } from 'lucide-react';
+import { ArrowDown,ArrowUp,CalendarDays,Check,ClipboardList,Clock3,Droplets,EyeOff,FileText,FolderClosed,Heart,Inbox,LayoutDashboard,Moon,Music,Newspaper,Pin,Plus,Quote,Sparkles,Star,Wallet,Archive,BookOpen,ShoppingBasket } from './glyphs.js';
 import { api,calendarEntries,datedTasks,fullDate,isSide,isWide,kinds,localDate,money,plural,shortDate } from './model';
 import { Calendar,Drop,Empty,Fold,Photo,TaskRow,TextButton,Window,useLayout } from './components';
 import { useDesk } from './desk';
@@ -10,7 +10,7 @@ import { Room,moods } from './pixels';
 import { calmDesktop,quickChoices,quickDefaults,starterLayouts,views,widgets as widgetNames } from './settings';
 import { Scribble,usePlanNote } from './agenda';
 import { MoodFace } from './nightstand';
-import { Pixel } from './pixels';
+import { Pixel,PixelIcon } from './pixels';
 import { HabitRow,waterText } from './wellness';
 import { MemoryJar } from './archive';
 
@@ -164,13 +164,14 @@ function Widget({id}) {
   return body(<>{items.slice(0,8).map(entry=><TaskRow key={entry.id} entry={entry} edit={edit} toggle={next=>save(next,true)}/>)}{!items.length&&<Empty>The list is empty.</Empty>}<TextButton onClick={()=>go('wellness/meals')}>Open meals and groceries</TextButton></>);
 }
 
+const flat={envelope:'journal',lamp:'clock',camera:'camera',cassette:'cassette',ticket:'ticket',jar:'jar',star:'star',house:'heart'};
 const shortcuts=[['envelope','Journal','journal/entries'],['lamp','Focus room','planner/focus'],['camera','Photobooth','!photobooth'],['cassette','Records','library/music'],['ticket','Cinema','library/screen'],['jar','Memory jar','archive/jar'],['star','Vision board','future/board'],['house','My page','library/favorites']];
 export function Dashboard() {
-  const {profile,saveSettings,open}=useDesk(),{mode}=useLayout();
+  const {profile,saveSettings,open}=useDesk(),{mode,look}=useLayout();
   const [arranging,setArranging]=useState(false);
   const [dragged,setDragged]=useState('');
   const [view,setView]=useState(()=>{try{return localStorage.getItem('everforward-home')||'';}catch{return '';}});
-  const look=id=>{setView(id);setArranging(false);try{localStorage.setItem('everforward-home',id);}catch{/* Storage may be turned off. */}};
+  const show=id=>{setView(id);setArranging(false);try{localStorage.setItem('everforward-home',id);}catch{/* Storage may be turned off. */}};
   const lens=mode==='focus'?['Focus',['today'],{}]:views[view];
   const ids=lens?.[1]||profile?.desktopWidgets||calmDesktop;
   const sizes=lens?lens[2]:profile?.widgetSizes||{};
@@ -183,11 +184,11 @@ export function Dashboard() {
   const layouts=[...profile?.layouts||[],...starterLayouts.filter(item=>!profile?.layouts?.some(saved=>saved.name===item.name))];
   if(mode==='focus')return <div className="desktop-grid single">{place('today')}</div>;
   return <>
-    <div className="desktop-tools"><Drop className="desktop-menu" name="Choose a desktop" icon={LayoutDashboard} label={lens?.[0]||'My desktop'}><span className="sheet-title">Desktops</span><span className="view-keys" role="group" aria-label="View of the desktop">{[['','My desktop'],...Object.entries(views).map(([id,[label]])=>[id,label])].map(([id,label])=><button type="button" key={id} aria-pressed={view===id} onClick={()=>look(id)}>{label}</button>)}</span>
+    <div className="desktop-tools"><Drop className="desktop-menu" name="Choose a desktop" icon={LayoutDashboard} label={lens?.[0]||'My desktop'}><span className="sheet-title">Desktops</span><span className="view-keys" role="group" aria-label="View of the desktop">{[['','My desktop'],...Object.entries(views).map(([id,[label]])=>[id,label])].map(([id,label])=><button type="button" key={id} aria-pressed={view===id} onClick={()=>show(id)}>{label}</button>)}</span>
       {profile&&!lens&&<><label className="inline">Desktop<select aria-label="Switch desktop" value="" onChange={event=>{const next=layouts.find(item=>item.name===event.target.value);if(next)saveSettings({desktopWidgets:next.widgets,widgetSizes:next.sizes||{}});}}><option value="">Switch to…</option>{layouts.map(layout=><option key={layout.name}>{layout.name}</option>)}</select></label>
       <button type="button" onClick={()=>setArranging(true)}>Arrange or add widgets</button></>}</Drop>
       {arranging&&<><label className="compact">Add<select value="" onChange={event=>event.target.value&&saveSettings({desktopWidgets:[...ids,event.target.value]})}><option value="">Choose a widget</option>{Object.entries(widgetNames).filter(([id])=>!ids.includes(id)).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><button className="button" onClick={()=>open('settings',{start:'desktop'})}>More options</button><button className="primary" onClick={()=>setArranging(false)}>Done</button></>}</div>
     <div className={'desktop-grid'+(side.length?'':' single')}><div className="desktop-work">{main.map(place)}</div>{!!side.length&&<div className="desktop-side">{side.map(place)}</div>}</div>
-    <nav className="desktop-icons" aria-label="Desktop shortcuts">{shortcuts.map(([name,label,path])=><button type="button" key={name} onClick={()=>path[0]==='!'?open(path.slice(1)):go(path)}><Pixel name={name} size={34}/><span>{label}</span></button>)}</nav>
+    <nav className="desktop-icons" aria-label="Desktop shortcuts">{shortcuts.map(([name,label,path])=><button type="button" key={name} onClick={()=>path[0]==='!'?open(path.slice(1)):go(path)}>{look==='os'?<PixelIcon name={flat[name]} size={48}/>:<Pixel name={name} size={34}/>}<span>{label}</span></button>)}</nav>
   </>;
 }

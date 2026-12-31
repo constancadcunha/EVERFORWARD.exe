@@ -3,9 +3,9 @@
 **My life. My archive. My becoming.**
 **No falling behind. Only falling forward.**
 
-A private personal life operating system by **Constança Cunha**. It holds a planner, a five-year plan, a journal, wellness and money records, a library, a study desk, life admin, an archive with a photobooth, a small newspaper and a companion, in a retro browser-inspired desktop. Every folder except Home opens as a pixel-art room. Pick something up in a room and it opens there: the agenda on the desk, the notebook, the corkboard, the ledger.
+A private personal life operating system by **Constança Cunha**. It holds a planner, a five-year plan, a journal, wellness and money records, a library, a study desk, life admin, an archive with a photobooth, a small newspaper and a companion, on a desktop like the ones old computers had: grey windows, folders with flat icons, a Start menu and a pixel typeface.
 
-Pictures and 17 short recordings, from planning a day to printing a photo strip, are in [docs/showcase](docs/showcase/). They use a fictional account.
+Pictures and 17 short recordings, from planning a day to printing a photo strip, are in [docs/showcase](docs/showcase/). They use a fictional account, and were made with the painted look described below.
 
 ## Get started
 
@@ -25,7 +25,7 @@ While changing the code, use `npm run dev` instead.
 
 ### Put it on your devices
 
-To use it everywhere, the app needs to be hosted at an HTTPS address first. See [Hosting](#hosting). An iPhone or iPad can also use it straight [from your Mac](#on-an-iphone-from-your-mac), with nothing hosted.
+To use it everywhere, the app needs to be hosted at an HTTPS address first. See [Hosting](#hosting). An iPhone or iPad can also use it straight [from your Mac](#on-an-iphone-or-ipad-from-your-mac), with nothing hosted.
 
 | Device | How to install |
 | --- | --- |
@@ -34,12 +34,12 @@ To use it everywhere, the app needs to be hosted at an HTTPS address first. See 
 | Windows, Linux, Mac with Chrome or Edge | Choose the install icon in the address bar. |
 | Mac with Safari | **File → Add to Dock**. |
 
-### On an iPhone, from your Mac
+### On an iPhone or iPad, from your Mac
 
 This installs a small app that opens the workspace running on your Mac. You need Xcode, signed in with an Apple ID, and a cable.
 
 ```sh
-npm run phone:install   # with the phone connected and unlocked
+npm run phone:install   # with the iPhone or iPad connected and unlocked
 npm run phone           # leave this running beside npm start
 ```
 
@@ -56,17 +56,21 @@ Each page shows its main thing first. Everything else is folded, on a tab or und
 
 **Anywhere.** **New** adds any kind of record, with everyday ones first. **Search** (⌘K or Ctrl+K) finds records by words, type, tag, category or date, and also runs commands such as “plan my day” or “open projects”. The bell shows notices. Gentle nudges for habits, water, sleep, meals, movement, savings and reviews are off until you choose them in **Settings → Notices**. Click a record to edit it, see its earlier versions or delete it. Most saves and deletes can be undone from the message that follows. Deleting a record that holds files can’t be undone, and the app says so first.
 
-**Rooms.** The light in a room follows the time of day. Its pages open inside it, with a way back to the room. Everything you can click in a room is also listed underneath it. On a touch screen, tap once to see what an object is and again to open it. **Decorate** changes a room’s light, repaints its walls, and adds your pictures and stickers.
+**Two looks.** **Old computer** is the one you start with. Every folder opens as a window of icons, and records play in a cassette deck that turns only while sound is playing. **Painted rooms** is the earlier look, with a drawn room for every folder. Switch in **Settings → Look**, which also has the seven themes and five desktop backgrounds. Both show the same records.
+
+**Writing by hand.** Touch a journal page with an Apple Pencil or another pen and it writes. There is a pen, a highlighter and an eraser, with colors, three widths, undo and redo. The line follows how hard you press. Once a pen has been used, fingers only scroll, so a resting palm leaves no marks. The hand button lets a finger write again, and a mouse works too. Typed words and handwriting share a page. Letters, reflections, study notes, ideas, memories and a few others have **Write by hand** in their form. Handwriting is part of the full backup, prints with the page and can be saved as a picture. It can’t be searched, so give the page a title or a tag. This was checked with simulated pen input, not yet with a real Pencil.
+
+**Painted rooms.** The light in a room follows the time of day. Its pages open inside it, with a way back to the room. Everything you can click in a room is also listed underneath it. On a touch screen, tap once to see what an object is and again to open it. **Decorate** changes a room’s light, repaints its walls, and adds your pictures and stickers.
 
 **Three ways to work.** Switch between them at any time. They show the same records.
 
 | Workspace | What it’s for |
 | --- | --- |
-| **Room** | Painted rooms. Pick something up to use it. |
+| **Room** | Every folder opens on what’s inside it, as icons or as a painted room. |
 | **Practical** | Plain pages, closer together. |
 | **Focus** | Only the page you’re on. |
 
-**On a phone.** Phones have their own layout. Every page is as wide as the screen, so you only scroll up and down. Each room is a small picture you can tap, with book, film and record covers listed below it. The month, the hours of a week, meals and the year in pixels show one part at a time. The companion waits at the foot of the page, where it covers nothing.
+**On a phone.** Phones have their own layout. Every page is as wide as the screen, so you only scroll up and down. Each folder is a short list of icons, with book, film and record covers below it. The month, the hours of a week, meals and the year in pixels show one part at a time. The companion waits at the foot of the page, where it covers nothing.
 
 **More or less at once.** A window you open stays open the next time. To have everything open from the start, turn on **Start with every window open** in **Settings → Look**. That page can also open each section where you left it, and hide the bar at the bottom. These choices belong to the device, so a phone and a computer can differ.
 
@@ -76,10 +80,10 @@ Each page shows its main thing first. Everything else is folded, on a tab or und
 | **Planner** | An open agenda with a line for the day, three things that matter and the hours beside them. Day, week, month, year and agenda views. Drag work into the day, or move it with the arrow keys. Task list, board, priority matrix, batches and inbox. Projects with a timeline. An ideal week compared with the real one. **Plan this day** suggests times and leaves space. **Help me get started** finds one small step. |
 | **Focus room** | A countdown or a stopwatch that continues while you use other pages, with optional full screen, break reminders and background sound made on your device. |
 | **Future** | A road of five years, each a chapter with its own sentence, pictures, goals and milestones. A goal hierarchy from years to days, a career desk, a corkboard for your vision, collages and intentions. Drop or paste a picture to pin it. |
-| **Journal** | A notebook you write in directly, which saves as you go. Choose the paper and handwriting, add stickers, photos and voice notes, or hide everything but the page. Also tags, a calendar, a year in pixels, reflections and letters that open on a date you choose. |
+| **Journal** | A notebook you type or write in by hand, which saves as you go. Choose the paper and handwriting, add stickers, photos and voice notes, or hide everything but the page. Also tags, a calendar, a year in pixels, reflections and letters that open on a date you choose. |
 | **Wellness** | Habits you stamp, a glass that fills, a night sky for sleep, a mirror for your mood, workouts, meals with recipes and groceries, breathing and meditation, challenges, optional cycle and health notes, and trackers you design yourself. |
 | **Budget** | A ledger you can read as paper or edit as a spreadsheet, accounts, transfers, budgets that can roll over, bills and subscriptions, savings jars, wishes, debts, net worth and a yearly summary. |
-| **Library** | Three rooms with your own collection on the shelves. Pull out a **book** and it opens on your reading record. Choose a **record** and it slides from its sleeve onto the turntable, which turns only while sound is playing. Choose a **film** and its trailer plays on the television. Also series, culture, hobbies and a homepage of your favorites. |
+| **Library** | Three rooms with your own collection on the shelves. Pull out a **book** and it opens on your reading record. Choose a **record** and it slides from its sleeve onto the turntable, which turns only while sound is playing (a cassette deck on the old computer). Choose a **film** and its trailer plays on the television. Also series, culture, hobbies and a homepage of your favorites. |
 | **Archive** | Photo albums with pages that turn, a memory jar with notes that unfold, scrapbook pages, the photobooth, trips on a map with a stamp for each country visited, and a yearbook you can edit and save as a PDF or pictures. |
 | **Study** and **Life admin** | Courses, exams and flashcards. People, dates, gifts, home, wardrobe, documents, decisions, a bucket list and bookmarks. |
 | **Gazette** | Morning and evening editions from the publishers and RSS feeds you choose. Articles open on the publisher’s site, with your own subscription. |
@@ -202,8 +206,10 @@ To back up by hand, take the database and the files folder together. The databas
 | [src/slips.jsx](src/slips.jsx), [src/slips.css](src/slips.css) | The small paper things: tickets, tags, folders, envelopes, cuttings and clothes. |
 | [src/record-room.jsx](src/record-room.jsx), [src/cinema.jsx](src/cinema.jsx), [src/reading-room.jsx](src/reading-room.jsx) | The three collection rooms. [src/media.jsx](src/media.jsx) holds the players. |
 | [src/shell.css](src/shell.css) | How the desktop, windows and phone sheets fit the screen. |
+| [src/os.css](src/os.css), [src/painted.css](src/painted.css) | The old computer, laid over the styles of the painted look. |
+| [src/strokes.js](src/strokes.js), [src/ink.jsx](src/ink.jsx) | Handwriting: how strokes are kept, and the page you write on. |
 | [ios/](ios/) | The iPhone app, and the encrypted way in from it. |
-| [art/](art/) | The code that draws the rooms and objects. `npm run art` writes them to `public/rooms`. |
+| [art/](art/) | The code that draws the rooms, objects and desktop icons. `npm run art` writes them to `public/rooms`. |
 | [src/demo.js](src/demo.js) | The fictional example. |
 | [src/documents.js](src/documents.js), [src/ocr.js](src/ocr.js), [src/health.js](src/health.js) | Reading imported files and scans. |
 | [server/caldav.mjs](server/caldav.mjs), [src/calendar-sync.js](src/calendar-sync.js) | The two-way calendar. |
@@ -221,8 +227,8 @@ npm run check:firefox  # the same in Firefox; first run npx playwright-core inst
 npm run check:outside  # real book, film, music, weather and news services; needs the internet
 ```
 
-What works, what is partial and what is missing: [checklist](docs/checklist.md), [before-and-after pictures](docs/calmer-layout), [row-by-row audit](docs/implementation-audit.md), [foundation notes](docs/foundation.md).
+What works, what is partial and what is missing: [checklist](docs/checklist.md), [pictures of the new look](docs/old-computer), [the calmer layout before and after](docs/calmer-layout), [row-by-row audit](docs/implementation-audit.md), [foundation notes](docs/foundation.md).
 
 ## Borrowed work
 
-HEIC photos are read with [heic-to](https://github.com/hoppergee/heic-to), under the LGPL-3.0 license. It is loaded as a separate file, only when a HEIC photo is opened. Scans are read with [Tesseract.js](https://github.com/naptha/tesseract.js) under Apache-2.0, with language data under MIT. The map outline comes from [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain. The browser checks use [Playwright](https://playwright.dev/) under Apache-2.0 and [axe-core](https://github.com/dequelabs/axe-core) under MPL-2.0. Neither is part of the running app.
+The small symbols on buttons come from [Pixelarticons](https://github.com/halfmage/pixelarticons) by Gerrit Halfmann, under MIT. The pixel typeface is [DotGothic16](https://github.com/fontworks-fonts/DotGothic16) by Fontworks, under the SIL Open Font License, with the ç redrawn and a new name, as its license asks. The license is in [src/fonts](src/fonts/LICENSE.txt). HEIC photos are read with [heic-to](https://github.com/hoppergee/heic-to), under the LGPL-3.0 license. It is loaded as a separate file, only when a HEIC photo is opened. Scans are read with [Tesseract.js](https://github.com/naptha/tesseract.js) under Apache-2.0, with language data under MIT. The map outline comes from [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain. The browser checks use [Playwright](https://playwright.dev/) under Apache-2.0 and [axe-core](https://github.com/dequelabs/axe-core) under MPL-2.0. Neither is part of the running app.

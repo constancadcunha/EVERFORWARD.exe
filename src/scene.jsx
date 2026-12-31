@@ -1,9 +1,9 @@
 import React,{ useEffect,useLayoutEffect,useRef,useState } from 'react';
-import { ArrowDown,ArrowLeft,ArrowRight,ArrowUp,LayoutList,Maximize2,Minimize2,Paintbrush,X } from 'lucide-react';
+import { ArrowDown,ArrowLeft,ArrowRight,ArrowUp,LayoutList,Maximize2,Minimize2,Paintbrush,X } from './glyphs.js';
 import { fileUrl } from './model';
 import { useDesk } from './desk';
 import { FilePicker } from './fields';
-import { Friend,Pixel,nameOf,spriteWidth,stickers } from './pixels';
+import { Friend,Pixel,PixelIcon,nameOf,spriteWidth,stickers } from './pixels';
 import { paints,places,sizes } from './scenes';
 import { enterRoom,viewOf } from './worlds';
 import { Daylight,weathers } from './daylight';
@@ -73,7 +73,41 @@ export function useDecor(room) {
 /* A room. `spots` are the things in it that open something. Each one is also listed underneath,
    so nothing depends on finding it in the picture. On a phone the whole room is a picture that fits the screen,
    and `shelf`, the things that stand in it, is set out underneath at a size a thumb can use. */
-export function Scene({room,label,spots=[],children,stage,below,plain,friend,shelf,className=''}) {
+// What each thing in a room looks like as an icon in a folder.
+const iconOf={
+  planner:{planner:'planner',calendar:'calendar',board:'board',computer:'computer',clock:'clock',folders:'folder',inbox:'tray',notebooks:'journal',pencils:'pen',window:'globe',shelf:'library'},
+  future:{board:'board',desk:'list',career:'suitcase',letters:'letter',drawers:'note',picture:'picture',window:'globe',folder1:'folder',folder2:'pinkfolder',folder3:'bluefolder',folder4:'folder',folder5:'pinkfolder'},
+  journal:{diary:'journal',letters:'letter',pen:'pen',shelf:'library',drawers:'note',photos:'picture',boxes:'archive',window:'calendar',candle:'heart',lamp:'star',chair:'text'},
+  wellness:{glass:'glass',habits:'calendar',meals:'meal',bed:'moon',mat:'heart',weights:'dumbbell',fruit:'basket',jars:'jar',mirror:'identity',plant:'plant',window:'globe',basket:'list'},
+  budget:{ledger:'list',calculator:'stats',receipts:'text',envelopes:'letter',coins:'coins',chart:'stats',safe:'safe',jars:'jar',window:'globe'},
+  archive:{albums:'picture',boxes:'archive',keepsakes:'gift',jar:'jar',drawers:'admin',booth:'camera',trunk:'archive',suitcase:'suitcase',polaroids:'picture',letters:'letter'},
+  travel:{map:'map',passport:'identity',postcards:'letter',itinerary:'list',ticket:'ticket',suitcase:'suitcase',case2:'suitcase',souvenirs:'gift',photos:'picture'},
+  study:{board:'board',computer:'computer',subjects:'library',cards:'cards',folders:'folder',shelf:'library',clock:'clock',certificate:'ticket',window:'globe',notes:'text'},
+  admin:{wardrobe:'shirt',drawers:'admin',phone:'phone',calendar:'calendar',keys:'key',gifts:'gift',boxes:'archive',shelf:'heart',shopping:'basket',cleaning:'home',books:'library'},
+  identity:{mirror:'identity',portrait:'picture',gallery:'picture',computer:'computer',box:'archive',objects:'star',books:'library',chair:'stats',stack:'text',window:'globe'},
+  stats:{telescope:'star',charts:'stats',records:'list',scrolls:'text',moon:'moon',globe:'globe'},
+  gazette:{paper:'gazette',radio:'radio',basket:'basket',coffee:'glass',stack:'text',breakfast:'meal'},
+  hobbies:{easel:'palette',guitar:'music',camera:'camera',sewing:'shirt',yarn:'heart',game:'cards',tools:'text',books:'library'},
+  music:{crate:'cassette',bed:'music',posters:'ticket'},cinema:{tv:'computer',player:'disc',sofa:'journal',popcorn:'list'},library:{chair:'journal',table:'text',stack:'library',globe:'star'},
+};
+/* The same room on the old computer: a folder with an icon for everything in it. */
+function FolderRoom({room,label,spots,shelf,face,below,stage,whole,className}) {
+  const [near,setNear]=useState('');
+  const shown=spots.find(({id,name})=>(id||name)===near);
+  return <section className={'scene folder-room '+className} aria-label={label} ref={whole}>
+    {stage&&<div className="folder-stage">{stage}</div>}
+    {/* What was in the folder stays there, out of sight, so the keyboard comes back to the same thing. */}
+    <div className="folder-inside" hidden={Boolean(stage)}>
+      {below&&<div className="scene-foot">{below}</div>}
+      {face}
+      {shelf}
+      {spots.length>0&&<ul className="folder-icons" aria-label="In this folder">{spots.map(({id,place,name,detail,act,href})=>{const Tag=href?'a':'button',key=id||name;
+        return <li key={key}><Tag type={href?undefined:'button'} href={href} onClick={act} onPointerEnter={()=>setNear(key)} onFocus={()=>setNear(key)}><PixelIcon name={iconOf[room]?.[place]||(room==='budget'?'jar':room==='music'?'disc':'folder')} size={48}/><strong>{name}</strong>{detail&&<small>{detail}</small>}</Tag></li>;})}</ul>}
+      <p className="folder-status" aria-hidden="true">{spots.length>0&&<span>{spots.length} object{spots.length===1?'':'s'}</span>}<span>{shown?shown.name+(shown.detail?': '+shown.detail:''):label}</span></p></div>
+  </section>;
+}
+export function Scene({room,label,spots=[],children,stage,below,plain,friend,shelf,face,className=''}) {
+  const {look}=useLayout();
   const {profile}=useDesk();
   const [near,setNear]=useState('');
   const {decor,editing,begin,layer,tools}=useDecor(room);
@@ -82,6 +116,7 @@ export function Scene({room,label,spots=[],children,stage,below,plain,friend,she
   useEffect(()=>{if(!large)return;const press=event=>{if(event.key==='Escape'&&!event.defaultPrevented&&!document.querySelector('dialog[open],.stage'))setLarge(false);};document.addEventListener('keydown',press);return()=>document.removeEventListener('keydown',press);},[large]);
   useLayoutEffect(()=>whole.current.closest('main')?enterRoom():undefined,[]);
   const spotted=spots.filter(Boolean);
+  if(look==='os')return <FolderRoom {...{room,label,shelf,face,below,stage,whole,className}} spots={spotted}/>;
   return <section className={'scene '+className+(large?' enlarged':'')} aria-label={label} ref={whole}>
     <div className="scene-layers"><div className="scene-scroll" inert={Boolean(stage)||phone&&Boolean(shelf)&&!editing}><div className="scene-size"><div className="scene-room" data-light={decor.light||undefined} style={{backgroundImage:`url(/rooms/${room}.png)`}}>
       {paints[room]?.includes(decor.paper)&&<span className="scene-paint" style={{backgroundImage:`url(/rooms/walls/${room}-${decor.paper}.png)`}} aria-hidden="true"/>}
