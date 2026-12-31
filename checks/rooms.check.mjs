@@ -11,7 +11,7 @@ const furnish=async add=>{
 };
 describe('rooms',{concurrency:2},()=>{
   const small={width:390,height:844,hasTouch:true,isMobile:true};
-  for(const [name,size] of [['on a desk',{look:'painted'}],['on a phone',{look:'painted',...small}],['as a folder on a desk',{}],['as a folder on a phone',small]])test('every room '+name+' opens each of its doors by keyboard, and nothing spills over the edge',async t=>{
+  for(const [name,size] of [['on a desk',{look:'painted'}],['on a phone',{look:'painted',...small}],['as a folder on a desk',{look:'os'}],['as a folder on a phone',{look:'os',...small}]])test('every room '+name+' opens each of its doors by keyboard, and nothing spills over the edge',async t=>{
     const {person}=await visit(t,{list:false,...size});const {page,add,reload,main,dialog}=await person('Visitor',{motion:false});await furnish(add);let doors=0;
     for(const room of rooms){
       await reload(room);const scene=main.locator('.scene').first();await scene.waitFor();

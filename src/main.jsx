@@ -21,6 +21,7 @@ import { Dashboard } from './home';
 import { Pixel,PixelIcon } from './pixels';
 import './painted.css';
 import './os.css';
+import './soft.css';
 
 // Safari doesn't focus a button that is clicked, so a dialog wouldn't know where to send the keyboard when it closes.
 document.addEventListener('click',event=>{

@@ -53,10 +53,17 @@ Before-and-after pictures of every section: [laptop 1](calmer-layout/laptop-1.jp
 
 Pictures: [desktop](old-computer/desktop.jpg), [phone](old-computer/phone.jpg). They use the fictional example.
 
-- [x] A new look to start with: grey windows, blue and pink title bars, flat outlined icons, folders you open, a Start menu, a pixel typeface and a cassette deck. It covers every page, in all seven themes, with five desktop backgrounds.
-- [x] The painted rooms are still there, in **Settings → Look**.
+- [x] A second look: grey windows, blue and pink title bars, flat outlined icons, folders you open, a Start menu, a pixel typeface and a cassette deck. It covers every page, in all seven themes, with five desktop backgrounds.
+- [x] It’s a choice in **Settings → Look**. The painted rooms are what you start with.
 - [x] Handwriting on journal pages, and in letters, reflections, study notes, ideas, memories and a few others: pen, highlighter, eraser, colors, widths, undo, and lines that follow how hard you press. A palm leaves no marks once a pen has been used.
-- [x] A new app icon.
+
+## Added by the softer windows
+
+Pictures: [desktop](softer-windows/desktop.jpg), [phone](softer-windows/phone.jpg). They use the fictional example.
+
+- [x] The painted rooms with the corners taken off: rounded windows, buttons, fields, tabs and cards, soft shadows, and fewer boxes inside boxes. The rooms, colors and serif headings are unchanged.
+- [x] Small touches of the early internet: glossy buttons, pixel lettering on title bars, progress bars in little blocks, sparkles, and shortcuts that stand in the meadow.
+- [x] The earlier app icon is back.
 
 ## Partly there
 
@@ -127,11 +134,11 @@ Those early scripts weren’t kept. The checks below are part of the project, so
 
 The browser checks hold 126 tests, which use the whole app against a real server and a temporary database. They need about ten minutes in each browser. Run on 31 December 2026:
 
-- **Chrome** (`npm run check`): all 126 pass.
-- **WebKit, the engine inside Safari** (`npm run check:safari`): 124 pass and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page.
-- **Firefox** (`npm run check:firefox`): 124 pass and 2 are skipped, because only Chrome can draw the printed page here, and Firefox can’t pretend to be a phone on its side.
+- **Chrome** (`npm run check`), with the softer windows: 122 of 126 passed in the full run, on a busy computer. The other four passed when their files were run again on a quiet one.
+- **WebKit, the engine inside Safari** (`npm run check:safari`): 124 pass and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page. This was before the softer windows, and hasn’t been run since. Two of the 124 failed in the full run and passed on their own once they were corrected.
+- **Firefox** (`npm run check:firefox`): 124 pass and 2 are skipped, because only Chrome can draw the printed page here, and Firefox can’t pretend to be a phone on its side. This was also before the softer windows.
 
-In WebKit, two tests failed in the last full run and passed on their own once they were corrected: a menu too narrow for its text, and a check that didn’t wait for the page. The rooms are checked in both looks.
+The rooms are checked in both looks.
 
 Each file in [checks/](../checks/) covers one part of the app:
 
@@ -150,7 +157,7 @@ Each file in [checks/](../checks/) covers one part of the app:
 - [x] A file from each module, printed pages, sharing and deleting a photo strip, and PNG, JPG and WebP pictures.
 - [x] Every page on five phone sizes: nothing scrolls sideways, is cut off or makes an iPhone zoom in. This includes everything open, all three workspaces, an empty workspace, and very long names and large amounts.
 - [x] The calm layout: every page on a small laptop and a phone, with and without records, folded things, the three workspaces, quick adding, finding pages by name and accessibility.
-- [x] The old computer: changing the look and the background, the Start menu, and every folder by keyboard, on a desk and a phone.
+- [x] The two looks: the painted rooms first, changing the look and the background, the Start menu, and every folder by keyboard, on a desk and a phone.
 - [x] Handwriting: a pen, a palm, the eraser, undo, a highlighter, a long page, typed words beside it, letters, and a finger on a phone.
 - [x] Yearbook, vision board, canceled and delegated tasks, snoozing, private notes, receipts, undo, recipe links and every companion.
 

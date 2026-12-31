@@ -53,9 +53,9 @@ export const modes={room:['Room','Every section opens on its folder.'],plain:['P
 let layout={mode:modes[kept('everforward-mode')]?kept('everforward-mode'):(kept('everforward-compact')==='on'?'plain':'room'),rail:kept('everforward-rail'),panels:kept('everforward-panels','calm'),status:kept('everforward-status','on'),start:kept('everforward-start','room')};
 const readers=new Set();
 /* look: 'os' is the old computer, with windows, folders and flat icons. 'painted' is the drawn rooms and materials it had before. */
-export const looks={os:['Old computer','Windows, folders and flat icons.'],painted:['Painted rooms','Drawn rooms, wood and paper.']};
+export const looks={painted:['Painted rooms','Drawn rooms, wood and paper.'],os:['Old computer','Grey windows, folders and flat icons.']};
 export const backdrops={weave:'Plain weave',waves:'Waves',stars:'Little stars',tiles:'Tiles',meadow:'Meadow'};
-layout.look=looks[kept('everforward-look')]?kept('everforward-look'):'os';layout.backdrop=backdrops[kept('everforward-backdrop')]?kept('everforward-backdrop'):'weave';
+layout.look=looks[kept('everforward-look')]?kept('everforward-look'):'painted';layout.backdrop=backdrops[kept('everforward-backdrop')]?kept('everforward-backdrop'):'weave';
 export const layoutStore={subscribe:tell=>{readers.add(tell);return()=>readers.delete(tell);},read:()=>layout};
 export function arrange(values) {
   const page=values.mode&&currentTab();

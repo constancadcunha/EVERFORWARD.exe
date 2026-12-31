@@ -3,9 +3,9 @@
 **My life. My archive. My becoming.**
 **No falling behind. Only falling forward.**
 
-A private personal life operating system by **Constança Cunha**. It holds a planner, a five-year plan, a journal, wellness and money records, a library, a study desk, life admin, an archive with a photobooth, a small newspaper and a companion, on a desktop like the ones old computers had: grey windows, folders with flat icons, a Start menu and a pixel typeface.
+A private personal life operating system by **Constança Cunha**. It holds a planner, a five-year plan, a journal, wellness and money records, a library, a study desk, life admin, an archive with a photobooth, a small newspaper and a companion, in drawn rooms with soft, rounded windows and small touches of the early internet.
 
-Pictures and 17 short recordings, from planning a day to printing a photo strip, are in [docs/showcase](docs/showcase/). They use a fictional account, and were made with the painted look described below.
+Pictures and 17 short recordings, from planning a day to printing a photo strip, are in [docs/showcase](docs/showcase/). They use a fictional account, and were made before the windows were rounded.
 
 ## Get started
 
@@ -56,7 +56,7 @@ Each page shows its main thing first. Everything else is folded, on a tab or und
 
 **Anywhere.** **New** adds any kind of record, with everyday ones first. **Search** (⌘K or Ctrl+K) finds records by words, type, tag, category or date, and also runs commands such as “plan my day” or “open projects”. The bell shows notices. Gentle nudges for habits, water, sleep, meals, movement, savings and reviews are off until you choose them in **Settings → Notices**. Click a record to edit it, see its earlier versions or delete it. Most saves and deletes can be undone from the message that follows. Deleting a record that holds files can’t be undone, and the app says so first.
 
-**Two looks.** **Old computer** is the one you start with. Every folder opens as a window of icons, and records play in a cassette deck that turns only while sound is playing. **Painted rooms** is the earlier look, with a drawn room for every folder. Switch in **Settings → Look**, which also has the seven themes and five desktop backgrounds. Both show the same records.
+**Two looks.** **Painted rooms** is the one you start with: a drawn room for every folder, with rounded windows, glossy buttons and pixel lettering on the title bars. **Old computer** is the other: grey windows, every folder as a window of icons, a Start menu, and records in a cassette deck that turns only while sound is playing. Switch in **Settings → Look**, which also has the seven themes and, for the old computer, five desktop backgrounds. Both show the same records.
 
 **Writing by hand.** Touch a journal page with an Apple Pencil or another pen and it writes. There is a pen, a highlighter and an eraser, with colors, three widths, undo and redo. The line follows how hard you press. Once a pen has been used, fingers only scroll, so a resting palm leaves no marks. The hand button lets a finger write again, and a mouse works too. Typed words and handwriting share a page. Letters, reflections, study notes, ideas, memories and a few others have **Write by hand** in their form. Handwriting is part of the full backup, prints with the page and can be saved as a picture. It can’t be searched, so give the page a title or a tag. This was checked with simulated pen input, not yet with a real Pencil.
 
@@ -206,7 +206,7 @@ To back up by hand, take the database and the files folder together. The databas
 | [src/slips.jsx](src/slips.jsx), [src/slips.css](src/slips.css) | The small paper things: tickets, tags, folders, envelopes, cuttings and clothes. |
 | [src/record-room.jsx](src/record-room.jsx), [src/cinema.jsx](src/cinema.jsx), [src/reading-room.jsx](src/reading-room.jsx) | The three collection rooms. [src/media.jsx](src/media.jsx) holds the players. |
 | [src/shell.css](src/shell.css) | How the desktop, windows and phone sheets fit the screen. |
-| [src/os.css](src/os.css), [src/painted.css](src/painted.css) | The old computer, laid over the styles of the painted look. |
+| [src/painted.css](src/painted.css), [src/soft.css](src/soft.css), [src/os.css](src/os.css) | The painted look, its rounded shapes and small details, and the old computer. |
 | [src/strokes.js](src/strokes.js), [src/ink.jsx](src/ink.jsx) | Handwriting: how strokes are kept, and the page you write on. |
 | [ios/](ios/) | The iPhone app, and the encrypted way in from it. |
 | [art/](art/) | The code that draws the rooms, objects and desktop icons. `npm run art` writes them to `public/rooms`. |
@@ -227,7 +227,7 @@ npm run check:firefox  # the same in Firefox; first run npx playwright-core inst
 npm run check:outside  # real book, film, music, weather and news services; needs the internet
 ```
 
-What works, what is partial and what is missing: [checklist](docs/checklist.md), [pictures of the new look](docs/old-computer), [the calmer layout before and after](docs/calmer-layout), [row-by-row audit](docs/implementation-audit.md), [foundation notes](docs/foundation.md).
+What works, what is partial and what is missing: [checklist](docs/checklist.md), [pictures of the rounded windows](docs/softer-windows), [the old computer](docs/old-computer), [the calmer layout before and after](docs/calmer-layout), [row-by-row audit](docs/implementation-audit.md), [foundation notes](docs/foundation.md).
 
 ## Borrowed work
 

@@ -28,7 +28,7 @@ for(const name of Object.keys(scenes)){const {c,spots}=draw(name);places[name]=s
 for(const [name,make] of Object.entries(sprites)){const c=make();sizes[name]=[c.w,c.h];if(wanted(name))c.save(out+name+'.png');}
 for(const kind of Object.keys(friends))if(wanted('friend-'+kind))friendSheet(kind).save(out+'friend-'+kind+'.png');
 if(wanted('desktop'))desktopSheet().save(out+'desktop.png',2);
-if(wanted('app-icon'))for(const [path,scale] of [['../public/icon-192.png',3],['../public/icon-512.png',8],['../ios/App/Assets.xcassets/AppIcon.appiconset/icon.png',16]])appIcon().save(new URL(path,import.meta.url).pathname,scale);
+if(only.includes('app-icon'))for(const [path,scale] of [['../public/icon-192.png',3],['../public/icon-512.png',8],['../ios/App/Assets.xcassets/AppIcon.appiconset/icon.png',16]])appIcon().save(new URL(path,import.meta.url).pathname,scale);
 if(wanted('icons'))iconSheet().save(out+'icons.png');
 writeFileSync(new URL('../src/scenes.js',import.meta.url),`// Written by art/build.mjs. Each place is [left, top, width, height] in a room of 480 × 270.
 export const places=${JSON.stringify(places).replace(/\},/g,'},\n')};
