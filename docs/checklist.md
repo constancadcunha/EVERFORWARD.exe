@@ -1,89 +1,152 @@
-# EVERFORWARD.exe master checklist
+# EVERFORWARD.exe checklist
 
-Product by Constança Cunha. Section numbers refer to the product brief. **Available** means a working local implementation. **In progress** means part of the feature exists. **Planned** items have a phase assigned. **Blocked** items need an external dependency, permission, or asset.
+Product by Constança Cunha. Updated 31 December 2026. For all four briefs, see the [row-by-row audit](implementation-audit.md).
 
-## Current expanded build
+**Working** means the feature exists and its main path was tried, by an automated test or in a browser. It doesn’t mean every detail was tried.
 
-- [x] Five-year folders and career roadmap generation with editable yearly milestones and linked tasks. Use **Future → Start a career roadmap** to enter a private target.
-- [x] Vision boards with text, links, private photos, movement, resizing and goal links.
-- [x] Calendar month view, day/week/month/year record filters, recurring events, supported ICS import and calendar export. Project-linked tasks, focus sessions, and daily/weekly/monthly planning notes.
-- [x] Journal, reflections, intentions, form drafts, mood and energy, wellness logs, workout plans, meals, challenges and custom trackers. Custom trackers support text, numbers, dates, checkboxes, ratings, choices and tags.
-- [x] Monthly budgeting with per-currency ledger totals, category limits, savings targets and trip-linked expenses.
-- [x] Separate books and movies workflows, status and ratings, current favorites, hobbies, trip records, photo strips from uploads or a browser camera, a yearbook view and activity statistics.
-- [x] Live BBC World and The New Yorker headlines, saved clippings and source attribution.
-- [x] Guided mascot chat, in-app reminders and optional browser alerts while open. Optional AI conversation has a server-side integration and requires provider configuration.
-- [x] Desktop widget visibility with seven themes, account export and merge restore.
-- [x] Browser-tested roadmap, board images, budget calculations, books and movies, photo strip with a simulated camera, workouts, custom trackers, focus, journal drafts, companion, reminders, live headlines, and phone navigation.
-- [ ] Public HTTPS deployment and physical cross-device testing, offline data editing and sync, account recovery and closed-app push.
-- [ ] Larger feature depth below includes drag-and-drop calendar scheduling, multi-stage recurrence, advanced import and undo, custom layouts and wallpapers, photobooth sharing, calendar and health integrations, and fuller finance/analytics.
+## Working
 
-## Full brief coverage
+| Phase | Features |
+| --- | --- |
+| **A. Foundation** | Accounts, sessions, account deletion, email verification and password recovery (tested with a local mail server), private files with configurable limits, versioned migrations, daily server backups, full backup and restore, offline reading and editing with conflict handling, notices with quiet hours, snoozing and summaries, optional nudges for habits, water, sleep, meals, movement, savings and reviews, lock screen, shared pages that can be turned off. |
+| **B. Future and productivity** | Goal hierarchy with dependencies and history, career desk, study desk, tasks with subtasks and repeats, day, week, month, year and agenda views, drag and keyboard scheduling, day planning, projects, focus countdown and stopwatch with break reminders, Help me get started, Falling Forward. |
+| **C. Understanding myself** | Personal encyclopedia with earlier versions, Life Wheel, rich journal, letters to the future, year in pixels, guided companion with editable memory and permissions, which can also talk about your books, films and budget, patterns with their evidence. |
+| **D. Everyday life** | Habits, water, sleep, mood, workouts, meals, recipes, groceries, challenges with certificates, calm, health notes, accounts, budgets, bills, savings, debts, life admin, custom trackers, imports with preview, history and undo. |
+| **E. Personal world** | Library, hobbies, favorites over time, memories, memory jar, scrapbook, vision boards, photobooth with the pixel printer, trips with a map, morning and evening Gazette, yearbook, pinned records and folders, your own icon, HEIC photos, seven themes, wallpaper, accent color, widgets and saved desktops, companion room. |
+| **F. Rooms** | Illustrated rooms for every folder except Home, which keeps its landscape. Records, films and books on shelves you can pull from, a turntable, trailers on a television, an open book, savings jars and a glass that fill from real records, a memory jar, a passport, a printing photobooth, room decorating, designed empty rooms, and a labeled fictional example. |
 
-The table describes larger capabilities. Entries marked **In progress** include an implemented first workflow and remaining depth.
+## Added by the experience upgrade
 
-| Phase | Status | Feature |
-| --- | --- | --- |
-| 1 | Available | Product attribution, responsive retro window system, nine core folders plus Stats, app title bar, browser navigation, address display, and mobile navigation (§4, §6, §28). |
-| 1 | Available | Seven themes, folder names, profile name, life chapter, ambition, currency, time zone, water target, companion name and animation preference (§4, §5, §28). |
-| 1 | Available | Skippable initial setup, private accounts, password sign-in, secure-cookie support over HTTPS, owner-scoped records and files, account deletion, and data export (§2, §5, §29–30). |
-| 1 | Available | Persistent SQLite database, stable records, timestamps, optimistic conflict checks, and server-backed refresh across signed-in clients (§2, §26, §30). |
-| 1 | Available | Desktop greeting, date and time, illustrated wallpaper, three priorities, tasks, calendar and upcoming appointments, water, sleep, habit check-ins, goal preview, recent journal, and a companion preview (§7). |
-| 1 | Available | Editable and deletable tasks, priorities, completion, date scheduling, and goal links. Month calendar and selected-day list with manual dated, timed events (§8). |
-| 1 | Available | Basic goals, milestones with measured completion, linked tasks, journal entries and library records (§9, §12, §26). |
-| 1 | Available | Journal entry editing, dated sleep and water logs, habit creation and dated check-ins (§12–13). |
-| 1 | Available | Search across stored records by title, notes, date and type. Keyboard shortcut and universal new-record menu (§27). |
-| 1 | Available | CSV, JSON, TXT, Markdown and supported ICS imports with destination, field mapping, preview, title/date edits, confirmation, validation and duplicate detection. Private file upload and downloads. Account export includes records and files (§25). |
-| 1 | Available | Installable web app with manifest, maskable icons, instructions, reduced motion and a cached offline interface (§30–31). |
-| 1 | In progress | Data synchronization. Clients read from one server and refresh periodically. Add offline data access, queued writes, draft persistence, richer conflict recovery and testing on independent physical devices (§30, §33). |
-| 1 | In progress | Onboarding and desktop personalization. Add birthday, occupation and studies, interests, routines, motivations, locale and units, notification preferences, editable Life Wheel, widgets, custom wallpaper/icons/photos, accents, layouts, pinned actions and module visibility (§4–7, §28). |
-| 1 | In progress | Structured import/export and account merge restore. Add import history, undo, richer row edits, drag/drop mapping and more per-module formats (§25). |
-| 1 | In progress | Account lifecycle. Add email verification, password recovery, configurable session management and release backup/restore procedures (§29–30). |
-| 1 | Blocked | Three primary mockups and interactive planner guide require the original files. Draft visual design is based on the written brief (§3). |
-| 2 | In progress | Planner period filters, basic recurrence, in-app reminders and supported ICS import/export. Add richer calendar views, activity time zones, recurrence exceptions, fixed versus flexible commitments, conflict checks and drag/drop scheduling (§8). |
-| 2 | In progress | Daily hourly plans, intention, brain dump and reflection. Weekly/monthly intentions, goals, reviews, deadline overview, allocated time, Sunday/monthly resets, and planned versus completed summaries (§8, §23). |
-| 2 | Planned | Task metadata, subtasks, duration, energy, attachments, task recurrence, boards/inbox/upcoming, postponement, canceling, delegation, archiving, and project-linked work (§8, §11). |
-| 2 | In progress | Focus room, pause/resume, selectable timers, recorded project sessions and notes. Add stopwatch, custom intervals, breaks, fullscreen, mascot study scene, distraction log and optional user-provided ambience (§8, §11). |
-| 2 | Planned | Eisenhower, time blocking/audits, deep work, batching, ideal week, GTD processing, smaller next actions and the get-started flow (§8). |
-| 2 | In progress | Five-year folders and per-year vision, identity, career, studies, finances, wellness, relationships, projects, skills, travel, milestones and reflections. Rolling years and five-year to daily hierarchy (§9). |
-| 2 | Planned | Goal criteria and life areas, deadlines, dependencies, linked habits/projects, measures, resources, next actions and reflection history (§9). |
-| 2 | In progress | Career targets and research, skills gaps, learning/certifications, portfolio, CV, accomplishments, mentors, networking, applications, interviews and industry reading. Private roadmap for Constança’s Apple ambition can be configured in her own account (§9). |
-| 2 | In progress | Vision board canvas with editable positions/sizes, accessible controls, typed elements, photo/screenshots, links, notes, stickers, reusable assets, templates, goal links, collage and image/PDF export (§10, §26). |
-| 2 | In progress | Manifestation prompts, gratitude, scripting, reframing, actionable intentions and evidence, plus future letters (§10). |
-| 2 | In progress | Projects, education, resources and skill tracking. Link files, deadlines, tasks, milestones, focus, progress, notes and learning activities (§11, §26). |
-| 2 | In progress | Daily modes and a returning-user reset with selected rescheduling/archiving, manageable essentials, restorative action and cumulative history. Support Sunday, monthly, annual, study, career, money, home and custom resets (§7, §23). |
-| 2 | In progress | Rich journal formats, tags, prompts, mood and energy, personal encyclopedia, reflection routines and evidence-based insights (§12). |
-| 2 | In progress | In-app reminders with schedules, quiet hours, snoozing, rescheduling, pause, categories, digests and private text. Add browser-supported delivery where available (§21). |
-| 2 | In progress | Productivity and goal insights with meaningful time ranges and missing-data treatment. Track focus, task completion, projects, allocation, workload, milestones and course/activity links (§8, §22, §26). |
-| 2 | Blocked | External calendar sync and push delivery need authorized providers, permissions and a deployed HTTPS origin (§8, §21, §30). |
-| 3 | In progress | Wellness foundation. Extend daily hydration and sleep with deeper trends, scheduling and unit preferences. Extend habits with schedules, streak options, review and linked goals (§13). |
-| 3 | In progress | Workouts with plans/exercises/sets/reps/measurements/recovery, meals and nutrition, recipe collections, grocery lists, meal planning, challenges and optional additional wellness trackers (§13). |
-| 3 | In progress | Budget foundation. Add accounts, categories, transfers, recurring expenses, receipts, budgets, alerts, savings goals, subscriptions, reconciliations, historical currency and advanced import rules (§14). |
-| 3 | In progress | Life admin collections and a custom tracker creator with text, dates, numbers, checkboxes, ratings, options/tags, photos, attachments, progress targets, reminders, views and imports (§24). |
-| 3 | Blocked | Health-platform sync needs an authorized integration and capability review. Transaction imports currently accept supported structured data and manual attachments (§13–14, §25, §30). |
-| 4 | In progress | Library foundation. Add full book, film, TV, music catalog, intellectual reading, hobby, favorites and learning fields, lists, ratings, notes, statuses, collections and source-specific import (§15). |
-| 4 | In progress | Archive foundation. Add memories with timeline, reusable media, tags and collections, memory jar, scrapbook, On This Day and annual yearbook (§16, §26). |
-| 4 | In progress | Photobooth camera capture or file selection, timed frames, filters, strip design/printing, printer animation and saved archive asset (§17). |
-| 4 | In progress | Travel destinations, itineraries, packing, bookings, maps/visited places, memories, and trip-linked ledger (§18, §26). |
-| 4 | In progress | Gazette saved article foundation. Add personal newspaper, RSS/publication management, topics, source attribution, saved articles, and morning/evening editions (§19). |
-| 4 | In progress | Statistics for money, wellness, culture and archive. Date filters, source data provenance and distinct handling of missing observations (§22). |
-| 4 | Blocked | Authorized metadata, news, weather, cloud imports and provider-specific feeds require integration choices and credentials as applicable (§19, §25, §30). |
-| 5 | In progress | Companion room and name. Add mascot selection, room customization, expressive state and adaptive planning (§20). |
-| 5 | In progress | Permission-scoped assistant context, conversation and natural-language capture with editable previews, contextual recommendations, logs, explicit deletion and confirmation before consequences (§20, §27, §29). |
-| 5 | Planned | AI-assisted document extraction with consent and source attribution. Never fill missing user facts and keep attachment-only workflow available (§25). |
-| 5 | Blocked | AI, voice transcription and OCR depend on provider credentials, cost limits and a privacy design for sensitive data (§20, §25, §30). |
-| 6 | Planned | Sharing specific artifacts or records with revocable access. Keep workspaces private, and consider app lock and native wrappers after capability tests (§28–30). |
-| 6 | Planned | Ordered sync, offline edit queues, synchronization through reconnect, backup restoration, broader file support and release testing. Verify keyboard/screen-reader usability, theme contrast, installs, performance and device permissions (§29–33). |
-| 6 | Blocked | Public HTTPS deployment and real-device cross-network testing require hosting and a domain or deployment address in Constança’s control (§30–33). |
+- [x] Pages open inside their room, as the object you picked up, with light that follows the hour. A compact mode keeps everything plainer.
+- [x] A notebook that saves as you write, a road of five years, a corkboard, an open agenda, a night sky for sleep, a mood mirror, a ledger that is also a spreadsheet, albums with turning pages, a filing cabinet and an address book.
+- [x] Home as a countryside desktop with five views that never change your saved one.
+- [x] The companion on every page, with six things to wear.
+- [x] Weekly, monthly and yearly reviews beside your records.
+- [x] Blank objects instead of thin messages on empty pages.
+- [x] Pictures dropped or pasted on the corkboard and into the albums, imports that know which page you came from, and repeated rows pointed out before saving.
+- [x] A reached milestone can be kept as a memory.
+- [x] A record goes back to its sleeve before the next one plays.
+- [x] The smaller pages are things too: bucket-list tickets, decisions with a then and a now, clothes on a rail, a fridge door, filed papers, inventory tags, an early-web links page, exercise books for courses, a shelf of volumes about you, a commonplace book, sticky reminders, an ideal week in pencil, passbooks, bills in envelopes and newspaper cuttings. An idea can become a project in one press.
+- [x] A calendar that stays in step both ways. It asks when both sides changed the same thing, and leaves meetings with guests alone.
+- [x] A private address your phone can send health readings to.
+- [x] **Fill in from the page** beside the link of an article, bookmark or resource, using the title and description the page gives.
+- [x] If one page can’t be loaded, it says so and the rest of the desk keeps working.
 
-## Acceptance checks
+## Partly there
 
-- [x] Goal, milestone, linked task, milestone progress, task completion and stale-write rejection.
-- [x] Two independent sessions see the same saved workspace and separate accounts cannot access private records or files.
-- [x] Water, sleep, habit and journal records persist across sign-in. Editing, deletion and account export work through the API.
-- [x] Structured import supports confirmed goal and transaction records, duplicate skipping and validation.
-- [x] Deleting a goal retains historical milestones and unlinks task references.
-- [x] Chrome browser checks on 1440 px, 820 px and 390 px viewports. Verified nine modules, history, account setup, task editing, search, previewed import, theme persistence, water tracking and offline app shell. Physical-device testing remains planned.
-- [ ] Verify budget/category accuracy with transfers, recurring entries and historical currency.
-- [ ] Verify event recurrence, rescheduling and time zones.
-- [ ] Verify vision board image import, photobooth, archive sharing and printable strips.
-- [ ] Verify opt-in integrations, AI confirmation, notifications and deeper accessibility.
+- [ ] **Music.** The turntable plays 30-second previews from Apple. Your own audio files play in full. Whole albums otherwise need a linked service: a Spotify album page opened here, and playing it wasn’t tried. Apple’s terms allow previews only to promote its store, so [decide on this](foundation.md#what-needs-you) before other people use the app.
+- [ ] **Film posters.** Facts and trailers work without a key. Posters need a TMDB key or your own picture. Some films have no trailer on Wikidata, and then you can paste a link.
+- [ ] **Artwork.** The rooms are drawn by code. They are original and share one style, but only you can say whether they reach the level of the homepage painting.
+- [ ] **Handwriting.** It needs the AI option, which hasn’t been tried with a real key.
+- [ ] **Languages.** Dates, numbers, money and temperature can follow another region. The words on the screen are in English only.
+- [ ] **Accessibility.** Labels, contrast and target sizes pass an automatic scan in all seven themes, and every room works by keyboard. No one has tried the app with a screen reader. The small year-in-pixels squares stay under 24 pixels, and the month calendar beside them is the larger version.
+- [ ] **Outside calendars.** One calendar can stay in step both ways, over the open CalDAV standard. It was tested with Radicale, a real calendar server, on this computer. iCloud and Fastmail use the same standard and weren’t tried. Google doesn’t accept app passwords for this, so editing its events needs developer access. You can still follow any private calendar address and publish yours.
+- [ ] **Health data.** An Apple Health export can be imported, and a phone can send sleep, water and workouts to a private address by itself. No real phone has sent anything yet, and it has to be able to reach the server.
+- [ ] **Dictation.** The microphone button appears only in browsers with speech recognition. It hasn’t been tried with a real voice.
+- [ ] **Book lookup.** Open Library is blocked on the network used for these checks, so that part is still untried. When it doesn’t answer, Apple’s book catalog does, and that works. It gives no page count, and the year is left blank because Apple lists the year of the ebook edition. Albums have the same second source.
+- [ ] **Hosting files.** The Dockerfile’s steps were run by hand with the same version of Node, and the result started and answered. The container itself hasn’t been built, because Docker isn’t installed here.
+
+## Missing
+
+- [ ] Apps for the App Store or Google Play. The [plan](foundation.md#native-apps) is written.
+
+## Waiting for something outside the project
+
+These are explained in [What needs you](foundation.md#what-needs-you).
+
+- [ ] Hosting at a public HTTPS address, and testing on real phones and tablets.
+- [ ] Delivery of a real push notification.
+- [ ] Email through a real mail provider.
+- [ ] AI replies and AI document reading with a real key. They were tested against a stand-in, and so was writing out voice notes.
+- [ ] Film posters, which need a TMDB key.
+- [ ] Editing Google calendars, and connections to banks.
+- [ ] Comparison with the mockup images and the screen recording, which weren’t included with any brief.
+
+## What was checked
+
+### By automated tests
+
+`npm test` runs 60 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, every kind of pattern at and just below its threshold, and twelve people writing at once.
+
+### What was checked in a browser
+
+Scripted runs in Chrome on one Mac, at 1360, 820 and 390 pixels wide:
+
+- [x] Every folder and tab opens without an error or sideways scrolling.
+- [x] Sign-up, setup, creating, deleting and undoing.
+- [x] A focus session survives a reload, for the countdown and the stopwatch.
+- [x] Offline: the app opens, an edit is kept through a reload, and it syncs on reconnect.
+- [x] Photobooth with a simulated camera: four photos, the printer animation, saved to the Archive and a scrapbook page.
+- [x] Importing tasks, a plan, a recipe, flashcards, links and a small Apple Health file.
+- [x] Search filters and commands, the lock screen, year and agenda views, the library list, a certificate, wallpaper and accent color, and the yearbook as a PDF.
+- [x] Setup answers become records, and a pinned record and pinned folders appear.
+- [x] A shared list and a shared collage open without an account, and the collage closes when sharing stops.
+- [x] A real HEIC photo is read and used as an icon.
+- [x] Nudges, break reminders, the map, the Evening Edition and habits in the week view.
+- [x] A record slides out, reaches the turntable and spins only while the sound advances. A real preview played.
+- [x] A film opens, its disc goes in and a real trailer starts. A book opens on its reading record.
+- [x] A printed screenshot and a scanned PDF are read, in English and Portuguese, without contacting anyone.
+- [x] The fictional example sends nothing to the server, and signing up from it gives an empty workspace.
+- [x] Decorations stay after a reload. The passport stamps only countries on past trips.
+- [x] The skip link, and arrow keys in the calendar grids.
+- [x] Automated accessibility scans.
+
+Those early scripts weren’t kept. The checks below are part of the project, so anyone with Chrome can repeat them.
+
+### By repeatable browser checks
+
+The browser checks hold 96 tests, which use the whole app against a real server and a temporary database. They need about five minutes in each browser, or longer on a slower computer. Run on 31 December 2026:
+
+- **Chrome** (`npm run check`): all 96 pass.
+- **WebKit, the engine inside Safari** (`npm run check:safari`): 94 pass and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page.
+- **Firefox** (`npm run check:firefox`): 95 pass and 1 is skipped, because only Chrome can draw the printed page here.
+
+A few tests passed only when their file was run again. One had a mistake that shows on the last day of a month, now fixed. One was a matter of timing. Four in Firefox were cut off when the computer went to sleep.
+
+Each file in [checks/](../checks/) covers one part of the app:
+
+- [x] Tasks, days, projects, goals, career, resets and Who I Am.
+- [x] Journal, letters, water, habits, sleep, movement, meals, calm, challenges and money.
+- [x] Library, hobbies, favorites, memories, travel, study, life admin and the Gazette.
+- [x] Every field of every record type, filled in, saved and opened again.
+- [x] Setup, settings, widgets, saved desktops, themes, region and notices.
+- [x] Collages, page templates, the photobooth, the companion’s room and custom trackers.
+- [x] Focus room, Help me get started, the companion, patterns and statistics.
+- [x] Imports from text and files, exports, backup and restore, search, sharing, the lock, and 9,000 records in one workspace.
+- [x] Every door of every room by keyboard, on a desk and a phone, own audio and e-books, and wall colors.
+- [x] Accessibility rules in seven themes, and where the focus goes.
+- [x] The world around the pages: rooms, notebook, roadmap, corkboard, sleep, moods, ledger, albums, reviews, outfits and empty pages.
+- [x] Connecting a calendar, choosing between two versions, phone readings and links that fill themselves in.
+- [x] A file from each module, printed pages, sharing and deleting a photo strip, and PNG, JPG and WebP pictures.
+- [x] Yearbook, vision board, canceled and delegated tasks, snoozing, private notes, receipts, undo, recipe links and every companion.
+
+`npm run check:outside` asks the real public services a few general questions. Books, films, series, albums, the weather and 18 of the 19 news sources answered on the last run. Nature didn’t that time, and had answered earlier.
+
+### The seventeen workflows
+
+Each workflow in the newest brief was carried out by a script and recorded. They are listed with links in the [audit](implementation-audit.md#the-seventeen-workflows).
+
+### Problems these checks found, now fixed
+
+- A printed vision board came out as two almost empty sheets, a photo strip wasted a second sheet, and the yearbook printed in pale gray with a stray link on its cover.
+- In Firefox, a pause while typing in the journal could save a hidden non-breaking space, so searching for that phrase missed the page. New and edited pages are now saved with ordinary spaces.
+- In Safari’s engine, closing a book or a window lost the keyboard’s place, because Safari doesn’t focus a button that is clicked.
+- A page whose file couldn’t be downloaded would have emptied the whole screen.
+- Two quick mood changes could save two check-ins.
+- Ticking a milestone on the roadmap did nothing.
+- Words recovered after a closed tab weren’t saved until you typed again.
+- The captions on the roadmap were unreadable in dark themes.
+- The first page moved into place even with animations off.
+- The notebook’s buttons ran off the side of a phone.
+- Two things added to a journal page in the same moment could overwrite one another.
+- A recipe read from a web page could never be saved.
+- A workout plan pasted as text arrived without a title, so it couldn’t be saved.
+- Photos chosen from the computer for the photobooth could be lost.
+- Several photos added to a collage at once landed on top of each other.
+- Looking up a series existed on the server, but no screen offered it.
+- The retro players spun when touched, even with nothing playing. They no longer do.
+- Opening a list from a room changed your preferred view for good.
+- Escape did nothing in a room after focus was lost, and closing a window didn’t return you to where you were.
+- Deleting a record with files didn’t say that the files can’t be brought back.
+
+Not checked: Safari on a real iPhone, iPad or Mac, real cameras, paper printing, screen readers, and more than one person using the same server under load.

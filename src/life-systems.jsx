@@ -1,8 +1,12 @@
 import React,{useEffect,useState} from 'react';
-import { ArrowRight, BookOpen, Check, Folder, Heart, Plus, Sparkles } from 'lucide-react';
-import { api,careerCategories,fullDate,identityTopics,kinds,lifeAreas,localDate,planningPeriods,taskStates } from './model';
-import { Empty,RecordList,TaskRow,TextButton,Window } from './components';
+import { ArrowDownToLine, BookOpen, Folder, Heart, Plus, Sparkles } from 'lucide-react';
+import { api,careerCategories,download,fullDate,identityTopics,lifeAreas,localDate,planningPeriods,plural,shortDate,taskStates } from './model';
+import { Empty,RecordList,Tabs,TaskRow,TextButton,Waiting,Window,useTab } from './components';
+import { Insights } from './insights';
 import { Failure } from './forms';
+import { IdentityRoom } from './rooms';
+import { Extras,Name,Pile,Slip } from './slips';
+import { useDesk } from './desk';
 
 export function RevisionHistory({entry,edit}) {
   const [values,setValues]=useState(null);
@@ -24,59 +28,87 @@ export function RevisionHistory({entry,edit}) {
 }
 
 export function Identity({records,edit,open,today,...opts}) {
-  const [tab,setTab]=useState('topics');
+  const {profile}=useDesk();
+  const [tab,setTab]=useTab('identity');
   const [topic,setTopic]=useState('');
-  const entries=records.filter(entry=>entry.kind==='identity'&&(!topic||entry.category===topic));
-  const ratings=records.filter(entry=>entry.kind==='lifeArea');
-  const areaNames=[...new Set([...lifeAreas,...ratings.map(entry=>entry.category)])];
-  const latest=areaNames.map(name=>({name,entry:ratings.find(entry=>entry.category===name)}));
+  const personal=records.filter(entry=>entry.kind==='identity');
+  const entries=personal.filter(entry=>!topic||entry.category===topic);
+  const ratings=records.filter(entry=>entry.kind==='lifeArea').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const areaNames=[...new Set([...(profile?.lifeAreas?.length?profile.lifeAreas:lifeAreas),...ratings.map(entry=>entry.category)])];
+  const latest=areaNames.map(name=>{const history=ratings.filter(entry=>entry.category===name);return {name,entry:history[0],before:history.find(entry=>entry.date<history[0]?.date)};});
   const visible=latest.filter(item=>item.entry);
   const step=Math.PI*2/Math.max(1,visible.length);
-  const points=visible.map(({entry},index)=>{
-    const angle=index*step-Math.PI/2;
-    return [100+Math.cos(angle)*entry.level*7.7,100+Math.sin(angle)*entry.level*7.7];
-  });
-  return <div className="workbench"><div className="tabs module-tabs"><button className={tab==='topics'?'active':''} aria-pressed={tab==='topics'} onClick={()=>setTab('topics')}>Personal encyclopedia</button><button className={tab==='wheel'?'active':''} aria-pressed={tab==='wheel'} onClick={()=>setTab('wheel')}>Life Wheel</button></div>
-    {tab==='topics'?<Window title="who_i_am.index" icon={BookOpen} collapsible={false}><div className="window-body">
-      <div className="toolbar-fields"><label>Topic<select value={topic} aria-label="Personal topic filter" onChange={event=>setTopic(event.target.value)}><option value="">All topics</option>{identityTopics.map(value=><option key={value}>{value}</option>)}</select></label><button className="primary" onClick={()=>edit('identity',null,{category:topic,date:today})}><Plus size={16}/>Add personal entry</button></div>
-      <RecordList entries={entries} edit={edit} {...opts} empty="Choose a topic or add a blank entry about something you want to understand or remember."/>
-    </div></Window>:<Window title="life_wheel.dat" icon={Heart} collapsible={false}><div className="window-body">
-      <div className="widget-heading"><h3>Your Life Wheel</h3><TextButton icon={Plus} onClick={()=>edit('lifeArea',null,{date:today})}>Add a custom area</TextButton></div>
+  const at=(level,index)=>{const angle=index*step-Math.PI/2;return [100+Math.cos(angle)*level*7.7,100+Math.sin(angle)*level*7.7];};
+  const points=visible.map(({entry},index)=>at(entry.level,index));
+  const earlier=visible.map(({entry,before},index)=>at((before||entry).level,index));
+  const years=[...new Set(personal.map(entry=>(entry.date||entry.created||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  return <div className="workbench">
+    {tab==='room'&&<IdentityRoom go={setTab}/>}{tab==='insights'&&<Insights/>}
+    {tab==='timeline'&&<Window title="becoming.log" icon={BookOpen} collapsible={false}><div className="window-body"><p className="muted">Everything you’ve written about yourself, newest first. Open an entry to see its earlier versions.</p>{years.map(year=><section key={year}><h3>{year}</h3>{personal.filter(entry=>(entry.date||entry.created).startsWith(year)).sort((a,b)=>(b.date||b.created).localeCompare(a.date||a.created)).map(entry=><article className="becoming-line" key={entry.id}><small>{shortDate(entry.date||entry.created.slice(0,10))} · {entry.category||'General'}</small><button className="card-title" onClick={()=>edit('identity',entry)}>{entry.title}</button>{entry.notes&&<p>{entry.notes.slice(0,240)}</p>}{entry.data?.changed&&<p className="handwritten">{entry.data.changed}</p>}{entry.version>1&&<TextButton onClick={()=>open('history',{entry})}>Compare earlier versions</TextButton>}</article>)}</section>)}{!years.length&&<Waiting as="photos">Your entries will gather here over the years.</Waiting>}</div></Window>}
+    {tab==='topics'&&<Window title="who_i_am.index" icon={BookOpen} collapsible={false}><div className="window-body">
+      <div className="topic-index volumes" role="group" aria-label="Topics">{identityTopics.map(value=>{const count=personal.filter(entry=>entry.category===value).length;return <button className="button" key={value} aria-pressed={topic===value} onClick={()=>setTopic(topic===value?'':value)}>{value}{count>0&&<small> {count}</small>}</button>;})}</div>
+      <div className="widget-heading"><h3>{topic||'Everything'}</h3><button className="primary" onClick={()=>edit('identity',null,{category:topic,date:today})}><Plus size={16}/>Add personal entry</button></div>
+      <Pile entries={entries} as="lexicon">{entry=><Slip key={entry.id} entry={entry} as="definition"><Name entry={entry}/><small>{[entry.category,entry.date&&shortDate(entry.date)].filter(Boolean).join(', ')}</small><Extras entry={entry}/>{entry.data?.changed&&<p className="handwritten">{entry.data.changed}</p>}</Slip>}</Pile>{!entries.length&&<Waiting as="spread">Add something you know, wonder about, or want to remember about yourself.</Waiting>}
+    </div></Window>}
+    {tab==='wheel'&&<Window title="life_wheel.dat" icon={Heart} collapsible={false}><div className="window-body">
+      <div className="widget-heading"><h3>Your Life Wheel</h3><div className="action-list"><TextButton icon={Plus} onClick={()=>edit('lifeArea',null,{date:today})}>Add a custom area</TextButton>{profile&&<TextButton onClick={()=>open('settings',{start:'you'})}>Edit my areas</TextButton>}</div></div>
       <p className="muted">Choose your own ratings. Unrated areas stay blank. Log a new rating to keep earlier check-ins in your history.</p>
       <div className="two-windows wheel-layout">
-        {visible.length>0&&<svg className="life-wheel" viewBox="0 0 200 200" role="img" aria-label="Life Wheel of the areas you rated">
+        {visible.length>0&&<svg className="life-wheel" viewBox="0 0 200 200" role="img" aria-label={'Life Wheel. '+visible.map(({name,entry})=>name+' '+entry.level+' of 10').join(', ')}>
           {[19,38,57,77].map(radius=><circle key={radius} cx="100" cy="100" r={radius} className="wheel-grid"/>)}
-          {points.map(([x,y],index)=><line key={index} x1="100" y1="100" x2={100+Math.cos(index*step-Math.PI/2)*77} y2={100+Math.sin(index*step-Math.PI/2)*77} className="wheel-grid"/>)}
+          {points.map((point,index)=>{const [x,y]=at(10,index);return <line key={index} x1="100" y1="100" x2={x} y2={y} className="wheel-grid"/>;})}
+          {points.length>=3&&visible.some(item=>item.before)&&<polygon points={earlier.map(point=>point.join(',')).join(' ')} className="wheel-before"/>}
           {points.length>=3&&<polygon points={points.map(point=>point.join(',')).join(' ')} className="wheel-shape"/>}
           {points.map(([x,y],index)=><circle key={index} cx={x} cy={y} r="4" className="wheel-dot"><title>{visible[index].name}: {visible[index].entry.level} of 10</title></circle>)}
         </svg>}
-        <div className="life-area-list">{latest.map(({name,entry})=><div key={name}><span>{name}</span><strong>{entry?entry.level+'/10':'—'}</strong><TextButton icon={Plus} onClick={()=>edit('lifeArea',null,{category:name,title:name,date:today,level:entry?.level||0})}>Log rating</TextButton></div>)}</div>
+        <div className="life-area-list">{latest.map(({name,entry,before})=><div key={name}><span>{name}</span><strong>{entry?entry.level+'/10':'—'}{before?<small className="muted"> was {before.level}</small>:null}</strong><TextButton icon={Plus} onClick={()=>edit('lifeArea',null,{category:name,title:name,date:today,level:entry?.level||0})}>Log rating</TextButton></div>)}</div>
       </div>
       {!!ratings.length&&<details><summary>Rating history</summary><RecordList entries={ratings} edit={edit} {...opts}/></details>}
     </div></Window>}
   </div>;
 }
 
+const stages=['Researching','To apply','Applied','Interviewing','Offer','Accepted','Declined','Closed'];
 export function CareerDesk({records,edit,today,...opts}) {
+  const {save,profile}=useDesk();
   const [tab,setTab]=useState('skill');
   const [category,setCategory]=useState('');
   const skills=records.filter(record=>record.kind==='skill');
   const items=records.filter(record=>record.kind==='careerItem');
+  const roles=records.filter(record=>record.kind==='careerRole');
+  const known=new Set(skills.map(skill=>skill.title.toLowerCase()));
+  const applications=items.filter(entry=>['Internship','Job application','Interview'].includes(entry.category));
+  const people=items.filter(entry=>['Networking','Mentor'].includes(entry.category));
+  const work=items.filter(entry=>['Portfolio','Accomplishment','CV','Certification'].includes(entry.category));
+  const roadmap=[...items.filter(entry=>['Course','Certification','Learning resource'].includes(entry.category)),...records.filter(entry=>entry.kind==='course')];
+  const add=(value,extra={})=>edit('careerItem',null,{category:value,date:today,...extra});
+  function exportCv(){
+    const section=(name,list)=>list.length?name.toUpperCase()+'\n'+list.map(entry=>'• '+entry.title+(entry.data?.organization?', '+entry.data.organization:'')+(entry.date?' ('+entry.date.slice(0,7)+')':'')+(entry.data?.evidence||entry.notes?'\n  '+(entry.data?.evidence||entry.notes).replaceAll('\n','\n  '):'')).join('\n')+'\n\n':'';
+    download((profile?.name||'')+'\n\n'+section('Accomplishments',items.filter(entry=>entry.category==='Accomplishment'))+section('Portfolio',items.filter(entry=>entry.category==='Portfolio'))+section('Certifications',[...items.filter(entry=>entry.category==='Certification'&&entry.done),...records.filter(entry=>entry.kind==='course'&&entry.done&&entry.data?.certificate)])+(skills.length?'SKILLS\n'+skills.filter(skill=>skill.level>0).map(skill=>'• '+skill.title).join('\n')+'\n':''),'career-notes.txt','text/plain');
+  }
   return <Window title="career_development.folder" icon={Folder} collapsible={false}><div className="window-body">
-    <div className="tabs">{[['skill','Skills gap'],['careerRole','Target roles'],['careerItem','Research and applications']].map(([id,label])=><button key={id} className={tab===id?'active':''} aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</div>
-    {tab==='skill'?<><div className="widget-heading"><h3>Current and target skills</h3><TextButton icon={Plus} onClick={()=>edit('skill')}>Add skill</TextButton></div>
-      {!skills.length&&<Empty>Add a skill from a role you’re considering. Rate its current and target levels on a scale of 0–10.</Empty>}
-      <div className="skill-list">{skills.map(skill=>{
-        const linked=items.filter(entry=>entry.skill===skill.id);
-        const learning=linked.filter(entry=>['Course','Certification','Learning resource'].includes(entry.category));
-        return <article key={skill.id}><div className="widget-heading"><button className="card-title" onClick={()=>edit('skill',skill)}>{skill.title}</button><span>Gap {Math.max(0,skill.target-skill.level)}</span></div>
-          <div className="budget-line"><span>Current {skill.level} · target {skill.target}</span><progress aria-label={skill.title+' current level'} value={skill.level} max="10"/><span>{learning.filter(entry=>entry.done).length}/{learning.length} learning records complete</span></div>
+    <Tabs items={{skill:'Skills gap',careerRole:'Target roles',learning:'Learning roadmap',applications:'Applications',people:'Network and mentors',work:'Portfolio and CV',careerItem:'All career records'}} value={tab} onChange={setTab} label="Career sections"/>
+    {tab==='skill'&&<><div className="widget-heading"><h3>Current and target skills</h3><TextButton icon={Plus} onClick={()=>edit('skill')}>Add skill</TextButton></div>
+      {!skills.length&&<Waiting as="folders">Add a skill from a role you’re considering. Rate its current and target levels on a scale of 0–10.</Waiting>}
+      <div className="skill-list">{[...skills].sort((a,b)=>(b.target-b.level)-(a.target-a.level)).map(skill=>{
+        const linked=[...items.filter(entry=>entry.skill===skill.id),...records.filter(entry=>['course','focus'].includes(entry.kind)&&entry.data?.skill===skill.id)];
+        const learning=linked.filter(entry=>entry.kind==='course'||['Course','Certification','Learning resource'].includes(entry.category));
+        const practiced=linked.filter(entry=>entry.kind==='focus').reduce((sum,entry)=>sum+entry.amount,0);
+        const wanted=roles.filter(role=>(role.data?.requirements||[]).some(item=>item.toLowerCase()===skill.title.toLowerCase()));
+        return <article key={skill.id}><div className="widget-heading"><button className="card-title" onClick={()=>edit('skill',skill)}>{skill.title}</button><span>{skill.target>skill.level?'Gap '+(skill.target-skill.level):'Target reached'}</span></div>
+          <div className="budget-line"><span>Current {skill.level} · target {skill.target}</span><progress aria-label={skill.title+' current level'} value={skill.level} max="10"/><span>{[learning.length&&learning.filter(entry=>entry.done).length+'/'+learning.length+' learning records complete',practiced&&Math.round(practiced/6)/10+' h practiced',wanted.length&&'asked for by '+wanted.map(role=>role.title).join(', ')].filter(Boolean).join(' · ')}</span></div>
           {linked.length>0&&<details><summary>Linked learning and evidence</summary><RecordList entries={linked} edit={edit} {...opts}/></details>}
-          <TextButton icon={Plus} onClick={()=>edit('careerItem',null,{category:'Course',skill:skill.id,parent:skill.parent})}>Link a course</TextButton>
+          <div className="action-list"><TextButton icon={Plus} onClick={()=>edit('careerItem',null,{category:'Course',skill:skill.id,parent:skill.parent})}>Link a course</TextButton><TextButton icon={Plus} onClick={()=>edit('task',null,{title:'Practice '+skill.title,date:today,parent:skill.parent})}>Plan practice</TextButton></div>
         </article>;
-      })}</div>
-    </>:tab==='careerRole'?<><div className="widget-heading"><h3>Companies and roles to explore</h3><TextButton icon={Plus} onClick={()=>edit('careerRole')}>Add target role</TextButton></div><RecordList entries={records.filter(entry=>entry.kind==='careerRole')} edit={edit} {...opts} empty="Save a title, company, job description link, and what you want to learn about it."/></>:
-      <><div className="toolbar-fields"><label>Collection<select aria-label="Career collection" value={category} onChange={event=>setCategory(event.target.value)}><option value="">All records</option>{careerCategories.map(item=><option key={item}>{item}</option>)}</select></label><button className="primary" onClick={()=>edit('careerItem',null,{category,date:today})}><Plus size={16}/>Add career record</button></div>
+      })}</div></>}
+    {tab==='careerRole'&&<><div className="widget-heading"><h3>Companies and roles to explore</h3><TextButton icon={Plus} onClick={()=>edit('careerRole')}>Add target role</TextButton></div>
+      {roles.map(role=>{const asks=role.data?.requirements||[];const missing=asks.filter(item=>!known.has(item.toLowerCase()));return asks.length?<details className="tracker-card" key={role.id}><summary>{role.title}{role.company?' at '+role.company:''} · {asks.length-missing.length} of {asks.length} skills tracked</summary>{missing.length?<><p className="muted">Asked for, and not in your skills yet:</p><div className="tag-list">{missing.map(item=><button className="button" key={item} onClick={()=>edit('skill',null,{title:item,level:0,target:7,parent:role.parent})}>+ {item}</button>)}</div></>:<p>Every skill it asks for is on your list.</p>}</details>:null;})}
+      <RecordList entries={roles} edit={edit} {...opts} empty="Save a title, company, job description link, and what you want to learn about it."/></>}
+    {tab==='learning'&&<><div className="widget-heading"><h3>Learning roadmap</h3><TextButton icon={Plus} onClick={()=>edit('course',null,{state:'Planned'})}>Add course</TextButton></div><ol className="learning-path">{roadmap.sort((a,b)=>Number(a.done)-Number(b.done)||(a.data?.due||a.date||'9').localeCompare(b.data?.due||b.date||'9')).map(entry=>{const skill=skills.find(item=>item.id===(entry.skill||entry.data?.skill));return <li key={entry.id} className={entry.done?'complete':''}><button className="card-title" onClick={()=>edit(entry.kind,entry)}>{entry.title}</button><small>{[entry.state||entry.data?.stage,skill&&'builds '+skill.title,entry.data?.due||entry.date].filter(Boolean).join(' · ')}</small></li>;})}</ol>{!roadmap.length&&<Waiting as="lines">Courses, certifications and resources line up here in date order.</Waiting>}</>}
+    {tab==='applications'&&<><div className="widget-heading"><h3>Applications</h3><div className="action-list"><TextButton icon={Plus} onClick={()=>add('Job application',{data:{stage:'To apply'}})}>Application</TextButton><TextButton icon={Plus} onClick={()=>add('Interview',{data:{stage:'Interviewing'}})}>Interview preparation</TextButton></div></div>{stages.map(stage=>{const list=applications.filter(entry=>(entry.data?.stage||'Researching')===stage);return list.length?<section key={stage}><h4>{stage} ({list.length})</h4>{list.map(entry=><div className="trip-line" key={entry.id}><button className="card-title" onClick={()=>edit('careerItem',entry)}>{entry.title}</button><small>{[entry.data?.organization,entry.data?.due&&'due '+shortDate(entry.data.due),entry.data?.followUp&&'follow up '+entry.data.followUp,entry.data?.questions?.length&&entry.data.questions.length+' prepared answers'].filter(Boolean).join(' · ')}</small><select aria-label={'Stage of '+entry.title} value={stage} onChange={event=>save({...entry,data:{...entry.data,stage:event.target.value}},true)}>{stages.map(value=><option key={value}>{value}</option>)}</select></div>)}</section>:null;})}{!applications.length&&<Waiting as="folders">Track a role from first look to final answer.</Waiting>}</>}
+    {tab==='people'&&<><div className="widget-heading"><h3>Network and mentors</h3><div className="action-list"><TextButton icon={Plus} onClick={()=>add('Networking')}>Conversation</TextButton><TextButton icon={Plus} onClick={()=>add('Mentor')}>Mentor</TextButton></div></div><RecordList entries={people} edit={edit} {...opts} empty="Note who you met, what you talked about, and when to follow up."/></>}
+    {tab==='work'&&<><div className="widget-heading"><h3>Portfolio, accomplishments and CV</h3><div className="action-list">{['Portfolio','Accomplishment','CV'].map(value=><TextButton key={value} icon={Plus} onClick={()=>add(value)}>{value}</TextButton>)}{!!work.length&&<TextButton icon={ArrowDownToLine} onClick={exportCv}>Export as text</TextButton>}</div></div><RecordList entries={work} edit={edit} {...opts} empty="Keep proof of your work here, so it’s ready when someone asks."/></>}
+    {tab==='careerItem'&&<><div className="toolbar-fields"><label>Collection<select aria-label="Career collection" value={category} onChange={event=>setCategory(event.target.value)}><option value="">All records</option>{careerCategories.map(item=><option key={item}>{item}</option>)}</select></label><button className="primary" onClick={()=>add(category)}><Plus size={16}/>Add career record</button></div>
         <RecordList entries={items.filter(entry=>!category||entry.category===category)} edit={edit} {...opts} empty="Save research, applications, CV notes, interviews, or other career evidence here."/></>}
   </div></Window>;
 }
@@ -115,59 +147,55 @@ export function GoalHierarchy({goals,records,today,edit,...opts}) {
   </div></Window>;
 }
 
+const resetGuides={
+  Today:['What is actually needed today?','One necessary thing is enough.'],Sunday:['How was the week, and what would make the next one lighter?','Look at your calendar, food, clothes and rest.'],
+  Monthly:['What do you want to carry into this month, and what can stay behind?','Check your goals, your money and your commitments.'],Annual:['What did this year teach you? What do you want more of?','Your yearbook and goals can help you remember.'],
+  Study:['Which subject needs care first?','Start with one page or five flashcards.'],Career:['What is the next honest step in your work?','One message or one hour of practice counts.'],
+  Financial:['What do you need to know about your money right now?','Knowing the number is already a step.'],Home:['Which corner would feel best to clear?','Ten minutes, one surface.'],Custom:['What are you beginning again?',''],
+};
 export function ResetPanel({records,today,complete}) {
+  const {save}=useDesk();
   const [label,setLabel]=useState('Today');
   const [date,setDate]=useState(today);
   const [moves,setMoves]=useState({});
   const [actions,setActions]=useState({essential:'',future:'',rest:''});
   const [reflection,setReflection]=useState('');
+  const [routine,setRoutine]=useState({});
+  const [later,setLater]=useState([]);
   const [confirm,setConfirm]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const candidates=records.filter(record=>record.kind==='task'&&!record.done&&record.state!=='archived').slice(0,100);
+  const open=records.filter(record=>record.kind==='task'&&!record.done&&record.state!=='archived');
+  const late=open.filter(record=>record.date&&record.date<today&&!record.recurrence);
+  const candidates=[...late,...open.filter(record=>!late.includes(record))].slice(0,100);
   const chosen=candidates.filter(record=>moves[record.id]);
+  const habits=records.filter(record=>record.kind==='habit'),goals=records.filter(record=>record.kind==='goal'&&!record.done),thisYear=Number(today.slice(0,4));
+  const still=[[records.filter(record=>record.kind==='journal').length,'page','pages'],[records.filter(record=>record.kind==='task'&&record.done).length,'finished task','finished tasks'],[records.filter(record=>record.kind==='memory').length,'memory','memories'],[records.filter(record=>record.kind==='habitLog').length,'habit day','habit days']].filter(([count])=>count);
+  const all=(list,action)=>setMoves({...moves,...Object.fromEntries(list.map(record=>[record.id,action]))});
   return <form className="form" onSubmit={async event=>{
     event.preventDefault();
     if(!confirm){setConfirm(true);return;}
     setBusy(true);setError('');
     try{
       await api('reset','POST',{label,date,reflection,actions,moves:chosen.map(record=>({id:record.id,version:record.version,action:moves[record.id],date}))});
+      for(const habit of habits){const next=routine[habit.id];if(next!==undefined&&next!==(habit.state!=='archived'))await save({...habit,state:next?'':'archived'},true,true);}
+      for(const goal of goals.filter(item=>later.includes(item.id)))await save({...goal,year:Math.max(goal.year||thisYear,thisYear)+1,date:''},true,true);
       await complete();
     }catch(error){setError(error.message);}
     finally{setBusy(false);}
-  }}><h2>Falling Forward</h2>
-    <p>Review unfinished work and choose a manageable day. Previous changes stay in your reset history.</p>
-    {confirm?<><p>Confirm {chosen.length} task {chosen.length===1?'change':'changes'} and {Object.values(actions).filter(value=>value.trim()).length} new actions for {fullDate(localDate(date))}.</p>
-      {chosen.length>0&&<ul>{chosen.map(record=><li key={record.id}>{record.title} · {moves[record.id]==='archive'?'Archive':'Reschedule'}</li>)}</ul>}</>:
-      <>
-        <div className="form-grid"><label>Reset type<select aria-label="Reset type" value={label} onChange={event=>setLabel(event.target.value)}>{['Today','Sunday','Monthly','Annual','Study','Career','Financial','Home','Custom'].map(value=><option key={value}>{value}</option>)}</select></label><label>New plan date<input type="date" required value={date} onChange={event=>setDate(event.target.value)}/></label></div>
-        <details open><summary>Review unfinished tasks</summary><div className="dependency-list">{candidates.map(record=><label key={record.id}>{record.title}<select aria-label={'Reset action for '+record.title} value={moves[record.id]||''} onChange={event=>setMoves({...moves,[record.id]:event.target.value})}><option value="">Keep</option>{!record.recurrence&&<option value="reschedule">Reschedule</option>}<option value="archive">Archive</option></select></label>)}</div></details>
+  }}><div className="reset-window" aria-hidden="true"><img src="/rooms/curtain.png" alt=""/><img src="/rooms/curtain.png" alt=""/></div><h2>Falling Forward</h2>
+    {confirm?<><p>{chosen.length} task {chosen.length===1?'change':'changes'} and {Object.values(actions).filter(value=>value.trim()).length} new actions for {fullDate(localDate(date))}.{later.length>0&&' '+plural(later.length,'goal')+' will wait for another year.'} Nothing is deleted, and the changes stay in your reset history.</p>
+      {chosen.length>0&&<ul>{chosen.map(record=><li key={record.id}>{record.title} · {moves[record.id]==='archive'?'Let go':'Move to '+date}</li>)}</ul>}</>:
+      <><p>You haven’t fallen behind. Choose what still matters and make a day you can manage.</p>{!!still.length&&<p className="still-yours">Still yours: {still.map(([count,one,many])=>plural(count,one,many)).join(', ')}. None of it went anywhere.</p>}
+        <div className="form-grid"><label>Reset type<select aria-label="Reset type" value={label} onChange={event=>setLabel(event.target.value)}>{Object.keys(resetGuides).map(value=><option key={value}>{value}</option>)}</select></label><label>New plan date<input type="date" required value={date} onChange={event=>setDate(event.target.value)}/></label></div>
+        <p><strong>{resetGuides[label][0]}</strong> {resetGuides[label][1]}</p>
+        <details open={candidates.length>0}><summary>Review unfinished tasks ({candidates.length})</summary>{late.length>0&&<div className="form-actions"><button type="button" className="button" onClick={()=>all(late,'reschedule')}>Move {late.length} earlier {late.length===1?'task':'tasks'}</button><button type="button" className="button" onClick={()=>all(late,'archive')}>Let them all go</button><button type="button" className="button" onClick={()=>setMoves({})}>Clear choices</button></div>}<div className="dependency-list">{candidates.map(record=><label key={record.id}>{record.title}{record.date&&record.date<today?' · from '+record.date:''}<select aria-label={'Reset action for '+record.title} value={moves[record.id]||''} onChange={event=>setMoves({...moves,[record.id]:event.target.value})}><option value="">Keep as it is</option>{!record.recurrence&&<option value="reschedule">Move to the new date</option>}<option value="archive">Let it go (archive)</option></select></label>)}</div></details>
         {Object.entries({essential:'One essential action',future:'One future-oriented action',rest:'One restorative action'}).map(([id,title])=><label key={id}>{title}<input value={actions[id]} maxLength={500} onChange={event=>setActions({...actions,[id]:event.target.value})}/></label>)}
+        {!!habits.length&&<details><summary>Rebuild my routine</summary><p>Keep only the habits that fit this season. The others rest, with their history intact.</p><div className="dependency-list">{habits.map(habit=><label key={habit.id} className="inline"><input type="checkbox" checked={routine[habit.id]??habit.state!=='archived'} onChange={event=>setRoutine({...routine,[habit.id]:event.target.checked})}/>{habit.title}</label>)}</div></details>}
+        {!!goals.length&&<details><summary>Look at my goals again</summary><p>Some may still be right, and some may belong to another year. Their milestones stay with them.</p><div className="dependency-list">{goals.slice(0,60).map(goal=><label key={goal.id} className="inline"><input type="checkbox" checked={!later.includes(goal.id)} onChange={event=>setLater(event.target.checked?later.filter(id=>id!==goal.id):[...later,goal.id])}/>{goal.title} still belongs {goal.year?'in '+goal.year:'to now'}</label>)}</div></details>}
         <label>Reflection<textarea aria-label="Reset reflection" value={reflection} maxLength={30000} onChange={event=>setReflection(event.target.value)}/></label>
       </>}
-    <Failure text={error}/><div className="form-actions"><button className="primary" disabled={busy}>{confirm?'Confirm reset':'Review reset'}</button>{confirm&&<button type="button" className="button" disabled={busy} onClick={()=>setConfirm(false)}>Back to review</button>}</div>
-  </form>;
-}
-
-export function GetStarted({records,today,save,open}) {
-  const obstacles={overload:'Choose one task you can set aside. Write a first step that takes five minutes.',unclear:'Write down the question blocking you. Your first step can be finding one answer.',energy:'Make the first step smaller. Opening the right document is a valid start.',distraction:'Pick a single, visible action and turn away from the distractions you can control.',pressure:'Name what would count as a rough first pass. Give yourself permission to start there.'};
-  const [why,setWhy]=useState('overload');
-  const [task,setTask]=useState('');
-  const [step,setStep]=useState('');
-  const [busy,setBusy]=useState(false);
-  const [error,setError]=useState('');
-  return <form className="form" onSubmit={async event=>{
-    event.preventDefault();setBusy(true);setError('');
-    try{
-      const item=await save({kind:'task',title:step.trim(),date:today,parent:task,state:'planned',estimate:5},false);
-      open('focus',{seed:{choice:item?.title||step.trim(),minutes:5,project:item?.project||''}});
-    }catch(error){setError(error.message);}
-    finally{setBusy(false);}
-  }}><h2>Help me get started</h2><label>What’s getting in the way?<select aria-label="Getting started obstacle" value={why} onChange={event=>setWhy(event.target.value)}>{Object.entries({overload:'Too much to do',unclear:'Unclear next step',energy:'Low energy',distraction:'Distraction',pressure:'Pressure to get it right'}).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
-    <p>{obstacles[why]}</p>
-    <label>Work on a task<select aria-label="Parent task" value={task} onChange={event=>setTask(event.target.value)}><option value="">Start something new</option>{records.filter(record=>record.kind==='task'&&!record.done&&record.state!=='archived').map(record=><option key={record.id} value={record.id}>{record.title}</option>)}</select></label>
-    <label>My first step<input required maxLength={500} value={step} onChange={event=>setStep(event.target.value)}/></label>
-    <Failure text={error}/><button className="primary" disabled={busy||!step.trim()}>Save step and open a five-minute timer <ArrowRight size={16}/></button>
+    <Failure text={error}/><div className="form-actions"><button className="primary" disabled={busy}>{confirm?'Begin again':'Review'}</button>{confirm&&<button type="button" className="button" disabled={busy} onClick={()=>setConfirm(false)}>Back</button>}</div>
   </form>;
 }
 
@@ -189,7 +217,7 @@ export function TaskDesk({entries,view,setView,edit,toggle,save,today}) {
       <div className="task-card-controls">
         {statusControl&&!entry.occurrence&&<select aria-label={'Move '+entry.title+' to status'} value={backlog(entry)} onChange={event=>save({...entry,state:event.target.value,done:event.target.value==='done'},true)}>{Object.entries(taskStates).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>}
         {!!entry.estimate&&<small>{entry.estimate} min planned</small>}{!!entry.actual&&<small>{entry.actual} min actual</small>}
-        {entry.date&&<small>{entry.occurrence||entry.date}{entry.time?' · '+entry.time:''}</small>}
+        {entry.date&&<small>{shortDate(entry.occurrence||entry.date)}{entry.time?' · '+entry.time:''}</small>}
       </div>
     </article>;
   }

@@ -1,4 +1,4 @@
-const cacheName = 'everforward-shell-v1';
+const cacheName = 'everforward-shell-v3';
 const shell = ['/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/countryside.jpg'];
 
 self.addEventListener('install', event => {
@@ -8,7 +8,9 @@ self.addEventListener('install', event => {
     if (!page.ok) throw new Error('App shell unavailable');
     const html = await page.clone().text();
     const bundled = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(match=>match[1]);
-    await cache.addAll([...shell,...bundled]);
+    // Rooms load on demand, so keep every one of them for offline use.
+    const rooms = await fetch('/rooms.json',{cache:'reload'}).then(response=>response.ok?response.json():[]).catch(()=>[]);
+    await cache.addAll([...new Set([...shell,...bundled,...rooms])]);
     await cache.put('/',page);
     await self.skipWaiting();
   })());
@@ -37,7 +39,7 @@ self.addEventListener('fetch', event => {
         return caches.match('/',{cacheName});
       }
     })());
-  } else if (shell.includes(url.pathname)||url.pathname.startsWith('/assets/')) {
+  } else if (shell.includes(url.pathname)||url.pathname.startsWith('/assets/')||url.pathname.startsWith('/rooms/')||url.pathname.startsWith('/ocr/')) {
     event.respondWith((async()=>{
       const cached=await caches.match(request,{cacheName});
       if(cached)return cached;
@@ -51,6 +53,10 @@ self.addEventListener('fetch', event => {
   }
 });
 
+// The push itself is empty. Your browser's push service never sees what the notice is about.
+self.addEventListener('push',event=>{
+  event.waitUntil(self.registration.showNotification('EVERFORWARD.exe',{body:'Something is waiting in your workspace.',icon:'/icon-192.png',badge:'/icon-192.png',tag:'everforward-notice'}));
+});
 self.addEventListener('notificationclick',event=>{
   event.notification.close();
   event.waitUntil((async()=>{

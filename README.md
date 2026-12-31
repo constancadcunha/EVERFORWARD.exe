@@ -1,169 +1,196 @@
 # EVERFORWARD.exe
 
 **My life. My archive. My becoming.**
-
 **No falling behind. Only falling forward.**
 
-A private personal life operating system by **Constança Cunha**. The app combines a planner, a five-year roadmap, a journal, wellness and budget trackers, a media library, a personal archive, and a newspaper in a retro browser-inspired workspace.
+A private personal life operating system by **Constança Cunha**. It holds a planner, a five-year plan, a journal, wellness and money records, a library, a study desk, life admin, an archive with a photobooth, a small newspaper and a companion, in a retro browser-inspired desktop. Every folder except Home opens as a pixel-art room. Pick something up in a room and it opens there: the agenda on the desk, the notebook, the corkboard, the ledger.
+
+Pictures and 17 short recordings, from planning a day to printing a photo strip, are in [docs/showcase](docs/showcase/). They use a fictional account.
 
 ## Get started
 
-Requires Node.js 24.7 or later and npm. From the project folder:
+You need Node.js 24.7 or later and npm. From the project folder:
 
 ```sh
 npm ci
-npm run dev
-```
-
-Open [the local workspace](http://127.0.0.1:5173). Choose **Make it yours** to create a private workspace with your email, a password of at least 12 characters, and a preferred name. You can finish or skip the setup step and change your preferences later. Each account starts empty and sees its own records. The product credit stays Constança Cunha across workspaces.
-
-For the built, installable version, stop the development server and run:
-
-```sh
 npm run build
 npm start
 ```
 
-Open the same address. On iPhone or iPad, open the deployed HTTPS address in Safari and use **Share → Add to Home Screen**. On desktop or Android, use the browser’s install menu where supported. The installable app opens in a standalone window. After a successful online visit, it can reopen its interface offline. Reading and saving private records still requires a connection to the server.
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and choose **Make it yours**. You need an email, a password of at least 12 characters and a name. Everything else in the five setup steps is optional. Each account starts empty and can only see its own records.
 
-## How to use every workspace
+To look first, choose **Look around a fictional example**. It’s labeled throughout, runs only in your browser and saves nothing.
 
-### Home and navigation
+While changing the code, use `npm run dev` instead.
 
-- **Home** shows a greeting, your local date and time, and seven optional widgets. Choose your three priorities, check off tasks, log water or sleep, check your habits, see upcoming events, peek at a goal, start a journal entry, or open the companion room. Click a date in the calendar to see its agenda.
-- The toolbar has **Back**, **Forward**, **Home**, a location bar, **Search**, **Import**, the reminder bell, and **New**. On narrow screens use the bottom navigation and **More** to open the other folders. The window controls collapse individual widgets.
-- **New** opens record forms from anywhere, with the current folder’s types listed first. Click a saved record to edit it or use its **Delete** action where available. **Search** finds saved records by title, notes, type, or date. Press **Ctrl+K** or **Cmd+K** to open it.
-- In **Settings**, edit your preferred name, current chapter, ambition, time zone, currency, daily water target, and companion name. **Rename folders** changes navigation labels and **Desktop widgets** controls which Home panels appear. You can also disable small animations. The interface respects the device’s reduced-motion preference.
-- Seven themes are included. Choose **Dear Internet** for the default retro browser look, **Midnight Library** for dark academia, or **The Greenhouse**, **Terminal 2000**, **The Archive**, **Dream Desktop**, or **The Observatory**.
+### Put it on your devices
 
-### Planner
+A phone can’t open an address on your computer, so it needs the app hosted at an HTTPS address first. See [Hosting](#hosting).
 
-- **Tasks** have editable dates, notes, completion, and a priority flag. Link a task to a goal, project, or trip as relevant. Mark it complete from the list or from Home.
-- **Events** can be all-day or timed, have a duration, and repeat daily, weekly, monthly, or yearly. Optionally enter an end date for the repeat. The editor flags time overlaps for the date you’re editing. Click a calendar date to select it, then use **Day**, **Week**, **Month**, or **Year** to filter the record list. Editing a repeating event edits the series.
-- **Projects** have status, notes, and optional goal links. Expand a project to see linked records, task completion, and recorded focus minutes. You can add a linked task from the project.
-- **Planning notes** offer daily, weekly, and monthly starting points for the selected date. Each is an editable text record.
-- **Focus room** is in the calendar panel. Pick a 5-, 15-, 25-, 45-, or 60-minute interval, describe the task, and optionally choose a project. Start, pause, or resume the countdown. Save the elapsed time and what you accomplished. Keep the focus room open to retain a running timer.
-- **Reminders** have a date, time, title, and optional notes. The bell shows due reminders, where you can edit them or mark them done. Enable browser alerts from the bell dialog if supported. The workspace checks for reminders while open. Alerts use generic notification text. Background delivery while the app is closed is pending.
-- The calendar panel’s **Export calendar** downloads an ICS file. **Import** previews supported ICS events before saving them. Details are under [Import, export, and restore](#import-export-and-restore).
-
-### Future
-
-- **Five-year roadmap** displays five year folders. Move the range backward or forward, select a year, and use **Add goal**. Goals can have a roadmap year, target date, and notes for why they matter or what success looks like. Goals outside the visible range appear under **Other goals**.
-- **Milestones and next tasks** shows work linked to that year’s goals. Milestones drive a goal’s progress when present. Otherwise, progress uses completion of linked tasks.
-- **Start a career roadmap** creates five editable yearly goals and one milestone per year. Enter a target such as **Work at Apple** and choose a first year. The template covers role research, skill building, experience, portfolio and networking, and applications. Creating the same target and year range again skips matching entries.
-- **Vision board** supports notes, links, private photos, multiple named boards, and optional goal links. Add a note or upload a PNG, JPEG, or WebP image. Give a card a new board name to create another selectable board. Drag the handle to move it, use arrow keys while the handle has focus, or use the plus and minus controls to resize it. **Print board** opens the browser’s print dialog, where you can print or save a PDF where supported.
-
-### Journal
-
-- **Journal entry** supports a title, date, and private text, with an optional goal link.
-- **Reflections** includes **Weekly review** and **Monthly review** starting points. **Intentions** prompts you to write what matters and one action you can take, with an optional goal link.
-- Edits in record forms use a tab-local draft. Reopen the same form after a reload in that tab to recover the draft when the record version still matches. Saving, deleting the record, or signing out clears the applicable local draft. Saved records live on the server and can be reopened in another signed-in browser.
-
-### Wellness
-
-- **Water and sleep** are dated logs. Water totals add the glasses you record against your personal target. Sleep accepts hours and notes. Use quick logging from Home or open the full logs in Wellness to review or edit records.
-- **Habits** have a daily check-in. Select the checkbox beside a habit to log it. Select it again to undo today’s check-in. A habit has one check-in per date.
-- **Mood check-ins** log mood and energy on 1–5 scales with optional notes. **Workouts** hold training dates, planned or completed status, duration, optional project links, and exercise details in notes. **Meals** hold dates, meal types, planned or logged status, and ingredients or instructions in notes. **Challenges** track status, dates, notes, and optional goal links.
-- **Custom trackers** lets you define up to 16 fields per tracker. Field types include text, number, date, checkbox, rating, choice, and tags. Create the tracker, then choose **Log entry**. Entries appear in a table you can reopen and edit. Deleting a tracker keeps its existing entries in the account export.
-
-### Budget
-
-- Pick a **month** and **currency**. Add positive transactions for income and negative transactions for expenses. Each transaction can have a date, category, notes, and an optional trip link. The ledger displays income, expenses, and net for the selected month and currency. Currency is stored on the record. Changing the workspace default leaves past amounts in their saved currencies.
-- **Add limit** sets a monthly spending target for a category and currency. For example, enter Food with a limit of 50 EUR, then categorize a transaction of −12.50 EUR as Food. The app shows €12.50 spent out of €50.00.
-- **Savings goals** show the saved amount against a target in the chosen currency. Edit the goal to update the balance. Bank connection, automatic transfers, recurring bills, and currency conversion are outside the current ledger.
-
-### Library
-
-- **Books** and **Movies** have separate lists and filters. Save titles, author or director, genre, status, date, rating, notes, and optional links. Add items to your reading or watch list, then mark them **Read** or **Watched**. **Quick completion** records today’s date.
-- **Favorites right now**, **Hobbies**, and **Other media** give you separate places for interests and items outside books and films. Completion feeds Stats, and dated finished books and films appear in the Yearbook.
-
-### Archive
-
-- **Memories** hold dated moments, text, collections, and optional links. **Trips** hold a destination, departure date, status, and notes for itineraries or packing. Link events, tasks, expenses, or memories to a trip from their forms, then expand the trip to see its linked records.
-- **Photobooth** accepts up to three existing images or camera captures. From **Archive → Photobooth → Open photobooth**, use **Choose photos** or **Open live camera**. Camera access needs browser permission and a secure context such as HTTPS or localhost. The live camera has a three-second countdown. Pick a caption and original color, black and white, or warm film. Select **Develop strip**, then save it to the Archive, download the PNG, or print it.
-- **Yearbook** groups dated memories, photo strips, visited trips, and finished media by year. **Files** provides private attachment downloads.
-
-### Gazette
-
-- **Gazette** loads headline links from the public BBC World and The New Yorker feeds. Use **Refresh edition** to request the latest cached edition, or **Save article** to keep a clipping in your workspace. You can also add a link manually.
-- Headlines open at their publishers. Use your existing New Yorker sign-in there to read subscriber articles under your subscription. The workspace does not store publisher credentials or import full articles.
-
-### Stats and companion
-
-- **Stats** uses your saved activity. Choose the last 7, 30, or 365 days, or all time. It shows completed tasks and milestones, books read, movies watched, glasses logged and recent hydration by day, mean hours slept, days with habit check-ins, completed workouts, saved memories, logged meals, and focus minutes. The range uses the record date, falling back to creation date where a date is missing. A dash means no relevant records were available.
-- **Companion** is the mascot room on Home. Try **Help me reset**, **I have low energy**, **Help me reflect**, or **Help with a goal**. The guided chat suggests a small next step and can open a task, reflection, or intention form for you to review and save. Closing the room clears its conversation. See [Optional AI replies](#optional-ai-replies) for model-powered conversation.
-
-## Import, export, and restore
-
-| Tool | How it works |
+| Device | How to install |
 | --- | --- |
-| **Import → Structured records** | Choose a destination and upload or drop a CSV, JSON, TXT, Markdown, or supported ICS file. You can also paste structured data or one title per line. Choose **Preview records**, check the field mapping, edit the preview’s titles and dates, then confirm. The server validates the batch and skips matching records. The limit is 300 records per batch and 900,000 source characters. |
-| **Import → Private attachment** | Choose a destination and save the original file. Each attachment can be up to 12 MB, with 100 MB total storage per workspace. Vision-board photos and photobooth strips also use private storage and have separate upload flows. |
-| **Calendar ICS** | Supports basic single events and simple daily, weekly, monthly, or yearly repeats. It accepts floating local times, matching named time zones, and single UTC events converted to the workspace time zone. Unsupported recurrence rules, exceptions, and repeating events in different time zones are reported as skipped. |
-| **Settings → Export backup** | Downloads a JSON snapshot containing profile preferences, records, and attachments. Keep the file somewhere private because it contains your workspace data. |
-| **Settings → Restore backup** | Choose an EVERFORWARD.exe export, review the record and attachment counts, and confirm the merge. Existing record IDs retain their current values. Missing records and their files are added, with supported links preserved. Profile preferences in the snapshot are kept as reference and do not replace the target account’s settings. |
-| **Print and download** | Export events as ICS, print or save a vision board as PDF through the browser, and download a photobooth strip as PNG or print it. |
+| iPhone and iPad | Open the address in Safari, tap **Share**, then **Add to Home Screen**. Open it from there to be able to turn on notices. |
+| Android | Open it in Chrome, open the menu, then **Install app** or **Add to Home screen**. |
+| Windows, Linux, Mac with Chrome or Edge | Choose the install icon in the address bar. |
+| Mac with Safari | **File → Add to Dock**. |
 
-For a budget import, use a CSV with a header row and signed amounts. This sample is illustrative:
+## A tour
 
-```csv
-title,date,amount,category,notes
-Lunch,2027-01-03,-12.50,Food,Example expense
-Freelance payment,2027-01-04,125.00,Income,Example income
+**Anywhere.** **New** adds any kind of record. **Search** (⌘K or Ctrl+K) finds records by words, type, tag, category or date, and also runs commands such as “plan my day” or “open projects”. The bell shows notices. Gentle nudges for habits, water, sleep, meals, movement, savings and reviews are off until you choose them in **Settings → Notices**. Click a record to edit it, see its earlier versions or delete it. Most saves and deletes can be undone from the message that follows. Deleting a record that holds files can’t be undone, and the app says so first.
+
+**Rooms.** The light in a room follows the time of day. Its pages open inside it, with tabs along the top and a way back to the room. If you’d rather have plain, denser pages, use the compact button in the toolbar. Where a page has a **Room** and **List** switch, your choice is remembered. Everything you can click in a room is also listed underneath it. On a touch screen, tap once to see what an object is and again to open it. **Decorate** changes a room’s light, repaints its walls, and adds your pictures and stickers.
+
+| Folder | What you can do there |
+| --- | --- |
+| **Home** | A desktop in the countryside, with shortcuts and widgets you can arrange, resize and hide. Switch between your own desktop and views for the morning, focused work, the evening and personal life. Pin records and folders, and save different desktops. |
+| **Planner** | An open agenda with a line for the day, three things that matter and the hours beside them. Day, week, month, year and agenda views. Drag work into the day, or move it with the arrow keys. Task list, board, priority matrix, batches and inbox. Projects with a timeline. An ideal week compared with the real one. **Plan this day** suggests times and leaves space. **Help me get started** finds one small step. |
+| **Focus room** | A countdown or a stopwatch that continues while you use other pages, with optional full screen, break reminders and background sound made on your device. |
+| **Future** | A road of five years, each a chapter with its own sentence, pictures, goals and milestones. A goal hierarchy from years to days, a career desk, a corkboard for your vision, collages and intentions. Drop or paste a picture to pin it. |
+| **Journal** | A notebook you write in directly, which saves as you go. Choose the paper and handwriting, add stickers, photos and voice notes, or hide everything but the page. Also tags, a calendar, a year in pixels, reflections and letters that open on a date you choose. |
+| **Wellness** | Habits you stamp, a glass that fills, a night sky for sleep, a mirror for your mood, workouts, meals with recipes and groceries, breathing and meditation, challenges, optional cycle and health notes, and trackers you design yourself. |
+| **Budget** | A ledger you can read as paper or edit as a spreadsheet, accounts, transfers, budgets that can roll over, bills and subscriptions, savings jars, wishes, debts, net worth and a yearly summary. |
+| **Library** | Three rooms with your own collection on the shelves. Pull out a **book** and it opens on your reading record. Choose a **record** and it slides from its sleeve onto the turntable, which turns only while sound is playing. Choose a **film** and its trailer plays on the television. Also series, culture, hobbies and a homepage of your favorites. |
+| **Archive** | Photo albums with pages that turn, a memory jar with notes that unfold, scrapbook pages, the photobooth, trips on a map with a stamp for each country visited, and a yearbook you can edit and save as a PDF or pictures. |
+| **Study** and **Life admin** | Courses, exams and flashcards. People, dates, gifts, home, wardrobe, documents, decisions, a bucket list and bookmarks. |
+| **Gazette** | Morning and evening editions from the publishers and RSS feeds you choose. Articles open on the publisher’s site, with your own subscription. |
+| **Who I Am** | A personal encyclopedia that keeps earlier versions, a Life Wheel, and patterns with the records behind them. |
+| **Stats** | Charts for any period, this year beside last year, and a weekly, monthly or yearly review where you write beside what you recorded. A gap means nothing was recorded, which isn’t the same as zero. |
+
+**Falling Forward**, in the sidebar, is for beginning again. It lets you choose what to move, archive or keep, and never erases what came before.
+
+**Settings** also holds themes, wallpaper, your own desktop icon, and the region that dates, numbers and money follow. The words on the screen are in English only.
+
+### The companion
+
+Your companion keeps you company in the corner of every page. Click it to talk, or send it home. Its animal, name, manner and what it wears are in **Settings → Companion**.
+
+The companion answers from rules that run in your browser. It reads only the topics you allow in **Settings → Companion**, and nothing is allowed until you choose it. It can also talk about your books, films and budget from what you’ve saved. It can suggest tasks, events and logs, which you edit and confirm before anything is saved. You can also write to it plainly:
+
+- “I drank two glasses of water”
+- “I spent €14.50 on lunch”
+- “I finished chapter three of my book”
+- “Schedule a study session on Thursday”
+- “Remind me to call Ana tomorrow at 5pm”
+- “I slept 7 hours”
+
+Replies written by AI are a separate choice, made in each conversation, and need a key on the server. The companion is a planning tool, not a therapist, doctor or financial adviser.
+
+## Bringing things in and taking them out
+
+**Import** shows you every row before it’s saved, skips exact duplicates and says which rows repeat, so you can rename one if both are real. It can be undone from the import history while the records are unchanged. An import holds up to 2,000 records.
+
+| Bring in | Notes |
+| --- | --- |
+| Excel, CSV, JSON | Match columns to any record type or to your own trackers. |
+| PDF, Word, text, Markdown, or pasted text | Read as a plan, tasks, journal, recipe, meals, workout, itinerary, flashcards, course, project, links or a list. |
+| Scanned PDFs, photos of pages and screenshots | Printed English and Portuguese are read on your device, up to 20 pages. The scan stays beside the text so you can correct it, and doubtful words are listed. Handwriting needs the AI option, which sends the pictures only after you agree. |
+| A recipe’s web address | Read in Wellness → Meals, when the page describes its recipe in the standard format. |
+| Goodreads and Letterboxd exports | Recognized from their columns. |
+| Bank statements | Choose the columns and check the signs. No bank sign-in is involved. |
+| Calendars | An ICS file, or a private ICS address to follow in Planner → Calendars. iCloud, Fastmail and other CalDAV calendars can stay in step both ways, with an app password. |
+| Apple Health `export.zip` | Sleep, workouts and water. The file is read on your device and only the rows you confirm are saved. A phone can also send readings by itself: see **Settings → Privacy and data**. |
+| Photos, video, audio and other files | Kept as private files. HEIC photos from an iPhone are converted on your device. |
+
+Beside the link of an article, bookmark or resource, **Fill in from the page** adds the title and description the page gives itself. It never copies the page’s text.
+
+**Keep a calendar in step.** Go to **Planner → Calendars → Connect a calendar**, choose the service, and enter your name and an app password made in that service’s settings. Then pick the calendar. Events from the last month onward are shared both ways, including changes and single deletions you make here.
+
+- If both sides changed the same thing, or an event was deleted in the other calendar, the app asks you which to keep.
+- If you delete more than five events here at once, it asks before deleting them there.
+- Notes stay here unless you choose to share them. Meetings with guests, and unusual repeats, stay only in the other calendar.
+- Google and Outlook calendars can be followed, but not edited from here.
+
+This was tested with Radicale, a real calendar server. iCloud and Fastmail haven’t been tried yet.
+
+**Let a phone send health readings.** In **Settings → Privacy and data**, choose **Create a readings address** and follow the iPhone steps there. The phone must be able to reach the server. Readings never replace something you wrote yourself. No real phone has been tried yet.
+
+Take out: a **full backup** (records, history, settings and files) or a **JSON export** in **Settings → Privacy and data**, tables as CSV, a calendar as ICS, boards and pages as PNG, JPG or PDF, photo strips as PNG, JPG or a print-ready PDF, and the yearbook as a PDF or pictures.
+
+### Sharing a page
+
+Nothing is shared unless you make a link for it. **Share a link** works for a photo strip, vision board, collage, scrapbook page or recipe, and **Share a list** for a shelf in the Library. Anyone with the link can open the page without an account. They see titles, creators and pictures, plus the ingredients and steps of a recipe, and never your notes, ratings, tags or dates.
+
+Links stop after 30 days unless you choose otherwise. To stop one sooner, open **Settings → Privacy and data → Pages I’m sharing**. A shared collage is a picture of the page as it looked when you made the link. Private records can’t be shared, and links aren’t part of a backup.
+
+## Privacy
+
+- Every record and file is checked against the signed-in account on the server.
+- Passwords are stored as Argon2id hashes. Keys and secrets stay on the server.
+- Nothing is sent to an AI provider unless you turn it on for a conversation or a document, or ask for one recording to be written out.
+- Notices sent to a closed app say only that something is waiting.
+- Looking up a book, film, song, trailer, place or the weather sends only its title, creator or place name to that catalog.
+- Trailers, song previews and Spotify players load from YouTube, Apple and Spotify when you play them, so those companies see your device’s address.
+- Dictation uses your browser’s own speech recognition, and some browsers send the sound to their maker.
+- **Lock screen** hides an unattended workspace behind your password. It doesn’t encrypt what the browser stores, so lock the device too.
+- Offline editing is off until you turn it on for a device in **Sync settings**, because it keeps a copy of your records there.
+- This isn’t a password manager. Don’t store passwords or identity documents in it.
+
+## Hosting
+
+One server and one database serve every device. You need a host that runs Node, HTTPS, a disk that survives restarts, and backups. Nothing has been deployed or bought. Costs and the decisions left to you are in the [foundation notes](docs/foundation.md#what-needs-you).
+
+| Variable | What it does |
+| --- | --- |
+| `PORT`, `HOST` | Where the server listens. Defaults to `5173` and `127.0.0.1`. |
+| `EVERFORWARD_ORIGIN` | The public address, such as `https://example.com`, without a final slash. Set it whenever the app is hosted. |
+| `EVERFORWARD_HTTPS=1` or `NODE_ENV=production` | Secure cookies. Needed on HTTPS. Leave both off for the local address. |
+| `EVERFORWARD_PROXIES` | How many proxies stand in front of the server, usually `1` on a host. Without it, sign-in limits count every visitor as one. Leave it at 0 when there is no proxy. |
+| `EVERFORWARD_DB` | The database file. Defaults to `data/everforward.sqlite`. |
+| `EVERFORWARD_FILES` | The folder for photos and files. Defaults to a folder beside the database. |
+| `EVERFORWARD_BACKUPS`, `EVERFORWARD_BACKUP_DAYS` | A folder for a daily backup, and how many days to keep (14 by default). Off until you name a folder. |
+| `EVERFORWARD_FILE_LIMIT_MB` | Largest single file. Defaults to 100. |
+| `EVERFORWARD_STORAGE_LIMIT_MB` | Storage for each account. Defaults to 5120 (5 GB). |
+| `EVERFORWARD_SMTP_URL`, `EVERFORWARD_MAIL_FROM` | Email for verification and password recovery. Without them, a forgotten password can’t be reset. |
+| `EVERFORWARD_TMDB_KEY` | Optional film posters and fuller details. Without it, films still get their facts and trailers from Wikidata. |
+| `EVERFORWARD_OPENAI_API_KEY`, `EVERFORWARD_OPENAI_MODEL` | AI replies, AI document reading and handwriting. Both are needed, and usage is billed by OpenAI. |
+| `EVERFORWARD_OPENAI_TRANSCRIBE_MODEL` | Writes out voice notes. Needs the same key, and each recording counts as one AI request. |
+| `EVERFORWARD_OPENAI_BASE_URL` | A different address for the same API. |
+| `EVERFORWARD_AI_DAILY_LIMIT` | AI requests a day for the whole server. Defaults to 100. |
+
+`EVERFORWARD_SYNC_SECONDS` sets how often the server looks for calendar changes, every 60 seconds unless you say otherwise.
+
+`EVERFORWARD_ALLOW_PRIVATE_FETCH` exists for the automated tests. Never set it on a real server, because it turns off the protection against reading addresses inside your network.
+
+A [Dockerfile](Dockerfile) is included. It keeps everything private in `/data`, so attach a disk there. Its steps were run by hand and the result works, but the container hasn’t been built, because Docker isn’t installed on the computer this was made on. `/api/health` tells a host whether the server is up.
+
+**Backups.** Set `EVERFORWARD_BACKUPS` to a folder on another disk. The server then keeps one copy of the database a day, in a folder named after the date, and one shared `files` folder. A connected calendar needs its password again after a restore, unless you also keep the `.key` file from beside the database. Copies aren’t encrypted, and a deleted account stays in them until they expire.
+
+To restore, stop the server, put `everforward.sqlite` from the day you want in place of the database, remove any `-wal` and `-shm` files beside the old one, and copy the contents of `files` into the files folder. Then start the server. Keep the old files until you’ve checked the result.
+
+To back up by hand, take the database and the files folder together. The database uses a write-ahead log, so copy it with SQLite’s backup command or a disk snapshot, not by copying the one file while the server runs. An update upgrades an older database when the server starts, so make a backup first.
+
+## For developers
+
+| Path | What it holds |
+| --- | --- |
+| [server.mjs](server.mjs), [server/](server/) | Routes, sessions, migrations, files, backups, outside requests and push. |
+| [src/catalogue.js](src/catalogue.js) | The fields of every record type, shared by the server and the forms. |
+| [src/engine.js](src/engine.js) | Calculations: money, habits, goals, planning, notices and patterns. |
+| [src/main.jsx](src/main.jsx) | The desktop shell. Each folder has its own file beside it. |
+| [src/scene.jsx](src/scene.jsx), [src/rooms.jsx](src/rooms.jsx) | What every room shares, and the rooms themselves. |
+| [src/worlds.js](src/worlds.js), [src/worlds.css](src/worlds.css) | Which room each page belongs to, and what it is made of: paper, cork, chalkboard, ledger and so on. |
+| [src/slips.jsx](src/slips.jsx), [src/slips.css](src/slips.css) | The small paper things: tickets, tags, folders, envelopes, cuttings and clothes. |
+| [src/record-room.jsx](src/record-room.jsx), [src/cinema.jsx](src/cinema.jsx), [src/reading-room.jsx](src/reading-room.jsx) | The three collection rooms. [src/media.jsx](src/media.jsx) holds the players. |
+| [art/](art/) | The code that draws the rooms and objects. `npm run art` writes them to `public/rooms`. |
+| [src/demo.js](src/demo.js) | The fictional example. |
+| [src/documents.js](src/documents.js), [src/ocr.js](src/ocr.js), [src/health.js](src/health.js) | Reading imported files and scans. |
+| [server/caldav.mjs](server/caldav.mjs), [src/calendar-sync.js](src/calendar-sync.js) | The two-way calendar. |
+| [server/readings.mjs](server/readings.mjs) | Health readings sent by a phone. |
+| [src/connections.jsx](src/connections.jsx) | The screens for both, and links that fill themselves in. |
+| [test/](test/) | Tests that run the real server on a temporary database. |
+| [checks/](checks/) | Tests that use the whole app in Chrome, WebKit or Firefox, also on a temporary database. |
+
+```sh
+npm test
+npm run build
+npm run check          # the whole app in Chrome, which must be installed; about five minutes
+npm run check:safari   # the same in WebKit, Safari’s engine; first run npx playwright-core install webkit
+npm run check:firefox  # the same in Firefox; first run npx playwright-core install firefox
+npm run check:outside  # real book, film, music, weather and news services; needs the internet
 ```
 
-Choose **Transaction** as the destination, confirm the column mapping, and review the dates. Structured transaction imports use the workspace’s default currency. Books can map columns such as title, author, and shelf status. Films can map title, date, review notes, and URLs as supported by the preview fields.
+What works, what is partial and what is missing: [checklist](docs/checklist.md), [row-by-row audit](docs/implementation-audit.md), [foundation notes](docs/foundation.md).
 
-## Accounts, privacy, and synchronization
+## Borrowed work
 
-- The React client uses a Node/Express API and SQLite. The server saves accounts, sessions, profiles, typed records, and private attachments. Records belong to an account and have stable IDs, timestamps, and versions. Passwords are hashed with Argon2id for new accounts. The server uses HTTP-only session cookies and checks ownership for private records and attachments.
-- Signing in to the same server from a second browser loads the same saved workspace. The client refreshes saved data on focus, on reconnect, and periodically while the workspace is open. If a record has changed since you opened it, the API rejects a stale edit. Refresh before editing it again.
-- The service worker caches the app interface and public assets. Private records and files are fetched from the server. Tab-local drafts are separate from saved and synchronized records.
-- **Settings → Sign out** ends the current session. **Settings → Delete account** requires your password and permanently removes that account’s records, attachments, and sessions from the active database.
-- The database defaults to `data/everforward.sqlite`. Persist and back up the database using SQLite’s backup facilities or a consistent volume snapshot. For a live database, copying only the main file can miss changes in the write-ahead log.
-
-## Optional AI replies
-
-Guided chat works with no external account. For model-powered replies, set both server variables `EVERFORWARD_OPENAI_API_KEY` and `EVERFORWARD_OPENAI_MODEL`, then restart the server. Use a model your API project can access. API usage is billed separately. Keep the key on the server.
-
-After setup, open the mascot room and turn on **Use AI for this conversation**. Sending shares the typed message and recent conversation turns with OpenAI. The app uses `store: false`, does not save model conversations in the workspace, and never attaches your records, files, or profile fields to these requests. Provider data policies still apply. The model can suggest actions. It cannot change your workspace on its own.
-
-The live model path requires credentials and is **unverified on this local setup**. The guided path was verified. [OpenAI API quickstart](https://developers.openai.com/api/docs/quickstart) · [OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data)
-
-## Hosting and configuration
-
-The preview runs on the current computer. For private access from a phone, iPad, or another computer, deploy one shared server with HTTPS and a persistent backed-up volume under an account you control. All devices must use that server’s URL. A phone’s own `localhost` does not point to this computer.
-
-| Variable | Purpose |
-| --- | --- |
-| `HOST` | Bind address. Defaults to `127.0.0.1`. |
-| `PORT` | Server port. Defaults to `5173`. |
-| `EVERFORWARD_DB` | SQLite file path. Defaults to `data/everforward.sqlite`. |
-| `NODE_ENV=production` | Enables secure cookies. Set it for an HTTPS deployment. For the built local HTTP preview, run `npm start` without it. |
-| `EVERFORWARD_HTTPS=1` | Also enables secure cookies when using HTTPS. |
-| `EVERFORWARD_ORIGIN` | The exact public HTTPS origin, with scheme and host, no trailing slash. Required when the address seen by the app differs from the public address. Set it explicitly for shared deployments. |
-| `EVERFORWARD_OPENAI_API_KEY` | Optional server-only key for AI replies. |
-| `EVERFORWARD_OPENAI_MODEL` | Optional model identifier for AI replies. Both variables are needed. |
-| `EVERFORWARD_AI_DAILY_LIMIT` | Optional server-wide daily request cap. Defaults to 100. There is also a per-account cap of 20. |
-
-## Development map
-
-| Path | Responsibility |
-| --- | --- |
-| [server.mjs](server.mjs) | Express routes, input validation, sessions, SQLite schema and migration, record ownership, import and restore, file storage, RSS and optional AI proxy. |
-| [src/main.jsx](src/main.jsx) | App shell, navigation, Home dashboard, Planner and Wellness wiring, dialogs, record writes, and workspace refresh. |
-| [src/workspaces.jsx](src/workspaces.jsx) | Future and vision board, Budget, Library, Archive and Photobooth, Gazette, Stats, Companion, reminders, focus room, and custom trackers. |
-| [src/forms.jsx](src/forms.jsx) | Authentication, onboarding, settings, record editor and drafts, universal import, and backup restore. |
-| [src/components.jsx](src/components.jsx) | Shared windows, dialogs, calendar, record lists, search, and mascot sprite. |
-| [src/model.js](src/model.js) and [src/calendar-import.js](src/calendar-import.js) | Workspace and record definitions, themes, API client, date and currency helpers, recurrence, and ICS exchange. |
-| [src/style.css](src/style.css) and [public/](public/) | Responsive layout, print styles, themes, original desktop artwork and icons, install manifest, and offline shell. |
-| [test/workspace.test.mjs](test/workspace.test.mjs) | Automated API and calendar tests using an isolated temporary database. |
-
-Run `npm test` for ownership, persistence, stale edits, linked records, trackers, approved imports, attachment access, backup restore, and calendar recurrence. Run `npm run build` to validate the production bundle. The main flows were also checked in Chrome at desktop, tablet, and phone widths, including a simulated live camera, a journal draft after reload, and the offline shell. Physical devices and a deployed HTTPS environment remain to be tested.
-
-## What’s still pending
-
-Public hosting, email verification and password recovery, offline editing and sync, closed-app push alerts, native apps, external calendar and health synchronization, advanced recurrence, finance automation, and the remaining personalization and reporting features are tracked in the full checklist.
-
-- [Master feature checklist and acceptance checks](docs/checklist.md)
-- [Foundation, navigation, artwork, and service estimates](docs/foundation.md)
+HEIC photos are read with [heic-to](https://github.com/hoppergee/heic-to), under the LGPL-3.0 license. It is loaded as a separate file, only when a HEIC photo is opened. Scans are read with [Tesseract.js](https://github.com/naptha/tesseract.js) under Apache-2.0, with language data under MIT. The map outline comes from [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain. The browser checks use [Playwright](https://playwright.dev/) under Apache-2.0 and [axe-core](https://github.com/dequelabs/axe-core) under MPL-2.0. Neither is part of the running app.

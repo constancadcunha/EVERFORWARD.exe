@@ -1,4 +1,7 @@
-import { Archive, Bell, BookOpen, Camera, Dumbbell, Film, Image, MapPin, CalendarDays, CloudSun, Folder, Heart, House, Newspaper, NotebookPen, Paperclip, Sparkles, Wallet } from 'lucide-react';
+import { Archive, Bell, BookOpen, Brain, Camera, Coins, Dumbbell, Film, Gift, GraduationCap, Image, ListChecks, MapPin, CalendarDays, CloudSun, Folder, Heart, House, Lightbulb, Mail, Music, Newspaper, NotebookPen, Paperclip, Quote, Rss, Shirt, ShoppingBasket, Sparkles, Trophy, Tv, UserRound, Utensils, Wallet } from 'lucide-react';
+import { currentRegion,dateKey,eventOnDate,localDate } from './dates.js';
+import { calendarText } from './calendar-export.js';
+export { dateKey,eventOnDate,localDate };
 
 export const spaces = [
   ['home','Home',House,'My personal desktop.'],
@@ -9,10 +12,19 @@ export const spaces = [
   ['budget','Budget',Wallet,'Keep a record of what comes in and what goes out.',['transaction','budgetLimit','saving']],
   ['library','Library',BookOpen,'Keep the books, films and interests you want to come back to.',['book','movie','favorite','hobby','media']],
   ['archive','Archive',Archive,'Save the little things you want to remember.',['memory','trip','photostrip','attachment']],
+  ['study','Study',GraduationCap,'Learn at your own pace, one card or chapter at a time.',['subject','course','assignment','exam','studyNote','flashcard']],
+  ['admin','Life admin',ListChecks,'The practical things, kept somewhere you can find them.',['contact','importantDate','gift','chore','shopping','garment','outfit','belonging','document','bookmark','decision','bucket','idea','resource']],
   ['gazette','Gazette',Newspaper,'Set aside articles worth coming back to.',['article']],
   ['identity','Who I Am',Heart,'Keep track of what matters to you and how it changes.',['identity','lifeArea']],
   ['stats','Stats',Folder,'See what you’ve recorded over time.'],
 ];
+
+// What the Add button offers in each part of a section.
+const additions={planner:{day:'event',week:'event',month:'event',year:'event',agenda:'event',tasks:'task',inbox:'task',projects:'project',ideal:'idealBlock',notes:'planNote',reminders:'reminder',calendars:'calendarFeed',focus:'',resets:''},future:{hierarchy:'goal',career:'careerItem',board:'vision',collages:'',intentions:'intention'},journal:{letters:'letter',reflections:'reflection',intentions:'intention'},wellness:{water:'water',sleep:'sleep',mood:'checkin',movement:'workout',meals:'meal',calm:'calm',challenges:'challenge',body:'healthNote',trackers:'collection'},budget:{accounts:'account',bills:'recurring',savings:'saving'},library:{screen:'movie',music:'album',ideas:'culture',hobbies:'hobby',favorites:'favorite'},archive:{scrapbook:'',photobooth:'',trips:'trip',yearbook:'',files:'attachment'},study:{desk:'assignment',cards:'flashcard',notes:'studyNote',subjects:'subject'},admin:{people:'contact',home:'chore',wardrobe:'garment',papers:'document',decisions:'decision',bucket:'bucket',links:'bookmark'},gazette:{sources:'feedSource'},identity:{wheel:'lifeArea',insights:''}};
+export const additionFor=(space,tab)=>additions[space]?.[tab]??spaces.find(([id])=>id===space)?.[4]?.[0]??'';
+// Which painted room belongs to each part of a section.
+const pictures={'planner/focus':'focus','library/books':'library','library/screen':'cinema','library/music':'music','library/hobbies':'hobbies','library/ideas':'library','library/favorites':'identity','archive/trips':'travel'};
+export const pictureFor=(space,tab)=>pictures[space+'/'+tab]||space;
 
 export const kinds = {
   task:['Task','planner',CalendarDays],event:['Event','planner',CalendarDays],
@@ -34,8 +46,24 @@ export const kinds = {
   identity:['Personal entry','identity',NotebookPen],lifeArea:['Life area','identity',Heart],
   careerRole:['Target role','future',Folder],careerItem:['Career record','future',Folder],skill:['Skill','future',Sparkles],
   reset:['Reset','planner',Sparkles],
+  idealBlock:['Ideal week block','planner',CalendarDays],calendarFeed:['Subscribed calendar','planner',Rss],
+  affirmation:['Intention note','future',Sparkles],evidence:['Evidence of progress','future',Trophy],collage:['Collage page','archive',Image],yearbook:['Yearbook','archive',BookOpen],
+  subject:['Subject','study',GraduationCap],course:['Course','study',GraduationCap],assignment:['Assignment','study',NotebookPen],exam:['Exam','study',CalendarDays],studyNote:['Study note','study',NotebookPen],flashcard:['Flashcard','study',Brain],
+  letter:['Letter to the future','journal',Mail],
+  workoutPlan:['Workout plan','wellness',Dumbbell],exercise:['Exercise','wellness',Dumbbell],recipe:['Recipe','wellness',Utensils],pantry:['Pantry item','wellness',ShoppingBasket],grocery:['Grocery item','wellness',ShoppingBasket],cycleLog:['Cycle note','wellness',Heart],healthNote:['Health note','wellness',NotebookPen],screenTime:['Screen-time log','wellness',CloudSun],calm:['Calm session','wellness',CloudSun],
+  account:['Account','budget',Wallet],transfer:['Transfer','budget',Coins],recurring:['Recurring payment','budget',CalendarDays],contribution:['Savings contribution','budget',Coins],wish:['Wishlist item','budget',Gift],debt:['Debt','budget',Wallet],debtPayment:['Debt payment','budget',Coins],
+  readingSession:['Reading session','library',BookOpen],passage:['Favorite passage','library',Quote],mediaGoal:['Reading or film goal','library',Trophy],series:['TV series','library',Tv],album:['Album','library',Music],song:['Song','library',Music],artist:['Artist','library',Music],playlist:['Playlist link','library',Music],concert:['Concert','library',Music],culture:['Culture and ideas entry','library',Lightbulb],hobbyEntry:['Hobby entry','library',Heart],
+  tripItem:['Trip item','archive',MapPin],feedSource:['News feed','gazette',Rss],
+  contact:['Contact','admin',UserRound],importantDate:['Important date','admin',CalendarDays],gift:['Gift idea','admin',Gift],chore:['Home task','admin',House],shopping:['Shopping item','admin',ShoppingBasket],garment:['Garment','admin',Shirt],outfit:['Outfit','admin',Shirt],belonging:['Belonging','admin',Archive],document:['Document','admin',Paperclip],bookmark:['Bookmark','admin',Folder],decision:['Decision','admin',Lightbulb],bucket:['Bucket list item','admin',Sparkles],idea:['Idea','admin',Lightbulb],resource:['Resource','admin',Folder],
+  insightNote:['Insight response','identity',Brain],
   article:['Saved article','gazette',Newspaper],attachment:['Attachment','archive',Paperclip],
 };
+export const hiddenFromSearch=['companionChat','insightNote','taskLog','habitLog'];
+// Home widgets that fill the main column, and those that sit beside it, until someone chooses otherwise.
+const wideWidgets=['today','plan','journal','favorites','goalsteps'];
+const sideWidgets=['calendar','companion','habits','countdown','quick','jar','quote'];
+export const isWide=(id,sizes={})=>sizes[id]?sizes[id]==='wide':wideWidgets.includes(id);
+export const isSide=(id,sizes={})=>sideWidgets.includes(id)&&!isWide(id,sizes);
 export const planningPeriods={'five-year':'Five-year',annual:'Annual',quarterly:'Quarterly',monthly:'Monthly',weekly:'Weekly',daily:'Daily'};
 export const taskStates={inbox:'Inbox',planned:'Planned','in progress':'In progress',waiting:'Waiting',done:'Done',archived:'Archived'};
 export const careerCategories=['Research','Course','Certification','Portfolio','Accomplishment','CV','Internship','Job application','Networking','Mentor','Interview','Learning resource'];
@@ -46,20 +74,29 @@ export const themes = {
   archive:'The Archive',dream:'Dream Desktop',observatory:'The Observatory',
 };
 export const fullDate = (date, timeZone, options = {weekday:'long',month:'long',day:'numeric',year:'numeric'}) =>
-  new Intl.DateTimeFormat('en-GB',{...options,timeZone}).format(date);
-export function dateKey(date, timeZone) {
-  const parts = new Intl.DateTimeFormat('en',{year:'numeric',month:'2-digit',day:'2-digit',timeZone}).formatToParts(date);
-  const fields = Object.fromEntries(parts.map(({type,value}) => [type,value]));
-  return [fields.year,fields.month,fields.day].join('-');
-}
-export const localDate = (key) => new Date(key+'T12:00:00');
+  new Intl.DateTimeFormat(currentRegion(),{...options,timeZone}).format(date);
 export const monthKey = (date) => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0')].join('-');
-export const money = (value,currency='EUR') => new Intl.NumberFormat('en',{style:'currency',currency}).format(value);
+export const money = (value,currency='EUR') => new Intl.NumberFormat(currentRegion(),{style:'currency',currency}).format(value);
 export const route = () => {
   const key = location.hash.slice(1).split('/')[0];
   return spaces.some(([id]) => id === key) ? key : 'home';
 };
+// While someone looks around the fictional example, nothing may be written to the server.
+export const example={on:false};
+const outsideExample='That needs a workspace of your own. This one is a fictional example, and nothing in it is saved.';
+// Lets the status bar say truthfully whether the last change has reached the server.
+let writing=null;const listeners=new Set();
+const tell=next=>{writing=next;listeners.forEach(listener=>listener());};
+export const saving={read:()=>writing,subscribe:listener=>{listeners.add(listener);return()=>listeners.delete(listener);}};
+const writes=/^(records|profile|files|assets|restore|import)/;
 export async function api(path,method='GET',body) {
+  if(method==='GET'||example.on||!writes.test(path))return request(path,method,body);
+  tell({busy:(writing?.busy||0)+1});
+  try{const result=await request(path,method,body);tell({busy:(writing?.busy||1)-1,at:Date.now()});return result;}
+  catch(error){tell({busy:(writing?.busy||1)-1,failed:true,at:Date.now()});throw error;}
+}
+async function request(path,method,body) {
+  if(example.on&&method!=='GET'&&!['register','login'].includes(path))throw new Error(outsideExample);
   let response;
   try {
     response = await fetch('/api/'+path,{
@@ -71,20 +108,8 @@ export async function api(path,method='GET',body) {
     throw new Error('Can’t reach your workspace. Check your connection and try again.');
   }
   const result = await response.json();
-  if (!response.ok) throw Object.assign(new Error(result.error || 'The request could not be completed.'),{status:response.status});
+  if (!response.ok) throw Object.assign(new Error(example.on&&response.status===401&&path!=='login'?outsideExample:result.error || 'The request could not be completed.'),{status:response.status});
   return result;
-}
-
-export function eventOnDate(entry,day) {
-  if(!['event','task'].includes(entry.kind)||!entry.date||day<entry.date||entry.recurrenceEnd&&day>entry.recurrenceEnd)return false;
-  if(day===entry.date||entry.recurrence==='daily')return true;
-  if(entry.recurrence==='weekly'){
-    const elapsed=Date.parse(day+'T00:00:00Z')-Date.parse(entry.date+'T00:00:00Z');
-    return elapsed%604800000===0;
-  }
-  if(entry.recurrence==='monthly')return day.slice(8)===entry.date.slice(8);
-  if(entry.recurrence==='yearly')return day.slice(5)===entry.date.slice(5);
-  return false;
 }
 
 export function calendarEntries(records,start,end) {
@@ -97,31 +122,50 @@ export function calendarEntries(records,start,end) {
   return output.sort((a,b)=>(a.occurrence+a.time).localeCompare(b.occurrence+b.time));
 }
 
-export function downloadCalendar(records) {
-  const clean=text=>String(text||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&');
-  const stamp=new Date().toISOString().replace(/[-:]|\.\d{3}/g,'');
-  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Constanca Cunha//EVERFORWARD.exe//EN','CALSCALE:GREGORIAN'];
-  for(const entry of records.filter(record=>record.kind==='event'&&record.date)){
-    const day=entry.date.replaceAll('-','');
-    lines.push('BEGIN:VEVENT','UID:'+entry.id+'@everforward','DTSTAMP:'+stamp,'SUMMARY:'+clean(entry.title));
-    if(entry.notes)lines.push('DESCRIPTION:'+clean(entry.notes));
-    if(entry.time){
-      lines.push('DTSTART:'+day+'T'+entry.time.replace(':','')+'00');
-      if(entry.duration)lines.push('DURATION:PT'+entry.duration+'M');
-    }else lines.push('DTSTART;VALUE=DATE:'+day);
-    if(entry.recurrence){
-      let rule='RRULE:FREQ='+entry.recurrence.toUpperCase();
-      if(entry.recurrenceEnd)rule+=';UNTIL='+entry.recurrenceEnd.replaceAll('-','')+(entry.time?'T235959':'');
-      lines.push(rule);
-    }
-    lines.push('END:VEVENT');
-  }
-  lines.push('END:VCALENDAR','');
-  const url=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar'}));
+export function download(content,name,type='application/octet-stream') {
+  const url=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type}));
   const link=document.createElement('a');
-  link.href=url;link.download='everforward-calendar.ics';link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  link.href=url;link.download=name;link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
+export const downloadCalendar=(records)=>download(calendarText(records),'everforward-calendar.ics','text/calendar');
+export function downloadTable(rows,name) {
+  const columns=[...new Set(rows.flatMap(Object.keys))];
+  // A leading apostrophe keeps spreadsheet apps from running text that looks like a formula.
+  const cell=value=>{const text=Array.isArray(value)?value.join('; '):String(value??'');const safe=typeof value==='string'&&/^[=+\-@\t]/.test(text)?"'"+text:text;return /[",\n]/.test(safe)?'"'+safe.replaceAll('"','""')+'"':safe;};
+  download('\ufeff'+[columns,...rows.map(row=>columns.map(column=>row[column]))].map(row=>row.map(cell).join(',')).join('\r\n'),name,'text/csv');
+}
+export const fileUrl=(id)=>'/api/assets/'+id+'?preview=1';
+export async function uploadFile(file,photo=false) {
+  return api('files?'+new URLSearchParams({name:(file.name||'recording').slice(0,200),photo:photo?'1':'0'}),'POST',file);
+}
+// Safari reads HEIC by itself. Other browsers load a decoder the first time an iPhone photo needs one.
+async function readPhoto(file) {
+  try{return await createImageBitmap(file,{imageOrientation:'from-image'});}
+  catch(error){
+    if(!/\.hei[cf]$/i.test(file.name)&&!/^image\/hei[cf]/i.test(file.type))throw error;
+    const {isHeic,heicTo}=await import('heic-to/csp');
+    if(!await isHeic(file))throw error;
+    return createImageBitmap(await heicTo({blob:file,type:'image/jpeg',quality:.95}));
+  }
+}
+// Shrinks large photos before upload.
+export async function preparePhoto(file,longest=2400) {
+  let image;
+  try{image=await readPhoto(file);}
+  catch{throw new Error(/\.hei[cf]$/i.test(file.name)?'This HEIC photo could not be read. Export it as JPEG and try again.':'This image could not be opened. Try a JPG, PNG or WebP.');}
+  try{
+    const scale=Math.min(1,longest/Math.max(image.width,image.height));
+    if(scale===1&&['image/jpeg','image/png','image/webp'].includes(file.type)&&file.size<4*1024*1024)return file;
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,file.type==='image/png'?'image/png':'image/jpeg',.9));
+    return new File([blob],file.name.replace(/\.[^.]+$/,'')+(blob.type==='image/png'?'.png':'.jpg'),{type:blob.type});
+  }finally{image.close();}
+}
+export const plural=(count,one,many=one+'s')=>count+' '+(count===1?one:many);
+export { shortDate } from './dates.js';
 
 export function datedTasks(records,start,end){
   const checks=new Map(records.filter(entry=>entry.kind==='taskLog').map(entry=>[entry.parent+entry.date,entry]));
