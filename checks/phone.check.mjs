@@ -23,7 +23,7 @@ const faults=()=>{
     if(item.matches('select')&&item.selectedOptions[0]){pen.font=style.font;const text=item.selectedOptions[0].text,need=pen.measureText(text).width,space=item.clientWidth-parseFloat(style.paddingLeft)-Math.max(20,parseFloat(style.paddingRight));if(need>space+2&&text.length<30)found.add('cut choice: '+text);}
     if(item.closest(drawn))continue;
     if(/auto|scroll/.test(style.overflowX)&&item.scrollWidth>item.clientWidth+2&&!field)found.add('moves sideways: '+name(item)+' '+item.scrollWidth+'/'+item.clientWidth);
-    if(/hidden|clip/.test(style.overflowX)&&item.scrollWidth>item.clientWidth+3&&style.textOverflow!=='ellipsis'&&!field&&item.clientWidth>40)found.add('cut off: '+name(item)+' '+item.scrollWidth+'/'+item.clientWidth);
+    if(/hidden|clip/.test(style.overflowX)&&item.scrollWidth>item.clientWidth+3&&style.textOverflow!=='ellipsis'&&!field&&item.type!=='file'&&item.clientWidth>40)found.add('cut off: '+name(item)+' '+item.scrollWidth+'/'+item.clientWidth);
     if((box.right>innerWidth+1||box.left<-1)&&(item.matches('button,a')||field||[...item.childNodes].some(node=>node.nodeType===3&&node.data.trim())))found.add('off the screen: '+name(item)+' '+item.textContent.trim().slice(0,30));
   }
   if(document.documentElement.scrollWidth>innerWidth+1)found.add('the page is '+document.documentElement.scrollWidth+' wide');

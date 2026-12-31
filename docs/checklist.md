@@ -114,13 +114,13 @@ Those early scripts weren’t kept. The checks below are part of the project, so
 
 ### By repeatable browser checks
 
-The browser checks hold 96 tests, which use the whole app against a real server and a temporary database. They need about five minutes in each browser, or longer on a slower computer. Run on 31 December 2026:
+The browser checks hold 118 tests, which use the whole app against a real server and a temporary database. They need about ten minutes in each browser. Run on 31 December 2026:
 
-- **Chrome** (`npm run check`): all 96 pass.
-- **WebKit, the engine inside Safari** (`npm run check:safari`): 94 pass and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page.
-- **Firefox** (`npm run check:firefox`): 95 pass and 1 is skipped, because only Chrome can draw the printed page here.
+- **Chrome** (`npm run check`): all 118 pass.
+- **WebKit, the engine inside Safari** (`npm run check:safari`): 116 pass and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page.
+- **Firefox** (`npm run check:firefox`): 116 pass and 2 are skipped, because only Chrome can draw the printed page here, and Firefox can’t pretend to be a phone on its side.
 
-A few tests passed only when their file was run again. One had a mistake that shows on the last day of a month, now fixed. One was a matter of timing. Four in Firefox were cut off when the computer went to sleep.
+In Firefox, nine tests ran out of time while the computer was busy and passed when they were run again on their own.
 
 Each file in [checks/](../checks/) covers one part of the app:
 
