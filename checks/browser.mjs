@@ -14,7 +14,7 @@ export async function printed(html) {
   try{const page=await browser.newPage();await page.setContent(html);return await page.pdf();}finally{await browser.close();}
 }
 
-export async function visit(t,{env,width=1360,height=900,list=true,...options}={}) {
+export async function visit(t,{env,width=1360,height=900,list=true,open=true,...options}={}) {
   const app=await start(t,env);
   const browser=safari?await webkit.launch():fox?await firefox.launch({firefoxUserPrefs:{'media.navigator.streams.fake':true,'media.navigator.permission.disabled':true,'media.autoplay.default':0}}):await chromium.launch({channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required','--disable-audio-output']});
   t.after(()=>browser.close());
@@ -29,6 +29,8 @@ export async function visit(t,{env,width=1360,height=900,list=true,...options}={
     page.on('pageerror',error=>safari&&/Importing a module script failed/.test(error.message)||problems.push(page.url().split('#')[1]+': '+error.message));
     page.on('console',message=>{if(message.type()==='error'&&!/Failed to load resource/.test(message.text()))problems.push(message.text().slice(0,300));});
     if(list)await page.addInitScript(()=>localStorage.setItem('everforward-start','list'));
+    // Most checks are about what a page can do, so they start with every window open. `open:false` is the calm way the app begins.
+    if(open)await page.addInitScript(()=>localStorage.setItem('everforward-panels','open'));
     await page.goto(app.origin);
     const api=(path,method='GET',body)=>page.evaluate(async([path,method,body])=>{
       const response=await fetch('/api/'+path,{method,headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
@@ -51,7 +53,8 @@ export async function visit(t,{env,width=1360,height=900,list=true,...options}={
     // A drop-down found by the words in front of it.
     const choose=(label,value)=>main.locator('label:has(select)').filter({hasText:new RegExp('^'+label)}).first().locator('select').selectOption(value);
     await page.reload();await page.locator('.folders').first().waitFor({state:'attached'});
-    return {choose,page,api,add,records,go,reload,dialog,main,sees,origin:app.origin,context};
+    const view=async name=>{await page.getByRole('button',{name:/\. View$/}).click();await page.locator('.mode-menu').getByRole('button',{name:new RegExp('^'+name)}).click();};
+    return {view,choose,page,api,add,records,go,reload,dialog,main,sees,origin:app.origin,context};
   }
   return {app,person,browser};
 }

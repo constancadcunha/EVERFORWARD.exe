@@ -1,13 +1,13 @@
 import React,{ useEffect,useMemo,useState } from 'react';
 import { ArrowDown,ArrowUp,CalendarDays,Check,ClipboardList,Clock3,Droplets,EyeOff,FileText,FolderClosed,Heart,Inbox,LayoutDashboard,Moon,Music,Newspaper,Pin,Plus,Quote,Sparkles,Star,Wallet,Archive,BookOpen,ShoppingBasket } from 'lucide-react';
 import { api,calendarEntries,datedTasks,fullDate,isSide,isWide,kinds,localDate,money,plural,shortDate } from './model';
-import { Calendar,Empty,Photo,TaskRow,TextButton,Window } from './components';
+import { Calendar,Drop,Empty,Fold,Photo,TaskRow,TextButton,Window,useLayout } from './components';
 import { useDesk } from './desk';
 import { isRunning } from './focus';
 import { daysBetween } from './dates';
 import { dayModes,habitPlanned,monthSummary,occasions,onThisDay,planDay,stepsTowardGoals } from './engine';
 import { Room,moods } from './pixels';
-import { quickChoices,starterLayouts,views,widgets as widgetNames } from './settings';
+import { calmDesktop,quickChoices,quickDefaults,starterLayouts,views,widgets as widgetNames } from './settings';
 import { Scribble,usePlanNote } from './agenda';
 import { MoodFace } from './nightstand';
 import { Pixel } from './pixels';
@@ -25,6 +25,11 @@ function QuickInbox() {
   const [text,setText]=useState('');
   const waiting=records.filter(entry=>entry.kind==='task'&&!entry.done&&(entry.state==='inbox'||!entry.state&&!entry.date));
   return <><form className="form-inline" onSubmit={async event=>{event.preventDefault();if(await save({kind:'task',title:text.trim(),state:'inbox'},true))setText('');}}><input aria-label="Quick capture" placeholder="Set something down" maxLength={500} value={text} onChange={event=>setText(event.target.value)}/><button className="primary" disabled={!text.trim()}>Keep</button></form><TextButton onClick={()=>go('planner/inbox')}>{waiting.length?plural(waiting.length,'thing')+' to sort':'Inbox is clear'}</TextButton></>;
+}
+// One press for the things people note down most. A glass of water is saved straight away, and the rest open a short form.
+export function QuickAdd() {
+  const {profile,edit,open,quickWater}=useDesk();
+  return <section className="window quick-add" aria-label="Quick add">{(profile?.quickActions||quickDefaults).filter(action=>quickChoices[action]).map(action=>{const Icon=kinds[action]?.[2]||Clock3;return <button type="button" key={action} onClick={()=>action==='water'?quickWater():['focus','photobooth'].includes(action)?open(action):edit(action)}><Icon size={18}/><span>{quickChoices[action]}</span></button>;})}<button type="button" className="quick-more" aria-label="More to add" title="More to add" onClick={()=>open('new')}><Plus size={18}/></button></section>;
 }
 function MoodWidget() {
   const {save,today,records,edit}=useDesk();
@@ -73,8 +78,7 @@ function Widget({id}) {
     const priorities=tasks.filter(entry=>entry.priority).slice(0,3);
     return <Window title={title} icon={icon}><div className="window-body today-panel"><div className="widget-heading"><h3>Today’s priorities</h3><button className="square" title="Add priority" aria-label="Add priority" onClick={()=>edit('task',null,{date:today,priority:true})}><Plus size={16}/></button></div>
       <div className="priority-list">{Array.from({length:3},(_,index)=>priorities[index]?<TaskRow key={priorities[index].id} entry={priorities[index]} edit={edit} toggle={toggle}/>:<button className="priority-placeholder" key={index} onClick={()=>edit('task',null,{date:today,priority:true})}><span className="checkbox" aria-hidden="true"/>{['Choose your first priority','Add a second priority','Add a third priority'][index]}</button>)}</div>
-      <div className="widget-heading task-heading"><h3>To-do list</h3><span className="stat-label">{tasks.filter(entry=>entry.done).length}/{tasks.length} done</span></div>
-      {tasks.filter(entry=>!priorities.includes(entry)).slice(0,5).map(entry=><TaskRow key={entry.id} entry={entry} edit={edit} toggle={toggle}/>)}
+      {tasks.length>priorities.length&&<Fold label="To-do list" note={tasks.filter(entry=>entry.done).length+'/'+tasks.length+' done'}>{tasks.filter(entry=>!priorities.includes(entry)).slice(0,5).map(entry=><TaskRow key={entry.id} entry={entry} edit={edit} toggle={toggle}/>)}{tasks.length>priorities.length+5&&<TextButton onClick={()=>go('planner/tasks')}>View all</TextButton>}</Fold>}
       <div className="action-list"><TextButton icon={Plus} onClick={()=>edit('task',null,{date:today})}>Add a task</TextButton>{tasks.length>0&&<TextButton onClick={()=>open('getStarted')}>Help me get started</TextButton>}</div></div></Window>;
   }
   if(id==='wellness'){
@@ -133,7 +137,7 @@ function Widget({id}) {
     const dates=[...occasions(records,today,120).map(item=>({...item})),...records.filter(entry=>entry.kind==='event'&&entry.data?.countdown&&entry.date>=today||entry.kind==='trip'&&!entry.done&&entry.date>=today).map(entry=>({entry,title:entry.title,date:entry.date}))].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
     return body(<>{dates.map(item=><button className="agenda-event" key={item.entry.id+item.date} onClick={()=>edit(item.entry.kind,item.entry)}><span>{item.title}</span><small>{item.date===today?'Today':plural(daysBetween(today,item.date),'day')}</small></button>)}{!dates.length&&<Empty>Add a trip, a birthday or an event to look forward to.</Empty>}</>);
   }
-  if(id==='quick')return body(<div className="shortcut-grid">{(profile?.quickActions||['task','journal','water','transaction']).filter(action=>quickChoices[action]).map(action=>{const Icon=kinds[action]?.[2]||Clock3;return <button key={action} onClick={()=>action==='water'?quickWater():['focus','photobooth'].includes(action)?open(action):edit(action)}><Icon size={20}/><span>{quickChoices[action]}</span></button>;})}</div>);
+  if(id==='quick')return <QuickAdd/>;
   if(id==='money'){
     const currency=profile?.currency||'EUR';
     const month=monthSummary(records,today.slice(0,7),currency);
@@ -162,27 +166,28 @@ function Widget({id}) {
 
 const shortcuts=[['envelope','Journal','journal/entries'],['lamp','Focus room','planner/focus'],['camera','Photobooth','!photobooth'],['cassette','Records','library/music'],['ticket','Cinema','library/screen'],['jar','Memory jar','archive/jar'],['star','Vision board','future/board'],['house','My page','library/favorites']];
 export function Dashboard() {
-  const {profile,saveSettings,open,today}=useDesk();
+  const {profile,saveSettings,open}=useDesk(),{mode}=useLayout();
   const [arranging,setArranging]=useState(false);
   const [dragged,setDragged]=useState('');
   const [view,setView]=useState(()=>{try{return localStorage.getItem('everforward-home')||'';}catch{return '';}});
   const look=id=>{setView(id);setArranging(false);try{localStorage.setItem('everforward-home',id);}catch{/* Storage may be turned off. */}};
-  const lens=views[view];
-  const ids=lens?.[1]||profile?.desktopWidgets||['today','wellness','future','journal','calendar','companion','habits'];
+  const lens=mode==='focus'?['Focus',['today'],{}]:views[view];
+  const ids=lens?.[1]||profile?.desktopWidgets||calmDesktop;
   const sizes=lens?lens[2]:profile?.widgetSizes||{};
   const main=ids.filter(id=>!isSide(id,sizes)),side=ids.filter(id=>isSide(id,sizes));
   const reorder=(id,before)=>{if(id===before)return;const next=ids.filter(item=>item!==id);next.splice(next.indexOf(before),0,id);saveSettings({desktopWidgets:next});};
   const shift=(id,step)=>{const column=main.includes(id)?main:side,other=column[column.indexOf(id)+step];if(!other)return;const next=[...ids],a=next.indexOf(id),b=next.indexOf(other);[next[a],next[b]]=[next[b],next[a]];saveSettings({desktopWidgets:next});};
-  const place=id=><div key={id} className={'widget'+(isWide(id,sizes)?' wide':'')+(arranging?' arranging':'')} draggable={arranging||undefined} onDragStart={event=>{setDragged(id);event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',id);}} onDragOver={arranging?event=>event.preventDefault():undefined} onDrop={arranging?event=>{event.preventDefault();if(dragged)reorder(dragged,id);setDragged('');}:undefined}>
+  const place=id=><div key={id} data-widget={id} className={'widget'+(isWide(id,sizes)?' wide':'')+(arranging?' arranging':'')} draggable={arranging||undefined} onDragStart={event=>{setDragged(id);event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',id);}} onDragOver={arranging?event=>event.preventDefault():undefined} onDrop={arranging?event=>{event.preventDefault();if(dragged)reorder(dragged,id);setDragged('');}:undefined}>
     {arranging&&<div className="arrange-bar"><strong>{widgetNames[id]}</strong><button className="square" aria-label={'Move '+widgetNames[id]+' earlier'} onClick={()=>shift(id,-1)}><ArrowUp size={13}/></button><button className="square" aria-label={'Move '+widgetNames[id]+' later'} onClick={()=>shift(id,1)}><ArrowDown size={13}/></button><button className="button" onClick={()=>saveSettings({widgetSizes:{...sizes,[id]:isWide(id,sizes)?'small':'wide'}})}>{isWide(id,sizes)?'Make small':'Make wide'}</button><button className="square" aria-label={'Hide '+widgetNames[id]} onClick={()=>saveSettings({desktopWidgets:ids.filter(item=>item!==id)})}><EyeOff size={13}/></button></div>}
     <Widget id={id}/></div>;
   const layouts=[...profile?.layouts||[],...starterLayouts.filter(item=>!profile?.layouts?.some(saved=>saved.name===item.name))];
+  if(mode==='focus')return <div className="desktop-grid single">{place('today')}</div>;
   return <>
-    <nav className="desktop-icons" aria-label="Desktop shortcuts">{shortcuts.map(([name,label,path])=><button type="button" key={name} onClick={()=>path[0]==='!'?open(path.slice(1)):go(path)}><Pixel name={name} size={38}/><span>{label}</span></button>)}</nav>
-    <div className="desktop-tools"><div className="view-keys" role="group" aria-label="View of the desktop">{[['','My desktop'],...Object.entries(views).map(([id,[label]])=>[id,label])].map(([id,label])=><button type="button" key={id} aria-pressed={view===id} onClick={()=>look(id)}>{label}</button>)}</div>
-    {profile&&!lens&&<>{arranging&&<><label className="compact">Add<select value="" onChange={event=>event.target.value&&saveSettings({desktopWidgets:[...ids,event.target.value]})}><option value="">Choose a widget</option>{Object.entries(widgetNames).filter(([id])=>!ids.includes(id)).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><button className="button" onClick={()=>open('settings',{start:'desktop'})}>More options</button></>}
-      <label className="compact">Desktop<select aria-label="Switch desktop" value="" onChange={event=>{const next=layouts.find(item=>item.name===event.target.value);if(next)saveSettings({desktopWidgets:next.widgets,widgetSizes:next.sizes||{}});}}><option value="">Switch to…</option>{layouts.map(layout=><option key={layout.name}>{layout.name}</option>)}</select></label>
-      <button className="button" aria-pressed={arranging} onClick={()=>setArranging(!arranging)}><LayoutDashboard size={14}/>{arranging?'Done':'Arrange'}</button></>}</div>
+    <div className="desktop-tools"><Drop className="desktop-menu" name="Choose a desktop" icon={LayoutDashboard} label={lens?.[0]||'My desktop'}><span className="sheet-title">Desktops</span><span className="view-keys" role="group" aria-label="View of the desktop">{[['','My desktop'],...Object.entries(views).map(([id,[label]])=>[id,label])].map(([id,label])=><button type="button" key={id} aria-pressed={view===id} onClick={()=>look(id)}>{label}</button>)}</span>
+      {profile&&!lens&&<><label className="inline">Desktop<select aria-label="Switch desktop" value="" onChange={event=>{const next=layouts.find(item=>item.name===event.target.value);if(next)saveSettings({desktopWidgets:next.widgets,widgetSizes:next.sizes||{}});}}><option value="">Switch to…</option>{layouts.map(layout=><option key={layout.name}>{layout.name}</option>)}</select></label>
+      <button type="button" onClick={()=>setArranging(true)}>Arrange or add widgets</button></>}</Drop>
+      {arranging&&<><label className="compact">Add<select value="" onChange={event=>event.target.value&&saveSettings({desktopWidgets:[...ids,event.target.value]})}><option value="">Choose a widget</option>{Object.entries(widgetNames).filter(([id])=>!ids.includes(id)).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><button className="button" onClick={()=>open('settings',{start:'desktop'})}>More options</button><button className="primary" onClick={()=>setArranging(false)}>Done</button></>}</div>
     <div className={'desktop-grid'+(side.length?'':' single')}><div className="desktop-work">{main.map(place)}</div>{!!side.length&&<div className="desktop-side">{side.map(place)}</div>}</div>
+    <nav className="desktop-icons" aria-label="Desktop shortcuts">{shortcuts.map(([name,label,path])=><button type="button" key={name} onClick={()=>path[0]==='!'?open(path.slice(1)):go(path)}><Pixel name={name} size={34}/><span>{label}</span></button>)}</nav>
   </>;
 }

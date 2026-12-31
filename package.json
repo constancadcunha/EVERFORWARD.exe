@@ -11,6 +11,8 @@
     "dev": "node server.mjs --dev",
     "build": "vite build",
     "start": "node server.mjs",
+    "phone": "node ios/connect.mjs",
+    "phone:install": "node ios/connect.mjs --install",
     "art": "node art/build.mjs",
     "test": "node --test",
     "check": "vite build && node --test --test-concurrency=1 \"checks/*.check.mjs\"",

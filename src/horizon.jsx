@@ -32,7 +32,7 @@ export function Agenda({feeds}) {
   const {records,today,edit}=useDesk();
   const until=addDays(today,45);
   const days=useMemo(()=>[...dated(records,feeds,today,until)].sort(([a],[b])=>a.localeCompare(b)),[records,feeds,today]);
-  return <Window title="agenda.txt" icon={CalendarDays} collapsible={false}><div className="window-body"><div className="widget-heading"><h3>The next six weeks</h3><TextButton icon={Plus} onClick={()=>edit('event',null,{date:today})}>Event</TextButton></div>
+  return <Window title="agenda.txt" icon={CalendarDays} collapsible={false}><div className="window-body"><h3>The next six weeks</h3>
     {days.map(([day,items])=><section className="agenda-day" key={day}><h3 className="shelf-name">{day===today?'Today':day===addDays(today,1)?'Tomorrow':fullDate(localDate(day),undefined,{weekday:'long',day:'numeric',month:'long'})}</h3><ul>{items.map(({entry,title,time,label},index)=><li key={index}><time>{time||'Any time'}</time>{entry.feed?<span>{entry.title}</span>:<button className="card-title" onClick={()=>edit(entry.kind,entry)}>{title||entry.title}</button>}<small>{label}</small></li>)}</ul></section>)}
     {!days.length&&<Empty>Nothing is dated in the next six weeks.</Empty>}</div></Window>;
 }

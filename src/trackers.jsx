@@ -1,7 +1,7 @@
 import React,{ useState } from 'react';
 import { Folder,Plus } from 'lucide-react';
 import { downloadTable,fileUrl,shortDate } from './model';
-import { Empty,Stars,Tabs,TextButton,Waiting,Window } from './components';
+import { Actions,Empty,Stars,Tabs,TextButton,Waiting,Window,useLayout } from './components';
 import { Failure } from './forms';
 import { useDesk } from './desk';
 import { addDays,daysIn,monthEnd } from './dates';
@@ -101,7 +101,7 @@ function Tracker({tracker,entries}) {
   const month=[...daysIn(today.slice(0,8)+'01',monthEnd(today))];
   const buckets=entries.length?bucketsFor([addDays(today,-89),[...entries].map(entry=>entry.date).sort()[0]].sort()[1],today):[];
   return <section className="tracker-card">
-    <div className="widget-heading"><h3>{tracker.title}</h3><div className="button-group"><button className="button" onClick={()=>open('tracker',{entry:tracker})}>Edit tracker</button><button className="button" disabled={!entries.length} onClick={()=>downloadTable(entries.map(entry=>({Entry:entry.title,Date:entry.date,...Object.fromEntries(tracker.fields.map(field=>[field.name,entry.values?.[field.id]??'']))})),tracker.title+'.csv')}>CSV</button><button className="primary" onClick={()=>open('trackerEntry',{tracker})}><Plus size={15}/>Log entry</button></div></div>
+    <div className="widget-heading"><h3>{tracker.title}</h3><div className="button-group"><Actions name={'Tools for '+tracker.title}><button className="button" onClick={()=>open('tracker',{entry:tracker})}>Edit tracker</button><button className="button" disabled={!entries.length} onClick={()=>downloadTable(entries.map(entry=>({Entry:entry.title,Date:entry.date,...Object.fromEntries(tracker.fields.map(field=>[field.name,entry.values?.[field.id]??'']))})),tracker.title+'.csv')}>Download as CSV</button></Actions><button className="primary" onClick={()=>open('trackerEntry',{tracker})}><Plus size={15}/>Log entry</button></div></div>
     {tracker.notes&&<p className="muted">{tracker.notes}</p>}
     {!!entries.length&&<div className="toolbar-fields"><Tabs items={views} value={view} onChange={setView} label="View"/>{entries.length>5&&<label>Find<input value={find} onChange={event=>setFind(event.target.value)}/></label>}<label>Sort by<select value={sort} onChange={event=>setSort(event.target.value)}><option value="date">Date</option><option value="title">Name</option>{tracker.fields.filter(field=>!['photo','attachment'].includes(field.type)).map(field=><option key={field.id} value={field.id}>{field.name}</option>)}</select></label></div>}
     {!entries.length?<Empty>No entries logged.</Empty>:
@@ -109,14 +109,15 @@ function Tracker({tracker,entries}) {
       view==='board'&&grouping?<div className="kanban-wrap"><div className="kanban">{[...grouping.choices,''].map(choice=><section key={choice} aria-label={choice||'Not set'}><h3>{choice||'Not set'}</h3>{list.filter(entry=>(entry.values?.[grouping.id]||'')===choice).map(card)}</section>)}</div></div>:
       view==='calendar'?<DayGrid month title={shortDate(month[0]).slice(2)} days={month} levelOf={day=>{const count=entries.filter(entry=>entry.date===day).length;return count?Math.min(4,count+1):null;}} describe={day=>shortDate(day)+' · '+(entries.filter(entry=>entry.date===day).map(entry=>entry.title).join(', ')||'Nothing logged')} onPick={day=>{const found=entries.find(entry=>entry.date===day);if(found)openEntry(found);}} legend="Choose a day to open its entry."/>:
       view==='chart'?numbers.map(field=><TimeChart key={field.id} title={field.name} type="line" labels={buckets.map(item=>item.label)} series={[{name:field.name,values:series(entries.filter(entry=>typeof entry.values?.[field.id]==='number'),buckets,entry=>entry.values[field.id],'mean')}]}/>):
-      <div className="tracker-table"><table><thead><tr><th scope="col">Entry</th><th scope="col">Date</th>{tracker.fields.map(field=><th scope="col" key={field.id}>{field.name}</th>)}</tr></thead><tbody>{list.map(entry=><tr key={entry.id}><th scope="row"><button className="card-title" onClick={()=>openEntry(entry)}>{entry.title}</button></th><td>{shortDate(entry.date)}</td>{tracker.fields.map(field=><td key={field.id}><TrackerValue field={field} value={entry.values?.[field.id]}/></td>)}</tr>)}</tbody></table></div>}
+      <div className="tracker-table stacks"><table><thead><tr><th scope="col">Entry</th><th scope="col">Date</th>{tracker.fields.map(field=><th scope="col" key={field.id}>{field.name}</th>)}</tr></thead><tbody>{list.map(entry=><tr key={entry.id}><th scope="row"><button className="card-title" onClick={()=>openEntry(entry)}>{entry.title}</button></th><td data-label="Date">{shortDate(entry.date)}</td>{tracker.fields.map(field=><td key={field.id} data-label={field.name}><TrackerValue field={field} value={entry.values?.[field.id]}/></td>)}</tr>)}</tbody></table></div>}
   </section>;
 }
 export function Trackers() {
   const {records,open}=useDesk();
-  const collections=records.filter(entry=>entry.kind==='collection');
-  return <Window title="custom_trackers.folder" icon={Folder} collapsible={false}><div className="window-body workbench"><div className="widget-heading"><h3>Track anything you like</h3><button className="primary" onClick={()=>open('tracker')}><Plus size={15}/>New tracker</button></div>
-    {!collections.length&&<Waiting as="jars">Make a tracker with fields that fit something you want to keep track of.</Waiting>}
-    {collections.map(tracker=><Tracker key={tracker.id} tracker={tracker} entries={records.filter(entry=>entry.kind==='collectionEntry'&&entry.parent===tracker.id)}/>)}
+  const collections=records.filter(entry=>entry.kind==='collection'),[chosen,setChosen]=useState(''),whole=useLayout().panels==='open';
+  const one=collections.find(entry=>entry.id===chosen)||collections[0];
+  return <Window title="custom_trackers.folder" icon={Folder} collapsible={false}><div className="window-body workbench">    {!collections.length&&<Waiting as="jars">Make a tracker with fields that fit something you want to keep track of.</Waiting>}
+    {collections.length>1&&!whole&&<Tabs items={collections.map(entry=>[entry.id,entry.title])} value={one?.id} onChange={setChosen} label="Your trackers"/>}
+    {(whole?collections:one?[one]:[]).map(tracker=><Tracker key={tracker.id} tracker={tracker} entries={records.filter(entry=>entry.kind==='collectionEntry'&&entry.parent===tracker.id)}/>)}
   </div></Window>;
 }

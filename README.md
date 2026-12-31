@@ -25,7 +25,7 @@ While changing the code, use `npm run dev` instead.
 
 ### Put it on your devices
 
-A phone can’t open an address on your computer, so it needs the app hosted at an HTTPS address first. See [Hosting](#hosting).
+To use it everywhere, the app needs to be hosted at an HTTPS address first. See [Hosting](#hosting). An iPhone or iPad can also use it straight [from your Mac](#on-an-iphone-from-your-mac), with nothing hosted.
 
 | Device | How to install |
 | --- | --- |
@@ -34,15 +34,45 @@ A phone can’t open an address on your computer, so it needs the app hosted at 
 | Windows, Linux, Mac with Chrome or Edge | Choose the install icon in the address bar. |
 | Mac with Safari | **File → Add to Dock**. |
 
+### On an iPhone, from your Mac
+
+This installs a small app that opens the workspace running on your Mac. You need Xcode, signed in with an Apple ID, and a cable.
+
+```sh
+npm run phone:install   # with the phone connected and unlocked
+npm run phone           # leave this running beside npm start
+```
+
+- It works while the Mac is awake, with `npm start` and `npm run phone` both running, and with the phone on the same Wi-Fi. Allow **Local Network** when the phone asks.
+- The connection is encrypted, and only an app installed from your Mac is let in. Other devices on the Wi-Fi are refused before they reach the sign-in page. The keys are made on your Mac and kept in `ios/private` and `ios/App/private`, which git ignores.
+- Your records stay on the Mac. You sign in on the phone with the same email and password.
+- With a free Apple ID the app stops opening after seven days. Run `npm run phone:install` again to renew it.
+- It can’t show notices while it is closed, or work offline. The hosted version can.
+- If you use another Mac or rename this one, install it again.
+
 ## A tour
 
-**Anywhere.** **New** adds any kind of record. **Search** (⌘K or Ctrl+K) finds records by words, type, tag, category or date, and also runs commands such as “plan my day” or “open projects”. The bell shows notices. Gentle nudges for habits, water, sleep, meals, movement, savings and reviews are off until you choose them in **Settings → Notices**. Click a record to edit it, see its earlier versions or delete it. Most saves and deletes can be undone from the message that follows. Deleting a record that holds files can’t be undone, and the app says so first.
+Each page shows its main thing first. Everything else is folded, on a tab or under **More**, and opens where it is.
 
-**Rooms.** The light in a room follows the time of day. Its pages open inside it, with tabs along the top and a way back to the room. If you’d rather have plain, denser pages, use the compact button in the toolbar. Where a page has a **Room** and **List** switch, your choice is remembered. Everything you can click in a room is also listed underneath it. On a touch screen, tap once to see what an object is and again to open it. **Decorate** changes a room’s light, repaints its walls, and adds your pictures and stickers.
+**Anywhere.** **New** adds any kind of record, with everyday ones first. **Search** (⌘K or Ctrl+K) finds records by words, type, tag, category or date, and also runs commands such as “plan my day” or “open projects”. The bell shows notices. Gentle nudges for habits, water, sleep, meals, movement, savings and reviews are off until you choose them in **Settings → Notices**. Click a record to edit it, see its earlier versions or delete it. Most saves and deletes can be undone from the message that follows. Deleting a record that holds files can’t be undone, and the app says so first.
+
+**Rooms.** The light in a room follows the time of day. Its pages open inside it, with a way back to the room. Everything you can click in a room is also listed underneath it. On a touch screen, tap once to see what an object is and again to open it. **Decorate** changes a room’s light, repaints its walls, and adds your pictures and stickers.
+
+**Three ways to work.** Switch between them at any time. They show the same records.
+
+| Workspace | What it’s for |
+| --- | --- |
+| **Room** | Painted rooms. Pick something up to use it. |
+| **Practical** | Plain pages, closer together. |
+| **Focus** | Only the page you’re on. |
+
+**On a phone.** Phones have their own layout. Every page is as wide as the screen, so you only scroll up and down. Each room is a small picture you can tap, with book, film and record covers listed below it. The month, the hours of a week, meals and the year in pixels show one part at a time. The companion waits at the foot of the page, where it covers nothing.
+
+**More or less at once.** A window you open stays open the next time. To have everything open from the start, turn on **Start with every window open** in **Settings → Look**. That page can also open each section where you left it, and hide the bar at the bottom. These choices belong to the device, so a phone and a computer can differ.
 
 | Folder | What you can do there |
 | --- | --- |
-| **Home** | A desktop in the countryside, with shortcuts and widgets you can arrange, resize and hide. Switch between your own desktop and views for the morning, focused work, the evening and personal life. Pin records and folders, and save different desktops. |
+| **Home** | A desktop in the countryside, with shortcuts and a few widgets to begin with. Add, arrange, resize and hide them. Switch between your own desktop and views for the morning, focused work, the evening and personal life. Pin records and folders, and save different desktops. |
 | **Planner** | An open agenda with a line for the day, three things that matter and the hours beside them. Day, week, month, year and agenda views. Drag work into the day, or move it with the arrow keys. Task list, board, priority matrix, batches and inbox. Projects with a timeline. An ideal week compared with the real one. **Plan this day** suggests times and leaves space. **Help me get started** finds one small step. |
 | **Focus room** | A countdown or a stopwatch that continues while you use other pages, with optional full screen, break reminders and background sound made on your device. |
 | **Future** | A road of five years, each a chapter with its own sentence, pictures, goals and milestones. A goal hierarchy from years to days, a career desk, a corkboard for your vision, collages and intentions. Drop or paste a picture to pin it. |
@@ -171,6 +201,8 @@ To back up by hand, take the database and the files folder together. The databas
 | [src/worlds.js](src/worlds.js), [src/worlds.css](src/worlds.css) | Which room each page belongs to, and what it is made of: paper, cork, chalkboard, ledger and so on. |
 | [src/slips.jsx](src/slips.jsx), [src/slips.css](src/slips.css) | The small paper things: tickets, tags, folders, envelopes, cuttings and clothes. |
 | [src/record-room.jsx](src/record-room.jsx), [src/cinema.jsx](src/cinema.jsx), [src/reading-room.jsx](src/reading-room.jsx) | The three collection rooms. [src/media.jsx](src/media.jsx) holds the players. |
+| [src/shell.css](src/shell.css) | How the desktop, windows and phone sheets fit the screen. |
+| [ios/](ios/) | The iPhone app, and the encrypted way in from it. |
 | [art/](art/) | The code that draws the rooms and objects. `npm run art` writes them to `public/rooms`. |
 | [src/demo.js](src/demo.js) | The fictional example. |
 | [src/documents.js](src/documents.js), [src/ocr.js](src/ocr.js), [src/health.js](src/health.js) | Reading imported files and scans. |
@@ -189,7 +221,7 @@ npm run check:firefox  # the same in Firefox; first run npx playwright-core inst
 npm run check:outside  # real book, film, music, weather and news services; needs the internet
 ```
 
-What works, what is partial and what is missing: [checklist](docs/checklist.md), [row-by-row audit](docs/implementation-audit.md), [foundation notes](docs/foundation.md).
+What works, what is partial and what is missing: [checklist](docs/checklist.md), [before-and-after pictures](docs/calmer-layout), [row-by-row audit](docs/implementation-audit.md), [foundation notes](docs/foundation.md).
 
 ## Borrowed work
 

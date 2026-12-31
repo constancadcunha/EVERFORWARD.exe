@@ -5,14 +5,14 @@ import { shift,today,visit } from './browser.mjs';
 
 const year=Number(today().slice(0,4));
 describe('immersive',{concurrency:2},()=>{
-  test('a page stays in its room, leads back to it, and compact mode puts everything on plain pages',async t=>{
-    const {person}=await visit(t,{list:false});const {page,main,go,reload}=await person('Robin',{motion:false});
+  test('a page stays in its room, leads back to it, and practical mode puts everything on plain pages',async t=>{
+    const {person}=await visit(t,{list:false});const {page,main,go,reload,view}=await person('Robin',{motion:false});
     await go('journal');await page.locator('main.in-room').waitFor();
     await go('journal/entries');await page.locator('main.in-world .world-view').waitFor();assert.equal(await page.locator('main').getAttribute('data-surface'),'notebook');
     await main.getByRole('button',{name:/^Back to/}).click();await page.locator('main.in-room').waitFor();assert.match(page.url(),/#journal(\/room)?$/);
-    await page.getByRole('button',{name:'Compact mode'}).click();await go('wellness/sleep');assert.equal(await page.locator('.world-view').count(),0);assert.equal(await page.locator('main.plain-page').count(),1);
-    await reload('budget/month');assert.equal(await page.locator('main.plain-page').count(),1,'compact mode is remembered');
-    await page.getByRole('button',{name:'Compact mode'}).click();assert.equal(await page.locator('main.in-world').count(),1);
+    await view('Practical');await go('wellness/sleep');assert.equal(await page.locator('.world-view').count(),0);assert.equal(await page.locator('main.plain-page').count(),1);
+    await reload('budget/month');assert.equal(await page.locator('main.plain-page').count(),1,'practical mode is remembered');
+    await view('Room');assert.equal(await page.locator('main.in-world').count(),1);
     // Every window can be made large and put back.
     const window=main.locator('.window').first();await window.getByRole('button',{name:/^Maximize/}).click();await main.getByRole('button',{name:/^Restore/}).first().click();
   });
@@ -56,7 +56,7 @@ describe('immersive',{concurrency:2},()=>{
   });
   test('the ledger reads as paper or as a sheet whose cells can be written in',async t=>{
     const {person}=await visit(t);const {page,main,add,records,reload,sees}=await person('Counter',{currency:'EUR',motion:false});
-    await add('transaction','Tea',{date:today(),amount:-4.5,currency:'EUR'});await reload('budget/month');await sees('€4.50');
+    await add('transaction','Tea',{date:today(),amount:-4.5,currency:'EUR'});await reload('budget/transactions');await sees('€4.50');
     await main.getByRole('button',{name:'Spreadsheet'}).click();const cell=main.getByLabel('Amount, row 1');await cell.fill('-6,25');await cell.press('Enter');await page.waitForTimeout(500);assert.equal((await records('transaction'))[0].amount,-6.25);
     await cell.fill('plenty');await cell.press('Enter');await page.waitForTimeout(300);assert.equal((await records('transaction'))[0].amount,-6.25,'words are not an amount');
     await main.getByLabel('New row: what for').fill('Paper');await main.getByLabel('New row: amount').fill('1,200');await page.keyboard.press('Enter');await page.waitForTimeout(500);assert.equal((await records('transaction')).find(entry=>entry.title==='Paper').amount,1200);
@@ -66,8 +66,8 @@ describe('immersive',{concurrency:2},()=>{
     const {person}=await visit(t);const {page,main,api,add,reload,sees}=await person('Keeper',{motion:false});
     for(let index=0;index<10;index++)await add('memory','Picture '+index,{date:shift(-index)});
     await reload('archive/memories');await sees('Picture 0');assert.equal(await main.getByText('Picture 9').count(),0);await main.getByRole('button',{name:'Turn the page'}).click();await sees('Picture 9','Pages 3 of 3');
-    await reload('home');const before=(await api('workspace')).profile.desktopWidgets;await main.getByRole('button',{name:'Evening',exact:true}).click();await sees('dear_today.txt');assert.deepEqual((await api('workspace')).profile.desktopWidgets,before);
-    await main.getByRole('button',{name:'My desktop'}).click();await main.locator('.desktop-icons').getByRole('button',{name:'Vision board'}).click();await page.waitForTimeout(300);assert.match(page.url(),/future\/board/);
+    await reload('home');const before=(await api('workspace')).profile.desktopWidgets;const desktop=async name=>{await main.getByRole('button',{name:/Choose a desktop$/}).click();await main.locator('.view-keys').getByRole('button',{name,exact:true}).click();};await desktop('Evening');await sees('dear_today.txt');assert.deepEqual((await api('workspace')).profile.desktopWidgets,before);
+    await desktop('My desktop');await main.locator('.desktop-icons').getByRole('button',{name:'Vision board'}).click();await page.waitForTimeout(300);assert.match(page.url(),/future\/board/);
     await page.getByRole('button',{name:/^Say hello to/}).click();const chat=page.getByRole('dialog',{name:/^A conversation with/});await chat.waitFor();await page.evaluate(()=>{location.hash='study';});await page.waitForTimeout(300);assert.equal(await chat.count(),1,'the conversation comes along');await page.keyboard.press('Escape');
   });
   test('on a phone nothing runs off the side, and the notebook opens on its page',async t=>{
@@ -80,14 +80,14 @@ describe('immersive',{concurrency:2},()=>{
 describe('looking back',{concurrency:2},()=>{
   test('a weekly review is written beside the records, kept as one reflection, and never counts silence as zero',async t=>{
     const {person}=await visit(t);const {page,main,records,reload,add}=await person('Reviewer',{motion:false});
-    await add('focus','Drawing',{date:today(),amount:90});await reload('stats');
+    await add('focus','Drawing',{date:today(),amount:90});await reload('stats/review');
     const spread=main.locator('.review-spread');await spread.getByRole('row',{name:/Focus 1\.5 h —/}).waitFor();
     assert.equal(await spread.getByRole('row',{name:/Sleep/}).count(),0,'a measure with nothing in either week is left out');
     await spread.getByLabel('What worked').fill('Mornings');await spread.getByLabel('What was difficult').fill('The rain');await spread.getByLabel('What was difficult').blur();
     await spread.getByRole('button',{name:'Open it as a journal page'}).waitFor();await page.waitForTimeout(400);
     let kept=await records('reflection');assert.equal(kept.length,1);assert.equal(kept[0].notes,'Mornings');assert.equal(kept[0].data.difficult,'The rain');assert.equal(kept[0].data.type,'Weekly review');
     await spread.getByRole('button',{name:'Month',exact:true}).click();assert.equal(await spread.getByLabel('What worked').inputValue(),'','each stretch has its own page');
-    await reload('stats');assert.equal(await spread.getByLabel('What worked').inputValue(),'Mornings');
+    await reload('stats/review');assert.equal(await spread.getByLabel('What worked').inputValue(),'Mornings');
   });
   test('the companion can wear something, and it stays on',async t=>{
     const {person}=await visit(t);const {page,reload,dialog}=await person('Tailor',{motion:false});

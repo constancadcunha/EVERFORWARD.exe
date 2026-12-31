@@ -5,3 +5,7 @@ data/
 .DS_Store
 playwright-report/
 test-results/
+ios/private/
+ios/App/private/
+xcuserdata/
+*.xcworkspace

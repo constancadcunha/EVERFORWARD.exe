@@ -4,7 +4,7 @@ import { plural,shortDate } from './model';
 import { TextButton,pinnedFirst } from './components';
 import { useDesk } from './desk';
 import { Attachments,FilePicker,useFileTypes } from './fields';
-import { Jacket,Pager,Scene,Shelved,ShelfNote,Stage,pause } from './scene';
+import { CoverShelf,Jacket,Pager,Scene,Shelved,ShelfNote,Stage,pause } from './scene';
 import { Rate } from './cinema';
 
 const shelves=['shelf1','shelf2','shelf3','shelf4'],per=25;
@@ -56,10 +56,12 @@ export function ReadingRoom({lookup,onList}) {
   const room=per*4,pages=Math.max(1,Math.ceil(list.length/room)),current=Math.min(page,pages-1);
   const book=books.find(entry=>entry.id===picked),reading=books.filter(entry=>entry.state==='Reading'),wanted=books.filter(entry=>(entry.state||'To read')==='To read'),read=books.filter(entry=>entry.done&&entry.date?.startsWith(today.slice(0,4)));
   const go=id=>{setShelf(id);setPage(0);};
+  const emptyShelf=<ShelfNote x={166} y={104} action={books.length?'Add a book':'Add your first book'} onClick={()=>edit('book')}>{books.length?'Nothing on this shelf yet.':'Every library starts with one book. Which is yours?'}</ShelfNote>;
   return <><Scene room="library" label="Library room" stage={book&&<BookStage key={book.id} book={book} close={()=>setPicked('')}/>}
+    shelf={<CoverShelf label="Books on this shelf" kind="book" items={list.slice(current*room,(current+1)*room)} onPick={entry=>setPicked(entry.id)} note={entry=>entry.state||'To read'}>{emptyShelf}</CoverShelf>}
     below={<div className="scene-tools"><label>Shelf<select value={shelf} onChange={event=>go(event.target.value)}>{groups.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><Pager page={current} pages={pages} setPage={setPage} label="Shelves"/><button className="primary" onClick={()=>edit('book',null,{date:'',state:'To read'})}><Plus size={15}/>Book</button></div>}
     spots={[{place:'chair',name:'Reading chair',detail:reading[0]?'Continue '+reading[0].title:'Nothing open right now',act:()=>reading[0]?setPicked(reading[0].id):go('s:To read')},{place:'table',name:'Passages and goals',detail:plural(records.filter(entry=>entry.kind==='passage').length,'passage'),act:onList},{place:'stack',name:'Want to read',detail:plural(wanted.length,'book'),act:()=>go('s:To read')},{place:'globe',name:'Finished this year',detail:plural(read.length,'book'),act:()=>go('y:'+today.slice(0,4))}]}>
       <Shelved room="library" boxes={shelves} per={per} items={list.slice(current*room,(current+1)*room)} kind="book" onPick={entry=>setPicked(entry.id)} note={entry=>entry.state||'To read'}/>
-      {!list.length&&<ShelfNote x={166} y={104} action={books.length?'Add a book':'Add your first book'} onClick={()=>edit('book')}>{books.length?'Nothing on this shelf yet.':'Every library starts with one book. Which is yours?'}</ShelfNote>}
+      {!list.length&&emptyShelf}
     </Scene>{!books.length&&lookup}</>;
 }

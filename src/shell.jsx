@@ -1,10 +1,11 @@
 import React,{ useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore } from 'react';
-import { Check,ChevronDown,ChevronRight,Copy,DoorOpen,FolderOpen,Pin,Plus,Search,Star,Trash2,X } from 'lucide-react';
+import { Check,ChevronDown,ChevronRight,Copy,DoorOpen,Focus,FolderOpen,PanelBottom,Pin,Plus,Rows3,Search,Sofa,Star,Trash2 } from 'lucide-react';
 import { api,fullDate,kinds,saving,spaces } from './model';
 import { useDesk } from './desk';
 import { Friend,PixelIcon } from './pixels';
 import { places } from './scenes';
-import { tabsOf,worlds } from './worlds';
+import { arrange,layoutStore,leaveFocus,modes,shelves,tabsOf } from './worlds';
+import { Drop,useLayout,usePhone,useUpright } from './components';
 import { quietly } from './scene';
 import { Daylight } from './daylight';
 
@@ -24,23 +25,45 @@ export function Lifted({watch,off,children}) {
   },[watch,off]);
   return <div className="world-object" ref={box}>{children}</div>;
 }
-// The folders on the left. Each one can be opened in place to show what is filed inside.
+/* The folders on the left: the pinned ones, then a few shelves. The everyday shelf is open, and so is the one you are in. */
 export function Folders({order,pins,screen,tab,clock}) {
-  const {profile}=useDesk();
+  const {profile}=useDesk(),layout=useLayout(),upright=useUpright(),rail=layout.rail||(upright?'icons':''),phone=usePhone(),icons=rail==='icons'&&!phone;
   const [open,setOpen]=useState('');
-  return order.map(([id,label])=>{
-    const name=profile?.labels[id]||label,inside=Object.entries(tabsOf(id,clock)),shown=open===id;
-    return <div className={'folder'+(shown?' open':'')} key={id}><a href={'#'+id} className={screen===id?'active':''} aria-current={screen===id?'page':undefined}><PixelIcon name={id}/><span>{name}</span>{pins.includes(id)&&screen!==id&&<Pin size={12} className="folder-arrow" aria-label="Pinned"/>}</a>
-      {inside.length>1&&<button type="button" className="folder-toggle" aria-expanded={shown} aria-label={(shown?'Close ':'Look inside ')+name} onClick={()=>setOpen(shown?'':id)}>{shown?<ChevronDown size={13}/>:<ChevronRight size={13}/>}</button>}
+  const [shut,setShut]=useState(()=>{try{return JSON.parse(localStorage.getItem('everforward-shelves'))||{};}catch{return {};}});
+  const flip=(name,shown)=>{const next={...shut,[name]:shown};setShut(next);try{localStorage.setItem('everforward-shelves',JSON.stringify(next));}catch{/* Storage may be turned off. */}};
+  const folder=([id,label])=>{
+    const name=profile?.labels[id]||label,inside=Object.entries(tabsOf(id,clock)),shown=open===id&&!icons;
+    return <div className={'folder'+(shown?' open':'')} key={id}><a href={'#'+id} title={icons?name:undefined} className={screen===id?'active':''} aria-current={screen===id?'page':undefined}><PixelIcon name={id}/><span>{name}</span>{pins.includes(id)&&screen!==id&&<Pin size={12} className="folder-arrow" aria-label="Pinned"/>}</a>
+      {inside.length>1&&!icons&&!phone&&<button type="button" className="folder-toggle" aria-expanded={shown} aria-label={(shown?'Close ':'Look inside ')+name} onClick={()=>setOpen(shown?'':id)}>{shown?<ChevronDown size={13}/>:<ChevronRight size={13}/>}</button>}
       {shown&&<ul>{inside.map(([page,title])=><li key={page}><a href={'#'+id+'/'+page} aria-current={screen===id&&tab===page?'page':undefined}>{title}</a></li>)}</ul>}</div>;
-  });
+  };
+  if(icons||phone)return order.map(folder);
+  return <>{order.filter(([id])=>id==='home'||pins.includes(id)).map(folder)}{Object.entries(shelves).map(([name,ids],index)=>{
+    const inside=order.filter(([id])=>ids.includes(id)&&!pins.includes(id));
+    if(!inside.length)return null;
+    const here=inside.some(([id])=>id===screen),shown=shut[name]??(index===0||here);
+    return <div className="side-shelf" key={name}><button type="button" className="side-shelf-name" aria-expanded={shown} onClick={()=>flip(name,!shown)}><ChevronRight size={12}/>{name}</button>{shown?inside.map(folder):here&&inside.filter(([id])=>id===screen).map(folder)}</div>;
+  })}</>;
+}
+const modeIcons={room:Sofa,plain:Rows3,focus:Focus};
+export const setMode=mode=>mode===layoutStore.read().mode||arrange({mode});
+// Room, Practical or Focus. The same pages and records, with more or less around them.
+export function ModeMenu() {
+  const {mode,panels,start}=useLayout();
+  return <Drop className="mode-menu" name="View" label={modes[mode][0]} icon={modeIcons[mode]}>{close=><><span className="sheet-title">How it looks</span>{Object.entries(modes).map(([id,[name,note]])=>{const Icon=modeIcons[id];return <button type="button" key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}><Icon size={17}/><span><strong>{name}</strong><small>{note}</small></span></button>;})}
+    <label className="inline"><input type="checkbox" checked={start==='list'} onChange={event=>arrange({start:event.target.checked?'list':'room'})}/>Open sections on the last page, not the room</label><label className="inline"><input type="checkbox" checked={panels==='open'} onChange={event=>arrange({panels:event.target.checked?'open':'calm'})}/>Start with every window open</label></>}</Drop>;
+}
+// All that is left around the page in focus mode: where you are, one way to add, and the way out.
+export function FocusBar({place,children}) {
+  return <header className="focus-bar" aria-label="Focus mode"><button type="button" className="button" onClick={leaveFocus}><DoorOpen size={15}/>Leave focus</button><strong>{place}</strong><span>{children}</span></header>;
 }
 export function SaveLight() {
   const state=useSyncExternalStore(saving.subscribe,saving.read);
   return state?<span className="save-light" data-state={state.busy?'busy':state.failed?'failed':'done'}>{state.busy?'Saving…':state.failed?'Not saved':'Saved '+fullDate(new Date(state.at),undefined,{hour:'2-digit',minute:'2-digit'})}</span>:null;
 }
 /* Right-click, a long press or Shift+F10 on something you keep. Everything here can also be done from its own form. */
-export function ContextMenu({compact,toggleCompact,startNew,find}) {
+export function ContextMenu({startNew,find}) {
+  const {mode,status}=useLayout();
   const {records,edit,save,remove,toggle,profile}=useDesk();
   const [at,setAt]=useState(null);
   const box=useRef();
@@ -78,7 +101,7 @@ export function ContextMenu({compact,toggleCompact,startNew,find}) {
     !entry.asset&&!entry.assets?.length&&[Copy,'Make a copy',copy],
     // Files can't be brought back, so those are deleted from the form, where the warning is.
     !entry.asset&&!entry.assets?.length&&[Trash2,'Delete',()=>remove(entry,true)],
-  ]:[[Plus,'New…',startNew],[Search,'Find something',find],[DoorOpen,compact?'Leave compact mode':'Use compact mode',toggleCompact]];
+  ]:[[Plus,'New…',startNew],[Search,'Find something',find],...Object.entries(modes).filter(([id])=>id!==mode).map(([id,[name]])=>[modeIcons[id],name+' mode',()=>setMode(id)]),[PanelBottom,status==='off'?'Show the status bar':'Hide the status bar',()=>arrange({status:status==='off'?'on':'off'})]];
   const press=event=>{
     const rows=[...box.current.querySelectorAll('button')],now=rows.indexOf(document.activeElement);
     const next={ArrowDown:now+1,ArrowUp:now-1,Home:0,End:rows.length-1}[event.key];

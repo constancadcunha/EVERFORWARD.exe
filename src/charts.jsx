@@ -1,5 +1,7 @@
 import React,{ useEffect,useId,useRef,useState } from 'react';
+import { ChevronLeft,ChevronRight } from 'lucide-react';
 import { currentRegion } from './dates';
+import { usePhone } from './components';
 
 const compact=(value)=>Math.abs(value)>=10000?new Intl.NumberFormat(currentRegion(),{notation:'compact',maximumFractionDigits:1}).format(value):new Intl.NumberFormat(currentRegion(),{maximumFractionDigits:1}).format(value);
 function ticksFor(top,whole) {
@@ -69,8 +71,23 @@ export function BarList({title,note,items,format=compact,limit=10}) {
   return <figure className="chart"><figcaption><strong>{title}</strong>{note&&<small>{note}</small>}</figcaption>
     <ul className="bar-list">{shown.map(item=><li key={item.name}><span>{item.name}</span><span className="bar-track"><i style={{width:Math.max(0,item.value)/top*100+'%'}}/></span><strong>{format(item.value)}</strong></li>)}</ul></figure>;
 }
+// A long run of days is a strip on a wide screen and one month at a time on a phone.
+export function DayGrid(props) {
+  const phone=usePhone();
+  return phone&&!props.month&&props.days.length>31?<MonthByMonth {...props}/>:<DaySquares {...props}/>;
+}
+function MonthByMonth({title,days,...rest}) {
+  const months=[...new Set(days.map(day=>day.slice(0,7)))];
+  const [picked,setPicked]=useState(null);
+  const at=months.includes(picked)?picked:(days.findLast(day=>rest.levelOf(day)!==null)||days.at(-1)).slice(0,7),place=months.indexOf(at);
+  const name=month=>new Date(month+'-15T12:00:00').toLocaleDateString(currentRegion(),{month:'long',year:'numeric'});
+  return <><div className="day-pick month-pick"><button type="button" className="icon-button" aria-label="Previous month" disabled={!place} onClick={()=>setPicked(months[place-1])}><ChevronLeft/></button>
+    <select aria-label={'Month shown in '+title} value={at} onChange={event=>setPicked(event.target.value)}>{months.map(month=><option key={month} value={month}>{name(month)}</option>)}</select>
+    <button type="button" className="icon-button" aria-label="Next month" disabled={place===months.length-1} onClick={()=>setPicked(months[place+1])}><ChevronRight/></button></div>
+    <DaySquares {...rest} month key={at} title={title} days={days.filter(day=>day.startsWith(at))}/></>;
+}
 // One square per day. Blank days have no record.
-export function DayGrid({title,days,levelOf,describe,onPick,legend,month=false}) {
+function DaySquares({title,days,levelOf,describe,onPick,legend,month=false}) {
   const strip=useRef();
   // Long grids open on the most recent day.
   useEffect(()=>{if(!month&&strip.current){const last=[...strip.current.querySelectorAll('button:not([data-level=none])')].at(-1);if(last)strip.current.scrollLeft=last.offsetLeft-strip.current.clientWidth+40;}},[days[0],month]);

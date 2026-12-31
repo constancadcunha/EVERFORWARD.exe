@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import { ArrowDownToLine, BookOpen, Folder, Heart, Plus, Sparkles } from 'lucide-react';
 import { api,careerCategories,download,fullDate,identityTopics,lifeAreas,localDate,planningPeriods,plural,shortDate,taskStates } from './model';
-import { Empty,RecordList,Tabs,TaskRow,TextButton,Waiting,Window,useTab } from './components';
+import { Actions,Empty,Fold,RecordList,Tabs,TaskRow,TextButton,Waiting,Window,useLayout,useTab } from './components';
 import { Insights } from './insights';
 import { Failure } from './forms';
 import { IdentityRoom } from './rooms';
@@ -47,12 +47,11 @@ export function Identity({records,edit,open,today,...opts}) {
     {tab==='timeline'&&<Window title="becoming.log" icon={BookOpen} collapsible={false}><div className="window-body"><p className="muted">Everything you’ve written about yourself, newest first. Open an entry to see its earlier versions.</p>{years.map(year=><section key={year}><h3>{year}</h3>{personal.filter(entry=>(entry.date||entry.created).startsWith(year)).sort((a,b)=>(b.date||b.created).localeCompare(a.date||a.created)).map(entry=><article className="becoming-line" key={entry.id}><small>{shortDate(entry.date||entry.created.slice(0,10))} · {entry.category||'General'}</small><button className="card-title" onClick={()=>edit('identity',entry)}>{entry.title}</button>{entry.notes&&<p>{entry.notes.slice(0,240)}</p>}{entry.data?.changed&&<p className="handwritten">{entry.data.changed}</p>}{entry.version>1&&<TextButton onClick={()=>open('history',{entry})}>Compare earlier versions</TextButton>}</article>)}</section>)}{!years.length&&<Waiting as="photos">Your entries will gather here over the years.</Waiting>}</div></Window>}
     {tab==='topics'&&<Window title="who_i_am.index" icon={BookOpen} collapsible={false}><div className="window-body">
       <div className="topic-index volumes" role="group" aria-label="Topics">{identityTopics.map(value=>{const count=personal.filter(entry=>entry.category===value).length;return <button className="button" key={value} aria-pressed={topic===value} onClick={()=>setTopic(topic===value?'':value)}>{value}{count>0&&<small> {count}</small>}</button>;})}</div>
-      <div className="widget-heading"><h3>{topic||'Everything'}</h3><button className="primary" onClick={()=>edit('identity',null,{category:topic,date:today})}><Plus size={16}/>Add personal entry</button></div>
-      <Pile entries={entries} as="lexicon">{entry=><Slip key={entry.id} entry={entry} as="definition"><Name entry={entry}/><small>{[entry.category,entry.date&&shortDate(entry.date)].filter(Boolean).join(', ')}</small><Extras entry={entry}/>{entry.data?.changed&&<p className="handwritten">{entry.data.changed}</p>}</Slip>}</Pile>{!entries.length&&<Waiting as="spread">Add something you know, wonder about, or want to remember about yourself.</Waiting>}
+      <div className="widget-heading"><h3>{topic||'Everything'}</h3><TextButton icon={Plus} onClick={()=>edit('identity',null,{category:topic,date:today})}>{topic?'Add to '+topic:'Add personal entry'}</TextButton></div>
+      <Pile key={topic} size={topic?48:6} entries={entries} as="lexicon">{entry=><Slip key={entry.id} entry={entry} as="definition"><Name entry={entry}/><small>{[entry.category,entry.date&&shortDate(entry.date)].filter(Boolean).join(', ')}</small><Extras entry={entry}/>{entry.data?.changed&&<p className="handwritten">{entry.data.changed}</p>}</Slip>}</Pile>{!entries.length&&<Waiting as="spread">Add something you know, wonder about, or want to remember about yourself.</Waiting>}
     </div></Window>}
     {tab==='wheel'&&<Window title="life_wheel.dat" icon={Heart} collapsible={false}><div className="window-body">
-      <div className="widget-heading"><h3>Your Life Wheel</h3><div className="action-list"><TextButton icon={Plus} onClick={()=>edit('lifeArea',null,{date:today})}>Add a custom area</TextButton>{profile&&<TextButton onClick={()=>open('settings',{start:'you'})}>Edit my areas</TextButton>}</div></div>
-      <p className="muted">Choose your own ratings. Unrated areas stay blank. Log a new rating to keep earlier check-ins in your history.</p>
+      <div className="widget-heading"><p className="muted">Your own ratings. Unrated areas stay blank.</p><div className="action-list"><TextButton icon={Plus} onClick={()=>edit('lifeArea',null,{date:today})}>Add a custom area</TextButton>{profile&&<TextButton onClick={()=>open('settings',{start:'you'})}>Edit my areas</TextButton>}</div></div>
       <div className="two-windows wheel-layout">
         {visible.length>0&&<svg className="life-wheel" viewBox="0 0 200 200" role="img" aria-label={'Life Wheel. '+visible.map(({name,entry})=>name+' '+entry.level+' of 10').join(', ')}>
           {[19,38,57,77].map(radius=><circle key={radius} cx="100" cy="100" r={radius} className="wheel-grid"/>)}
@@ -134,9 +133,9 @@ export function GoalHierarchy({goals,records,today,edit,...opts}) {
       <div className="widget-heading"><button className="card-title" onClick={()=>edit('goal',goal)}>{goal.title}</button><small>{planningPeriods[goal.goalPeriod]||'Unassigned period'}</small></div>
       {goal.success&&<p className="muted">{goal.success}</p>}
       {blockers.length>0&&<p className="muted">Waiting for {blockers.map(record=>record.title).join(', ')}.</p>}
-      <div className="action-list">{later.length>0&&<TextButton icon={Plus} onClick={()=>edit('goal',null,{parent:goal.id,goalPeriod:later[0],year:goal.year})}>Add {planningPeriods[later[0]].toLowerCase()} goal</TextButton>}
+      <Actions name={'Add under '+goal.title}>{later.length>0&&<TextButton icon={Plus} onClick={()=>edit('goal',null,{parent:goal.id,goalPeriod:later[0],year:goal.year})}>Add {planningPeriods[later[0]].toLowerCase()} goal</TextButton>}
         <TextButton icon={Plus} onClick={()=>edit('milestone',null,{parent:goal.id})}>Milestone</TextButton>
-        <TextButton icon={Plus} onClick={()=>edit('task',null,{parent:goal.id,date:today})}>Task</TextButton></div>
+        <TextButton icon={Plus} onClick={()=>edit('task',null,{parent:goal.id,date:today})}>Task</TextButton></Actions>
       {!!children.length&&<div className="goal-children">{children.map(child=>branch(child,visited))}</div>}
     </article>;
   }
@@ -171,10 +170,13 @@ export function ResetPanel({records,today,complete}) {
   const chosen=candidates.filter(record=>moves[record.id]);
   const habits=records.filter(record=>record.kind==='habit'),goals=records.filter(record=>record.kind==='goal'&&!record.done),thisYear=Number(today.slice(0,4));
   const still=[[records.filter(record=>record.kind==='journal').length,'page','pages'],[records.filter(record=>record.kind==='task'&&record.done).length,'finished task','finished tasks'],[records.filter(record=>record.kind==='memory').length,'memory','memories'],[records.filter(record=>record.kind==='habitLog').length,'habit day','habit days']].filter(([count])=>count);
+  // One small step on the screen at a time, unless someone likes everything in view.
+  const whole=useLayout().panels==='open',steps=['begin',...(candidates.length?['tasks']:[]),'actions','look'],[step,setStep]=useState(0),[shownTasks,setShownTasks]=useState(5);
+  const at=id=>whole||steps[step]===id,last=whole||step===steps.length-1;
   const all=(list,action)=>setMoves({...moves,...Object.fromEntries(list.map(record=>[record.id,action]))});
   return <form className="form" onSubmit={async event=>{
     event.preventDefault();
-    if(!confirm){setConfirm(true);return;}
+    if(!confirm){if(last)setConfirm(true);else setStep(step+1);return;}
     setBusy(true);setError('');
     try{
       await api('reset','POST',{label,date,reflection,actions,moves:chosen.map(record=>({id:record.id,version:record.version,action:moves[record.id],date}))});
@@ -186,19 +188,24 @@ export function ResetPanel({records,today,complete}) {
   }}><div className="reset-window" aria-hidden="true"><img src="/rooms/curtain.png" alt=""/><img src="/rooms/curtain.png" alt=""/></div><h2>Falling Forward</h2>
     {confirm?<><p>{chosen.length} task {chosen.length===1?'change':'changes'} and {Object.values(actions).filter(value=>value.trim()).length} new actions for {fullDate(localDate(date))}.{later.length>0&&' '+plural(later.length,'goal')+' will wait for another year.'} Nothing is deleted, and the changes stay in your reset history.</p>
       {chosen.length>0&&<ul>{chosen.map(record=><li key={record.id}>{record.title} · {moves[record.id]==='archive'?'Let go':'Move to '+date}</li>)}</ul>}</>:
-      <><p>You haven’t fallen behind. Choose what still matters and make a day you can manage.</p>{!!still.length&&<p className="still-yours">Still yours: {still.map(([count,one,many])=>plural(count,one,many)).join(', ')}. None of it went anywhere.</p>}
+      <>{at('begin')&&<><p>You haven’t fallen behind. Choose what still matters and make a day you can manage.</p>{!!still.length&&<p className="still-yours">Still yours: {still.map(([count,one,many])=>plural(count,one,many)).join(', ')}. None of it went anywhere.</p>}
         <div className="form-grid"><label>Reset type<select aria-label="Reset type" value={label} onChange={event=>setLabel(event.target.value)}>{Object.keys(resetGuides).map(value=><option key={value}>{value}</option>)}</select></label><label>New plan date<input type="date" required value={date} onChange={event=>setDate(event.target.value)}/></label></div>
-        <p><strong>{resetGuides[label][0]}</strong> {resetGuides[label][1]}</p>
-        <details open={candidates.length>0}><summary>Review unfinished tasks ({candidates.length})</summary>{late.length>0&&<div className="form-actions"><button type="button" className="button" onClick={()=>all(late,'reschedule')}>Move {late.length} earlier {late.length===1?'task':'tasks'}</button><button type="button" className="button" onClick={()=>all(late,'archive')}>Let them all go</button><button type="button" className="button" onClick={()=>setMoves({})}>Clear choices</button></div>}<div className="dependency-list">{candidates.map(record=><label key={record.id}>{record.title}{record.date&&record.date<today?' · from '+record.date:''}<select aria-label={'Reset action for '+record.title} value={moves[record.id]||''} onChange={event=>setMoves({...moves,[record.id]:event.target.value})}><option value="">Keep as it is</option>{!record.recurrence&&<option value="reschedule">Move to the new date</option>}<option value="archive">Let it go (archive)</option></select></label>)}</div></details>
-        {Object.entries({essential:'One essential action',future:'One future-oriented action',rest:'One restorative action'}).map(([id,title])=><label key={id}>{title}<input value={actions[id]} maxLength={500} onChange={event=>setActions({...actions,[id]:event.target.value})}/></label>)}
-        {!!habits.length&&<details><summary>Rebuild my routine</summary><p>Keep only the habits that fit this season. The others rest, with their history intact.</p><div className="dependency-list">{habits.map(habit=><label key={habit.id} className="inline"><input type="checkbox" checked={routine[habit.id]??habit.state!=='archived'} onChange={event=>setRoutine({...routine,[habit.id]:event.target.checked})}/>{habit.title}</label>)}</div></details>}
-        {!!goals.length&&<details><summary>Look at my goals again</summary><p>Some may still be right, and some may belong to another year. Their milestones stay with them.</p><div className="dependency-list">{goals.slice(0,60).map(goal=><label key={goal.id} className="inline"><input type="checkbox" checked={!later.includes(goal.id)} onChange={event=>setLater(event.target.checked?later.filter(id=>id!==goal.id):[...later,goal.id])}/>{goal.title} still belongs {goal.year?'in '+goal.year:'to now'}</label>)}</div></details>}
-        <label>Reflection<textarea aria-label="Reset reflection" value={reflection} maxLength={30000} onChange={event=>setReflection(event.target.value)}/></label>
+        <p><strong>{resetGuides[label][0]}</strong> {resetGuides[label][1]}</p></>}
+        {at('tasks')&&<><h3>What’s still open</h3><p className="muted">Leave anything as it is. {candidates.length>shownTasks&&!whole?'Here are the first few.':''}</p>{late.length>0&&<div className="form-actions"><button type="button" className="button" onClick={()=>all(late,'reschedule')}>Move {late.length} earlier {late.length===1?'task':'tasks'}</button><button type="button" className="button" onClick={()=>all(late,'archive')}>Let them all go</button><button type="button" className="button" onClick={()=>setMoves({})}>Clear choices</button></div>}<div className="dependency-list">{candidates.slice(0,whole?undefined:shownTasks).map(record=><label key={record.id}>{record.title}{record.date&&record.date<today?' · from '+record.date:''}<select aria-label={'Reset action for '+record.title} value={moves[record.id]||''} onChange={event=>setMoves({...moves,[record.id]:event.target.value})}><option value="">Keep as it is</option>{!record.recurrence&&<option value="reschedule">Move to the new date</option>}<option value="archive">Let it go (archive)</option></select></label>)}</div>{!whole&&candidates.length>shownTasks&&<button type="button" className="text-button" onClick={()=>setShownTasks(shownTasks+10)}>Show a few more ({candidates.length-shownTasks} left)<Plus size={14}/></button>}</>}
+        {at('actions')&&<><h3>A day you can manage</h3><p className="muted">One line is enough. Each can stay empty.</p>{Object.entries({essential:'One essential action',future:'One future-oriented action',rest:'One restorative action'}).map(([id,title])=><label key={id}>{title}<input value={actions[id]} maxLength={500} onChange={event=>setActions({...actions,[id]:event.target.value})}/></label>)}</>}
+        {at('look')&&<>{!!habits.length&&<details><summary>Rebuild my routine</summary><p>Keep only the habits that fit this season. The others rest, with their history intact.</p><div className="dependency-list">{habits.map(habit=><label key={habit.id} className="inline"><input type="checkbox" checked={routine[habit.id]??habit.state!=='archived'} onChange={event=>setRoutine({...routine,[habit.id]:event.target.checked})}/>{habit.title}</label>)}</div></details>}
+{!!goals.length&&<details><summary>Look at my goals again</summary><p>Some may still be right, and some may belong to another year. Their milestones stay with them.</p><div className="dependency-list">{goals.slice(0,60).map(goal=><label key={goal.id} className="inline"><input type="checkbox" checked={!later.includes(goal.id)} onChange={event=>setLater(event.target.checked?later.filter(id=>id!==goal.id):[...later,goal.id])}/>{goal.title} still belongs {goal.year?'in '+goal.year:'to now'}</label>)}</div></details>}
+<label>Reflection<textarea aria-label="Reset reflection" value={reflection} maxLength={30000} onChange={event=>setReflection(event.target.value)}/></label></>}
       </>}
-    <Failure text={error}/><div className="form-actions"><button className="primary" disabled={busy}>{confirm?'Begin again':'Review'}</button>{confirm&&<button type="button" className="button" disabled={busy} onClick={()=>setConfirm(false)}>Back</button>}</div>
+    <Failure text={error}/><div className="form-actions"><button className="primary" disabled={busy}>{confirm?'Begin again':last?'Review':'Next'}</button>{(confirm||!whole&&step>0)&&<button type="button" className="button" disabled={busy} onClick={()=>confirm?setConfirm(false):setStep(step-1)}>Back</button>}{!confirm&&!last&&step>0&&<button type="button" className="button plain" onClick={()=>setConfirm(true)}>That’s enough for today</button>}{!whole&&!confirm&&<small className="muted">Step {step+1} of {steps.length}</small>}</div>
   </form>;
 }
 
+const taskViews={list:'Task list',board:'Kanban',matrix:'Eisenhower'},otherViews={tree:'Subtasks',batch:'Batches',audit:'Time audit',inbox:'Inbox',archive:'Archived'};
+// Three ways of looking at tasks side by side, and the rest behind one button that says which of them is open.
+export function TaskViews({view,setView}) {
+  return <Tabs items={{...taskViews,...otherViews}} most={4} value={view} onChange={setView} label="Task view"/>;
+}
 export function TaskDesk({entries,view,setView,edit,toggle,save,today}) {
   const backlog=(entry)=>entry.state||(!entry.date&&!entry.done?'inbox':entry.done?'done':'planned');
   const sections=[['inbox','Inbox'],['planned','Planned'],['in progress','In progress'],['waiting','Waiting'],['done','Done']];
@@ -222,7 +229,6 @@ export function TaskDesk({entries,view,setView,edit,toggle,save,today}) {
     </article>;
   }
   return <div className="task-desk">
-    <div className="filters task-views">{[['list','Task list'],['inbox','Inbox'],['board','Kanban'],['matrix','Eisenhower'],['audit','Time audit'],['archive','Archived']].map(([id,label])=><button key={id} className="button" aria-pressed={view===id} onClick={()=>setView(id)}>{label}</button>)}</div>
     {view==='board'?<div className="kanban-wrap"><div className="kanban">{sections.map(([status,label])=><section key={status} aria-label={label+' column'} onDragOver={event=>{if(event.dataTransfer.types.includes('text/everforward-task'))event.preventDefault();}} onDrop={event=>{
       event.preventDefault();
       const id=event.dataTransfer.getData('text/everforward-task');

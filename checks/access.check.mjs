@@ -19,7 +19,7 @@ describe('access',{concurrency:3},()=>{
     for(const room of ['planner','journal','library/books','library/music','library/movies','wellness','budget','archive/travel','study']){await reload(room);await page.evaluate(axe);found.push(...(await rules(page,'main')).map(text=>room+' '+text));}
     await reload('home');await page.evaluate(axe);
     for(const label of ['New','Import','Search','Notices']){
-      const opener=page.locator('.toolbar').getByRole('button',{name:label==='Notices'?/^Notices/:label,exact:label!=='Notices'});await opener.focus();await page.keyboard.press('Enter');await dialog.waitFor();await page.waitForTimeout(250);found.push(...(await rules(page,'dialog')).map(text=>label+' '+text));
+      const opener=page.locator('.toolbar').getByRole('button',{name:/^(Notices|Search)$/.test(label)?new RegExp('^'+label):label,exact:!/^(Notices|Search)$/.test(label)});await opener.focus();await page.keyboard.press('Enter');await dialog.waitFor();await page.waitForTimeout(250);found.push(...(await rules(page,'dialog')).map(text=>label+' '+text));
       for(let i=0;i<30;i++){await page.keyboard.press('Tab');assert.ok(await page.evaluate(()=>document.activeElement===document.body||Boolean(document.activeElement.closest('dialog,[role=dialog]'))),label+' holds the focus');}
       await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});await page.waitForTimeout(60);assert.ok(await opener.evaluate(element=>element===document.activeElement),label+' gets the focus back');
     }

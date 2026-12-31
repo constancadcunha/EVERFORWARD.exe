@@ -101,7 +101,7 @@ describe('making',{concurrency:3},()=>{
   test('a tracker with every kind of field, all its views, sorting, CSV, and keeping entries when it changes',async t=>{
     const {person}=await visit(t);
     const {page,main,reload,dialog,records,sees}=await person();
-    await reload('wellness/trackers');await main.getByRole('button',{name:'New tracker'}).click();
+    await reload('wellness/trackers');await main.locator('.section-add').click();
     await dialog.getByRole('textbox',{name:'Name'}).first().fill('Houseplants');const types=['text','number','date','checkbox','rating','choice','tags','url','photo','attachment','progress'];
     for(const [index,type] of types.entries()){await dialog.getByRole('button',{name:'Add field'}).click();const field=dialog.locator('.tracker-field').nth(index);await field.getByRole('textbox',{name:'Name'}).fill('My '+type);await field.getByLabel('Type for field '+(index+1)).selectOption(type);if(type==='choice')await field.getByLabel(/^Options/).fill('Window, Shelf, Window');}
     await dialog.getByRole('button',{name:'Save tracker'}).click();await dialog.waitFor({state:'detached'});

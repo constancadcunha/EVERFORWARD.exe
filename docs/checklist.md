@@ -1,6 +1,6 @@
 # EVERFORWARD.exe checklist
 
-Product by Constança Cunha. Updated 31 December 2026. For all four briefs, see the [row-by-row audit](implementation-audit.md).
+Product by Constança Cunha. Updated 31 December 2026. For the earlier briefs, see the [row-by-row audit](implementation-audit.md).
 
 **Working** means the feature exists and its main path was tried, by an automated test or in a browser. It doesn’t mean every detail was tried.
 
@@ -32,7 +32,26 @@ Product by Constança Cunha. Updated 31 December 2026. For all four briefs, see 
 - [x] **Fill in from the page** beside the link of an article, bookmark or resource, using the title and description the page gives.
 - [x] If one page can’t be loaded, it says so and the rest of the desk keeps working.
 
+## Added by the calmer layout
+
+Before-and-after pictures of every section: [laptop 1](calmer-layout/laptop-1.jpg), [laptop 2](calmer-layout/laptop-2.jpg), [laptop 3](calmer-layout/laptop-3.jpg), [phone](calmer-layout/phone.jpg). They use the fictional example.
+
+- [x] The window fills the screen and only the page scrolls. On a 1366 by 768 laptop, half of the pages with records in them now fit on one screen or less. The longest, the agenda, is just under three. Before, the longest was more than nine.
+- [x] One main thing on each page. The rest is folded, on a tab or under **More**, opens where it is and stays as you left it. A setting opens everything from the start.
+- [x] Three workspaces, **Room**, **Practical** and **Focus**, with the same records.
+- [x] A quieter Home: a row for the things you add most, and four widgets to begin with. A desktop you had already arranged is left alone.
+- [x] Sidebar shelves, and pages gathered into groups. Search also opens any page by its name.
+- [x] Forms ask for the essentials first. **More details** holds the rest.
+- [x] New first pages: how today is going in Wellness, and every transaction in Budget. Stats is six pages instead of one long one.
+- [x] Falling Forward goes one step at a time, and can stop early.
+- [x] On a phone, lists come up from the bottom and the page list is one button. An upright tablet has its own narrow sidebar.
+- [x] The companion never covers a control for good, and comes back when asked.
+- [x] A separate layout for phones. No page scrolls sideways, from a small phone to a large one, upright or on its side. Rooms fit the screen with their covers listed below, and months, weeks, meals and years show one part at a time.
+- [x] An [iPhone app](../README.md#on-an-iphone-from-your-mac) that opens the workspace on your Mac over an encrypted connection only that phone can use.
+
 ## Partly there
+
+- [ ] **The iPhone app.** It is installed on one real iPhone and loads the workspace there. With a free Apple ID it has to be installed again every seven days, and it needs the Mac awake on the same Wi-Fi. It has no notices while closed and doesn’t work offline.
 
 - [ ] **Music.** The turntable plays 30-second previews from Apple. Your own audio files play in full. Whole albums otherwise need a linked service: a Spotify album page opened here, and playing it wasn’t tried. Apple’s terms allow previews only to promote its store, so [decide on this](foundation.md#what-needs-you) before other people use the app.
 - [ ] **Film posters.** Facts and trailers work without a key. Posters need a TMDB key or your own picture. Some films have no trailer on Wikidata, and then you can paste a link.
@@ -54,7 +73,7 @@ Product by Constança Cunha. Updated 31 December 2026. For all four briefs, see 
 
 These are explained in [What needs you](foundation.md#what-needs-you).
 
-- [ ] Hosting at a public HTTPS address, and testing on real phones and tablets.
+- [ ] Hosting at a public HTTPS address, and testing the hosted app on real phones and tablets.
 - [ ] Delivery of a real push notification.
 - [ ] Email through a real mail provider.
 - [ ] AI replies and AI document reading with a real key. They were tested against a stand-in, and so was writing out voice notes.
@@ -66,7 +85,7 @@ These are explained in [What needs you](foundation.md#what-needs-you).
 
 ### By automated tests
 
-`npm test` runs 60 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, every kind of pattern at and just below its threshold, and twelve people writing at once.
+`npm test` runs 61 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, and twelve people writing at once.
 
 ### What was checked in a browser
 
@@ -118,6 +137,8 @@ Each file in [checks/](../checks/) covers one part of the app:
 - [x] The world around the pages: rooms, notebook, roadmap, corkboard, sleep, moods, ledger, albums, reviews, outfits and empty pages.
 - [x] Connecting a calendar, choosing between two versions, phone readings and links that fill themselves in.
 - [x] A file from each module, printed pages, sharing and deleting a photo strip, and PNG, JPG and WebP pictures.
+- [x] Every page on five phone sizes: nothing scrolls sideways, is cut off or makes an iPhone zoom in. This includes everything open, all three workspaces, an empty workspace, and very long names and large amounts.
+- [x] The calm layout: every page on a small laptop and a phone, with and without records, folded things, the three workspaces, quick adding, finding pages by name and accessibility.
 - [x] Yearbook, vision board, canceled and delegated tasks, snoozing, private notes, receipts, undo, recipe links and every companion.
 
 `npm run check:outside` asks the real public services a few general questions. Books, films, series, albums, the weather and 18 of the 19 news sources answered on the last run. Nature didn’t that time, and had answered earlier.
@@ -138,6 +159,9 @@ Each workflow in the newest brief was carried out by a script and recorded. They
 - The captions on the roadmap were unreadable in dark themes.
 - The first page moved into place even with animations off.
 - The notebook’s buttons ran off the side of a phone.
+- On a phone, rooms, the month, the week, meals and the year in pixels had to be scrolled sideways. They now have their own phone layouts.
+- Long names and large amounts ran off the accounts, projects and favorites pages on a phone.
+- The companion could cover an amount or a button on a phone.
 - Two things added to a journal page in the same moment could overwrite one another.
 - A recipe read from a web page could never be saved.
 - A workout plan pasted as text arrived without a title, so it couldn’t be saved.

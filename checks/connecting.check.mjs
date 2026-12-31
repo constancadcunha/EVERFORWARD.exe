@@ -28,7 +28,7 @@ describe('connecting',{concurrency:2},()=>{
   test('a link fills in its own title, and a phone can be given an address for readings',async t=>{
     const site=await fake(t,()=>({type:'text/html',content:'<title>Tides and moons</title><meta name="description" content="Why the sea moves.">'}));
     const {person}=await visit(t,{env:{EVERFORWARD_ALLOW_PRIVATE_FETCH:'1'}});const {page,records,reload,main,dialog,sees}=await person();
-    await reload('admin/links');await main.getByRole('button',{name:/bookmark|add/i}).first().click();
+    await reload('admin/links');await main.locator('.section-add').click();
     await dialog.locator('input[type=url]').first().fill(site+'/tides');await dialog.getByRole('button',{name:'Fill in from the page'}).click();await dialog.getByText(/The description is the page/).waitFor();
     assert.equal(await dialog.getByRole('textbox',{name:/^Title/}).inputValue(),'Tides and moons');
     await dialog.locator('button.primary').click();await dialog.waitFor({state:'detached'});assert.equal((await records('bookmark'))[0].notes,'Why the sea moves.');

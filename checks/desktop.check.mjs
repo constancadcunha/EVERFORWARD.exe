@@ -46,13 +46,14 @@ describe('desktop',{concurrency:3},()=>{
     const {person}=await visit(t);
     const {page,main,api,reload,dialog,go}=await person();
     const settings=async()=>(await api('workspace')).profile;
-    await reload('home');await main.getByRole('button',{name:'Arrange'}).click();
+    const menu=()=>main.getByRole('button',{name:/Choose a desktop$/}).click();
+    await reload('home');await menu();await main.getByRole('button',{name:'Arrange or add widgets'}).click();
     const add=main.getByRole('combobox',{name:/^Add/});
     const all=(await add.locator('option').evaluateAll(options=>options.map(option=>option.value))).filter(Boolean);
     assert.ok(all.length>=13,'there are more widgets to choose from');
     for(const id of all){await add.selectOption(id);await page.waitForTimeout(120);}
     await page.waitForTimeout(400);assert.deepEqual((await settings()).desktopWidgets.slice(-all.length),all);
-    assert.equal(await main.locator('.widget').count(),7+all.length);
+    assert.equal(await main.locator('.widget').count(),5+all.length);
     await main.getByRole('button',{name:'Hide Journal'}).click();await page.waitForTimeout(300);assert.ok(!(await settings()).desktopWidgets.includes('journal'));
     const bar=main.locator('.widget',{has:page.getByRole('button',{name:'Hide Quick inbox'})});
     const label=await bar.getByRole('button',{name:/^Make/}).innerText();await bar.getByRole('button',{name:/^Make/}).click();await page.waitForTimeout(300);
@@ -61,14 +62,14 @@ describe('desktop',{concurrency:3},()=>{
     let before=await names();await main.getByRole('button',{name:'Move '+before[1]+' earlier'}).click();await page.waitForTimeout(400);
     let after=await names();assert.deepEqual(after.slice(0,2),[before[1],before[0]]);
     // Bring both widgets clear of the bar that stays at the top.
-    await main.locator('.desktop-work .widget').first().evaluate(element=>scrollTo(0,scrollY+element.getBoundingClientRect().top-140));await page.waitForTimeout(150);
+    await main.locator('.desktop-work .widget').first().evaluate(element=>{document.querySelector('main').scrollTop+=element.getBoundingClientRect().top-140;});await page.waitForTimeout(150);
     await main.locator('.desktop-work .widget').nth(2).dragTo(main.locator('.desktop-work .widget').nth(0),{sourcePosition:{x:20,y:12},targetPosition:{x:20,y:12}});await page.waitForTimeout(900);
     assert.equal((await names())[0],after[2],'dragging puts a widget where it was dropped');
     await main.getByRole('button',{name:'More options'}).click();await dialog.getByLabel('Name this desktop').fill('Exam week');await dialog.getByRole('button',{name:'Keep this layout'}).click();
     await dialog.getByRole('button',{name:'Save settings'}).click();await page.waitForTimeout(500);const mine=(await settings()).desktopWidgets;
     await go('home');const desktops=main.getByLabel('Switch desktop');
-    for(const [name,expected] of [['Study','reading'],['Work','countdown'],['Weekend','jar'],['Relaxation','quote']]){await desktops.selectOption(name);await page.waitForTimeout(350);assert.ok((await settings()).desktopWidgets.includes(expected),name);}
-    await desktops.selectOption('Exam week');await page.waitForTimeout(400);assert.deepEqual((await settings()).desktopWidgets,mine);
+    for(const [name,expected] of [['Study','reading'],['Work','countdown'],['Weekend','jar'],['Relaxation','quote']]){await menu();await desktops.selectOption(name);await page.waitForTimeout(350);await page.keyboard.press('Escape');assert.ok((await settings()).desktopWidgets.includes(expected),name);}
+    await menu();await desktops.selectOption('Exam week');await page.waitForTimeout(400);assert.deepEqual((await settings()).desktopWidgets,mine);
     await reload('home');assert.equal(await main.locator('.widget').count(),mine.length);
   });
   test('home widgets do what they say',async t=>{
@@ -90,7 +91,7 @@ describe('desktop',{concurrency:3},()=>{
     await main.getByRole('button',{name:'Good',exact:true}).click();await main.getByRole('button',{name:'Some',exact:true}).click();await sees('Mood 4 of 5 · Energy 3 of 5');
     await main.getByRole('button',{name:'Log a glass'}).click();await sees(/^1 (glass )?\/ 8|1 glass/);
     await main.getByLabel('Kind of day').selectOption({index:1});await page.waitForTimeout(300);assert.equal((await api('workspace')).profile.dayMode.date,today());
-    await main.getByRole('button',{name:'Transaction'}).click();await dialog.getByText(/Transaction/i).first().waitFor();await page.keyboard.press('Escape');
+    await main.getByRole('button',{name:'Expense'}).click();await dialog.getByText(/Transaction/i).first().waitFor();await page.keyboard.press('Escape');
     await main.locator('.priority-list').getByRole('button',{name:/Write the letter/}).first().waitFor();
     await main.getByRole('checkbox',{name:/Write the letter/}).or(main.getByRole('button',{name:/(Complete|Finish|Mark).*Write the letter/})).first().click();await page.waitForTimeout(500);
     assert.equal((await records('task')).find(entry=>entry.title==='Write the letter').done,true);
@@ -104,8 +105,8 @@ describe('desktop',{concurrency:3},()=>{
     await reload('home');const looks=new Set();
     for(const name of ['Dear Internet','The Greenhouse','Midnight Library','Terminal 2000','The Archive','Dream Desktop','The Observatory']){
       await open('Look');await dialog.getByRole('button',{name,exact:true}).click();await save();
-      looks.add(await page.evaluate(()=>{const style=getComputedStyle(document.querySelector('.hero-window')),root=getComputedStyle(document.body);return [style.backgroundColor,style.color,root.backgroundColor,style.fontFamily,getComputedStyle(document.querySelector('.titlebar,.window-title,header')||document.body).backgroundColor].join();}));
-      const faint=await page.evaluate(()=>{const element=document.querySelector('.hero-window h2'),read=value=>value.match(/[\d.]+/g).map(Number);const light=([r,g,b])=>[r,g,b].map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);let host=element;while(host&&(read(getComputedStyle(host).backgroundColor)[3]??1)<1)host=host.parentElement;const a=light(read(getComputedStyle(element).color)),b=light(read(getComputedStyle(host||document.body).backgroundColor));return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);});
+      looks.add(await page.evaluate(()=>{const style=getComputedStyle(document.querySelector('.home .window')),root=getComputedStyle(document.body);return [style.backgroundColor,style.color,root.backgroundColor,style.fontFamily,getComputedStyle(document.querySelector('.titlebar,.window-title,header')||document.body).backgroundColor].join();}));
+      const faint=await page.evaluate(()=>{const element=document.querySelector('.home .nameplate h1'),read=value=>value.match(/[\d.]+/g).map(Number);const light=([r,g,b])=>[r,g,b].map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);let host=element;while(host&&(read(getComputedStyle(host).backgroundColor)[3]??1)<1)host=host.parentElement;const a=light(read(getComputedStyle(element).color)),b=light(read(getComputedStyle(host||document.body).backgroundColor));return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);});
       assert.ok(faint>=4.5,name+' heading contrast '+faint);
     }
     assert.equal(looks.size,7,'every theme looks different');
@@ -117,6 +118,7 @@ describe('desktop',{concurrency:3},()=>{
     await open('Desktop');await dialog.getByLabel('Library',{exact:true}).fill('Stacks');
     await dialog.locator('.folder-setting',{has:page.getByLabel('Budget',{exact:true})}).getByRole('checkbox').first().uncheck();
     await dialog.locator('.folder-setting',{has:page.getByLabel('Study',{exact:true})}).getByRole('checkbox').last().check();await save();
+    for(const shelf of await page.locator('.side-shelf-name[aria-expanded=false]').elementHandles())await shelf.click();
     const folders=await page.locator('.folders a').allInnerTexts();assert.ok(folders.includes('Stacks'));assert.ok(!folders.includes('Budget'));assert.match(folders[1],/Study/);
   });
   test('region, units and time zone change how things are written, everywhere',async t=>{
@@ -164,7 +166,7 @@ describe('desktop',{concurrency:3},()=>{
     // Each choice of shortcut leads to a form of its own.
     await open('Desktop');const box=dialog.locator('fieldset').filter({hasText:'Quick actions'});const labels=await box.locator('label').allInnerTexts();
     for(const input of await box.getByRole('checkbox').all())await input.uncheck();for(const input of (await box.getByRole('checkbox').all()).slice(0,12))await input.check();await keep();await api('profile','PUT',{desktopWidgets:['quick','today']});
-    const seen=new Set();const buttons=()=>main.locator('.shortcut-grid button');await reload('home');await buttons().first().waitFor();const count=await buttons().count();assert.equal(count,Math.min(12,labels.length));
+    const seen=new Set();const buttons=()=>main.locator('.quick-add button:not(.quick-more)');await reload('home');await buttons().first().waitFor();const count=await buttons().count();assert.equal(count,Math.min(12,labels.length));
     for(let index=0;index<count;index++){const name=(await buttons().nth(index).innerText()).trim();if(/water|glass/i.test(name)){await buttons().nth(index).click();await page.waitForTimeout(300);assert.equal((await records('water')).length,1);continue;}await buttons().nth(index).click();const title=await dialog.locator('h2').first().innerText();assert.ok(!seen.has(title),name+' opens '+title);seen.add(title);await go('home');}
     t.diagnostic('shortcuts: '+[...seen].join(', '));
     // The kind of day changes how full the plan may be.

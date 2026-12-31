@@ -1,5 +1,5 @@
 import React,{ useEffect,useLayoutEffect,useRef,useState } from 'react';
-import { ArrowDown,ArrowLeft,ArrowRight,ArrowUp,LayoutList,Paintbrush,X } from 'lucide-react';
+import { ArrowDown,ArrowLeft,ArrowRight,ArrowUp,LayoutList,Maximize2,Minimize2,Paintbrush,X } from 'lucide-react';
 import { fileUrl } from './model';
 import { useDesk } from './desk';
 import { FilePicker } from './fields';
@@ -7,6 +7,7 @@ import { Friend,Pixel,nameOf,spriteWidth,stickers } from './pixels';
 import { paints,places,sizes } from './scenes';
 import { enterRoom,viewOf } from './worlds';
 import { Daylight,weathers } from './daylight';
+import { useLayout,usePhone,useUpright } from './components';
 
 // Rooms are drawn on a grid of 480 by 270 art pixels. `--u` is the size of one of them on this screen.
 export const at=(x,y,w,h)=>({left:`calc(var(--u)*${x})`,top:`calc(var(--u)*${y})`,width:w===undefined?undefined:`calc(var(--u)*${w})`,height:h===undefined?undefined:`calc(var(--u)*${h})`});
@@ -15,12 +16,13 @@ export function Sprite({name,x=0,y=0,scale=1,style,className='',...props}) {
   const [w,h]=sizes[name];
   return <img className={'sprite '+className} src={`/rooms/${name}.png`} alt="" draggable="false" style={{...at(x,y,w*scale,h*scale),...style}} {...props}/>;
 }
-// Remembers, on this device, whether someone likes a place as a room or as a list.
+// Remembers, on this device, whether someone likes a place as a room or as a list. Practical mode starts from the list.
 export function useView(id) {
   const key='everforward-view:'+id;
-  const [view,setView]=useState(()=>viewOf(id));
+  useLayout();
+  const [view,setView]=useState('');
   // The third one opens a view for now. A door that leads to the list shouldn't change what someone prefers.
-  return [view,next=>{setView(next);try{localStorage.setItem(key,next);}catch{/* Storage may be turned off. */}},setView];
+  return [view||viewOf(id),next=>{setView(next);try{localStorage.setItem(key,next);}catch{/* Storage may be turned off. */}},setView];
 }
 export function ViewSwitch({view,setView,list='List'}) {
   return <div className="tabs view-switch" role="group" aria-label="View">{[['room','Room'],['list',list]].map(([id,label])=><button type="button" key={id} aria-pressed={view===id} className={view===id?'active':''} onClick={()=>setView(id)}>{id==='list'&&<LayoutList size={13}/>}<span>{label}</span></button>)}</div>;
@@ -68,20 +70,20 @@ export function useDecor(room) {
     layer:decor.items.map(item=><Ornament key={item.id} item={item} editing={editing} selected={item.id===selected} onSelect={()=>setSelected(item.id)} onMove={(x,y)=>move(item.id,x,y)}/>),
     tools:editing&&<Decorating {...{draft,setDraft,selected,setSelected}} flat={room==='favorites'} colors={paints[room]||[]} done={()=>setDraft(null)} save={async()=>{if(await saveSettings({rooms:{...profile.rooms,[room]:draft}},'Room saved.'))setDraft(null);}}/>};
 }
-// On a phone a room is wider than the screen, so each one opens on its most useful corner.
-const opensAt={library:0,cinema:0,music:.26,wellness:.12,budget:.24};
 /* A room. `spots` are the things in it that open something. Each one is also listed underneath,
-   so nothing depends on finding it in the picture. */
-export function Scene({room,label,spots=[],children,stage,below,plain,friend,className=''}) {
+   so nothing depends on finding it in the picture. On a phone the whole room is a picture that fits the screen,
+   and `shelf`, the things that stand in it, is set out underneath at a size a thumb can use. */
+export function Scene({room,label,spots=[],children,stage,below,plain,friend,shelf,className=''}) {
   const {profile}=useDesk();
   const [near,setNear]=useState('');
   const {decor,editing,begin,layer,tools}=useDecor(room);
-  const touch=useRef(false),scroller=useRef(),whole=useRef();
+  const touch=useRef(false),whole=useRef(),phone=usePhone(),upright=useUpright();
+  const [large,setLarge]=useState(false),[listed,setListed]=useState(false);
+  useEffect(()=>{if(!large)return;const press=event=>{if(event.key==='Escape'&&!event.defaultPrevented&&!document.querySelector('dialog[open],.stage'))setLarge(false);};document.addEventListener('keydown',press);return()=>document.removeEventListener('keydown',press);},[large]);
   useLayoutEffect(()=>whole.current.closest('main')?enterRoom():undefined,[]);
-  useEffect(()=>{const box=scroller.current;if(box)box.scrollLeft=opensAt[room]===undefined?(box.scrollWidth-box.clientWidth)/2:box.scrollWidth*opensAt[room];},[room]);
   const spotted=spots.filter(Boolean);
-  return <section className={'scene '+className} aria-label={label} ref={whole}>
-    <div className="scene-layers"><div className="scene-scroll" ref={scroller} inert={Boolean(stage)}><div className="scene-size"><div className="scene-room" data-light={decor.light||undefined} style={{backgroundImage:`url(/rooms/${room}.png)`}}>
+  return <section className={'scene '+className+(large?' enlarged':'')} aria-label={label} ref={whole}>
+    <div className="scene-layers"><div className="scene-scroll" inert={Boolean(stage)||phone&&Boolean(shelf)&&!editing}><div className="scene-size"><div className="scene-room" data-light={decor.light||undefined} style={{backgroundImage:`url(/rooms/${room}.png)`}}>
       {paints[room]?.includes(decor.paper)&&<span className="scene-paint" style={{backgroundImage:`url(/rooms/walls/${room}-${decor.paper}.png)`}} aria-hidden="true"/>}
       {children}
       {layer}
@@ -91,17 +93,19 @@ export function Scene({room,label,spots=[],children,stage,below,plain,friend,cla
       {!editing&&spotted.filter(spot=>spot.place).map(({id,place,name,detail,act,href,edge})=>{const box=typeof place==='string'?places[room][place]:place;const Tag=href?'a':'button';
         return <Tag key={id||name} type={href?undefined:'button'} href={href} className={'spot'+(near===(id||name)?' near':'')} data-edge={edge||(box[0]<70?'left':box[0]+box[2]>410?'right':undefined)} data-top={box[1]<36||undefined} style={at(...box)} aria-label={name+(detail?'. '+detail:'')}
           onPointerDown={event=>{touch.current=event.pointerType!=='mouse';}} onBlur={()=>setNear('')}
-          onClick={event=>{const key=id||name;if(touch.current&&near!==key){event.preventDefault();setNear(key);return;}setNear('');act?.();}}><span className="spot-label" aria-hidden="true"><strong>{name}</strong>{detail&&<small>{detail}</small>}<em>Tap again to open</em></span></Tag>;})}
+          onClick={event=>{const key=id||name;if(touch.current&&near!==key){event.preventDefault();setNear(key);return;}setNear('');act?.();}}><span className="spot-label" aria-hidden="true"><strong>{name}</strong>{' '}{detail&&<small>{detail}</small>}{' '}<em>Tap again to open</em></span></Tag>;})}
     </div></div></div>{stage}</div>
-    {!plain&&<div className="scene-foot">{below}{begin&&!editing&&!stage&&<button type="button" className="button plain decorate" onClick={begin}><Paintbrush size={14}/>Decorate</button>}</div>}
+    {!plain&&(!phone||below)&&<div className="scene-foot">{below}{!editing&&!stage&&!phone&&<span className="scene-keys">{begin&&<button type="button" className="button plain decorate" onClick={begin}><Paintbrush size={14}/>Decorate</button>}<button type="button" className="button plain" aria-pressed={large} onClick={()=>setLarge(!large)}>{large?<Minimize2 size={14}/>:<Maximize2 size={14}/>}{large?'Back to the page':'Enlarge'}</button>{spotted.length>0&&<button type="button" className="button plain" aria-expanded={listed} onClick={()=>setListed(!listed)}><LayoutList size={14}/>In this room</button>}</span>}</div>}
     {tools}
-    {spotted.length>0&&!editing&&<ul className="scene-list" aria-label={'In this room'}>{spotted.map(({id,name,detail,act,href})=><li key={id||name}>{href?<a href={href}><strong>{name}</strong><small>{detail}</small></a>:<button type="button" onClick={act}><strong>{name}</strong><small>{detail}</small></button>}</li>)}</ul>}
+    {phone&&!editing&&!stage&&shelf}
+    {spotted.length>0&&!editing&&!(phone&&stage)&&(listed||phone||upright||plain)&&<ul className="scene-list" aria-label={'In this room'}>{spotted.map(({id,name,detail,act,href})=><li key={id||name}>{href?<a href={href}><strong>{name}</strong><small>{detail}</small></a>:<button type="button" onClick={act}><strong>{name}</strong><small>{detail}</small></button>}</li>)}</ul>}
+    {phone&&!plain&&!editing&&!stage&&begin&&<div className="scene-foot decorate-last"><button type="button" className="button plain" onClick={begin}><Paintbrush size={14}/>Decorate this room</button></div>}
   </section>;
 }
 // Something taken off a shelf and brought close. Escape puts it back, and focus returns to where it was.
 export function Stage({label,close,children,className=''}) {
-  const box=useRef();
-  useEffect(()=>{const before=document.activeElement;box.current.focus({preventScroll:true});box.current.scrollIntoView({block:'nearest',behavior:'instant'});return()=>{if(before?.isConnected)setTimeout(()=>before.focus({preventScroll:true}));};},[]);
+  const box=useRef(),phone=usePhone();
+  useEffect(()=>{const before=document.activeElement;box.current.focus({preventScroll:true});box.current.scrollIntoView({block:phone?'start':'nearest',behavior:'instant'});return()=>{if(before?.isConnected)setTimeout(()=>before.focus({preventScroll:true}));};},[]);
   // A button that goes away after it is pressed leaves the focus on the page itself, and Escape should still work from there.
   const leave=useRef(close);leave.current=close;
   useEffect(()=>{const press=event=>{if(event.key!=='Escape'||event.defaultPrevented||document.querySelector('dialog[open]')||document.activeElement!==document.body&&!box.current?.contains(document.activeElement))return;event.preventDefault();leave.current();};document.addEventListener('keydown',press);return()=>document.removeEventListener('keydown',press);},[]);
@@ -143,8 +147,12 @@ export function Shelved({room,boxes,items,kind,onPick,per,note}) {
     return [free>46&&sprite(0,far),free>130&&shown.length>0&&sprite(1,near),...spines].filter(Boolean);
   });
 }
+// The same shelf on a phone: covers three across, with their names.
+export function CoverShelf({items,kind,onPick,note,label,children}) {
+  return items.length?<ul className="cover-shelf" aria-label={label}>{items.map(entry=><li key={entry.id}><button type="button" onClick={()=>onPick(entry)}><Jacket entry={entry} shape={kind}/><strong>{entry.title}</strong><small>{[entry.creator,note?.(entry)].filter(Boolean).join(' · ')}</small></button></li>)}</ul>:<div className="cover-shelf-empty">{children}</div>;
+}
 // The first thing someone reads on an empty shelf, with the way to fill it.
-export const ShelfNote=({x,y,phone=26,children,action,onClick})=><div className="shelf-note" style={{'--left':x/4.8+'%','--phone':phone+'%',top:y/2.7+'%'}}><p>{children}</p>{action&&<button type="button" className="primary" onClick={onClick}>{action}</button>}</div>;
+export const ShelfNote=({x,y,children,action,onClick})=><div className="shelf-note" style={{'--left':x/4.8+'%',top:y/2.7+'%'}}><p>{children}</p>{action&&<button type="button" className="primary" onClick={onClick}>{action}</button>}</div>;
 export function Pager({page,pages,setPage,label}) {
   return pages>1&&<div className="button-group pager" role="group" aria-label={label}><button type="button" className="square" aria-label="Previous shelves" disabled={!page} onClick={()=>setPage(page-1)}><ArrowLeft size={14}/></button><span>{page+1} of {pages}</span><button type="button" className="square" aria-label="More shelves" disabled={page>=pages-1} onClick={()=>setPage(page+1)}><ArrowRight size={14}/></button></div>;
 }

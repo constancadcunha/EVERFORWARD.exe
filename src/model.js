@@ -1,4 +1,4 @@
-import { Archive, Bell, BookOpen, Brain, Camera, Coins, Dumbbell, Film, Gift, GraduationCap, Image, ListChecks, MapPin, CalendarDays, CloudSun, Folder, Heart, House, Lightbulb, Mail, Music, Newspaper, NotebookPen, Paperclip, Quote, Rss, Shirt, ShoppingBasket, Sparkles, Trophy, Tv, UserRound, Utensils, Wallet } from 'lucide-react';
+import { Archive, Bell, BookOpen, Brain, Camera, Coins, Dumbbell, Film, Gift, GraduationCap, Image, ListChecks, MapPin, CalendarDays, CloudSun, Folder, Heart, House, Lightbulb, Mail, Music, Newspaper, NotebookPen, Paperclip, Quote, Rss, Shirt, ShoppingBasket, Sparkles, Trophy, Tv, UserRound, Utensils, Wallet,SquareCheck,Timer,GlassWater } from 'lucide-react';
 import { currentRegion,dateKey,eventOnDate,localDate } from './dates.js';
 import { calendarText } from './calendar-export.js';
 export { dateKey,eventOnDate,localDate };
@@ -27,15 +27,15 @@ const pictures={'planner/focus':'focus','library/books':'library','library/scree
 export const pictureFor=(space,tab)=>pictures[space+'/'+tab]||space;
 
 export const kinds = {
-  task:['Task','planner',CalendarDays],event:['Event','planner',CalendarDays],
+  task:['Task','planner',SquareCheck],event:['Event','planner',CalendarDays],
   goal:['Goal','future',Sparkles],milestone:['Milestone','future',Folder],
   journal:['Journal entry','journal',NotebookPen],habit:['Habit','wellness',Heart],
-  habitLog:['Habit check-in','wellness',Heart],water:['Water log','wellness',CloudSun],
+  habitLog:['Habit check-in','wellness',Heart],water:['Water log','wellness',GlassWater],
   sleep:['Sleep log','wellness',CloudSun],transaction:['Transaction','budget',Wallet],
   media:['Library item','library',BookOpen],memory:['Memory','archive',Archive],
   collection:['Custom tracker','wellness',Folder],collectionEntry:['Tracker entry','wellness',Folder],
   taskLog:['Task completion','planner',CalendarDays],
-  focus:['Focus session','planner',CalendarDays],planNote:['Planning note','planner',NotebookPen],
+  focus:['Focus session','planner',Timer],planNote:['Planning note','planner',NotebookPen],
   project:['Project','planner',Folder],reminder:['Reminder','planner',Bell],
   vision:['Vision card','future',Image],reflection:['Reflection','journal',NotebookPen],intention:['Intention','journal',Sparkles],
   workout:['Workout','wellness',Dumbbell],meal:['Meal','wellness',Heart],challenge:['Challenge','wellness',Sparkles],checkin:['Mood check-in','wellness',Heart],
@@ -60,8 +60,8 @@ export const kinds = {
 };
 export const hiddenFromSearch=['companionChat','insightNote','taskLog','habitLog'];
 // Home widgets that fill the main column, and those that sit beside it, until someone chooses otherwise.
-const wideWidgets=['today','plan','journal','favorites','goalsteps'];
-const sideWidgets=['calendar','companion','habits','countdown','quick','jar','quote'];
+const wideWidgets=['quick','today','plan','journal','favorites','goalsteps'];
+const sideWidgets=['calendar','companion','habits','countdown','jar','quote'];
 export const isWide=(id,sizes={})=>sizes[id]?sizes[id]==='wide':wideWidgets.includes(id);
 export const isSide=(id,sizes={})=>sideWidgets.includes(id)&&!isWide(id,sizes);
 export const planningPeriods={'five-year':'Five-year',annual:'Annual',quarterly:'Quarterly',monthly:'Monthly',weekly:'Weekly',daily:'Daily'};

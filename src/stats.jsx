@@ -1,8 +1,8 @@
-import React,{ useMemo,useRef } from 'react';
+import React,{ useMemo,useRef,useState } from 'react';
 import { Observatory } from './rooms';
 import { ArrowDownToLine,ChartColumn } from 'lucide-react';
 import { calendarEntries,datedTasks,downloadTable,money,shortDate } from './model';
-import { Empty,TextButton,Window } from './components';
+import { Empty,Tabs,TextButton,Window,useLayout,usePhone,useTab } from './components';
 import { useDesk } from './desk';
 import { addDays,addMonths,daysIn,monthEnd,weekStart } from './dates';
 import { bucketsFor,dayOf,goalProgress,habitMet,habitPlanned,isOpen,series,taskMinutes,yearsCompared } from './engine';
@@ -89,19 +89,24 @@ export function Stats() {
   const lists=view.lists.filter(list=>list.items.length);
   const exportAll=()=>downloadTable(shown.flatMap(([area,charts])=>charts.flatMap(chart=>chart.series.flatMap(item=>chart.labels.map((label,index)=>({area,measure:chart.title,series:item.name,period:label,value:item.values[index]??''}))))),'everforward-statistics.csv');
   const days=useMemo(()=>[...new Set(records.map(dayOf).filter(day=>day&&day>=view.start&&day<=view.end&&day<=today))].sort(),[records,view]);
-  const page=useRef();
-  const show=part=>{const target=page.current.querySelector('[data-part='+part+']');if(target)target.scrollIntoView({block:'start',behavior:'smooth'});};
-  return <div className="workbench" ref={page}><Observatory days={days} period={periods[period]} show={show}/>
-    <Window title="life_in_numbers.dat" icon={ChartColumn} collapsible={false}><div className="window-body">
-      <div className="toolbar-fields"><label>Period<select aria-label="Statistics period" value={period} onChange={event=>setStatsPeriod(event.target.value)}>{Object.entries(periods).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>{!!shown.length&&<TextButton icon={ArrowDownToLine} onClick={exportAll}>Download as CSV</TextButton>}</div>
+  const page=useRef(),phone=usePhone(),{panels}=useLayout(),whole=panels==='open';
+  const [tab,setTab]=useTab('stats'),[area,setArea]=useState(''),chosen=shown.find(([name])=>name===area)||shown[0];
+  // One part of the report at a time. Someone who likes everything in view gets the whole report under the room.
+  const all=whole&&tab==='room',on=id=>all||tab===id;
+  const show=part=>{const target=all&&page.current.querySelector('[data-part='+part+']');if(target)target.scrollIntoView({block:'start',behavior:'smooth'});else setTab(part);};
+  const periodPicker=<label>Period<select aria-label="Statistics period" value={period} onChange={event=>setStatsPeriod(event.target.value)}>{Object.entries(periods).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>;
+  return <div className="workbench" ref={page}>{on('room')&&<Observatory days={days} period={periods[period]} show={show}/>}
+    {on('numbers')&&<Window title="life_in_numbers.dat" icon={ChartColumn} collapsible={false}><div className="window-body">
+      <div className="toolbar-fields">{periodPicker}{!!shown.length&&<TextButton icon={ArrowDownToLine} onClick={exportAll}>Download as CSV</TextButton>}</div>
       <p className="muted">{view.start===view.end?shortDate(view.start):shortDate(view.start)+' to '+shortDate(view.end)}. A dash or a gap means nothing was recorded, which isn’t the same as zero.</p>
       <Almanac counts={view.counts}/>
       {!shown.length&&<Empty>Nothing recorded in this period yet. Your charts will grow from what you log.</Empty>}
-    </div></Window>
-    <span data-part="review"/><Review/>
-    <span data-part="charts"/>{shown.map(([name,charts])=><Window key={name} title={name.toLowerCase().replaceAll(/[^a-z]+/g,'_')+'.chart'} icon={ChartColumn}><div className="window-body"><h3>{name}</h3><div className="chart-grid">{charts.map(chart=><TimeChart key={chart.title} {...chart}/>)}</div></div></Window>)}
-    <span data-part="goals"/>{(!!view.goals.length||!!view.skills.length)&&<Window title="where_things_stand.dat" icon={ChartColumn}><div className="window-body"><p className="muted">How your open goals and skills look today, whichever period you chose.</p><div className="chart-grid">{!!view.goals.length&&<section><h3>Goal progress</h3>{view.goals.map(({goal,done,total,unit})=><button className="meter-button" key={goal.id} onClick={()=>edit('goal',goal)}><Meter label={goal.title} value={done} max={total} text={done+' of '+total+' '+unit}/></button>)}</section>}{!!view.skills.length&&<section><h3>Skills</h3>{view.skills.map(skill=><button className="meter-button" key={skill.id} onClick={()=>edit('skill',skill)}><Meter label={skill.title} value={skill.level} max={skill.target} text={'Level '+skill.level+' of '+skill.target}/></button>)}</section>}</div></div></Window>}
-    <span data-part="years"/>{!!view.years.length&&<Window title="year_beside_year.xls" icon={ChartColumn}><div className="window-body"><h3>This year beside last year</h3><p className="muted">Both years are counted up to {shortDate(today)}, so they’re fair to compare. A quieter year isn’t a worse one.</p><div className="tracker-table"><table className="simple-table"><thead><tr><th scope="col">From your records</th><th scope="col">{Number(today.slice(0,4))-1}</th><th scope="col">{today.slice(0,4)}</th></tr></thead><tbody>{view.years.map(([label,[before,now]])=><tr key={label}><th scope="row">{label}</th><td>{before||'—'}</td><td>{now||'—'}</td></tr>)}</tbody></table></div></div></Window>}
-    <span data-part="lists"/>{!!lists.length&&<Window title="breakdowns.chart" icon={ChartColumn}><div className="window-body"><div className="chart-grid">{lists.map(list=><BarList key={list.title} {...list}/>)}</div></div></Window>}
+    </div></Window>}
+    {all&&<span data-part="review"/>}{on('review')&&<Review/>}
+    {all&&<span data-part="charts"/>}{on('charts')&&!all&&shown.length>1&&<Tabs className="module-tabs" most={phone?3:6} items={shown.map(([name])=>[name,name])} value={chosen[0]} onChange={setArea} label="Part of life"/>}{on('charts')&&!shown.length&&<Empty>Nothing recorded in this period yet. Your charts will grow from what you log.</Empty>}{(all?shown:on('charts')&&chosen?[chosen]:[]).map(([name,charts])=><Window key={name} title={name.toLowerCase().replaceAll(/[^a-z]+/g,'_')+'.chart'} icon={ChartColumn}><div className="window-body">{all?<h3>{name}</h3>:<div className="toolbar-fields">{periodPicker}</div>}<div className="chart-grid">{charts.map(chart=><TimeChart key={chart.title} {...chart}/>)}</div></div></Window>)}
+    {all&&<span data-part="goals"/>}{on('goals')&&(!!view.goals.length||!!view.skills.length)&&<Window title="where_things_stand.dat" icon={ChartColumn}><div className="window-body"><p className="muted">How your open goals and skills look today, whichever period you chose.</p><div className="chart-grid">{!!view.goals.length&&<section><h3>Goal progress</h3>{view.goals.map(({goal,done,total,unit})=><button className="meter-button" key={goal.id} onClick={()=>edit('goal',goal)}><Meter label={goal.title} value={done} max={total} text={done+' of '+total+' '+unit}/></button>)}</section>}{!!view.skills.length&&<section><h3>Skills</h3>{view.skills.map(skill=><button className="meter-button" key={skill.id} onClick={()=>edit('skill',skill)}><Meter label={skill.title} value={skill.level} max={skill.target} text={'Level '+skill.level+' of '+skill.target}/></button>)}</section>}</div></div></Window>}
+    {all&&<span data-part="years"/>}{on('years')&&!!view.years.length&&<Window title="year_beside_year.xls" icon={ChartColumn}><div className="window-body"><h3>This year beside last year</h3><p className="muted">Both years are counted up to {shortDate(today)}, so they’re fair to compare. A quieter year isn’t a worse one.</p><div className="tracker-table"><table className="simple-table"><thead><tr><th scope="col">From your records</th><th scope="col">{Number(today.slice(0,4))-1}</th><th scope="col">{today.slice(0,4)}</th></tr></thead><tbody>{view.years.map(([label,[before,now]])=><tr key={label}><th scope="row">{label}</th><td>{before||'—'}</td><td>{now||'—'}</td></tr>)}</tbody></table></div></div></Window>}
+    {all&&<span data-part="lists"/>}{on('lists')&&!!lists.length&&<Window title="breakdowns.chart" icon={ChartColumn}><div className="window-body">{!all&&<div className="toolbar-fields">{periodPicker}</div>}<div className="chart-grid">{lists.map(list=><BarList key={list.title} {...list}/>)}</div></div></Window>}
+    {!all&&(tab==='goals'&&!view.goals.length&&!view.skills.length||tab==='years'&&!view.years.length||tab==='lists'&&!lists.length)&&<Empty>There isn’t enough recorded for this page yet.</Empty>}
   </div>;
 }

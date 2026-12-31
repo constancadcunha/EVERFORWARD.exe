@@ -16,15 +16,15 @@ describe('rooms',{concurrency:2},()=>{
       await reload(room);const scene=main.locator('.scene').first();await scene.waitFor();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),room+' fits the screen');
       assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.scene img')].filter(image=>image.complete&&!image.naturalWidth).map(image=>image.src)),[],room+' has all its pictures');
-      const list=main.locator('.scene-list').first();if(!await list.count())continue;
+      const list=main.locator('.scene-list').first(),listed=async()=>{const key=main.getByRole('button',{name:'In this room'});if(!await list.count()&&await key.count())await key.click();};await listed();if(!await list.count())continue;
       const names=await list.locator('li > *').evaluateAll(items=>items.map(item=>item.innerText.split('\n')[0]));assert.ok(names.length>=2,room);
       for(const [index,label] of names.entries()){
-        const before=await page.evaluate(()=>location.hash+document.querySelectorAll('.stage,.window,dialog,[role=dialog]').length+document.querySelector('main').innerText.length+document.activeElement?.tagName+scrollY);
+        const before=await page.evaluate(()=>location.hash+document.querySelectorAll('.stage,.window,dialog,[role=dialog]').length+document.querySelector('main').innerText.length+document.activeElement?.tagName+document.querySelector('main').scrollTop);
         const door=main.locator('.scene-list').first().locator('li > *').nth(index);await door.focus();await page.keyboard.press('Enter');await page.waitForTimeout(170);doors++;
-        const after=await page.evaluate(()=>location.hash+document.querySelectorAll('.stage,.window,dialog,[role=dialog]').length+document.querySelector('main').innerText.length+document.activeElement?.tagName+scrollY);
+        const after=await page.evaluate(()=>location.hash+document.querySelectorAll('.stage,.window,dialog,[role=dialog]').length+document.querySelector('main').innerText.length+document.activeElement?.tagName+document.querySelector('main').scrollTop);
         assert.notEqual(after,before,room+': “'+label+'” does something');
         for(let i=0;i<3&&await dialog.count();i++){await page.keyboard.press('Escape');await page.waitForTimeout(60);}
-        await page.evaluate(room=>{location.hash='home';},room);await page.waitForTimeout(40);await page.evaluate(room=>{location.hash=room;},room);await main.locator('.scene').first().waitFor().catch(()=>{throw new Error(room+': “'+label+'” left the room behind');});
+        await page.evaluate(room=>{location.hash='home';},room);await page.waitForTimeout(40);await page.evaluate(room=>{location.hash=room;},room);await main.locator('.scene').first().waitFor().catch(()=>{throw new Error(room+': “'+label+'” left the room behind');});await listed();
       }
     }
     assert.ok(doors>60,doors+' doors');

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { shift,visit } from './browser.mjs';
 
 // A tracker is designed in its own builder, which trackers.check.mjs covers.
-const elsewhere=['Custom tracker'];
+// Water and the timer need no form, and the last line only opens the rest of the list.
+const elsewhere=['Custom tracker','Focus timer'],notAKind=/^(A glass of water|Everything else|More for this section)/;
 const control='input:not([type=file]),select,textarea';
 async function answers(form) {
   return form.evaluate((form,control)=>{
@@ -44,7 +45,8 @@ async function fill(page,form,kind,round) {
   }
 }
 describe('the record editor',{concurrency:3},()=>{for(const [round,label] of [[0,'first'],[1,'last']])for(const part of [0,1])test('every record keeps every answer, with the '+label+' choice of each list, part '+(part+1),{timeout:240000},async t=>{
-  const {person}=await visit(t);
+  // The second round starts the calm way, where a form shows its first questions and keeps the rest behind "More details".
+  const {person}=await visit(t,{open:!round});
   const {page,add,records,reload,dialog}=await person('Writer');
   const goal=await add('goal','A linked goal',{goalPeriod:'five-year'});
   for(const [kind,title,rest] of [['project','A linked project'],['trip','A linked trip'],['habit','A linked habit',{data:{frequency:'Every day'}}],['task','A linked task'],['skill','A linked skill',{target:5}],['subject','A linked subject'],['course','A linked course'],['contact','A linked person'],['garment','A linked coat'],['recipe','A linked recipe'],['meal','A linked meal',{date:shift(0)}],['workoutPlan','A linked plan'],['account','A linked account',{amount:10}],['account','Another account',{amount:5}],['saving','A linked jar',{target:50,amount:0}],['debt','A linked debt',{amount:50}],['recurring','A linked bill',{amount:5,date:shift(3),recurrence:'monthly'}],['book','A linked book'],['hobby','A linked hobby']])await add(kind,title,rest);
@@ -52,14 +54,14 @@ describe('the record editor',{concurrency:3},()=>{for(const [round,label] of [[0
   await reload('home');
   const before=new Set((await records()).map(record=>record.id));
   const opener=page.locator('.toolbar').getByRole('button',{name:'New',exact:true});
-  await opener.click();
-  await dialog.locator('.quick-menu button').first().waitFor();
-  const listed=(await dialog.locator('.quick-menu button').allInnerTexts()).map(text=>text.trim()).filter(kind=>!elsewhere.includes(kind));
+  const menu=async()=>{await opener.click();const rest=dialog.locator('.quick-menu .fold-line[aria-expanded=false]');await dialog.locator('.quick-menu button').first().waitFor();while(await rest.count())await rest.first().click();};
+  await menu();
+  const listed=(await dialog.locator('.quick-menu button').allInnerTexts()).map(text=>text.trim()).filter(kind=>!elsewhere.includes(kind)&&!notAKind.test(kind));
   assert.ok(listed.length>70,'the New menu lists every kind');
   const kinds=listed.filter((_,index)=>index%2===part);
   const kept=[],failures=[];
   for(const kind of kinds){
-    if(!await dialog.locator('.quick-menu').count()){await page.keyboard.press('Escape');await opener.click();}
+    if(!await dialog.locator('.quick-menu').count()){await page.keyboard.press('Escape');await menu();}
     try{
       await dialog.locator('.quick-menu button').filter({hasText:new RegExp('^\\s*'+kind.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*$')}).first().click();
       const form=dialog.locator('form.form').first();
