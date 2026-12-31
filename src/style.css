@@ -802,7 +802,7 @@ main:focus { outline:none; }
 .week-habits { margin-top:18px; } .week-habits td,.week-habits th:not(:first-child) { text-align:center; } .week-habits td { font-size:15px; }
 
 /* ---------- Rooms ---------- */
-.pixel-icon { flex:none; display:inline-block; background:url(/rooms/icons.png) 0 0/1600% 100% no-repeat; image-rendering:pixelated; }
+.pixel-icon { flex:none; display:inline-block; background:url(/rooms/icons.png) var(--drawn) 0/1600% 100% no-repeat; image-rendering:pixelated; }
 .folders a { gap:9px; } .folders a:hover .pixel-icon { transform:translateY(-2px); } .mobile-tabs .pixel-icon { width:22px!important; height:22px!important; }
 .room-switch { display:flex; justify-content:flex-end; margin:-50px 0 -4px; pointer-events:none; } .room-switch > * { pointer-events:auto; } .view-switch { margin:0; }
 .scene { display:grid; gap:10px; }

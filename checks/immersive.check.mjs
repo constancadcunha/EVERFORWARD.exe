@@ -6,7 +6,7 @@ import { shift,today,visit } from './browser.mjs';
 const year=Number(today().slice(0,4));
 describe('immersive',{concurrency:2},()=>{
   test('a page stays in its room, leads back to it, and practical mode puts everything on plain pages',async t=>{
-    const {person}=await visit(t,{list:false});const {page,main,go,reload,view}=await person('Robin',{motion:false});
+    const {person}=await visit(t,{list:false,look:'painted'});const {page,main,go,reload,view}=await person('Robin',{motion:false});
     await go('journal');await page.locator('main.in-room').waitFor();
     await go('journal/entries');await page.locator('main.in-world .world-view').waitFor();assert.equal(await page.locator('main').getAttribute('data-surface'),'notebook');
     await main.getByRole('button',{name:/^Back to/}).click();await page.locator('main.in-room').waitFor();assert.match(page.url(),/#journal(\/room)?$/);

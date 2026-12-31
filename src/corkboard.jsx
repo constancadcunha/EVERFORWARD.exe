@@ -1,5 +1,5 @@
 import React,{ useEffect,useRef,useState } from 'react';
-import { ArrowDownToLine,FileText,Image,Link2,Pencil,Pin,Plus,Printer,RotateCw } from 'lucide-react';
+import { ArrowDownToLine,FileText,Image,Link2,Pencil,Pin,Plus,Printer,RotateCw } from './glyphs.js';
 import { download,fileUrl } from './model';
 import { Actions,Empty,Window } from './components';
 import { useDesk } from './desk';

@@ -1,5 +1,5 @@
 import React,{ useState } from 'react';
-import { BookOpen,Brain,CalendarDays,GraduationCap,Import,NotebookPen,Plus } from 'lucide-react';
+import { BookOpen,Brain,CalendarDays,GraduationCap,Import,NotebookPen,Plus } from './glyphs.js';
 import { plural,shortDate } from './model';
 import { Empty,RecordList,Tabs,TextButton,Window,useTab,Waiting } from './components';
 import { StudyRoom } from './rooms';

@@ -1,5 +1,5 @@
 import React,{ Suspense,lazy,useEffect,useMemo,useRef,useState } from 'react';
-import { ArrowDownToLine,ArrowLeft,ArrowRight,BookOpen,Camera,Folder,Image,Link2,MapPin,Plus,Printer,Shuffle,Sparkles } from 'lucide-react';
+import { ArrowDownToLine,ArrowLeft,ArrowRight,BookOpen,Camera,Folder,Image,Link2,MapPin,Plus,Printer,Shuffle,Sparkles } from './glyphs.js';
 import { api,download,fileUrl,kinds,money,plural,shortDate } from './model';
 import { Actions,Filters,Empty,Fold,Photo,RecordList,Tabs,TextButton,Waiting,Window,describe,useLayout,useTab } from './components';
 import { ArchiveHall,TravelRoom } from './rooms';

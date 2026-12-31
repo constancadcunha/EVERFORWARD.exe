@@ -1,5 +1,5 @@
 import React,{ useEffect,useRef,useState } from 'react';
-import { BellRing,Maximize2,Plus,X } from 'lucide-react';
+import { BellRing,Maximize2,Plus,X } from './glyphs.js';
 import { Empty,TextButton,useLayout } from './components';
 import { Failure } from './forms';
 import { useDesk } from './desk';
@@ -70,7 +70,8 @@ export function FocusHall() {
   // The timer and its button stay with the room. The rest of the desk opens beside it, and by itself when a session is ready to be kept.
   const whole=useLayout().panels==='open',[setup,setSetup]=useState(false),settling=focus.started&&!running,desk=whole||setup||settling;
   const below=!desk&&<div className="scene-tools hall-keys"><button className="primary" onClick={()=>setFocus(current=>({...current,...pressTimer(current,zone)}))}>{running?'Pause':'Start'}</button>{!focus.started&&!focus.up&&[15,25,45].map(value=><button type="button" key={value} className="button" aria-pressed={focus.minutes===value} onClick={()=>setFocus(current=>({...current,minutes:value,remaining:value*60}))}>{value} min</button>)}<button type="button" className="button" onClick={()=>setSetup(true)}>Task, sound and length</button></div>;
-  return <div className="hall"><Scene room="focus" label="Focus room" below={below} friend={{place:[104,200,44,44],mood}} className={running?'is-working':''}><WallClock room="focus" place="clock" clock={clock}/><div className="hall-timer"><TimerDial session={focus} setSession={setFocus}/><strong role="timer" aria-label={focus.up?'Time focused':'Remaining focus time'}>{countdownText(focus.up?elapsedOf(focus):remainingOf(focus))}</strong></div></Scene>
+  const timer=<div className="hall-timer"><TimerDial session={focus} setSession={setFocus}/><strong role="timer" aria-label={focus.up?'Time focused':'Remaining focus time'}>{countdownText(focus.up?elapsedOf(focus):remainingOf(focus))}</strong></div>;
+  return <div className="hall"><Scene room="focus" face={timer} label="Focus room" below={below} friend={{place:[104,200,44,44],mood}} className={running?'is-working':''}><WallClock room="focus" place="clock" clock={clock}/>{timer}</Scene>
     {desk&&<section className={'window hall-desk'+(whole?'':' beside')} aria-label="At the desk"><div className="window-body">{!whole&&!settling&&<button type="button" className="square close-desk" aria-label="Put this away" onClick={()=>setSetup(false)}><X size={14}/></button>}<FocusRoom session={focus} setSession={setFocus} here/></div></section>}</div>;
 }
 export function FocusRoom({session,setSession,here}) {

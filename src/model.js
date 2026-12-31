@@ -1,4 +1,4 @@
-import { Archive, Bell, BookOpen, Brain, Camera, Coins, Dumbbell, Film, Gift, GraduationCap, Image, ListChecks, MapPin, CalendarDays, CloudSun, Folder, Heart, House, Lightbulb, Mail, Music, Newspaper, NotebookPen, Paperclip, Quote, Rss, Shirt, ShoppingBasket, Sparkles, Trophy, Tv, UserRound, Utensils, Wallet,SquareCheck,Timer,GlassWater } from 'lucide-react';
+import { Archive, Bell, BookOpen, Brain, Camera, Coins, Dumbbell, Film, Gift, GraduationCap, Image, ListChecks, MapPin, CalendarDays, CloudSun, Folder, Heart, House, Lightbulb, Mail, Music, Newspaper, NotebookPen, Paperclip, Quote, Rss, Shirt, ShoppingBasket, Sparkles, Trophy, Tv, UserRound, Utensils, Wallet,SquareCheck,Timer,GlassWater } from './glyphs.js';
 import { currentRegion,dateKey,eventOnDate,localDate } from './dates.js';
 import { calendarText } from './calendar-export.js';
 export { dateKey,eventOnDate,localDate };

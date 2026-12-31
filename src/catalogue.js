@@ -1,6 +1,7 @@
 // The shared description of structured fields. The server validates against it and the record editor renders from it,
 // so adding a field here is enough to store, edit, import, search and export it.
 import { z } from 'zod';
+import { inkRoom,inkSize,strokeShape } from './strokes.js';
 
 // The page's security policy forbids building code from text, so the browser checks records without that shortcut.
 if(typeof window!=='undefined')z.config({jitless:true});
@@ -159,6 +160,10 @@ export const forms={
 };
 details.shopping=[f('quantity','Quantity','number'),f('price','Price','number')];
 
+// Kinds of record that can be written by hand. The strokes stay out of search, lists and anything a companion reads.
+export const handwritten=['journal','letter','reflection','affirmation','evidence','studyNote','passage','culture','memory','decision','idea','planNote'];
+for(const kind of handwritten)details[kind]=[...details[kind]||[],f('ink','Handwriting','ink',{hidden:true})];
+
 const date=z.iso.date().or(z.literal(''));
 const time=z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).or(z.literal(''));
 const id=z.uuid().or(z.literal(''));
@@ -172,6 +177,7 @@ function fieldSchema(field) {
     int:z.number().int().min(field.min??0).max(field.max??1000000),date,time,check:z.boolean(),url:z.url({protocol:/^https?$/}).or(z.literal('')),
     choice:z.string().max(80),ref:id,refs:z.array(z.uuid()).max(100),tags:z.array(z.string().trim().min(1).max(60)).max(60),
     weekdays:z.array(z.number().int().min(0).max(6)).max(7),elements:z.array(element).max(400),
+    ink:z.object({v:z.literal(1),strokes:z.array(z.string().max(60100).regex(strokeShape)).max(20000)}).refine(ink=>inkSize(ink.strokes)<=inkRoom,'This page is full. Start a new one to keep writing.'),
     rows:z.array(z.object(Object.fromEntries((field.columns||[]).map(column=>[column.id,fieldSchema(column)])))).max(400),
   }[field.type]||z.string().max(1000);
   return base.nullish().transform(value=>value??undefined);

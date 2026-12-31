@@ -1,5 +1,5 @@
 import React,{ useEffect,useRef,useState } from 'react';
-import { ChevronLeft,ChevronRight,Plus,Sparkles } from 'lucide-react';
+import { ChevronLeft,ChevronRight,Plus,Sparkles } from './glyphs.js';
 import { datedTasks,fullDate,localDate } from './model';
 import { Fold,TaskRow,TextButton,Window } from './components';
 import { useDesk } from './desk';

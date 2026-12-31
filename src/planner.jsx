@@ -1,5 +1,5 @@
 import React,{ useEffect,useMemo,useRef,useState } from 'react';
-import { ArrowDownToLine,ArrowRight,CalendarDays,ChevronLeft,ChevronRight,Clock3,Folder,FolderClosed,NotebookPen,Plus,RefreshCw,Rss,Sparkles } from 'lucide-react';
+import { ArrowDownToLine,ArrowRight,CalendarDays,ChevronLeft,ChevronRight,Clock3,Folder,FolderClosed,NotebookPen,Plus,RefreshCw,Rss,Sparkles } from './glyphs.js';
 import { api,calendarEntries,datedTasks,downloadCalendar,downloadTable,fileUrl,fullDate,localDate,plural,shortDate } from './model';
 import { Calendar,DayPick,Empty,Fold,RecordList,Tabs,TaskRow,TextButton,Window,useTab,Waiting,usePhone } from './components';
 import { PlannerRoom } from './rooms';

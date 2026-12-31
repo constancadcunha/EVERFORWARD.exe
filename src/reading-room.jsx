@@ -1,5 +1,5 @@
 import React,{ useEffect,useMemo,useState } from 'react';
-import { ExternalLink,Heart,Pencil,Plus,Timer } from 'lucide-react';
+import { ExternalLink,Heart,Pencil,Plus,Timer } from './glyphs.js';
 import { plural,shortDate } from './model';
 import { TextButton,pinnedFirst } from './components';
 import { useDesk } from './desk';

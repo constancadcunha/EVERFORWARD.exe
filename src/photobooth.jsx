@@ -1,5 +1,5 @@
 import React,{ useEffect,useRef,useState } from 'react';
-import { ArrowDownToLine,Camera,Printer,RefreshCw,Share2,SwitchCamera,X } from 'lucide-react';
+import { ArrowDownToLine,Camera,Printer,RefreshCw,Share2,SwitchCamera,X } from './glyphs.js';
 import { api,download,fileUrl } from './model';
 import { useDesk } from './desk';
 import { Failure } from './forms';

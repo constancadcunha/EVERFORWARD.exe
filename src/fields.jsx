@@ -1,5 +1,5 @@
 import React,{ useEffect,useRef,useState } from 'react';
-import { FileAudio,Paperclip,Pin,Plus,Star,Trash2,X } from 'lucide-react';
+import { FileAudio,Paperclip,Pin,Plus,Star,Trash2,X } from './glyphs.js';
 import { details,newsTopics,weekdays } from './catalogue';
 import { api,fileUrl,kinds,lifeAreas,preparePhoto,uploadFile } from './model';
 import { useDesk } from './desk';

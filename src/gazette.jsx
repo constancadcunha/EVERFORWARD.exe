@@ -1,5 +1,5 @@
 import React,{ useEffect,useMemo,useState } from 'react';
-import { BookOpen,Moon,Newspaper,Plus,RefreshCw,Settings } from 'lucide-react';
+import { BookOpen,Moon,Newspaper,Plus,RefreshCw,Settings } from './glyphs.js';
 import { api,calendarEntries,datedTasks,fullDate,localDate,plural,shortDate } from './model';
 import { Empty,Fold,RecordList,Tabs,TextButton,Waiting,Window,useLayout,useTab } from './components';
 import { Failure } from './forms';

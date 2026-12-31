@@ -1,7 +1,8 @@
 import React,{ useState } from 'react';
-import { ArrowDownToLine,ArrowRight,Pin,Plus } from 'lucide-react';
+import { ArrowDownToLine,ArrowRight,Pin,Plus } from './glyphs.js';
 import { useDesk } from './desk';
 import { TextButton,pinnedFirst } from './components';
+import { InkView } from './ink';
 
 /* Small paper things: tickets, tags, envelopes, scraps. Each is one record, and each opens it. */
 export function Slip({entry,as,className='',tag:Tag='article',children}) {
@@ -14,6 +15,7 @@ export function Name({entry,children}) {
 // Everything else a record can carry: its words, its tags, its file and its link.
 export function Extras({entry,notes=true,link='Open link'}) {
   return <>{notes&&entry.notes&&<p className="slip-notes">{entry.notes.length>400?entry.notes.slice(0,400)+'…':entry.notes}</p>}
+    {entry.data?.ink&&<InkView ink={entry.data.ink} className="ink-scrap"/>}
     {!!entry.tags?.length&&<p className="tag-line">{entry.tags.map(tag=>'#'+tag).join(' ')}</p>}
     {entry.asset&&<a className="file-link" href={'/api/assets/'+entry.asset}><ArrowDownToLine size={14}/> Download file</a>}
     {link&&entry.url&&<a className="file-link" href={entry.url} target="_blank" rel="noreferrer">{link} <ArrowRight size={14}/></a>}</>;

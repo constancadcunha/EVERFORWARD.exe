@@ -14,7 +14,7 @@ export async function printed(html) {
   try{const page=await browser.newPage();await page.setContent(html);return await page.pdf();}finally{await browser.close();}
 }
 
-export async function visit(t,{env,width=1360,height=900,list=true,open=true,...options}={}) {
+export async function visit(t,{env,width=1360,height=900,list=true,open=true,look,...options}={}) {
   const app=await start(t,env);
   const browser=safari?await webkit.launch():fox?await firefox.launch({firefoxUserPrefs:{'media.navigator.streams.fake':true,'media.navigator.permission.disabled':true,'media.autoplay.default':0}}):await chromium.launch({channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required','--disable-audio-output']});
   t.after(()=>browser.close());
@@ -31,6 +31,7 @@ export async function visit(t,{env,width=1360,height=900,list=true,open=true,...
     if(list)await page.addInitScript(()=>localStorage.setItem('everforward-start','list'));
     // Most checks are about what a page can do, so they start with every window open. `open:false` is the calm way the app begins.
     if(open)await page.addInitScript(()=>localStorage.setItem('everforward-panels','open'));
+    if(look)await page.addInitScript(look=>localStorage.setItem('everforward-look',look),look);
     await page.goto(app.origin);
     const api=(path,method='GET',body)=>page.evaluate(async([path,method,body])=>{
       const response=await fetch('/api/'+path,{method,headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});

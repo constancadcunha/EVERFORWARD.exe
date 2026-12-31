@@ -1,5 +1,5 @@
 import React,{ useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore } from 'react';
-import { Check,ChevronDown,ChevronRight,Copy,DoorOpen,Focus,FolderOpen,PanelBottom,Pin,Plus,Rows3,Search,Sofa,Star,Trash2 } from 'lucide-react';
+import { Check,ChevronDown,ChevronRight,Copy,DoorOpen,Focus,FolderOpen,PanelBottom,Pin,Plus,Rows3,Search,Sofa,Star,Trash2 } from './glyphs.js';
 import { api,fullDate,kinds,saving,spaces } from './model';
 import { useDesk } from './desk';
 import { Friend,PixelIcon } from './pixels';
@@ -44,6 +44,10 @@ export function Folders({order,pins,screen,tab,clock}) {
     const here=inside.some(([id])=>id===screen),shown=shut[name]??(index===0||here);
     return <div className="side-shelf" key={name}><button type="button" className="side-shelf-name" aria-expanded={shown} onClick={()=>flip(name,!shown)}><ChevronRight size={12}/>{name}</button>{shown?inside.map(folder):here&&inside.filter(([id])=>id===screen).map(folder)}</div>;
   })}</>;
+}
+// The button in the corner that opens everything, as it always did.
+export function StartMenu({order,profile,add,settings}) {
+  return <Drop bare className="start-menu" name="Start" label={<><PixelIcon name="computer" size={18}/>Start</>} arrow={false}>{()=><><span className="start-side" aria-hidden="true">EVERFORWARD.exe</span>{order.map(([id,label])=><a key={id} href={'#'+id}><PixelIcon name={id} size={20}/><span>{profile?.labels[id]||label}</span></a>)}<hr/><button type="button" onClick={add}><PixelIcon name="text" size={20}/><span>New…</span></button><button type="button" onClick={settings}><PixelIcon name="settings" size={20}/><span>Settings</span></button></>}</Drop>;
 }
 const modeIcons={room:Sofa,plain:Rows3,focus:Focus};
 export const setMode=mode=>mode===layoutStore.read().mode||arrange({mode});

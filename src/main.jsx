@@ -1,10 +1,10 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, Bell, CalendarDays, Clock3, House, Import, Menu, Monitor, PanelLeft, Plus, Search, UserRound, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ArrowRight, Bell, CalendarDays, Clock3, House, Import, Menu, Monitor, PanelLeft, Plus, Search, UserRound, X } from './glyphs.js';
 import { additionFor,api,calendarEntries,dateKey,datedTasks,example,fileUrl,fullDate,hiddenFromSearch,kinds,pictureFor,route,spaces } from './model';
 import { Dialog, Empty, Places, useLayout, usePhone, useUpright } from './components';
 import { arrange,currentTab,modes,roomStore,sheets,tabsOf,worlds } from './worlds';
-import { ContextMenu,FocusBar,Folders,Lifted,ModeMenu,SaveLight,WorldView,setMode } from './shell';
+import { ContextMenu,FocusBar,Folders,Lifted,ModeMenu,SaveLight,StartMenu,WorldView,setMode } from './shell';
 import { CallBack,CompanionCorner } from './corner';
 import { SearchBox } from './search';
 import { LockScreen,forgetLock,lockNow,useLock } from './lock';
@@ -19,12 +19,8 @@ import { dueNotices,goalProgress,quietNow } from './engine';
 import { FocusRoom,FocusStatus,Notices,chime,elapsedOf,initialFocus,isRunning } from './focus';
 import { Dashboard } from './home';
 import { Pixel,PixelIcon } from './pixels';
-import './style.css';
-import './worlds.css';
-import './objects.css';
-import './slips.css';
-import './home.css';
-import './shell.css';
+import './painted.css';
+import './os.css';
 
 // Safari doesn't focus a button that is clicked, so a dialog wouldn't know where to send the keyboard when it closes.
 document.addEventListener('click',event=>{
@@ -67,7 +63,7 @@ const titleFor=(profile,id)=>profile?.labels[id]||spaces.find(space=>space[0]===
 
 function App() {
   const [tab,setTab]=useState(()=>currentTab());
-  const {mode,status,panels,...layout}=useLayout(),upright=useUpright(),rail=layout.rail||(upright?'icons':''),compact=mode==='plain',focused=mode==='focus',phone=usePhone();
+  const {mode,status,panels,look,backdrop,...layout}=useLayout(),os=look==='os',upright=useUpright(),rail=layout.rail||(upright?'icons':''),compact=mode==='plain',focused=mode==='focus',phone=usePhone();
   // On a phone the companion sits at the foot of the page, so it never covers what is being read.
   const [spot,setSpot]=useState(null);
   const inRoom=useSyncExternalStore(roomStore.subscribe,roomStore.read);
@@ -226,6 +222,14 @@ function App() {
     gated({type:'entry',kind,entry,defaults:{date,...(kind==='reminder'?{time:clock}:{}),...(['transaction','budgetLimit','saving'].includes(kind)?{currency:profile?.currency}:{}),...defaults}});
   }
   // Resolves to the saved record, so other actions can build on it. `quiet` leaves the message to the caller.
+  // A server started before handwriting existed would drop the strokes without a word, so it is asked first.
+  const writes=useRef(false);
+  async function canWrite(){
+    if(writes.current)return;
+    let health;try{health=await api('health');}catch{return;}
+    if(!health.handwriting)throw new Error('Your handwriting isn’t saved yet. Keep this open, restart EVERFORWARD.exe on your computer, then save again.');
+    writes.current=true;
+  }
   async function save(entry,keepOpen=false,quiet=false){
     const previous=entry.id&&records.find(record=>record.id===entry.id);
     try{
@@ -237,6 +241,7 @@ function App() {
         if(!keepOpen)close();
         return saved;
       }
+      if(entry.data?.ink)await canWrite();
       if(offlineEnabled){
         const queued=await queueRecord(draftScope,entry);
         saved=entry.id?queued.records.find(record=>record.id===entry.id):queued.records[0];
@@ -409,7 +414,7 @@ function App() {
   const add=addition&&<button className="primary section-add" onClick={()=>edit(addition,null,screen==='planner'&&['task','event'].includes(addition)?tab==='inbox'?{state:'inbox'}:{date:selected}:{})}><Plus size={16}/>{kinds[addition][0]}</button>;
   const pageName=tabsOf(screen,clock)[tab],find=()=>{setQuery('');setModal({type:'search'});};
   const account=<button className="account-button" title={profile&&!demo?profile.name:'Sign in'} onClick={()=>demo?leaveExample({type:'auth',initial:'login'}):profile?setModal({type:'settings'}):setModal({type:'auth',initial:'login'})}>{profile?.avatar?<img className="avatar" src={fileUrl(profile.avatar)} alt=""/>:<UserRound size={16}/>}<span>{profile&&!demo?profile.name:'Sign in'}</span></button>;
-  return <Desk.Provider value={desk}><div className="shell" data-theme={profile?.theme||'dear'} data-motion={profile?.motion??true} data-mode={mode} data-rail={rail||undefined} data-panels={panels} data-status={status} data-example={demo||undefined} data-compact={compact||undefined} style={accent?{'--navy':accent,'--on-accent':readableOn(accent)}:undefined}>
+  return <Desk.Provider value={desk}><div className="shell" data-theme={profile?.theme||'dear'} data-motion={profile?.motion??true} data-mode={mode} data-look={look} data-backdrop={os?backdrop:undefined} data-rail={rail||undefined} data-panels={panels} data-status={status} data-example={demo||undefined} data-compact={compact||undefined} style={accent?{'--navy':accent,'--on-accent':readableOn(accent)}:undefined}>
     <a className="skip-link" href="#page" onClick={event=>{event.preventDefault();document.getElementById('page')?.focus();}}>Skip to the page</a>
     {focused?<FocusBar place={pageName?currentLabel+' · '+pageName:currentLabel}>{add}<button className="square" aria-label="Search" title="Search" onClick={find}><Search size={16}/></button></FocusBar>:<header className="toolbar" aria-label="Toolbar">
       <button className="square rail-toggle" aria-label="Folders" title="Folders" aria-expanded={rail!=='icons'} onClick={()=>arrange({rail:rail==='icons'?'open':'icons'})}><PanelLeft size={17}/></button>
@@ -438,23 +443,23 @@ function App() {
       </aside></>}
 
       {screen==='home'?<main id="page" ref={ground} onScroll={event=>places.current.set(historyIndex+screen+tab,event.currentTarget.scrollTop)} tabIndex={-1} className={'main home'+(profile?.wallpaper?' has-wallpaper':'')} style={profile?.wallpaper?{backgroundImage:`url("${fileUrl(profile.wallpaper)}")`}:undefined}>
-        {mode==='room'&&!profile?.wallpaper&&<div className="home-view" aria-hidden="true" data-sky={skyAt(clock)}><i/></div>}
+        {!os&&mode==='room'&&!profile?.wallpaper&&<div className="home-view" aria-hidden="true" data-sky={skyAt(clock)}><i/></div>}
         <header className="home-heading"><div className="nameplate"><h1>{profile?'Welcome home, '+profile.name+'.':'Welcome home.'}</h1>{(away||!profile||profile.chapter)&&<p>{away?'It’s good to see you. Everything is where you left it, and nothing needs catching up on.':profile?profile.chapter:'A place for your plans, your memories, and the person you’re becoming.'}</p>}{away&&<button className="button" onClick={()=>open('reset')}>Start fresh from today <ArrowRight size={15}/></button>}{!profile&&ready&&<span className="hello-keys"><button className="primary" onClick={()=>setModal({type:'auth'})}>Make it yours <ArrowRight size={15}/></button><button className="button" onClick={()=>enterExample().catch(error=>say(error.message))}>Look around a fictional example</button><button className="text-button" onClick={()=>setModal({type:'auth',initial:'login'})}>I already have a workspace. Sign in</button></span>}</div><div className="date-stamp"><span><CalendarDays size={15}/>{fullDate(now,zone)}</span><span><Clock3 size={15}/>{fullDate(now,zone,{hour:'2-digit',minute:'2-digit'})}</span></div></header>
         <Dashboard/>
         {phone&&<div className="friend-spot" ref={setSpot}/>}
-      </main>:<main id="page" ref={ground} onScroll={event=>{if(event.target===event.currentTarget)places.current.set(historyIndex+screen+tab,event.currentTarget.scrollTop);}} tabIndex={-1} className={'main section-page'+(focused?' focus-page':compact?' plain-page':inWorld?' in-world':' in-room')+(inRoom?' has-room':'')} data-space={screen} data-surface={mode!=='plain'&&!inRoom&&page?page[1]:undefined}>
-        {inWorld&&<WorldView picture={pictureFor(screen,tab)} spot={page[2]}/>}
-        {!focused&&<header className="section-heading"><h1 className="nameplate">{currentLabel}</h1><Places {...{space:screen,tab,inRoom,clock}}/>{add}</header>}
+      </main>:<main id="page" ref={ground} onScroll={event=>{if(event.target===event.currentTarget)places.current.set(historyIndex+screen+tab,event.currentTarget.scrollTop);}} tabIndex={-1} className={'main section-page'+(focused?' focus-page':compact?' plain-page':inWorld?' in-world':' in-room')+(inRoom?' has-room':'')} data-space={screen} data-surface={!os&&mode!=='plain'&&!inRoom&&page?page[1]:undefined}>
+        {inWorld&&!os&&<WorldView picture={pictureFor(screen,tab)} spot={page[2]}/>}
+        {!focused&&<header className="section-heading"><h1 className="nameplate">{os&&<PixelIcon name={screen} size={phone?16:20}/>}{currentLabel}</h1><Places {...{space:screen,tab,inRoom,clock}}/>{add}</header>}
         <Lifted watch={screen+tab} off={!inWorld}><Suspense fallback={<div className="opening"><Empty>Opening the folder…</Empty></div>}><Section key={screen} {...desk}/></Suspense></Lifted>
         {phone&&!focused&&<div className="friend-spot" ref={setSpot}/>}
       </main>}
     </div>
     {!focused&&<nav className="mobile-tabs" aria-label="Quick navigation">{['home',...new Set([...pins,'planner','journal','wellness'])].slice(0,4).map(id=>spaces.find(space=>space[0]===id)).map(([id,label])=><a key={id} href={'#'+id} aria-current={screen===id?'page':undefined} className={screen===id?'active':''}><PixelIcon name={id}/>{profile?.labels[id]||label}</a>)}<button aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X size={19}/>:<Menu size={19}/>}More</button></nav>}
-    {(status!=='off'&&!focused||focus.started)&&<footer className="statusbar"><span><i className={online?'':'offline'}/>{!ready?'Opening workspace':!online?'Offline':demo?'Fictional example':profile?'Private workspace':'Guest preview'}{profile&&!demo&&<button onClick={()=>open('sync')}>{pending.length?pending.length+' pending · Sync status':'Sync settings'}</button>}<SaveLight/><CallBack/></span>{focus.started?<FocusStatus session={focus} setSession={setFocus} pause={minutes=>{chime(profile?.sounds);say('You’ve been at it for '+minutes+' minutes. Stand up, drink something, rest your eyes.');}} finished={()=>{chime(profile?.sounds);say(focus.rest?'Rest is over. Come back when you’re ready.':'Time’s up. Save your session, then take a few minutes away from it.');}}/>:<button onClick={()=>setModal({type:'about'})}>EVERFORWARD.exe · Constança Cunha</button>}</footer>}
+    {(status!=='off'&&!focused||focus.started)&&<footer className="statusbar">{os&&<StartMenu order={order} profile={profile} add={()=>setModal({type:'new'})} settings={()=>gated({type:'settings'})}/>}<span><i className={online?'':'offline'}/>{!ready?'Opening workspace':!online?'Offline':demo?'Fictional example':profile?'Private workspace':'Guest preview'}{profile&&!demo&&<button onClick={()=>open('sync')}>{pending.length?pending.length+' pending · Sync status':'Sync settings'}</button>}<SaveLight/><CallBack/></span>{focus.started?<FocusStatus session={focus} setSession={setFocus} pause={minutes=>{chime(profile?.sounds);say('You’ve been at it for '+minutes+' minutes. Stand up, drink something, rest your eyes.');}} finished={()=>{chime(profile?.sounds);say(focus.rest?'Rest is over. Come back when you’re ready.':'Time’s up. Save your session, then take a few minutes away from it.');}}/>:<button onClick={()=>setModal({type:'about'})}>EVERFORWARD.exe · Constança Cunha</button>}{os&&<time className="tray-clock">{clock}</time>}</footer>}
     <ContextMenu startNew={()=>setModal({type:'new'})} find={find}/>
     {ready&&!focused&&<CompanionCorner resting={Boolean(modal)} spot={phone?spot:null}/>}
     {message&&!modal&&<div className="toast" role="status">{message.text}{message.undo&&<button className="undo" onClick={undo}>Undo</button>}<button aria-label="Dismiss message" onClick={()=>say('')}><X size={15}/></button></div>}
-    {modal&&<Dialog key={modal.type+(modal.entry?.id||modal.kind||'')} title={dialogTitle[modal.type]} close={close} sheet={mode==='room'&&modal.type==='entry'?sheets[modal.kind]:undefined}><Suspense fallback={<Empty>One moment…</Empty>}>
+    {modal&&<Dialog key={modal.type+(modal.entry?.id||modal.kind||'')} title={dialogTitle[modal.type]} close={close} sheet={!os&&mode==='room'&&modal.type==='entry'?sheets[modal.kind]:undefined}><Suspense fallback={<Empty>One moment…</Empty>}>
       {modal.type==='auth'&&<AuthForm initial={modal.initial||(modal.after?'login':'signup')} complete={setAuth} onForgot={emailStatus?.enabled?()=>setModal({type:'accountRecovery',mode:'request'}):undefined}/>}
       {modal.type==='accountRecovery'&&<AccountRecovery {...modal} close={()=>setModal({type:'auth',initial:'login'})} complete={async mode=>{
         const state=await refreshWorkspace();

@@ -1,5 +1,5 @@
 import React,{ useEffect,useState } from 'react';
-import { Lock } from 'lucide-react';
+import { Lock } from './glyphs.js';
 import { api } from './model';
 import { Failure } from './forms';
 

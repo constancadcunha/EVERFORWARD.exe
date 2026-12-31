@@ -1,6 +1,6 @@
 import React,{ useMemo,useRef,useState } from 'react';
 import { Observatory } from './rooms';
-import { ArrowDownToLine,ChartColumn } from 'lucide-react';
+import { ArrowDownToLine,ChartColumn } from './glyphs.js';
 import { calendarEntries,datedTasks,downloadTable,money,shortDate } from './model';
 import { Empty,Tabs,TextButton,Window,useLayout,usePhone,useTab } from './components';
 import { useDesk } from './desk';

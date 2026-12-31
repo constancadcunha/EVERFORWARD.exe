@@ -1,6 +1,6 @@
 // The things you can hold in the wellness rooms: the night window, the faces, the stamp card, the collected cards and the recipe book.
 import React,{ useRef,useState } from 'react';
-import { ChevronLeft,Minus,Pencil,Plus } from 'lucide-react';
+import { ChevronLeft,Minus,Pencil,Plus } from './glyphs.js';
 import { fullDate,localDate,plural,shortDate } from './model';
 import { Photo,TextButton } from './components';
 import { useDesk } from './desk';

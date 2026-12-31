@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowRight, Droplets, Link2, Plus, Timer, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Droplets, Link2, Plus, Timer, Trash2 } from './glyphs.js';
 import { api,careerCategories,eventOnDate,identityTopics,kinds,planningPeriods,taskStates } from './model';
-import { assetIds,details,forms,mealTypes } from './catalogue';
+import { handwritten,assetIds,details,forms,mealTypes } from './catalogue';
+import { InkPad } from './ink';
 import { minutesOf } from './dates';
 import { PageDetails } from './connections';
 import { DetailFields,RecordExtras,isFirstDetail } from './fields';
@@ -162,6 +163,7 @@ export function EntryForm({kind,entry,defaults,records,onSave,onDelete,draftScop
     <DetailFields kind={kind} value={draft.data} onChange={updateData} only={firstDetail}/>
     </Essentials>
     {rich?<div className="field-block"><span>{notesLabel}</span><RichEditor label={notesLabel} html={draft.data.html} text={draft.notes} insert={speak} onChange={({html,text})=>{update('notes',text);if(kind==='journal')update('data',current=>({...current,html}));}}/></div>:['water','sleep','transaction','event','reminder','habitLog','habit','grocery','shopping'].includes(kind)&&!beginning.notes&&!whole?<details className="optional-fields"><summary>Add a note</summary><div>{noteField}</div></details>:noteField}
+    {handwritten.includes(kind)&&<InkPad ink={draft.data.ink} onChange={ink=>update('data',current=>({...current,ink}))}/>}
     <RecordExtras kind={kind} draft={draft} update={update} onText={addWords}/>
     {['task','milestone','media','reminder','careerItem','goal','project'].includes(kind)&&!(kind==='task'&&draft.state)&&<label className="inline"><input type="checkbox" checked={draft.done} onChange={event=>update('done',event.target.checked)}/> Completed</label>}
     {kind==='task'&&<label className="inline"><input type="checkbox" checked={draft.priority} onChange={event=>update('priority',event.target.checked)}/> Mark as a priority</label>}

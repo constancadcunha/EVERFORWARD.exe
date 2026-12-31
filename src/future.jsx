@@ -1,5 +1,5 @@
 import React,{ useState } from 'react';
-import { Plus,Sparkles,Trophy } from 'lucide-react';
+import { Plus,Sparkles,Trophy } from './glyphs.js';
 import { api } from './model';
 import { Empty,RecordList,Tabs,TextButton,Waiting,Window,useTab } from './components';
 import { Failure } from './forms';

@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs';
 // Lists the built files and the room paintings, so the service worker can keep every room for offline use.
 // The HEIC decoder is three megabytes and rarely needed, so it loads only when a photo asks for it.
 export default {
-  build:{chunkSizeWarningLimit:700},
+  build:{chunkSizeWarningLimit:700,assetsInlineLimit:0},
   plugins:[{
     name:'rooms-list',
     generateBundle(_options,bundle) {

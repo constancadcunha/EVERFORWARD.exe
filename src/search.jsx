@@ -1,5 +1,5 @@
 import React,{ useState } from 'react';
-import { ArrowRight,Search } from 'lucide-react';
+import { ArrowRight,Search } from './glyphs.js';
 import { Empty } from './components';
 import { hiddenFromSearch,kinds,shortDate } from './model';
 

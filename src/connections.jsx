@@ -1,5 +1,5 @@
 import React,{ useEffect,useState } from 'react';
-import { CalendarSync,Copy,RefreshCw,Smartphone } from 'lucide-react';
+import { CalendarSync,Copy,RefreshCw,Smartphone } from './glyphs.js';
 import { api,plural,shortDate } from './model';
 import { Window } from './components';
 import { useDesk } from './desk';

@@ -122,7 +122,7 @@ h1.nameplate { flex:none; margin:0; font-size:22px; line-height:1.1; }
 @media print { .yearbook-section:not([data-open]) { display:grid; } }
 
 /* ---------- Things side by side ---------- */
-.two-windows:has(> .window.folded) { display:contents; } .two-windows:has(> .window.folded) > .window { grid-column:1/-1; } .two-windows > .window.folded.folded { grid-column:span 4; }
+.two-windows:has(> .window.folded) { display:contents; } .two-windows:has(> .window.folded) > .window { grid-column:1/-1; } .two-windows > .window.folded.folded { grid-column:span 4; } .two-windows:has(> .window.folded) > .workbench { grid-column:1/-1; }
 .window-body > .two-windows:has(> .window.folded) { display:grid; }
 .day-card .day-weight p,.day-card .day-weight small { display:none; }
 .hall { position:relative; } .hall-desk.beside { position:absolute; z-index:8; top:14px; right:14px; bottom:56px; width:min(400px,calc(100% - 28px)); margin:0; overflow:auto; } .hall-desk.beside .window-body { position:relative; } .close-desk { position:absolute; top:12px; right:12px; }

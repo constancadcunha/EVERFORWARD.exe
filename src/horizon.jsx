@@ -1,5 +1,5 @@
 import React,{ useMemo } from 'react';
-import { CalendarDays,ChevronLeft,ChevronRight,Plus } from 'lucide-react';
+import { CalendarDays,ChevronLeft,ChevronRight,Plus } from './glyphs.js';
 import { Empty,TextButton,Window } from './components';
 import { calendarEntries,datedTasks,fullDate,kinds,localDate } from './model';
 import { isOpen,occasions,upcomingBills } from './engine';

@@ -366,7 +366,7 @@ async function checkPassword(req) {
 }
 
 // Hosts and container tools ask this to see whether the server and its database answer.
-app.get('/api/health',(_req,res)=>res.json({ok:query('SELECT 1 AS ok').get().ok===1}));
+app.get('/api/health',(_req,res)=>res.json({ok:query('SELECT 1 AS ok').get().ok===1,handwriting:true}));
 app.get('/api/workspace',(req,res) => res.json(req.owner ? {profile:profile(req.owner), records:records(req.owner),draftScope:req.owner,emailStatus:emailStatus(req.owner)} : {profile:null,records:[],emailStatus:emailStatus()}));
 app.post('/api/register', limitAuth, async (req,res) => {
   const {email,password} = loginSchema.parse(req.body);

@@ -1,5 +1,5 @@
 import React from 'react';
-import { iconNames,poses } from './scenes';
+import { desktopNames,iconNames,poses } from './scenes';
 
 // Original pixel art, written as text so it stays sharp, small and easy to edit. Each letter is a color.
 const ink={k:'#3b332f',n:'#26394a',b:'#6f97b3',l:'#afc7d9',i:'#dfebf1',w:'#fff8e8',c:'#f0e2c4',y:'#f2cf7c',o:'#d99864',r:'#a56151',p:'#e6b0ac',g:'#5f7d58',G:'#a3b889',t:'#8a6449',T:'#bd9572',s:'#8f979b',S:'#c9cfd1',v:'#9a86b5',V:'#d3c6e2',e:'#25211f'};
@@ -105,7 +105,7 @@ export function Friend({kind='cat',mood='idle',size,wears}) {
 }
 export const Mascot=({kind='cat',mood='idle',size=68,wears})=><span className="mascot" aria-hidden="true"><Friend kind={kind} mood={mood} wears={wears} size={size*1.35}/></span>;
 export function PixelIcon({name,size=24}) {
-  return <span className="pixel-icon" aria-hidden="true" style={{width:size,height:size,backgroundPositionX:Math.max(0,iconNames.indexOf(name))*100/(iconNames.length-1)+'%'}}/>;
+  return <span className="pixel-icon" aria-hidden="true" style={{width:size,height:size,'--drawn':Math.max(0,iconNames.indexOf(name))*100/(iconNames.length-1)+'%','--flat':Math.max(0,desktopNames.indexOf(name))*100/(desktopNames.length-1)+'%'}}/>;
 }
 export const defaultRoom=[{id:'window',sprite:'window',x:14,y:12},{id:'poster',sprite:'poster',x:72,y:10},{id:'fern',sprite:'fern',x:86,y:52},{id:'rug',sprite:'rug',x:40,y:84}];
 const widths={desk:74,bookshelf:58,armchair:60,bed:80,rug:92,window:54,lamp:36,poster:42,posterMoon:42,clock:28};
