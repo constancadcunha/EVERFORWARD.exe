@@ -1,0 +1,126 @@
+/* The painted look, with the corners taken off. Rooms, pictures, colours and lettering come from the files in
+   painted.css. This one only changes shapes, shadows and the small old-internet details. */
+.shell[data-look=painted] {
+  --shine:62%; --lift:0 1px 2px #26394a1f,0 5px 16px #26394a24; --lift-high:0 2px 4px #26394a24,0 14px 38px #26394a3d; --edge:color-mix(in srgb,var(--line),transparent 45%);
+  --pixel:"Everforward Pixel",var(--mono);
+  --spark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M4 0h3v3h1v1h3v3H8v1H7v3H4V8H3V7H0V4h3V3h1z'/%3E%3Cpath fill='%23e7a9a0' d='M5 1h1v3h1v1h3v1H7v1H6v3H5V7H4V6H1V5h3V4h1z'/%3E%3C/svg%3E");
+}
+.shell[data-look=painted]:is([data-theme=library],[data-theme=terminal],[data-theme=observatory]) { --shine:9%; --lift:0 2px 10px #0005; --lift-high:0 12px 36px #0008; }
+[data-look=painted] [data-surface]:is([data-surface=album],[data-surface=chalk],[data-surface=night]) { --shine:9%; }
+
+[data-look=painted] {
+  /* ---------- Buttons: small glossy pills ---------- */
+  & :is(.button,.square,.primary,.danger):not(.plain,.volumes *,.rich-tools *,.rail-toggle) { border-radius:99px; }
+  & :is(.button,.square):not(.plain,.primary,.danger,.volumes *,.rich-tools *,.rail-toggle,[aria-pressed=true]) { border-color:var(--edge); background:linear-gradient(color-mix(in srgb,var(--paper),#fff var(--shine)),var(--paper) 48%,color-mix(in srgb,var(--paper),var(--chrome) 62%)); box-shadow:inset 0 1px 0 #ffffff59,0 1px 2px #26394a26; }
+  & :is(.button,.square):not(.plain,.primary,.danger,.volumes *,.rich-tools *,.rail-toggle):hover { filter:brightness(1.03) saturate(1.12); }
+  & .primary { border-color:color-mix(in srgb,var(--navy),#000 18%); background:linear-gradient(color-mix(in srgb,var(--navy),#fff 24%),var(--navy) 52%,color-mix(in srgb,var(--navy),#fff 9%)); box-shadow:inset 0 1px 0 #ffffff4d,0 2px 5px #26394a40; }
+  & .danger { background:linear-gradient(#a1534a,#853b33 52%,#92463d); box-shadow:inset 0 1px 0 #ffffff4d,0 2px 5px #26394a40; }
+  & .plain { border-radius:99px; }
+  & :is(.button,.square,.primary,.danger):active { transform:translateY(1px); }
+  & .checkbox { border-radius:6px; } & kbd { border-radius:6px; }
+
+  /* ---------- Windows: a soft title bar with fine lines, and round buttons ---------- */
+  & .window { border-color:var(--edge); box-shadow:var(--lift); }
+  & .window-title { font-family:var(--pixel); font-weight:400; font-size:13px; letter-spacing:.01em; } & .window-title h2 { font:inherit; letter-spacing:inherit; }
+  & .window-button { width:22px; height:22px; border-radius:50%; border-color:var(--edge); background:radial-gradient(circle at 50% 22%,#ffffffb8,#fff0 58%),var(--butter); color:#3b3224; box-shadow:inset 0 -1px 2px #0000001a; }
+  & .window-button.grow { background:radial-gradient(circle at 50% 22%,#ffffffb8,#fff0 58%),#c3d0ae; } & .window-button[aria-label^=Close] { background:radial-gradient(circle at 50% 22%,#ffffffb8,#fff0 58%),#e9b0a4; }
+  & .window-button:hover { filter:brightness(1.07); }
+  & :is(.home .window,dialog,.plain-page .window,.focus-page .window) > .window-title { padding-inline:14px 9px; min-height:35px; border-bottom-color:var(--edge); background:linear-gradient(color-mix(in srgb,var(--chrome),#fff var(--shine)),color-mix(in srgb,var(--chrome),#fff 8%) 50%,var(--chrome)); }
+  & :is(.home,.plain-page,.focus-page) .window { border-radius:16px; }
+  & .window.folded { border-radius:99px; border-color:var(--edge); box-shadow:var(--lift); overflow:hidden; } & .fold-bar { padding-inline:18px; }
+
+  /* ---------- Things to write in ---------- */
+  & :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select):not(.sheet-view *) { border-radius:10px; }
+  & :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select):is(.form *,.toolbar-fields *,.board-actions *,.archive-heading *,.form-inline *,.search-field *,.scene-foot *,.scene *,.desktop-menu *,.quick-expense *) { border-radius:10px; border-color:var(--edge); box-shadow:inset 0 1px 3px #26394a1f; }
+  & .form textarea { border-radius:12px; border-color:var(--edge); box-shadow:inset 0 1px 3px #26394a1f; }
+  & .address { border-radius:99px; padding-inline:14px; border-color:var(--edge); font-family:var(--pixel); font-size:13px; }
+  & .account-button { border-radius:99px; padding-inline:13px; border-color:var(--edge); }
+
+  /* ---------- The bars and the folders ---------- */
+  & .toolbar { border-bottom-color:var(--edge); background:linear-gradient(color-mix(in srgb,var(--chrome),#fff var(--shine)),var(--chrome) 60%); }
+  & .wordmark { font-family:var(--pixel); font-size:13px; letter-spacing:0; border-radius:0 0 20px 0; } & .wordmark strong { font-weight:400; } & .app-icon { border-radius:8px; }
+  & .statusbar { border-top-color:var(--edge); font-family:var(--pixel); font-size:12px; }
+  & .sidebar { border-right-color:var(--edge); }
+  & :is(.folders a,.sidebar-lower button,.side-shelf-name) { border-radius:99px; } & :is(.folders a,.sidebar-lower button) { padding-inline:12px; }
+  & .folders a.active { border-color:var(--edge); background:linear-gradient(color-mix(in srgb,var(--chrome),#fff var(--shine)),var(--chrome)); box-shadow:inset 0 1px 0 #ffffff59,0 1px 3px #26394a26; }
+  & .side-shelf { border-top-style:dotted; border-top-width:2px; border-color:var(--edge); } & .side-shelf-name { font-family:var(--pixel); font-weight:400; font-size:12px; }
+  & .example-bar { border-color:var(--edge); }
+
+  /* ---------- Menus, notes and forms ---------- */
+  & .drop-panel { padding:8px; border-radius:16px; border-color:var(--edge); box-shadow:var(--lift-high); } & .drop-panel button { border-radius:10px; } & .place-drawer .drop-panel button { border-radius:10px; }
+  & .toast { border-radius:18px; border-color:var(--edge); box-shadow:var(--lift-high); }
+  & dialog:not([data-surface=receipt],[data-surface=sticky],[data-surface=letter]) { border-radius:20px; } & dialog { border-color:var(--edge); box-shadow:var(--lift-high); } & dialog[data-surface=letter] { border-radius:14px; border-color:transparent; }
+  & :is(.tabs button,.filters button) { border-radius:99px; border-color:var(--edge); padding-inline:14px; } & :is(.tabs .active,.filters [aria-pressed=true]) { box-shadow:inset 0 1px 3px #26394a33; border-color:var(--line); }
+  & .segmented { border-radius:99px; overflow:hidden; border-color:var(--edge); }
+  & .file-picker { border-radius:99px; }
+  & .drop-zone { border-width:2px; border-radius:16px; }
+
+  /* ---------- Bars that fill up in little blocks ---------- */
+  & progress { height:12px; border-radius:99px; border-color:var(--edge); padding:2px; background:var(--cream); }
+  & progress::-webkit-progress-bar { background:none; } & progress::-webkit-progress-value { border:0; border-radius:99px; background:repeating-linear-gradient(90deg,#7f9668 0 6px,#0000 6px 8px); } & progress::-moz-progress-bar { border-radius:99px; background:repeating-linear-gradient(90deg,#7f9668 0 6px,#0000 6px 8px); }
+
+  /* ---------- Figures and cards stop being boxes in boxes ---------- */
+  & :is(.number-strip,.stats-grid) div { border:0; border-radius:14px; background:color-mix(in srgb,var(--wash),transparent 25%); }
+  & .calendar-grid button { border-radius:99px; } & .calendar-grid [aria-pressed=true] { border-color:var(--edge); }
+  & :is(.large-icon,.year-folders button,.vision-card,.vision-canvas) { border-radius:14px; border-color:var(--edge); box-shadow:none; }
+
+  & .glances { gap:10px; margin:12px; } & .glance { border:0; border-radius:16px; background:color-mix(in srgb,var(--wash),transparent 35%); }
+  & .flashcard { border-radius:18px; border-color:var(--edge); box-shadow:0 2px 0 var(--paper),0 3px 0 var(--edge),0 6px 14px #26394a1f; }
+  & .date-plate > strong { border:0; border-radius:14px; box-shadow:0 2px 8px #26394a33; } & .date-plate > div { border-radius:14px; }
+  & .road-stop strong { border-radius:12px; border-width:1px; box-shadow:0 2px 6px #0003; } & .road-stop small { border-radius:8px; }
+  & .timetable section > div { border-radius:12px; border-color:color-mix(in srgb,var(--rule),transparent 40%); } & .timetable section > div > button { border-radius:10px; }
+  & .album-spread { border-width:5px; border-radius:16px; box-shadow:0 8px 22px #0006; } & .album-page.left { border-radius:11px 0 0 11px; } & .album-page.right { border-radius:0 11px 11px 0; }
+
+  & .main :is(.task-card,.record-list > .record,.empty.at-rest,.actions > button,.next-action,.goal-branch,.skill-list > article,.tracker-card,.week-strip > div,.meal-chip,.note-wall > article,.letter-shelf > article,.reset-letter,.links-page > details,.choice-field,.time-scroll,.time-block,.ideal-ghost,.monogram,.slip-page,.slip-commonplace,.slip-magnet,.slip-decision,.slip-envelope,.board-actions,.yearbook-cover,.yearbook-cover ol,.chapter-art,.filing-top,.cabinet button,.chapter,textarea:not(.scribble *,.page-sheet *)) { border-radius:14px; }
+  & .main :is(.task-card,.record-list > .record,.goal-branch,.next-action,.skill-list > article,.tracker-card,.week-strip > div,.reset-letter,.time-scroll,.meal-chip,.day-card) { border-color:var(--edge); }
+  & .main :is(.monogram,.actions > button) { border-radius:50%; } & .main :is(.ink-stamp,.time-block,.ideal-ghost,.year-days button,.day-cells button,.meal-chip) { border-radius:8px; }
+  & .main .seven-leaves { border-radius:16px; overflow:clip; } & .main .day-card { border-radius:0; }
+  & [data-surface=folder] .window { border-radius:0 16px 16px 16px; } & [data-surface=folder] .window-title { border-radius:14px 14px 0 0; }
+  & :is([data-surface=kraft],[data-surface=stamps]) .window:not(.folded) { border-radius:6px; }
+
+  /* ---------- Things that lie on the desk ---------- */
+  & .in-world > .world-object { border-color:#33241c40; border-radius:24px; }
+  & [data-surface]:not([data-surface=screen],[data-surface=mirror],[data-surface=tray]) > .world-object { box-shadow:inset 0 1px 0 #ffffff40,inset 0 0 0 1px #ffffff1a,0 3px 6px #1f120a33,0 16px 36px #1f120a59; }
+  & [data-surface=mirror] > .world-object { border-radius:44px 44px 24px 24px; }
+  & :is([data-surface=chalk],[data-surface=cork]) > .world-object { border-width:9px; }
+  & [data-surface]:not([data-surface=agenda],[data-surface=spread],[data-surface=sticky],[data-surface=stamps],[data-surface=kraft],[data-surface=printout],[data-surface=newspaper],[data-surface=folder],[data-surface=receipt]) .window:not(.leaf,.spread > *,.folded) { border-radius:16px; border-color:color-mix(in srgb,var(--line),transparent 68%); }
+  & .in-world .window:not(.folded) { box-shadow:none; }
+  & .in-world .spread > .window:first-child { border-radius:14px 0 0 14px; } & .in-world .spread > .window:last-child { border-radius:0 14px 14px 0; }
+  & .in-world .window-title { border-bottom-color:color-mix(in srgb,var(--rule),transparent 35%); padding-inline:14px 9px; }
+  & .in-world .window-button { border-color:var(--edge); }
+  & .in-world .section-add { box-shadow:inset 0 1px 0 #ffffff4d,0 3px 8px #0004; }
+
+  /* ---------- Names and tabs ---------- */
+  & .nameplate:is(.in-world *,.home:not(.has-wallpaper) *) { border:0; border-radius:16px; background:linear-gradient(#fffaf0,#f6e8c6); box-shadow:inset 0 0 0 3px #fff9,inset 0 0 0 4px #c9a96a80,0 3px 10px #1f120a40; }
+  & .in-world .places button { border-color:#5b402866; border-radius:14px 14px 0 0; padding-inline:15px; } & .in-world .places button:not(.active) { background-image:linear-gradient(#ffffff73,#fff0 55%); } & .place-drawer > button.button,& .in-world .place-drawer > button,& .in-room .places button { border-radius:99px; } & .in-world .places .go-back { border-radius:99px; margin-bottom:5px; }
+  & .plain-page .places button { border-radius:99px; }
+
+  /* ---------- Rooms ---------- */
+  & .in-room .room-switch .tabs { box-shadow:0 2px 8px #0005; border-radius:99px; overflow:hidden; } & .in-room .room-switch .tabs button { border-radius:0; border-width:0; }
+  & .in-room .scene-list :is(button,a) { border-radius:12px; border-color:#3b2a2466; box-shadow:0 2px 6px #0003; }
+
+  /* ---------- The desktop ---------- */
+  & .home .widget > .window { border-color:#ffffffb3; box-shadow:0 0 0 1px #26394a2e,0 8px 24px #26394a38; }
+  & .home .widget { position:relative; }
+  & .home .widget:is([data-widget=today],[data-widget=calendar])::after { content:""; position:absolute; right:-9px; top:-11px; width:26px; height:26px; background:var(--spark) center/100% 100%; image-rendering:pixelated; pointer-events:none; filter:drop-shadow(0 1px 1px #26394a66); }
+  & .home .widget[data-widget=calendar]::after { right:auto; left:-8px; width:19px; height:19px; }
+  & .home:not(.has-wallpaper) .date-stamp { min-height:36px; padding:7px 16px; border:0; border-radius:99px; color:#26394a; background:linear-gradient(#fffef9,#dfeaf0); box-shadow:0 0 0 1px #26394a2e,inset 0 1px 0 #fff,0 3px 10px #26394a33; font-family:var(--pixel); font-size:13px; }
+  & .quick-add { border-radius:99px; padding:5px 8px; } & .quick-add button { border-radius:99px; }
+  & .desktop-work > .desktop-icons { grid-column:1/-1; justify-content:space-between; gap:8px 0; margin:4px 0 0; } & .desktop-work > .desktop-icons button { width:86px; } & .desktop-icons :is(button,span) { border-radius:10px; } & .desktop-icons span { padding:1px 8px; font-family:var(--pixel); font-weight:400; font-size:13px; background:#fffcf3e6; } & .desktop-icons button { transition:transform .12s; } &[data-motion=true] .desktop-icons button:hover { transform:translateY(-3px); }
+  &[data-motion=true] .home .widget::after { animation:twinkle 3.2s steps(1) infinite; }
+  & .little-folders button { border-radius:0 14px 14px 14px; border-color:#a98a5780; } & .little-folders button::before { border-radius:8px 8px 0 0; border-color:#a98a5780; }
+
+  /* ---------- Handwriting ---------- */
+  & :is(.ink-sheet,.ink-pad) { border-radius:14px; } & .ink-color i { border-radius:50%; } & .ink-tools .square[aria-pressed=true] { outline-offset:-3px; }
+}
+@keyframes twinkle { 0%,100% { scale:1; opacity:1; } 60% { scale:.72; opacity:.75; } 75% { scale:1; opacity:1; } }
+@media (max-width:760px),(max-height:500px) and (pointer:coarse) {
+  [data-look=painted] {
+    & .address { font-family:var(--mono); font-size:12px; padding-inline:10px; gap:6px; } & .address strong { flex:none; }
+    & .glances > .glance:last-child:nth-child(even) { grid-column:1/-1; min-height:0; }
+    & .home .widget::after { right:-5px!important; } & .home .widget[data-widget=calendar]::after { right:auto!important; left:-4px; }
+    & .quick-add { border-radius:20px; } & .quick-add button { border-radius:14px; }
+    & .in-world > .world-object { border-radius:20px; } & .window.folded { border-radius:22px; }
+    & .mobile-tabs :is(a,button) { border-radius:16px; border-color:transparent; }
+  }
+}
