@@ -98,6 +98,27 @@ The counts in the table above cover the three earlier briefs. The newest brief h
 - **V10** Reading scans: [src/ocr.js](../src/ocr.js), [src/importer.jsx](../src/importer.jsx), `POST /api/read-picture`.
 - **V11** Daily backups: [server/backups.mjs](../server/backups.mjs). Tests: [backups](../test/backups.test.mjs).
 
+## Calmer layout brief
+
+The newest brief asks for everything to stay and for less of it to show at once. Its checks are in [checks/calm.check.mjs](../checks/calm.check.mjs), called N1 here, and its pictures in [calmer-layout](calmer-layout). “Fits” means measured with the fictional example, at 1366 by 768 unless another size is named.
+
+| What it asks for | Status | Evidence |
+| --- | --- | --- |
+| Nothing removed: every page, tool, room, setting, import and export | Fully implemented and tested | All earlier browser checks still pass, with every window open |
+| The main thing on each page within reach on a small laptop | Fully implemented and tested | N1; the middle page is one screen and the longest 2.9 |
+| Things revealed when wanted, and kept as they were left | Fully implemented and tested | N1 |
+| Pages gathered in logical groups, with rooms as the way around | Fully implemented and tested | N1, [src/worlds.js](../src/worlds.js) |
+| A calm Home, and quick daily adding | Fully implemented and tested | N1, [src/home.jsx](../src/home.jsx) |
+| Room, Practical and Focus, sharing the same records | Fully implemented and tested | N1 |
+| Shorter forms, settings and dialogs | Fully implemented and tested | N1 for forms and Falling Forward; settings by eye |
+| Repeated titles and buttons removed | Implemented but unverified | Pictures |
+| Desktop, tablet and phone each with their own layout | Fully implemented and tested | N1 for laptop; [checks/phone.check.mjs](../checks/phone.check.mjs) for every page on five phone sizes, with short, long and no records; tablets of 820 by 1180 and 1180 by 820, and 1920 by 1080, measured by a script that isn’t kept |
+| Empty accounts and full ones | Fully implemented and tested | N1 |
+| Accessibility | Fully implemented and tested | N1 for two themes in the calm layout, the older checks for all seven |
+| The built app, not only the development one | Fully implemented and tested | Every browser check uses the build. It is not hosted anywhere yet, so there is no public version to check |
+| Installed on an iPhone | Partially implemented | [ios/](../ios/), [test/phone.test.mjs](../test/phone.test.mjs). It loads on one real iPhone. The limits are in the [README](../README.md#on-an-iphone-from-your-mac) |
+| Whether it now feels calm | Implemented but unverified | A matter of taste, so it is yours to judge |
+
 ## Experience upgrade brief
 
 This brief asks for five statuses of its own, so they are used here. One row can stand for several lines of the brief. Nothing in it was left without an implementation, though the partial rows say what is missing.

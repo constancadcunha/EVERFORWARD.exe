@@ -8,15 +8,22 @@ import { SharedPages } from './share';
 import { Failure } from './forms';
 import { TagInput } from './fields';
 import { Mascot,Pixel,mascots,nameOf,outfits,stickers } from './pixels';
+import { Fold,useLayout } from './components';
+import { arrange,modes } from './worlds';
 import { useDesk } from './desk';
 import { lockNow } from './lock';
 
-export const widgets={today:'Today’s priorities',plan:'Plan my day',inbox:'Quick inbox',wellness:'Water and sleep',future:'Future folder',goalsteps:'Steps toward goals',journal:'Journal',calendar:'Calendar',companion:'Companion room',habits:'Little habits',mood:'Mood check-in',reading:'Currently reading',memory:'On this day',jar:'Memory jar',news:'Morning headlines',countdown:'Countdowns',quick:'Quick actions',money:'This month’s money',quote:'A passage or intention',favorites:'My favorites right now',grocery:'Grocery list',pinned:'Pinned',projects:'Projects under way',listening:'Last on the turntable',reflection:'A line about today',random:'A random memory'};
+export const widgets={today:'Today’s priorities',plan:'Plan my day',inbox:'Quick inbox',wellness:'Water and sleep',future:'Future folder',goalsteps:'Steps toward goals',journal:'Journal',calendar:'Calendar',companion:'Companion room',habits:'Little habits',mood:'Mood check-in',reading:'Currently reading',memory:'On this day',jar:'Memory jar',news:'Morning headlines',countdown:'Countdowns',quick:'Quick add',money:'This month’s money',quote:'A passage or intention',favorites:'My favorites right now',grocery:'Grocery list',pinned:'Pinned',projects:'Projects under way',listening:'Last on the turntable',reflection:'A line about today',random:'A random memory'};
 export const personalities={gentle:'Gentle',witty:'Witty',scholarly:'Scholarly',direct:'Direct',encouraging:'Encouraging',quiet:'Quiet'};
-export const quickChoices={task:'Task',journal:'Journal entry',water:'Glass of water',transaction:'Transaction',checkin:'Mood check-in',event:'Event',idea:'Idea',memory:'Memory',focus:'Focus timer',photobooth:'Photobooth',reminder:'Reminder',grocery:'Grocery item',sleep:'Sleep',workout:'Workout'};
+export const quickChoices={task:'Task',journal:'Journal entry',water:'Glass of water',transaction:'Expense',checkin:'Mood check-in',event:'Appointment',idea:'Idea',memory:'Memory',focus:'Focus timer',photobooth:'Photobooth',reminder:'Reminder',grocery:'Grocery item',sleep:'Sleep',workout:'Workout',habit:'Habit',book:'Book',movie:'Film',meal:'Meal'};
+export const quickDefaults=['task','water','transaction','journal','event','focus'];
+// What a new desktop holds. Everything else is one press away in the desktop menu.
+export const calmDesktop=['quick','today','calendar','wellness','habits'];
 // Four ways to see the desktop without rearranging it.
 export const views={morning:['Morning',['plan','habits','today','calendar','reflection','news','wellness','quote'],{today:'small'}],work:['Focused work',['today','projects','inbox','plan','goalsteps','calendar'],{}],evening:['Evening',['reflection','mood','wellness','habits','journal','reading','jar','companion'],{journal:'small'}],personal:['Personal',['favorites','listening','random','reading','jar','future','countdown','companion','quote'],{}]};
 export const starterLayouts=[
+  {name:'Calm',widgets:calmDesktop,sizes:{today:'small'}},
+  {name:'Everything close by',widgets:['today','wellness','future','journal','calendar','companion','habits'],sizes:{}},
   {name:'Study',widgets:['today','calendar','goalsteps','reading','plan','companion'],sizes:{plan:'wide'}},
   {name:'Work',widgets:['plan','today','calendar','inbox','goalsteps','countdown'],sizes:{plan:'wide'}},
   {name:'Weekend',widgets:['favorites','memory','jar','habits','reading','companion','grocery'],sizes:{favorites:'wide'}},
@@ -54,10 +61,15 @@ function DesktopSettings({draft,set}) {
     <div className="tag-list">{layouts.map(layout=><span className="tag" key={layout.name}><button type="button" className="card-title" onClick={()=>set({desktopWidgets:layout.widgets,widgetSizes:layout.sizes||{}})}>{layout.name}</button>{draft.layouts.includes(layout)&&<button type="button" aria-label={'Delete the '+layout.name+' desktop'} onClick={()=>set({layouts:draft.layouts.filter(item=>item!==layout)})}>×</button>}</span>)}</div>
     <div className="form-inline"><input aria-label="Name this desktop" placeholder="Name this desktop" maxLength={40} value={name} onChange={event=>setName(event.target.value)}/><button type="button" className="button" disabled={!name.trim()||draft.layouts.length>=12} onClick={()=>{set({layouts:[...draft.layouts.filter(item=>item.name!==name.trim()),{name:name.trim(),widgets:shown,sizes:draft.widgetSizes}]});setName('');}}>Keep this layout</button></div>
     <Choices legend="Quick actions" options={quickChoices} value={draft.quickActions} onChange={value=>set({quickActions:value.slice(0,12)})}/>
-    <h3>Folders</h3>
-    {spaces.map(([id,label])=><div className="folder-setting" key={id}><label>{label}<input value={draft.labels[id]||''} placeholder={label} maxLength={24} onChange={event=>{const next={...draft.labels};if(event.target.value.trim())next[id]=event.target.value;else delete next[id];set({labels:next});}}/></label>{id!=='home'&&<label className="inline"><input type="checkbox" checked={!draft.hiddenSpaces.includes(id)} onChange={event=>set({hiddenSpaces:event.target.checked?draft.hiddenSpaces.filter(item=>item!==id):[...draft.hiddenSpaces,id]})}/>Show</label>}{id!=='home'&&<label className="inline"><input type="checkbox" aria-label={'Pin '+label} checked={draft.pinnedSpaces.includes(id)} disabled={!draft.pinnedSpaces.includes(id)&&draft.pinnedSpaces.length>=4} onChange={event=>set({pinnedSpaces:event.target.checked?[...draft.pinnedSpaces,id]:draft.pinnedSpaces.filter(item=>item!==id)})}/>Pin</label>}</div>)}
-    <p className="muted">Hiding a folder keeps everything inside it. Pin up to four to keep them at the top of the list and in the bar on your phone.</p>
+    <Fold label="Rename, hide or pin folders">{spaces.map(([id,label])=><div className="folder-setting" key={id}><label>{label}<input value={draft.labels[id]||''} placeholder={label} maxLength={24} onChange={event=>{const next={...draft.labels};if(event.target.value.trim())next[id]=event.target.value;else delete next[id];set({labels:next});}}/></label>{id!=='home'&&<label className="inline"><input type="checkbox" checked={!draft.hiddenSpaces.includes(id)} onChange={event=>set({hiddenSpaces:event.target.checked?draft.hiddenSpaces.filter(item=>item!==id):[...draft.hiddenSpaces,id]})}/>Show</label>}{id!=='home'&&<label className="inline"><input type="checkbox" aria-label={'Pin '+label} checked={draft.pinnedSpaces.includes(id)} disabled={!draft.pinnedSpaces.includes(id)&&draft.pinnedSpaces.length>=4} onChange={event=>set({pinnedSpaces:event.target.checked?[...draft.pinnedSpaces,id]:draft.pinnedSpaces.filter(item=>item!==id)})}/>Pin</label>}</div>)}
+    <p className="muted">Hiding a folder keeps everything inside it. Pin up to four to keep them at the top of the list and in the bar on your phone.</p></Fold>
   </>;
+}
+// How the workspace is arranged. It belongs to this device, so it changes straight away and isn’t part of the profile.
+function WorkspaceSettings() {
+  const layout=useLayout();
+  const box=(name,on,off,label)=><label className="inline"><input type="checkbox" checked={layout[name]===on} onChange={event=>arrange({[name]:event.target.checked?on:off})}/>{label}</label>;
+  return <fieldset className="choice-field"><legend>On this device</legend><label>Workspace<select value={layout.mode} onChange={event=>arrange({mode:event.target.value})}>{Object.entries(modes).map(([id,[name,about]])=><option key={id} value={id}>{name+'. '+about}</option>)}</select></label>{box('start','list','room','Open each section on the page I used last')}{box('panels','open','calm','Start with every window open')}{box('status','on','off','Show the bar at the bottom')}</fieldset>;
 }
 function PushSetting() {
   const [state,setState]=useState('checking');
@@ -104,21 +116,18 @@ function DataSettings({emailStatus,onRestore,onLogout,onDelete}) {
   },[]);
   const run=async action=>{setBusy(true);setError('');try{await action();}catch(failure){setError(failure.message);}finally{setBusy(false);}};
   return <>
-    <h3>Storage</h3>
-    {storage&&<><progress aria-label="Storage used" value={storage.used} max={storage.workspace}/><p className="muted">{size(storage.used)} of {size(storage.workspace)} used by {storage.count} {storage.count===1?'file':'files'}. Each file can be up to {size(storage.file)}.</p></>}
-    <h3>Lock screen</h3>
-    <p className="muted">Asks for your password after a quiet spell. It keeps passing eyes out, but it doesn’t encrypt what this browser stores, so lock your device too.</p>
-    <div className="form-inline"><select aria-label="Lock after" value={profile.lockMinutes} onChange={event=>saveSettings({lockMinutes:Number(event.target.value)},'Lock setting saved.')}>{[[0,'Never lock by itself'],[5,'After 5 minutes'],[15,'After 15 minutes'],[60,'After an hour'],[480,'After 8 hours']].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select><button type="button" className="button" onClick={()=>{open('');lockNow(scope);}}>Lock now</button></div>
+    <Fold label="Storage">{storage&&<><progress aria-label="Storage used" value={storage.used} max={storage.workspace}/><p className="muted">{size(storage.used)} of {size(storage.workspace)} used by {storage.count} {storage.count===1?'file':'files'}. Each file can be up to {size(storage.file)}.</p></>}</Fold>
+    <Fold label="Lock screen"><p className="muted">Asks for your password after a quiet spell. It keeps passing eyes out, but it doesn’t encrypt what this browser stores, so lock your device too.</p>
+    <div className="form-inline"><select aria-label="Lock after" value={profile.lockMinutes} onChange={event=>saveSettings({lockMinutes:Number(event.target.value)},'Lock setting saved.')}>{[[0,'Never lock by itself'],[5,'After 5 minutes'],[15,'After 15 minutes'],[60,'After an hour'],[480,'After 8 hours']].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select><button type="button" className="button" onClick={()=>{open('');lockNow(scope);}}>Lock now</button></div></Fold>
     <h3>Backups</h3>
     <p className="muted">A full backup holds your records, history, settings and files. The JSON export is easier to open in other tools.</p>
     <div className="form-actions"><a className="button" href="/api/backup"><ArrowDownToLine size={14}/>Full backup</a><a className="button" href="/api/export">JSON export</a><button type="button" className="button" onClick={onRestore}>Restore a backup</button></div>
-    <h3>Share your calendar with another app</h3>
-    <p className="muted">Creates a private address that Apple, Google or Outlook calendars can subscribe to. It includes event titles and times, never your notes. Anyone with the address can see them.</p>
+    <Fold label="Share your calendar with another app"><p className="muted">Creates a private address that Apple, Google or Outlook calendars can subscribe to. It includes event titles and times, never your notes. Anyone with the address can see them.</p>
     {address&&<div className="form-inline"><input readOnly aria-label="Private calendar address" value={address} onFocus={event=>event.target.select()}/><button type="button" className="square" aria-label="Copy address" onClick={()=>navigator.clipboard?.writeText(address)}><Copy size={14}/></button></div>}
     {address&&<small className="muted">Copy this now. It won’t be shown again.</small>}
-    <div className="form-actions"><button type="button" className="button" disabled={busy} onClick={()=>run(async()=>{const result=await api('calendar-link','POST',{});setAddress(location.origin+result.path);setLink(true);})}>{link?'Replace the address':'Create an address'}</button>{link&&<button type="button" className="button" disabled={busy} onClick={()=>run(async()=>{await api('calendar-link','DELETE');setAddress('');setLink(false);})}>Turn off</button>}</div>
-    <PhoneReadings/>
-    <SharedPages/>
+    <div className="form-actions"><button type="button" className="button" disabled={busy} onClick={()=>run(async()=>{const result=await api('calendar-link','POST',{});setAddress(location.origin+result.path);setLink(true);})}>{link?'Replace the address':'Create an address'}</button>{link&&<button type="button" className="button" disabled={busy} onClick={()=>run(async()=>{await api('calendar-link','DELETE');setAddress('');setLink(false);})}>Turn off</button>}</div></Fold>
+    <Fold label="Readings from your phone"><PhoneReadings/></Fold>
+    <Fold label="Pages you’ve shared"><SharedPages/></Fold>
     {emailStatus?.enabled&&<><h3>Email</h3><p className="muted">{emailStatus.verified?'Your email is verified, so you can recover this account.':'Verify your email so you can recover this account.'}</p>{!emailStatus.verified&&<button type="button" className="button" disabled={busy||sent} onClick={()=>run(async()=>{await api('account/resend-verification','POST',{});setSent(true);})}>{sent?'Email sent':'Send a verification email'}</button>}</>}
     <Failure text={error}/>
     <div className="account-actions"><button type="button" className="button" onClick={onLogout}>Sign out</button><button type="button" className="button plain danger-text" onClick={()=>setConfirm(!confirm)}>Delete account</button></div>
@@ -172,23 +181,23 @@ export function ProfileForm({profile,emailStatus,onSave,onSkip,onLogout,onDelete
       {field('Your current chapter',draft.chapter,chapter=>set({chapter}),{maxLength:200,placeholder:'A sentence about this part of your life'})}
       {field('What would you love to be working toward?',draft.ambition,ambition=>set({ambition}),{maxLength:500,placeholder:'A role, a project, a way of living'})}
       <div className="form-grid">{field('Birthday',draft.about.birthday,birthday=>about({birthday}),{type:'date'})}{field('What you do',draft.about.occupation,occupation=>about({occupation}),{maxLength:200})}</div>
-      {field('What keeps you going?',draft.about.motivation,motivation=>about({motivation}),{maxLength:500,placeholder:'People, curiosity, a deadline, a good playlist'})}
+      <Fold label="More about me" open={Boolean(onboarding)}>{field('What keeps you going?',draft.about.motivation,motivation=>about({motivation}),{maxLength:500,placeholder:'People, curiosity, a deadline, a good playlist'})}
       {field('Interests',draft.about.interests,interests=>about({interests}),{maxLength:500})}
       <label>What makes days harder?<textarea rows={2} maxLength={1000} value={draft.about.difficulties} onChange={event=>about({difficulties:event.target.value})}/></label>
-      <label>Routines you like<textarea rows={2} maxLength={1000} value={draft.about.routines} onChange={event=>about({routines:event.target.value})}/></label>
-      <div className="form-grid">{field('My day usually starts',draft.workHours.from,from=>set({workHours:{...draft.workHours,from}}),{type:'time',required:true})}{field('and winds down',draft.workHours.to,to=>set({workHours:{...draft.workHours,to}}),{type:'time',required:true})}
+      <label>Routines you like<textarea rows={2} maxLength={1000} value={draft.about.routines} onChange={event=>about({routines:event.target.value})}/></label></Fold>
+      <Fold label="My day, currency and region" open={Boolean(onboarding)}><div className="form-grid">{field('My day usually starts',draft.workHours.from,from=>set({workHours:{...draft.workHours,from}}),{type:'time',required:true})}{field('and winds down',draft.workHours.to,to=>set({workHours:{...draft.workHours,to}}),{type:'time',required:true})}
         <label>Currency<select value={draft.currency} onChange={event=>set({currency:event.target.value})}>{['EUR','USD','GBP','CAD','AUD','JPY','BRL'].map(code=><option key={code}>{code}</option>)}</select></label>
         {field('Time zone',draft.timeZone||'',timeZone=>set({timeZone}),{list:'time-zones'})}<datalist id="time-zones">{(Intl.supportedValuesOf?.('timeZone')||[]).map(zone=><option key={zone}>{zone}</option>)}</datalist>
         <label>Write dates and numbers in<select value={draft.region} onChange={event=>set({region:event.target.value})}>{Object.entries(regions).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
-        <label>Temperature<select value={draft.temperature} onChange={event=>set({temperature:event.target.value})}><option value="C">Celsius</option><option value="F">Fahrenheit</option></select></label></div>
+        <label>Temperature<select value={draft.temperature} onChange={event=>set({temperature:event.target.value})}><option value="C">Celsius</option><option value="F">Fahrenheit</option></select></label></div></Fold>
       <p className="muted">The words in the app are in English for now. You can write in any language.</p>
-      {!onboarding&&<><div className="form-grid">
+      {!onboarding&&<><Fold label="Water, food and allergies"><div className="form-grid">
         <label>Daily water target in glasses<input type="number" min="1" max="20" required value={draft.waterTarget} onChange={event=>set({waterTarget:Number(event.target.value)})}/></label>
         <label>Glass size in ml<input type="number" min="50" max="2000" required value={draft.waterServing} onChange={event=>set({waterServing:Number(event.target.value)})}/></label>
         <label>Show water in<select value={draft.waterUnit} onChange={event=>set({waterUnit:event.target.value})}>{['glasses','ml','fl oz'].map(unit=><option key={unit}>{unit}</option>)}</select></label></div>
         {field('Dietary preferences',draft.dietary,dietary=>set({dietary}),{maxLength:500})}
-        {field('Allergies to check recipes for',draft.allergies,allergies=>set({allergies}),{maxLength:500,placeholder:'nuts, shellfish'})}
-        <TagInput label="My life areas" value={draft.lifeAreas.length?draft.lifeAreas:defaultAreas} onChange={areas=>set({lifeAreas:areas.slice(0,24)})}/></>}
+        {field('Allergies to check recipes for',draft.allergies,allergies=>set({allergies}),{maxLength:500,placeholder:'nuts, shellfish'})}</Fold>
+      <TagInput label="My life areas" value={draft.lifeAreas.length?draft.lifeAreas:defaultAreas} onChange={areas=>set({lifeAreas:areas.slice(0,24)})}/></>}
     </>}
     {tab==='dreams'&&<>
       <p className="muted">Fill in only what you already know. Each answer becomes a record you can change, connect or delete.</p>
@@ -202,11 +211,12 @@ export function ProfileForm({profile,emailStatus,onSave,onSkip,onLogout,onDelete
     {tab==='look'&&<>
       <div className="theme-choices" role="group" aria-label="Theme">{Object.entries(themes).map(([id,label])=><button type="button" key={id} data-swatch={id} aria-pressed={draft.theme===id} onClick={()=>set({theme:id})}><i/><span>{label}</span></button>)}</div>
       <label>Accent color<span className="form-inline"><input type="color" value={draft.accent||'#253d50'} onChange={event=>set({accent:event.target.value})}/>{draft.accent&&<button type="button" className="button" onClick={()=>set({accent:''})}>Use the theme’s color</button>}</span></label>
-      <PhotoSetting working={setUploading} label="Choose a wallpaper" value={draft.wallpaper} onChange={wallpaper=>set({wallpaper})} hint="Shown on your Home screen."/>
+      <Fold label="Wallpaper and desktop icon"><PhotoSetting working={setUploading} label="Choose a wallpaper" value={draft.wallpaper} onChange={wallpaper=>set({wallpaper})} hint="Shown on your Home screen."/>
       <fieldset className="choice-field"><legend>My desktop icon</legend><div className="sticker-shelf">{stickers.map(name=><button type="button" key={name} aria-label={nameOf(name)} aria-pressed={draft.icon===name} onClick={()=>set({icon:draft.icon===name?'':name})}><Pixel name={name} size={26}/></button>)}</div></fieldset>
-      <PhotoSetting working={setUploading} label="Use my own icon" value={draft.iconImage} onChange={iconImage=>set({iconImage})} hint="A small square picture works best. It replaces the pixel icon."/>
+      <PhotoSetting working={setUploading} label="Use my own icon" value={draft.iconImage} onChange={iconImage=>set({iconImage})} hint="A small square picture works best. It replaces the pixel icon."/></Fold>
       <label className="inline"><input type="checkbox" checked={draft.motion} onChange={event=>set({motion:event.target.checked})}/>Animations</label>
       <label className="inline"><input type="checkbox" checked={draft.sounds} onChange={event=>set({sounds:event.target.checked})}/>Little sounds, like the camera and the end of a timer</label>
+      {!onboarding&&<WorkspaceSettings/>}
     </>}
     {tab==='desktop'&&<DesktopSettings draft={draft} set={set}/>}
     {tab==='companion'&&<>
@@ -225,7 +235,7 @@ export function ProfileForm({profile,emailStatus,onSave,onSkip,onLogout,onDelete
       <PushSetting/>
       <Choices legend="Tell me about" options={noticeTopics} value={Object.keys(noticeTopics).filter(id=>!draft.notices.off.includes(id))} onChange={value=>notices({off:Object.keys(noticeTopics).filter(id=>!value.includes(id))})}/>
       <div className="form-grid">{field('Daily notices from',draft.notices.morning,morning=>notices({morning}),{type:'time',required:true})}<label>A summary of what’s ahead<select value={draft.notices.digest} onChange={event=>notices({digest:event.target.value})}>{Object.entries(digests).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>{field('Pause everything until',draft.notices.pausedUntil,pausedUntil=>notices({pausedUntil}),{type:'date'})}{field('Quiet from',draft.notices.quietStart,quietStart=>notices({quietStart}),{type:'time'})}{field('Quiet until',draft.notices.quietEnd,quietEnd=>notices({quietEnd}),{type:'time'})}</div>
-      <fieldset className="choice-field nudge-field"><legend>Gentle nudges</legend><p className="muted">All of these are off until you choose them. They stay quiet once the thing is done, and most rest when you mark a rest day.</p>{Object.entries(nudgeTypes).map(([id,[label,usual]])=>{const at=draft.notices.nudges[id];const change=value=>{const next={...draft.notices.nudges};if(value)next[id]=value;else delete next[id];notices({nudges:next});};return <div className="nudge-line" key={id}><label className="inline"><input type="checkbox" checked={Boolean(at)} onChange={event=>change(event.target.checked?usual:'')}/>{label}</label>{at&&<input type="time" required aria-label={'Time for: '+label} value={at} onChange={event=>event.target.value&&change(event.target.value)}/>}</div>;})}<p className="muted">Single habits and your own trackers can have a time too. Set it where you edit them.</p></fieldset>
+      <Fold label="Gentle nudges"><fieldset className="choice-field nudge-field"><legend>Gentle nudges</legend><p className="muted">All of these are off until you choose them. They stay quiet once the thing is done, and most rest when you mark a rest day.</p>{Object.entries(nudgeTypes).map(([id,[label,usual]])=>{const at=draft.notices.nudges[id];const change=value=>{const next={...draft.notices.nudges};if(value)next[id]=value;else delete next[id];notices({nudges:next});};return <div className="nudge-line" key={id}><label className="inline"><input type="checkbox" checked={Boolean(at)} onChange={event=>change(event.target.checked?usual:'')}/>{label}</label>{at&&<input type="time" required aria-label={'Time for: '+label} value={at} onChange={event=>event.target.value&&change(event.target.value)}/>}</div>;})}<p className="muted">Single habits and your own trackers can have a time too. Set it where you edit them.</p></fieldset></Fold>
       <label>Suggest a break while I’m focusing<select value={draft.breakAfter} onChange={event=>set({breakAfter:Number(event.target.value)})}>{[[0,'Never'],[25,'Every 25 minutes'],[50,'Every 50 minutes'],[90,'Every 90 minutes']].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
     </>}
     {tab==='data'&&<DataSettings {...{emailStatus,onRestore,onLogout,onDelete}}/>}

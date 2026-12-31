@@ -164,7 +164,7 @@ describe('living',{concurrency:3},()=>{
     assert.match(strip,/Income €2,000\.00 Expenses €770\.00 Net €1,230\.00/i,strip);
     await sees(/€200\.00 moved between your accounts isn’t counted as spending/,/€10\.50 in refunds/);
     await sees(/€130\.00 left of €200\.00/);
-    await main.getByLabel('Category filter').selectOption('Food');await sees('Market');assert.equal(await main.locator('.record-list').getByText('Rent').count(),0);
+    await go('budget/transactions');await main.getByLabel('Category filter').selectOption('Food');await sees('Market');assert.equal(await main.locator('.window').getByText('Rent').count(),0);
     await go('budget/accounts');
     const accounts=flat(await main.innerText());
     assert.match(accounts,/Everyday Current account €1,980\.00/,accounts.slice(0,900));assert.match(accounts,/Rainy day Savings account €200\.00/);assert.match(accounts,/€250\.00 left/);assert.match(accounts,/Net worth in EUR €1,930\.00/i);

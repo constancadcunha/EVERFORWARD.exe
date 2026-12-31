@@ -1,0 +1,94 @@
+// A phone is its own layout: every page is as wide as the screen, on any phone, and nothing has to be moved sideways or is cut off.
+import test,{ describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { demoWorkspace } from '../src/demo.js';
+import { fox,today,visit } from './browser.mjs';
+
+const list=(await readFile(new URL('../src/worlds.js',import.meta.url),'utf8')).split('export const worlds={')[1].split('\n};')[0];
+const every=['home',...list.split(/\n  (?=\w+:\{room:)/).slice(1).flatMap(part=>[...part.split('groups:{')[0].matchAll(/(\w+):\['/g)].map(([,page])=>part.match(/^\w+/)[0]+'/'+page))];
+// Firefox has no phone to pretend to be, so there it is only a narrow window.
+const phone=(width,height)=>({width,height,open:false,list:false,...(fox?{}:{hasTouch:true,isMobile:true})});
+
+// What a person would have to move sideways, could not read, or would be zoomed in on by an iPhone.
+const faults=()=>{
+  const found=new Set(),pen=document.createElement('canvas').getContext('2d');
+  const name=item=>item.tagName.toLowerCase()+'.'+[...item.classList].join('.');
+  const drawn='.scene,.marquee,.pile-rail,.pile-shelf,.board-window,svg,[aria-hidden=true],.visually-hidden,.skip-link';
+  for(const item of document.querySelectorAll('.shell *,dialog *')){
+    if(!item.checkVisibility())continue;
+    const style=getComputedStyle(item),box=item.getBoundingClientRect();if(!box.width)continue;
+    const field=item.matches('input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea');
+    if(field&&parseFloat(style.fontSize)<16)found.add('small writing in '+name(item.closest('[class]')||item));
+    if(item.matches('select')&&item.selectedOptions[0]){pen.font=style.font;const text=item.selectedOptions[0].text,need=pen.measureText(text).width,space=item.clientWidth-parseFloat(style.paddingLeft)-Math.max(20,parseFloat(style.paddingRight));if(need>space+2&&text.length<30)found.add('cut choice: '+text);}
+    if(item.closest(drawn))continue;
+    if(/auto|scroll/.test(style.overflowX)&&item.scrollWidth>item.clientWidth+2&&!field)found.add('moves sideways: '+name(item)+' '+item.scrollWidth+'/'+item.clientWidth);
+    if(/hidden|clip/.test(style.overflowX)&&item.scrollWidth>item.clientWidth+3&&style.textOverflow!=='ellipsis'&&!field&&item.type!=='file'&&item.clientWidth>40)found.add('cut off: '+name(item)+' '+item.scrollWidth+'/'+item.clientWidth);
+    if((box.right>innerWidth+1||box.left<-1)&&(item.matches('button,a')||field||[...item.childNodes].some(node=>node.nodeType===3&&node.data.trim())))found.add('off the screen: '+name(item)+' '+item.textContent.trim().slice(0,30));
+  }
+  if(document.documentElement.scrollWidth>innerWidth+1)found.add('the page is '+document.documentElement.scrollWidth+' wide');
+  return [...found];
+};
+async function look(page,go,pages=every) {
+  const wrong=[];
+  for(const path of pages){await go(path);await page.locator('.opening').waitFor({state:'detached'});await page.waitForTimeout(120);wrong.push(...(await page.evaluate(faults)).map(fault=>path+': '+fault));}
+  return wrong;
+}
+async function example(t,size,before) {
+  const {app,browser}=await visit(t,size),{width,height,hasTouch,isMobile}=size;
+  const page=await (await browser.newContext({viewport:{width,height},hasTouch,isMobile,reducedMotion:'reduce'})).newPage();page.setDefaultTimeout(6000);
+  if(before)await page.addInitScript(before);
+  await page.goto(app.origin);await page.getByRole('button',{name:/fictional example/}).click();await page.locator('.example-bar').waitFor();
+  return {page,go:async path=>{await page.evaluate(path=>{location.hash=path;},path);await page.waitForTimeout(130);}};
+}
+
+const longer=['collection','habit','task','transaction','book','media','goal','project','trip','note','journal','event','recipe','debt','account','idea','link'];
+
+describe('phone',{concurrency:1},()=>{
+  for(const [width,height] of [[320,568],[375,667],[430,932],[844,390]])test('every page fits a phone of '+width+' by '+height,async t=>{
+    if(fox&&width>760)return t.skip('Firefox cannot pretend to be a phone on its side');
+    const {page,go}=await example(t,phone(width,height));assert.deepEqual(await look(page,go),[]);
+  });
+  test('every page still fits when everything on it is open',async t=>{
+    const {page,go}=await example(t,phone(390,844),()=>localStorage.setItem('everforward-panels','open'));assert.deepEqual(await look(page,go),[]);
+  });
+  for(const mode of ['Practical','Focus'])test('every page fits in the '+mode+' way of working',async t=>{
+    const {page,go}=await example(t,phone(390,844));await page.locator('.mode-menu > button').click();await page.locator('.mode-menu').getByRole('button',{name:new RegExp('^'+mode)}).click();await page.keyboard.press('Escape');
+    assert.deepEqual(await look(page,go),[]);
+  });
+  for(const full of [false,true])test(full?'long titles and large amounts fit':'an empty workspace fits',async t=>{
+    const {person}=await visit(t,phone(375,667)),long=' and a very long name that keeps going, with Donaudampfschifffahrtsgesellschaftskapitän in it';
+    const {page,go,api}=await person('Someonewithaverylongname',{motion:false});
+    if(!full)return assert.deepEqual(await look(page,go),[]);
+    let kept=0,waiting=demoWorkspace(today(),'Europe/Lisbon').records;const refused=new Set(),ids=new Map(),own=new Set(waiting.map(record=>record.id));
+    // Records point at each other, so each one waits until what it points at has been saved under its new name.
+    for(let round=0;waiting.length&&round<6;round++){const later=[];refused.clear();
+      for(const record of waiting){
+        const {id,version:_version,created:_created,updated:_updated,...rest}=record;let text=JSON.stringify({...rest,title:record.title+(longer.includes(record.kind)?long:''),amount:record.amount*1000});
+        for(const [old,now] of ids)text=text.replaceAll(old,now);
+        if([...own].some(other=>!ids.has(other)&&text.includes(other))){later.push(record);continue;}
+        try{ids.set(id,(await api('records','POST',JSON.parse(text))).id);kept++;}catch(error){own.delete(id);refused.add(record.kind+' '+error.message.slice(-60));}
+      }
+      waiting=later;
+    }
+    assert.ok(kept>80,kept+' kept. '+[...refused].slice(0,5).join(' | '));
+    await page.reload();await page.locator('.mobile-tabs').waitFor();
+    assert.deepEqual(await look(page,go),[]);
+  });
+  test('the windows that open over a page fit',async t=>{
+    const {page,go}=await example(t,phone(375,667)),wrong=[],dialog=page.getByRole('dialog').last();
+    for(const words of ['New task','New event','New transaction','New recipe','New workout plan','New journal entry','Plan my day','the photobooth','Help me get started','Back up my workspace']){
+      await go('home');await page.locator('.toolbar').getByRole('button',{name:/^Search/}).click();await dialog.getByLabel('Search your workspace').fill(words);await dialog.locator('.search-result').first().click();await page.waitForTimeout(500);
+      wrong.push(...(await page.evaluate(faults)).map(fault=>words+': '+fault));for(let index=0;index<3&&await page.locator('dialog').count();index++){await page.keyboard.press('Escape');await page.waitForTimeout(100);}
+    }
+    assert.deepEqual(wrong,[]);
+  });
+  test('a phone shows a year one month at a time and a book from its top',async t=>{
+    const {page,go}=await example(t,phone(390,844)),main=page.locator('main');
+    await go('journal/calendar');const year=main.getByRole('button',{name:/A year in pixels/});await year.first().click();
+    const month=main.getByLabel(/^Month shown in/),before=await month.inputValue();assert.ok(await main.locator('.month-days').last().locator('button').count()<=31);
+    await main.getByRole('button',{name:'Previous month'}).last().click();assert.ok(await month.inputValue()<before,'an earlier month');
+    await go('library/books');await main.locator('.cover-shelf button').first().click();const close=main.getByRole('button',{name:'Put it back'});await close.waitFor();await page.waitForTimeout(400);
+    assert.ok(await close.evaluate(item=>{const box=item.getBoundingClientRect();return item.contains(document.elementFromPoint(box.left+box.width/2,box.top+3));}),'nothing covers the way back');
+  });
+});

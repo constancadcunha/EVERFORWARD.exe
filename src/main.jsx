@@ -1,10 +1,10 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, Bell, CalendarDays, Clock3, FolderClosed, House, Import, Menu, Monitor, Plus, Rows3, Search, Settings, Sparkles, UserRound, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ArrowRight, Bell, CalendarDays, Clock3, House, Import, Menu, Monitor, PanelLeft, Plus, Search, UserRound, X } from 'lucide-react';
 import { additionFor,api,calendarEntries,dateKey,datedTasks,example,fileUrl,fullDate,hiddenFromSearch,kinds,pictureFor,route,spaces } from './model';
-import { Dialog, Empty, Places, Window } from './components';
-import { currentTab,isCompact,roomStore,setCompact,sheets,worlds } from './worlds';
-import { ContextMenu,Folders,Lifted,SaveLight,WorldView } from './shell';
+import { Dialog, Empty, Places, useLayout, usePhone, useUpright } from './components';
+import { arrange,currentTab,modes,roomStore,sheets,tabsOf,worlds } from './worlds';
+import { ContextMenu,FocusBar,Folders,Lifted,ModeMenu,SaveLight,WorldView,setMode } from './shell';
 import { CallBack,CompanionCorner } from './corner';
 import { SearchBox } from './search';
 import { LockScreen,forgetLock,lockNow,useLock } from './lock';
@@ -24,6 +24,7 @@ import './worlds.css';
 import './objects.css';
 import './slips.css';
 import './home.css';
+import './shell.css';
 
 // Safari doesn't focus a button that is clicked, so a dialog wouldn't know where to send the keyboard when it closes.
 document.addEventListener('click',event=>{
@@ -66,7 +67,9 @@ const titleFor=(profile,id)=>profile?.labels[id]||spaces.find(space=>space[0]===
 
 function App() {
   const [tab,setTab]=useState(()=>currentTab());
-  const [compact,showCompact]=useState(isCompact);
+  const {mode,status,panels,...layout}=useLayout(),upright=useUpright(),rail=layout.rail||(upright?'icons':''),compact=mode==='plain',focused=mode==='focus',phone=usePhone();
+  // On a phone the companion sits at the foot of the page, so it never covers what is being read.
+  const [spot,setSpot]=useState(null);
   const inRoom=useSyncExternalStore(roomStore.subscribe,roomStore.read);
   const [workspace,setWorkspace]=useState(guest);
   const [ready,setReady]=useState(false);
@@ -372,10 +375,11 @@ function App() {
     }
     save(entry,true);
   }
-  const [,,,description]=spaces.find(space=>space[0]===screen);
   const currentLabel=titleFor(profile,screen);
-  const addition=additionFor(screen,tab),page=worlds[screen]?.pages[tab],inWorld=!compact&&!inRoom&&Boolean(page);
-  const toggleCompact=()=>{setCompact(!compact);showCompact(!compact);say(compact?'Rooms are back.':'Compact mode is on. Everything is still here, just plainer.');};
+  const addition=additionFor(screen,tab),page=worlds[screen]?.pages[tab],inWorld=mode==='room'&&!inRoom&&Boolean(page);
+  // Each page keeps its place, so Back returns to the line someone was on, and a new page starts from its top.
+  const places=useRef(new Map()),ground=useRef();
+  useLayoutEffect(()=>{const box=ground.current;if(!box)return;box.scrollTop=places.current.get(historyIndex+screen+tab)||0;},[screen,tab]);
   const horizon=addDays(today,60);
   const upcoming=useMemo(()=>[...calendarEntries(records,today,horizon),...records.filter(entry=>entry.kind==='event'&&entry.date>horizon).map(entry=>({...entry,occurrence:entry.date})).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))],[records,today]);
   const hidden=profile?.hiddenSpaces||[];
@@ -393,63 +397,64 @@ function App() {
     ...(profile?[{label:'Plan my day',first:true,run:()=>open('planDay')}]:[]),{label:'Start a focus session',first:true,run:()=>open('focus')},{label:'Help me get started',first:true,run:()=>open('getStarted')},{label:'Talk to '+(profile?.mascot||'my companion'),first:true,run:()=>open('companion')},
     ...['task','event','journal','checkin','transaction','idea'].map((kind,index)=>({label:'New '+kinds[kind][0].toLowerCase(),first:index<3,run:()=>edit(kind)})),
     ...spaces.filter(([id])=>!hidden.includes(id)).map(([id])=>({label:'Open '+titleFor(profile,id),run:visit(id)})),
-    ...[['agenda','the agenda'],['year','the year view'],['week','this week'],['inbox','the inbox'],['projects','projects']].map(([tab,label])=>({label:'Open '+label,run:visit('planner/'+tab)})),
+    ...[['agenda','the agenda'],['year','the year view'],['week','this week'],['inbox','the inbox']].map(([tab,label])=>({label:'Open '+label,run:visit('planner/'+tab)})),
+    ...Object.entries(worlds).filter(([id])=>!hidden.includes(id)).flatMap(([id,{pages}])=>Object.entries(pages).filter(([tab])=>tab!=='room').map(([tab,[name]])=>({label:'Open '+name,page:name,inside:titleFor(profile,id),run:visit(id+'/'+tab)}))),
     ...Object.keys(kinds).filter(kind=>!['task','event','journal','checkin','transaction','idea',...hiddenFromSearch,'reset','collectionEntry','companionMemory','media','debtPayment'].includes(kind)).map(kind=>({label:'New '+kinds[kind][0].toLowerCase(),run:()=>edit(kind)})),
+    ...Object.entries(modes).map(([id,[name]])=>({label:'Switch to '+name.toLowerCase()+' mode',run:()=>{close();setMode(id);}})),{label:status==='off'?'Show the status bar':'Hide the status bar',run:()=>{close();arrange({status:status==='off'?'on':'off'});}},
     {label:'Open the photobooth',run:()=>open('photobooth')},{label:'Fall forward with a reset',run:()=>open('reset')},{label:'Open notices',run:()=>open('reminders')},{label:'Import something',run:()=>open('import')},{label:'Open settings',run:()=>open('settings')},{label:'Install the app',run:()=>setModal({type:'install'})},
     ...(profile?[{label:'Back up my workspace',run:()=>open('settings',{start:'data'})},{label:'Lock this workspace',run:()=>{close();lockNow(draftScope);}}]:[]),
   ];
   const accent=profile?.accent;
   if(locked&&profile)return <div className="shell" data-theme={profile.theme}><LockScreen name={profile.name} unlock={unlock} signOut={()=>signOut()}/></div>;
-  return <Desk.Provider value={desk}><div className="shell" data-theme={profile?.theme||'dear'} data-motion={profile?.motion??true} data-compact={compact||undefined} style={accent?{'--navy':accent,'--on-accent':readableOn(accent)}:undefined}>
+  const add=addition&&<button className="primary section-add" onClick={()=>edit(addition,null,screen==='planner'&&['task','event'].includes(addition)?tab==='inbox'?{state:'inbox'}:{date:selected}:{})}><Plus size={16}/>{kinds[addition][0]}</button>;
+  const pageName=tabsOf(screen,clock)[tab],find=()=>{setQuery('');setModal({type:'search'});};
+  const account=<button className="account-button" title={profile&&!demo?profile.name:'Sign in'} onClick={()=>demo?leaveExample({type:'auth',initial:'login'}):profile?setModal({type:'settings'}):setModal({type:'auth',initial:'login'})}>{profile?.avatar?<img className="avatar" src={fileUrl(profile.avatar)} alt=""/>:<UserRound size={16}/>}<span>{profile&&!demo?profile.name:'Sign in'}</span></button>;
+  return <Desk.Provider value={desk}><div className="shell" data-theme={profile?.theme||'dear'} data-motion={profile?.motion??true} data-mode={mode} data-rail={rail||undefined} data-panels={panels} data-status={status} data-example={demo||undefined} data-compact={compact||undefined} style={accent?{'--navy':accent,'--on-accent':readableOn(accent)}:undefined}>
     <a className="skip-link" href="#page" onClick={event=>{event.preventDefault();document.getElementById('page')?.focus();}}>Skip to the page</a>
-    <header className="appbar">
-      <a className="wordmark" href="#home"><span className="app-icon">{profile?.iconImage?<img src={fileUrl(profile.iconImage)} alt=""/>:profile?.icon?<Pixel name={profile.icon} size={20}/>:<><Monitor size={17}/><i/></>}</span><strong>EVERFORWARD<span>.exe</span></strong></a>
-      <span className="tagline">MY LIFE. MY ARCHIVE. MY BECOMING.</span>
-      <div className="appbar-right"><button onClick={()=>setModal({type:'about'})} title="About EVERFORWARD.exe">by Constança Cunha</button><button className="account-button" onClick={()=>demo?leaveExample({type:'auth',initial:'login'}):profile?setModal({type:'settings'}):setModal({type:'auth',initial:'login'})}>{profile?.avatar?<img className="avatar" src={fileUrl(profile.avatar)} alt=""/>:<UserRound size={15}/>}<span>{profile&&!demo?profile.name:'Sign in'}</span></button></div>
-    </header>
-    {demo&&<section className="example-bar" aria-label="Fictional example"><p><strong>Fictional example.</strong> Nothing here is real or saved, so try anything.</p><button className="primary" onClick={()=>leaveExample({type:'auth',initial:'signup'})}>Make my own</button><button className="button" onClick={()=>leaveExample()}>Leave</button></section>}
-    <section className="toolbar" aria-label="Toolbar">
-      <div className="history-buttons"><button className="square" title="Go back" aria-label="Go back" disabled={historyIndex===0} onClick={()=>history.back()}><ArrowLeft size={17}/></button><button className="square" title="Go forward" aria-label="Go forward" disabled={historyIndex>=historyMax} onClick={()=>history.forward()}><ArrowRight size={17}/></button><a className="square" aria-label="Go home" href="#home"><House size={16}/></a></div>
-      <button className="square mobile-menu" aria-label="Folders" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X size={18}/>:<Menu size={18}/>}</button>
-      <div className="address"><span className="address-root">my.life</span><span className="slash">/</span><strong>{currentLabel.toLowerCase()}</strong></div>
-      <button className="button toolbar-search" onClick={()=>{setQuery('');setModal({type:'search'});}} aria-label="Search"><Search size={16}/><span>Search</span><kbd aria-hidden="true" data-keys={/Mac|iP/.test(navigator.platform)?'⌘ K':'Ctrl K'}/></button>
-      <button className="button toolbar-import" aria-label="Import" onClick={()=>gated({type:'import'})}><Import size={16}/><span>Import</span></button>
-      <button className="square compact-toggle" aria-label="Compact mode" title={compact?'Leave compact mode':'Compact mode: everything, plainer and closer together'} aria-pressed={compact} onClick={toggleCompact}><Rows3 size={16}/></button>
+    {focused?<FocusBar place={pageName?currentLabel+' · '+pageName:currentLabel}>{add}<button className="square" aria-label="Search" title="Search" onClick={find}><Search size={16}/></button></FocusBar>:<header className="toolbar" aria-label="Toolbar">
+      <button className="square rail-toggle" aria-label="Folders" title="Folders" aria-expanded={rail!=='icons'} onClick={()=>arrange({rail:rail==='icons'?'open':'icons'})}><PanelLeft size={17}/></button>
+      <a className="wordmark" href="#home" aria-label="EVERFORWARD.exe, home"><span className="app-icon">{profile?.iconImage?<img src={fileUrl(profile.iconImage)} alt=""/>:profile?.icon?<Pixel name={profile.icon} size={20}/>:<><Monitor size={17}/><i/></>}</span><strong>EVERFORWARD<span>.exe</span></strong></a>
+      <div className="history-buttons"><button className="square" title="Go back" aria-label="Go back" disabled={historyIndex===0} onClick={()=>history.back()}><ArrowLeft size={17}/></button><button className="square go-forward" title="Go forward" aria-label="Go forward" disabled={historyIndex>=historyMax} onClick={()=>history.forward()}><ArrowRight size={17}/></button><a className="square go-home" aria-label="Go home" title="Home" href="#home"><House size={16}/></a></div>
+      <button className="address" onClick={find}><Search size={15}/><span className="visually-hidden">Search. You are at </span><span className="address-root">my.life</span><span className="slash">/</span><strong>{currentLabel.toLowerCase()}</strong>{pageName&&<><span className="slash">/</span><span className="path-page">{pageName.toLowerCase()}</span></>}<kbd aria-hidden="true" data-keys={/Mac|iP/.test(navigator.platform)?'⌘ K':'Ctrl K'}/></button>
+      <ModeMenu/>
+      <button className="square toolbar-import" aria-label="Import" title="Import" onClick={()=>gated({type:'import'})}><Import size={16}/></button>
       <button className="square reminder-button" aria-label={'Notices'+(notices.length?', '+notices.length+' waiting':'')} title="Notices" onClick={()=>open('reminders')}><Bell size={16}/>{!!notices.length&&<i/>}</button>
       <button className="primary toolbar-new" aria-label="New" onClick={()=>setModal({type:'new'})}><Plus size={17}/><span>New</span></button>
-    </section>
+      {account}
+    </header>}
+    {demo&&<section className="example-bar" aria-label="Fictional example"><p><strong>Fictional example.</strong> Nothing here is real or saved, so try anything.</p><button className="primary" onClick={()=>leaveExample({type:'auth',initial:'signup'})}>Make my own</button><button className="button" onClick={()=>leaveExample()}>Leave</button></section>}
 
     <div className="layout">
-      <aside className={'sidebar '+(menu?'mobile-open':'')} aria-label="Workspace folders">
-        <p className="sidebar-label"><FolderClosed size={14}/> MY WORKSPACE</p>
-        <nav className="folders"><Folders {...{order,pins,screen,tab,clock}}/></nav>
+      {!focused&&<>{menu&&<div className="sheet-shade" onClick={()=>setMenu(false)}/>}<aside className={'sidebar '+(menu?'mobile-open':'')} aria-label="Workspace folders">
+        <nav className="folders" aria-label="Folders"><Folders {...{order,pins,screen,tab,clock}}/></nav>
         <div className="sidebar-lower">
-          <button onClick={()=>gated({type:'settings'})}><PixelIcon name="settings"/> Settings</button>
-          <button onClick={()=>open('reset')}><PixelIcon name="reset"/> Falling Forward</button>
-          <button onClick={()=>setModal({type:'install'})}><PixelIcon name="install"/> Install app</button>
+          <button title="Settings" onClick={()=>gated({type:'settings'})}><PixelIcon name="settings"/><span>Settings</span></button>
+          <button title="Falling Forward" onClick={()=>open('reset')}><PixelIcon name="reset"/><span>Falling Forward</span></button>
+          <button title="Install app" onClick={()=>setModal({type:'install'})}><PixelIcon name="install"/><span>Install app</span></button>
+          {phone&&<button onClick={()=>{setMenu(false);gated({type:'import'});}}><Import size={20}/><span>Import</span></button>}
+          {phone&&account}
+          {(phone||status==='off')&&<CallBack/>}
         </div>
-        <div className="side-note"><Sparkles size={16}/><p>No falling behind.<br/>Only falling forward.</p></div>
-      </aside>
+      </aside></>}
 
-      {screen==='home'?<main id="page" tabIndex={-1} className={'main home'+(profile?.wallpaper?' has-wallpaper':'')} style={profile?.wallpaper?{backgroundImage:`url("${fileUrl(profile.wallpaper)}")`}:undefined}>
-        {!compact&&!profile?.wallpaper&&<div className="home-view" aria-hidden="true" data-sky={skyAt(clock)}><i/></div>}
-        <div className="home-heading"><div className="nameplate"><h1>Home</h1><p>My personal desktop</p></div><div className="date-stamp"><span><CalendarDays size={15}/>{fullDate(now,zone)}</span><span><Clock3 size={15}/>{fullDate(now,zone,{hour:'2-digit',minute:'2-digit'})}</span></div></div>
-        <Window title="welcome.exe" icon={Monitor} className="hero-window">
-          <div className="hero"><div className="hero-copy"><p className="eyebrow"><span aria-hidden="true">✦</span> YOUR LITTLE CORNER OF THE INTERNET</p><h2>{profile?'Welcome home, '+profile.name+'.':'Welcome home.'}</h2><p>{away?'It’s good to see you. Everything is where you left it, and nothing needs catching up on.':profile?.chapter||'A place for your plans, your memories, and the person you’re becoming.'}</p>{away&&<button className="button" onClick={()=>open('reset')}>Start fresh from today <ArrowRight size={15}/></button>}{!profile&&ready&&<><button className="button" onClick={()=>setModal({type:'auth'})}>Make it yours <ArrowRight size={15}/></button><button className="button plain" onClick={()=>enterExample().catch(error=>say(error.message))}>Look around a fictional example</button></>}</div></div>
-        </Window>
+      {screen==='home'?<main id="page" ref={ground} onScroll={event=>places.current.set(historyIndex+screen+tab,event.currentTarget.scrollTop)} tabIndex={-1} className={'main home'+(profile?.wallpaper?' has-wallpaper':'')} style={profile?.wallpaper?{backgroundImage:`url("${fileUrl(profile.wallpaper)}")`}:undefined}>
+        {mode==='room'&&!profile?.wallpaper&&<div className="home-view" aria-hidden="true" data-sky={skyAt(clock)}><i/></div>}
+        <header className="home-heading"><div className="nameplate"><h1>{profile?'Welcome home, '+profile.name+'.':'Welcome home.'}</h1>{(away||!profile||profile.chapter)&&<p>{away?'It’s good to see you. Everything is where you left it, and nothing needs catching up on.':profile?profile.chapter:'A place for your plans, your memories, and the person you’re becoming.'}</p>}{away&&<button className="button" onClick={()=>open('reset')}>Start fresh from today <ArrowRight size={15}/></button>}{!profile&&ready&&<span className="hello-keys"><button className="primary" onClick={()=>setModal({type:'auth'})}>Make it yours <ArrowRight size={15}/></button><button className="button" onClick={()=>enterExample().catch(error=>say(error.message))}>Look around a fictional example</button><button className="text-button" onClick={()=>setModal({type:'auth',initial:'login'})}>I already have a workspace. Sign in</button></span>}</div><div className="date-stamp"><span><CalendarDays size={15}/>{fullDate(now,zone)}</span><span><Clock3 size={15}/>{fullDate(now,zone,{hour:'2-digit',minute:'2-digit'})}</span></div></header>
         <Dashboard/>
-      </main>:<main id="page" tabIndex={-1} className={'main section-page'+(compact?' plain-page':inWorld?' in-world':' in-room')} data-space={screen} data-surface={inWorld?page[1]:undefined}>
+        {phone&&<div className="friend-spot" ref={setSpot}/>}
+      </main>:<main id="page" ref={ground} onScroll={event=>{if(event.target===event.currentTarget)places.current.set(historyIndex+screen+tab,event.currentTarget.scrollTop);}} tabIndex={-1} className={'main section-page'+(focused?' focus-page':compact?' plain-page':inWorld?' in-world':' in-room')+(inRoom?' has-room':'')} data-space={screen} data-surface={mode!=='plain'&&!inRoom&&page?page[1]:undefined}>
         {inWorld&&<WorldView picture={pictureFor(screen,tab)} spot={page[2]}/>}
-        <header className="section-heading"><div className="nameplate"><h1>{currentLabel}</h1><p>{inWorld?page[3]:description}</p></div>{screen!=='stats'&&<div className="section-actions"><button className="button" onClick={()=>gated({type:'import'})}><Import size={15}/>Import</button>{addition&&<button className="primary" onClick={()=>edit(addition,null,screen==='planner'&&['task','event'].includes(addition)?tab==='inbox'?{state:'inbox'}:{date:selected}:{})}><Plus size={17}/>{kinds[addition][0]}</button>}</div>}<Places {...{space:screen,tab,inRoom,compact,clock}}/></header>
+        {!focused&&<header className="section-heading"><h1 className="nameplate">{currentLabel}</h1><Places {...{space:screen,tab,inRoom,clock}}/>{add}</header>}
         <Lifted watch={screen+tab} off={!inWorld}><Suspense fallback={<div className="opening"><Empty>Opening the folder…</Empty></div>}><Section key={screen} {...desk}/></Suspense></Lifted>
+        {phone&&!focused&&<div className="friend-spot" ref={setSpot}/>}
       </main>}
     </div>
-    <nav className="mobile-tabs" aria-label="Quick navigation">{['home',...new Set([...pins,'planner','future','journal'])].slice(0,4).map(id=>spaces.find(space=>space[0]===id)).map(([id,label])=><a key={id} href={'#'+id} aria-current={screen===id?'page':undefined} className={screen===id?'active':''}><PixelIcon name={id}/>{profile?.labels[id]||label}</a>)}<button aria-expanded={menu} onClick={()=>setMenu(!menu)}><Menu size={18}/>More</button></nav>
-    <footer className="statusbar"><span><i className={online?'':'offline'}/>{!ready?'Opening workspace':!online?'Offline':demo?'Fictional example':profile?'Private workspace':'Guest preview'}{profile&&!demo&&<button onClick={()=>open('sync')}>{pending.length?pending.length+' pending · Sync status':'Sync settings'}</button>}<SaveLight/><CallBack/></span>{focus.started?<FocusStatus session={focus} setSession={setFocus} pause={minutes=>{chime(profile?.sounds);say('You’ve been at it for '+minutes+' minutes. Stand up, drink something, rest your eyes.');}} finished={()=>{chime(profile?.sounds);say(focus.rest?'Rest is over. Come back when you’re ready.':'Time’s up. Save your session, then take a few minutes away from it.');}}/>:<button onClick={()=>setModal({type:'about'})}>EVERFORWARD.exe · Constança Cunha</button>}</footer>
-    <ContextMenu {...{compact,toggleCompact}} startNew={()=>setModal({type:'new'})} find={()=>{setQuery('');setModal({type:'search'});}}/>
-    {ready&&<CompanionCorner resting={Boolean(modal)}/>}
+    {!focused&&<nav className="mobile-tabs" aria-label="Quick navigation">{['home',...new Set([...pins,'planner','journal','wellness'])].slice(0,4).map(id=>spaces.find(space=>space[0]===id)).map(([id,label])=><a key={id} href={'#'+id} aria-current={screen===id?'page':undefined} className={screen===id?'active':''}><PixelIcon name={id}/>{profile?.labels[id]||label}</a>)}<button aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X size={19}/>:<Menu size={19}/>}More</button></nav>}
+    {(status!=='off'&&!focused||focus.started)&&<footer className="statusbar"><span><i className={online?'':'offline'}/>{!ready?'Opening workspace':!online?'Offline':demo?'Fictional example':profile?'Private workspace':'Guest preview'}{profile&&!demo&&<button onClick={()=>open('sync')}>{pending.length?pending.length+' pending · Sync status':'Sync settings'}</button>}<SaveLight/><CallBack/></span>{focus.started?<FocusStatus session={focus} setSession={setFocus} pause={minutes=>{chime(profile?.sounds);say('You’ve been at it for '+minutes+' minutes. Stand up, drink something, rest your eyes.');}} finished={()=>{chime(profile?.sounds);say(focus.rest?'Rest is over. Come back when you’re ready.':'Time’s up. Save your session, then take a few minutes away from it.');}}/>:<button onClick={()=>setModal({type:'about'})}>EVERFORWARD.exe · Constança Cunha</button>}</footer>}
+    <ContextMenu startNew={()=>setModal({type:'new'})} find={find}/>
+    {ready&&!focused&&<CompanionCorner resting={Boolean(modal)} spot={phone?spot:null}/>}
     {message&&!modal&&<div className="toast" role="status">{message.text}{message.undo&&<button className="undo" onClick={undo}>Undo</button>}<button aria-label="Dismiss message" onClick={()=>say('')}><X size={15}/></button></div>}
-    {modal&&<Dialog key={modal.type+(modal.entry?.id||modal.kind||'')} title={dialogTitle[modal.type]} close={close} sheet={!compact&&modal.type==='entry'?sheets[modal.kind]:undefined}><Suspense fallback={<Empty>One moment…</Empty>}>
+    {modal&&<Dialog key={modal.type+(modal.entry?.id||modal.kind||'')} title={dialogTitle[modal.type]} close={close} sheet={mode==='room'&&modal.type==='entry'?sheets[modal.kind]:undefined}><Suspense fallback={<Empty>One moment…</Empty>}>
       {modal.type==='auth'&&<AuthForm initial={modal.initial||(modal.after?'login':'signup')} complete={setAuth} onForgot={emailStatus?.enabled?()=>setModal({type:'accountRecovery',mode:'request'}):undefined}/>}
       {modal.type==='accountRecovery'&&<AccountRecovery {...modal} close={()=>setModal({type:'auth',initial:'login'})} complete={async mode=>{
         const state=await refreshWorkspace();
@@ -463,7 +468,7 @@ function App() {
       {modal.type==='share'&&<ShareForm {...{title:modal.title,items:modal.items,picture:modal.picture}}/>}
       {modal.type==='getStarted'&&<GetStarted/>}
       {modal.type==='planDay'&&<PlanDay day={modal.day} close={close}/>}
-      {modal.type==='new'&&<NewMenu open={edit} space={screen}/>}
+      {modal.type==='new'&&<NewMenu open={edit} space={screen} water={()=>{close();quickWater();}} timer={()=>open('focus')}/>}
       {modal.type==='search'&&<SearchBox {...{query,setQuery,records,edit,commands}}/>}
       {modal.type==='tracker'&&<TrackerForm entry={modal.entry} onSave={save} onDelete={remove}/>}
       {modal.type==='trackerEntry'&&<TrackerEntryForm {...modal} today={today} onSave={save} onDelete={remove}/>}

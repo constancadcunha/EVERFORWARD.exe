@@ -1,5 +1,8 @@
 import { route } from './model';
 
+// The folders on the left. Everyday ones stay open, and the others open when they are wanted.
+export const shelves={'Every day':['planner','journal','wellness','budget'],'Looking ahead':['future','study','admin'],'Things I love':['library','archive','gazette'],'About me':['identity','stats']};
+
 /* Every page of a section is an object that lives in a painted room. `pages` gives its name, what it is made of,
    the thing in the room it opens from, and a few words about it. `groups` are the drawers it is filed in. */
 export const worlds={
@@ -10,45 +13,76 @@ export const worlds={
     groups:{Plan:['day','week','month','year','agenda'],Do:['tasks','inbox','projects','focus'],Shape:['ideal','notes','reminders','calendars','resets']}},
   future:{room:'the drawing table',pages:{
     room:['The room'],roadmap:['Five-year roadmap','map','desk','The road from here'],hierarchy:['Goal hierarchy','grid','desk','From the long view down to today'],career:['Career desk','folder','career','Roles, skills, people and proof'],
-    board:['Vision board','cork','board','Pictures and words on the wall'],collages:['Collages','cork','picture','Pages you’ve cut and pasted'],intentions:['Intentions','letter','drawers','Words to live by, and what bears them out']}},
+    board:['Vision board','cork','board','Pictures and words on the wall'],collages:['Collages','cork','picture','Pages you’ve cut and pasted'],intentions:['Intentions','letter','drawers','Words to live by, and what bears them out']},
+    groups:{Plan:['roadmap','hierarchy','career'],Dream:['board','collages','intentions']}},
   journal:{room:'the writing desk',pages:{
     room:['The room'],entries:['Entries','notebook','diary','Your own pages'],calendar:['Calendar and pixels','wall','window','A year of days'],letters:['Letters','letter','letters','To someone, or to a later you'],reflections:['Reflections','notebook','drawers','Looking back, on purpose'],intentions:['Intentions','letter','candle','Words to keep near the candle']}},
   wellness:{room:'the wellness room',pages:{
-    room:['The room'],habits:['Habits','stamps','habits','A stamp for each time'],water:['Water','water','glass','One glass at a time'],sleep:['Sleep','night','bed','Nights, as they were'],mood:['Mood','mirror','mirror','A look in the mirror'],movement:['Movement','clipboard','mat','What your body did'],
+    room:['The room'],today:['Today','clipboard','habits','How today is going'],habits:['Habits','stamps','habits','A stamp for each time'],water:['Water','water','glass','One glass at a time'],sleep:['Sleep','night','bed','Nights, as they were'],mood:['Mood','mirror','mirror','A look in the mirror'],movement:['Movement','clipboard','mat','What your body did'],
     meals:['Meals','recipe','meals','The recipe book on the counter'],calm:['Calm','calm','plant','A minute by the plants'],challenges:['Challenges','cards','weights','Cards to collect'],body:['Body and screens','notebook','basket','Private notes'],trackers:['My trackers','jars','jars','Anything else you keep an eye on']},
-    groups:{Daily:['habits','water','sleep','mood'],Body:['movement','meals','body'],More:['calm','challenges','trackers']}},
+    groups:{Daily:['today','habits','water','sleep','mood'],Body:['movement','meals','body'],More:['calm','challenges','trackers']}},
   budget:{room:'the counting house',pages:{
-    room:['The room'],month:['This month','ledger','ledger','The ledger, open at this month'],accounts:['Accounts','ledger','safe','What’s in the safe'],bills:['Bills and subscriptions','envelope','envelopes','Envelopes, by date'],savings:['Savings and wishes','jars','jars','The savings shelf'],year:['Yearly summary','printout','chart','The year, printed out']}},
+    room:['The room'],month:['This month','ledger','ledger','The ledger, open at this month'],transactions:['Transactions','ledger','ledger','Every line in the ledger'],accounts:['Accounts','ledger','safe','What’s in the safe'],bills:['Bills and subscriptions','envelope','envelopes','Envelopes, by date'],savings:['Savings and wishes','jars','jars','The savings shelf'],year:['Yearly summary','printout','chart','The year, printed out']},
+    groups:{Money:['month','transactions','accounts'],Plans:['bills','savings','year']}},
   library:{room:'the shelves',pages:{
-    books:['Books','catalogue','shelf1','The card catalogue'],screen:['Films and TV','catalogue','shelf1','The card catalogue'],music:['Music','catalogue','shelf1','The card catalogue'],hobbies:['Hobbies','folder','books','Projects and sessions'],ideas:['Culture and ideas','notebook','table','A commonplace book'],favorites:['My favorites right now','web','computer','A page of your own']}},
+    books:['Books','catalogue','shelf1','The card catalogue'],screen:['Films and TV','catalogue','shelf1','The card catalogue'],music:['Music','catalogue','shelf1','The card catalogue'],hobbies:['Hobbies','folder','books','Projects and sessions'],ideas:['Culture and ideas','notebook','table','A commonplace book'],favorites:['My favorites right now','web','computer','A page of your own']},
+    groups:{Shelves:['books','screen','music'],More:['hobbies','ideas','favorites']}},
   archive:{room:'the archive',pages:{
-    room:['The room'],memories:['Memories','album','albums','The photo albums'],jar:['Memory jar','jars','jar','Reach in'],scrapbook:['Scrapbook','kraft','boxes','Paper, scissors, glue'],photobooth:['Photobooth','booth','booth','Every strip so far'],trips:['Travel','map','suitcase','Where you’ve been and where you’re going'],yearbook:['Yearbook','album','trunk','A year, bound'],files:['Files','drawer','drawers','The filing drawers']}},
+    room:['The room'],memories:['Memories','album','albums','The photo albums'],jar:['Memory jar','jars','jar','Reach in'],scrapbook:['Scrapbook','kraft','boxes','Paper, scissors, glue'],photobooth:['Photobooth','booth','booth','Every strip so far'],trips:['Travel','map','suitcase','Where you’ve been and where you’re going'],yearbook:['Yearbook','album','trunk','A year, bound'],files:['Files','drawer','drawers','The filing drawers']},
+    groups:{Kept:['memories','jar','trips','files'],Made:['scrapbook','photobooth','yearbook']}},
   study:{room:'the study',pages:{
     room:['The room'],desk:['Study desk','chalk','board','What’s on the chalkboard'],cards:['Flashcards','cards','cards','One question at a time'],notes:['Notes','notebook','folders','Lectures, readings and questions'],subjects:['Subjects and skills','folder','subjects','What you’re learning']}},
   admin:{room:'the hallway',pages:{
     room:['The room'],people:['People and dates','address','phone','The address book'],home:['Home and shopping','fridge','cleaning','The list on the fridge'],wardrobe:['Wardrobe','closet','wardrobe','What’s on the hangers'],papers:['Documents and things','drawer','drawers','The filing cabinet'],decisions:['Decisions and ideas','notebook','keys','Thinking it through'],bucket:['Bucket list','cards','shelf','Someday, and why'],links:['Bookmarks','screen','books','Places on the internet worth keeping']},
     groups:{House:['home','wardrobe'],Life:['people','papers','decisions'],Wishes:['bucket','links']}},
   gazette:{room:'the breakfast table',pages:{
-    room:['The breakfast table'],morning:['Morning Edition','newspaper','paper','Today’s paper'],evening:['Evening Edition','newspaper','paper','This evening’s paper'],news:['All stories','newspaper','stack','Every headline, by topic'],saved:['Clippings','kraft','basket','Cut out and kept'],history:['Reading history','notebook','stack','What you’ve read here'],sources:['Sources and topics','radio','radio','Who you hear from']}},
+    room:['The breakfast table'],morning:['Morning Edition','newspaper','paper','Today’s paper'],evening:['Evening Edition','newspaper','paper','This evening’s paper'],news:['All stories','newspaper','stack','Every headline, by topic'],saved:['Clippings','kraft','basket','Cut out and kept'],history:['Reading history','notebook','stack','What you’ve read here'],sources:['Sources and topics','radio','radio','Who you hear from']},
+    groups:{Papers:['morning','evening','news'],Kept:['saved','history','sources']}},
   identity:{room:'your room',pages:{
     room:['My room'],topics:['Personal encyclopedia','notebook','books','You, from A to Z'],wheel:['Life Wheel','grid','chair','How each part of life feels'],insights:['Patterns','printout','computer','What your own records show'],timeline:['How I’ve changed','album','gallery','Your own words, over time']}},
-  stats:{room:'the observatory',pages:{}},
+  stats:{room:'the observatory',pages:{
+    room:['The observatory'],numbers:['In numbers','notebook','records','The period in a few sentences'],review:['Looking back','notebook','globe','A week, a month or a year, in your own words'],charts:['Charts','printout','charts','How things moved over time'],lists:['Breakdowns','printout','scrolls','Where time and money went'],goals:['Where things stand','map','telescope','Open goals and skills'],years:['Year beside year','ledger','records','The same dates, compared fairly']},
+    groups:{Reports:['numbers','review','charts'],Compare:['lists','goals','years']}},
 };
 const kept=(key,fallback='')=>{try{return localStorage.getItem(key)??fallback;}catch{return fallback;}};
-export const isCompact=()=>kept('everforward-compact')==='on';
-export function setCompact(on) {
-  try{localStorage.setItem('everforward-compact',on?'on':'off');}catch{/* Storage may be turned off. */}
+const keep=(key,value)=>{try{localStorage.setItem(key,value);}catch{/* Storage may be turned off. */}};
+/* How the workspace is arranged on this device. Every part of the app reads it from here, so a change shows everywhere at once.
+   mode: 'room' is the painted rooms, 'plain' is the practical app, 'focus' is one activity and nothing else.
+   rail: the folders on the left, folded to icons. panels: 'open' starts with every window open. status: the bar at the bottom. */
+export const modes={room:['Room','Painted rooms. Pick something up to use it.'],plain:['Practical','Plain pages, closer together.'],focus:['Focus','Only the page you’re on.']};
+let layout={mode:modes[kept('everforward-mode')]?kept('everforward-mode'):(kept('everforward-compact')==='on'?'plain':'room'),rail:kept('everforward-rail'),panels:kept('everforward-panels','calm'),status:kept('everforward-status','on'),start:kept('everforward-start','room')};
+const readers=new Set();
+export const layoutStore={subscribe:tell=>{readers.add(tell);return()=>readers.delete(tell);},read:()=>layout};
+export function arrange(values) {
+  const page=values.mode&&currentTab();
+  // Leaving focus goes back to the mode someone was in before.
+  if(values.mode==='focus'&&layout.mode!=='focus')keep('everforward-before',layout.mode);
+  layout={...layout,...values};
+  for(const [name,value] of Object.entries(values))keep('everforward-'+name,value);
+  // The other modes have no rooms to stand in, so the section turns to one of its pages, and back again.
+  // Someone who was already on a page stays on it.
+  if(values.mode){const [place,part]=(location.hash||'#home').split('/');history.replaceState(history.state,'',place+(part&&part!=='room'?'/'+part:page&&page!=='room'?'/'+page:''));}
+  readers.forEach(tell=>tell());
+  if(values.mode)dispatchEvent(new HashChangeEvent('hashchange'));
 }
+export const leaveFocus=()=>arrange({mode:kept('everforward-before')==='plain'?'plain':'room'});
+export const isCompact=()=>layout.mode==='plain';
+// Windows that were opened or folded by hand stay that way on this device.
+export const panelKept=title=>kept('everforward-panel:'+title);
+export const keepPanel=(title,open)=>keep('everforward-panel:'+title,open?'open':'folded');
 export function tabsOf(space,clock='') {
   const names=Object.entries(worlds[space]?.pages||{}).map(([id,[name]])=>[id,name]);
   if(space==='gazette'&&clock>='17:00'){const [room,morning,evening,...rest]=names;return Object.fromEntries([room,evening,morning,...rest]);}
   return Object.fromEntries(names);
 }
-// The page a section opens on: its room, unless someone would rather start from the lists.
+// The page a section opens on: its room, or the page that was open last when someone would rather skip the room.
 export function currentTab(space=route()) {
   const ids=Object.keys(worlds[space]?.pages||{}),part=location.hash.split('/')[1];
-  if(ids.includes(part))return part;
-  return ids[0]==='room'&&(isCompact()||kept('everforward-start')==='list')?ids[1]:ids[0]||'';
+  if(ids.includes(part)){if(part!=='room')keep('everforward-last:'+space,part);return part;}
+  if(ids[0]!=='room')return ids.includes(kept('everforward-last:'+space))?kept('everforward-last:'+space):ids[0]||'';
+  if(layout.mode==='room'&&layout.start!=='list')return 'room';
+  const last=kept('everforward-last:'+space);
+  return ids.includes(last)&&last!=='room'?last:ids[1];
 }
 // Each of these pages is a room and a list of the same things.
 export const doubles=['library/books','library/screen','library/music','library/hobbies','archive/trips'];

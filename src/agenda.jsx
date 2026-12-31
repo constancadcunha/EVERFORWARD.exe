@@ -1,7 +1,7 @@
 import React,{ useEffect,useRef,useState } from 'react';
 import { ChevronLeft,ChevronRight,Plus,Sparkles } from 'lucide-react';
 import { datedTasks,fullDate,localDate } from './model';
-import { Tabs,TaskRow,TextButton,Window } from './components';
+import { Fold,TaskRow,TextButton,Window } from './components';
 import { useDesk } from './desk';
 import { addDays,minutesOf } from './dates';
 import { dayBlocks,habitPlanned } from './engine';
@@ -32,6 +32,7 @@ export function usePlanNote(category,date,matches) {
   return [found,keep];
 }
 const daily=date=>day=>day===date;
+const first=(text='')=>text.length>42?text.slice(0,40).trim()+'…':text;
 function Priorities({day}) {
   const {records,save,edit,toggle,profile}=useDesk();
   const [text,setText]=useState('');
@@ -58,7 +59,8 @@ export function DayLeaf({day,setPicked}) {
     <Scribble key={day+'intention'} label="Today is for" className="intention" rows={1} placeholder="One line, if you like" value={note?.data?.intention||''} keep={intention=>keep({intention})}/>
     <h4>Three things that matter</h4><Priorities key={day} day={day}/>
     {!!habits.length&&<><h4>Little habits</h4><div className="stamp-row">{habits.map(entry=><Stamp key={entry.id+day} entry={entry} day={day}/>)}</div></>}
-    <div className="leaf-foot">{day===today&&<button type="button" className="glass-button" aria-label={'Drink a glass. '+water.text+' of '+water.goalText+' today'} onClick={quickWater}><WaterGlass filled={water.share} unit={.62}/><small>{water.text}</small></button>}<Scribble key={day+'dump'} label="On my mind" rows={3} placeholder="Anything loose" value={note?.data?.brainDump||''} keep={brainDump=>keep({brainDump})}/></div>
-    <Scribble key={day+'evening'} label="How it went" rows={3} placeholder="For this evening, or never" value={note?.data?.evening||''} keep={evening=>keep({evening})}/>
+    <div className="leaf-foot">{day===today&&<button type="button" className="glass-button" aria-label={'Drink a glass. '+water.text+' of '+water.goalText+' today'} onClick={quickWater}><WaterGlass filled={water.share} unit={.62}/><small>{water.text}</small></button>}</div>
+    <Fold key={day+'d'} label="On my mind" note={first(note?.data?.brainDump)}><Scribble key={day+'dump'} label="On my mind" rows={3} placeholder="Anything loose" value={note?.data?.brainDump||''} keep={brainDump=>keep({brainDump})}/></Fold>
+    <Fold key={day+'e'} label="How it went" note={first(note?.data?.evening)} open={day===today&&clock>='17:00'}><Scribble key={day+'evening'} label="How it went" rows={3} placeholder="For this evening, or never" value={note?.data?.evening||''} keep={evening=>keep({evening})}/></Fold>
   </div></Window>;
 }

@@ -82,19 +82,20 @@ This was an internal review, on 30 December 2026. It isn’t an independent audi
 | **Voice notes** | One recording is sent only after you agree to it. Its text and sound aren’t logged. |
 | **Calendar password** | Encrypted with a key kept in its own file beside the database, readable only by the server’s user. Someone who can read both files could open it, so use an app password, which can be revoked. It is sent only to that calendar’s own servers over HTTPS, never logged, and never exported. |
 | **Phone readings** | The address holds 256 random bits, and only its digest is stored. It can add readings and nothing else, and can be replaced or turned off. |
+| **iPhone app** | The way in needs a certificate that only the installed app holds, and the app accepts only this computer’s certificate. Checked: a device without it gets nothing, and a request from another site is refused. The app’s copy of the key can be read by someone who can take the app off the phone, and signing in is still needed after that. `npm run phone` is the only thing that listens on the Wi-Fi, and only while it runs. |
 | **Lookups** | The server sends the words you typed, without your name or account. |
 
 ## Native apps
 
-The web app can’t read health data in the background, show home-screen widgets, or schedule notices without a server. If those matter, this is the order to do it in:
+A small iPhone app exists in [ios/](../ios/). It shows the web app from your own Mac, and adds saving files, printing and the camera. It isn’t ready for the App Store, and it can’t read health data in the background, show home-screen widgets or schedule notices. If those matter, this is the order to do it in:
 
 1. Host the web app and use it on real phones first.
-2. Wrap the same interface with Capacitor for iOS and Android, using the hosted server for data.
+2. Point the iPhone app at the hosted server, and wrap the same interface for Android.
 3. Add native plugins one at a time: local notifications, Face ID or fingerprint lock, then read-only HealthKit and Health Connect for sleep, workouts and water, using the import preview that already exists.
 4. Add widgets for today’s priorities and water, written in Swift and Kotlin.
 5. Prepare the stores: an Apple Developer account (yearly fee), a Google Play account (one-time fee), privacy labels, a privacy policy, and account deletion inside the app, which already exists.
 
-A Mac with Xcode is needed for step 2. None of this has been started.
+A Mac with Xcode is needed for step 2. Apart from the small app, none of this has been started.
 
 ## Design system
 

@@ -1,12 +1,21 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, DoorOpen, Maximize2, Minimize2, Minus, Pin, Plus, X } from 'lucide-react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { ArrowDownToLine, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, DoorOpen, Ellipsis, Maximize2, Minimize2, Minus, Pin, Plus, X } from 'lucide-react';
 import { dateKey, eventOnDate, fileUrl, fullDate, kinds, localDate, money, monthKey, route, shortDate } from './model';
 import { PixelIcon } from './pixels';
 import { useDesk } from './desk';
-import { currentTab,tabsOf,worlds } from './worlds';
+import { currentTab,keepPanel,layoutStore,panelKept,tabsOf,worlds } from './worlds';
 
-export function Tabs({items,value,onChange,label,className=''}) {
-  return <div className={'tabs '+className} role="group" aria-label={label}>{(Array.isArray(items)?items:Object.entries(items)).map(([id,name])=><button type="button" key={id} aria-pressed={value===id} className={value===id?'active':''} onClick={()=>onChange(id)}>{name}</button>)}</div>;
+// A long row shows its first few names, and keeps the rest behind one button that says which of them is open.
+export function Tabs({items,value,onChange,label,className='',most=5}) {
+  const {panels}=useLayout(),list=Array.isArray(items)?items:Object.entries(items),whole=panels==='open'||list.length<=most;
+  const shown=whole?list:list.slice(0,most-1),rest=whole?[]:list.slice(most-1);
+  const button=([id,name])=><button type="button" key={id} aria-pressed={value===id} className={value===id?'active':''} onClick={()=>onChange(id)}>{name}</button>;
+  return <div className={'tabs '+className} role="group" aria-label={label}>{shown.map(button)}{!!rest.length&&<Drop bare className={'tabs-more'+(rest.some(([id])=>id===value)?' chosen':'')} name={label||'More choices'} label={rest.find(([id])=>id===value)?.[1]||'More'}><span className="sheet-title">{label||'More'}</span>{rest.map(button)}</Drop>}</div>;
+}
+// Things to do with one record. They wait behind a small button, unless someone likes everything in view.
+export function Actions({name,children}) {
+  const {panels}=useLayout();
+  return panels==='open'?<div className="action-list">{children}</div>:<Drop bare arrow={false} icon={Ellipsis} className="actions" name={name}><span className="sheet-title">{name}</span>{children}</Drop>;
 }
 // Keeps the open page in the address, so a link such as #library/music opens it and Back returns to the room.
 export function useTab(space) {
@@ -14,24 +23,55 @@ export function useTab(space) {
   useEffect(()=>{const update=()=>{if(route()===space)setTab(currentTab(space));};window.addEventListener('hashchange',update);return()=>window.removeEventListener('hashchange',update);},[]);
   return [tab,next=>{if(next!==tab)location.hash=space+'/'+next;}];
 }
-/* The ways around a section. Pages that belong together sit side by side, and the rest wait in their own drawer,
-   so a section with fifteen pages never shows fifteen buttons. Compact mode lists them all. */
-export function Places({space,tab,inRoom,compact,clock}) {
-  const names=tabsOf(space,clock),{groups,room}=worlds[space];
-  const [open,setOpen]=useState('');
+export const useLayout=()=>useSyncExternalStore(layoutStore.subscribe,layoutStore.read);
+const sizeOf=query=>{const size=matchMedia(query),hear=tell=>{size.addEventListener('change',tell);return()=>size.removeEventListener('change',tell);},read=()=>size.matches;return()=>useSyncExternalStore(hear,read);};
+// A phone turned on its side is still a phone, however wide it is.
+export const usePhone=sizeOf('(max-width:760px),(max-height:500px) and (pointer:coarse)');
+// A tablet held upright: the folders fold to icons, and a room leaves space for a list of what is in it.
+export const useUpright=sizeOf('(min-width:761px) and (max-width:1100px) and (orientation:portrait)');
+/* A button that opens a small panel. On a phone the panel comes up from the bottom of the screen.
+   It closes when something in it is chosen, on Escape, and when someone presses anywhere else. */
+export function Drop({label,name,icon:Icon,children,className='',bare,stay,arrow=true}) {
+  const [open,setOpen]=useState(false);
   const box=useRef();
-  useEffect(()=>setOpen(''),[tab,space]);
-  useEffect(()=>{if(!open)return;const away=event=>{if(!box.current?.contains(event.target))setOpen('');};const press=event=>{if(event.key==='Escape'){setOpen('');box.current?.querySelector('[aria-expanded=true]')?.focus();}};document.addEventListener('pointerdown',away);document.addEventListener('keydown',press);return()=>{document.removeEventListener('pointerdown',away);document.removeEventListener('keydown',press);};},[open]);
+  useEffect(()=>{
+    if(!open)return;
+    const away=event=>{if(!box.current?.contains(event.target))setOpen(false);};
+    const press=event=>{if(event.key!=='Escape')return;event.preventDefault();setOpen(false);box.current?.querySelector('button')?.focus();};
+    document.addEventListener('pointerdown',away);document.addEventListener('keydown',press);
+    return()=>{document.removeEventListener('pointerdown',away);document.removeEventListener('keydown',press);};
+  },[open]);
+  return <span className={'drop '+className} ref={box}><button type="button" className={bare?undefined:'button'} aria-expanded={open} aria-label={name&&label?label+'. '+name:name} title={name} onClick={()=>setOpen(!open)}>{Icon&&<Icon size={15}/>}{label&&<span>{label}</span>}{arrow&&<ChevronDown size={13}/>}</button>
+    {open&&<span className="drop-panel" onClick={event=>{if(!stay&&event.target.closest('button,a'))setOpen(false);}}>{typeof children==='function'?children(()=>setOpen(false)):children}</span>}</span>;
+}
+/* The ways around a section. Pages that belong together sit side by side, and the rest wait in their own drawer,
+   so a section with fifteen pages never shows fifteen buttons. A phone has room for one button, which lists them all. */
+export function Places({space,tab,inRoom,clock}) {
+  const names=tabsOf(space,clock),{groups,room}=worlds[space],phone=usePhone(),{mode}=useLayout();
   const go=id=>{location.hash=space+'/'+id;};
   if(!Object.keys(names).length)return null;
-  if(compact)return <Tabs className="module-tabs" items={names} value={tab} onChange={go} label="Pages in this section"/>;
-  const page=id=><button type="button" key={id} aria-pressed={tab===id} className={tab===id?'active':''} onClick={()=>go(id)}>{names[id]}</button>;
-  const drawers=groups||{[inRoom&&names.room?'Everything here':'']:Object.keys(names).filter(id=>id!=='room')};
-  return <nav className="places" aria-label="Pages in this section" ref={box}>
-    {names.room&&!inRoom&&<button type="button" className="go-back" onClick={()=>go('room')}><DoorOpen size={15}/>Back to {room}</button>}
-    {Object.entries(drawers).map(([name,ids])=>!name||ids.includes(tab)?<span className="place-group" role="group" aria-label={name||'Pages'} key={name}>{ids.filter(id=>names[id]).map(page)}</span>
-      :<span className="place-drawer" key={name}><button type="button" aria-expanded={open===name} onClick={()=>setOpen(open===name?'':name)}>{name}<ChevronDown size={13}/></button>{open===name&&<span className="place-menu" role="group" aria-label={name}>{ids.map(page)}</span>}</span>)}
+  const page=id=>names[id]&&<button type="button" key={id} aria-pressed={tab===id} className={tab===id?'active':''} onClick={()=>go(id)}>{names[id]}</button>;
+  const back=names.room&&!inRoom&&mode==='room'&&<button type="button" className="go-back" title={'Back to '+room} aria-label={'Back to '+room} onClick={()=>go('room')}><DoorOpen size={16}/></button>;
+  const drawers=Object.entries(groups||{Pages:Object.keys(names)}).map(([name,ids])=>[name,Object.keys(names).filter(id=>id!=='room'&&ids.includes(id))]);
+  if(phone)return <nav className="places" aria-label="Pages in this section">{back}<Drop bare className="place-drawer" label={inRoom&&names[tab]===names.room?'Go to':names[tab]}><span className="sheet-title">{'Pages in this section'}</span>{mode!=='room'&&page('room')}{drawers.map(([name,ids])=><span className="place-list" role="group" aria-label={name} key={name}>{drawers.length>1&&<small aria-hidden="true">{name}</small>}{ids.map(page)}</span>)}</Drop></nav>;
+  return <nav className="places" aria-label="Pages in this section">{back}
+    {drawers.map(([name,ids])=>drawers.length===1||ids.includes(tab)?<span className="place-group" role="group" aria-label={name} key={name}>{ids.map(page)}</span>:<Drop bare className="place-drawer" key={name} label={name}><span role="group" aria-label={name}>{ids.map(page)}</span></Drop>)}
   </nav>;
+}
+// Seven days across, for a phone: one is open, and the rest are one tap away.
+export function DayPick({days,day,onPick,today,name,count}) {
+  return <div className="day-pick" role="group" aria-label={name||'Day'}>{days.map(item=>{const [, ,number]=item.split('-'),many=count?.(item)||0;const long=new Date(item+'T12:00:00').toLocaleDateString('en',{weekday:'long'});
+    return <button type="button" key={item} aria-pressed={item===day} className={item===today?'today':''} aria-label={long+' '+Number(number)+(many?', '+many:'')} onClick={()=>onPick(item)}><small>{long.slice(0,3)}</small><strong>{Number(number)}</strong><i aria-hidden="true">{'•'.repeat(Math.min(3,many))}</i></button>;})}</div>;
+}
+// A line that opens to show what it stands for. It remembers nothing: the short version is always the first one.
+export function Fold({label,note,children,open=false,className=''}) {
+  const {panels}=useLayout();
+  const [shown,setShown]=useState(open||panels==='open');
+  return <div className={'fold '+className}><button type="button" className="fold-line" aria-expanded={shown} onClick={()=>setShown(!shown)}><ChevronRight size={14}/><span>{label}</span>{note!==undefined&&note!==''&&<small>{note}</small>}</button>{shown&&<div className="fold-inside">{children}</div>}</div>;
+}
+// A few filters wait behind one button, unless someone likes everything in view.
+export function Filters({using,children}) {
+  return useLayout().panels==='open'?children:<Drop stay className="filter-drop" label={'Filters'+(using?' ('+using+')':'')}><span className="sheet-title">Filters</span>{children}</Drop>;
 }
 export function Stars({value}) {
   return value?<span className="stars" role="img" aria-label={value+' of 5 stars'}><i style={{width:value*20+'%'}}>★★★★★</i>☆☆☆☆☆</span>:null;
@@ -41,13 +81,19 @@ export function Photo({entry,className=''}) {
   return id?<img className={'thumb-photo '+className} src={fileUrl(id)} alt="" loading="lazy" onError={event=>{event.currentTarget.hidden=true;}}/>:null;
 }
 
-export function Window({title,icon:Icon,tools,children,className='',collapsible=true}) {
-  const [collapsed,setCollapsed] = useState(false);
+/* A window. `fold` is for the ones that only matter now and then: they wait as a bar with those words on it,
+   beside each other, until someone opens them. Whatever someone opens or folds stays that way on this device. */
+export function Window({title,icon:Icon,tools,children,className='',collapsible=true,fold}) {
+  const {panels}=useLayout();
+  const [chosen,setChosen]=useState(()=>fold?panelKept(title):'');
+  const collapsed=chosen?chosen==='folded':Boolean(fold)&&panels!=='open';
+  const setCollapsed=next=>{setChosen(next?'folded':'open');if(fold)keepPanel(title,!next);};
   const [full,setFull]=useState(false);
   useEffect(()=>{if(!full)return;const press=event=>{if(event.key==='Escape'&&!event.defaultPrevented&&!document.querySelector('dialog[open]'))setFull(false);};document.addEventListener('keydown',press);return()=>document.removeEventListener('keydown',press);},[full]);
+  if(fold&&collapsed)return <section className={'window folded '+className} aria-label={fold}><button type="button" className="fold-bar" aria-expanded={false} onClick={()=>setCollapsed(false)}>{Icon&&<Icon size={16}/>}<span>{fold}</span><Plus size={14}/></button></section>;
   return <section className={'window '+className+(full?' maximized':'')}>
     <header className="window-title">{Icon && <Icon size={15}/>}<h2>{title}</h2>
-      <div className="window-controls">{tools}{collapsible && !full && <button className="window-button" type="button" aria-label={(collapsed?'Expand ':'Minimize ')+title} aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}>{collapsed?<Plus size={13}/>:<Minus size={13}/>}</button>}
+      <div className="window-controls">{tools}{(collapsible||fold) && !full && <button className="window-button" type="button" aria-label={(collapsed?'Expand ':'Minimize ')+title} aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}>{collapsed?<Plus size={13}/>:<Minus size={13}/>}</button>}
         {!collapsed&&<button className="window-button grow" type="button" aria-label={(full?'Restore ':'Maximize ')+title} aria-pressed={full} onClick={()=>setFull(!full)}>{full?<Minimize2 size={12}/>:<Maximize2 size={12}/>}</button>}</div>
     </header>
     {!collapsed && children}

@@ -1,7 +1,7 @@
 import React,{ useMemo,useRef,useState } from 'react';
 import { ChevronLeft,ChevronRight,NotebookPen,Plus } from 'lucide-react';
 import { plural,shortDate,money } from './model';
-import { TextButton,Window } from './components';
+import { Fold,TextButton,Window } from './components';
 import { useDesk } from './desk';
 import { addDays,addMonths,daysIn,monthEnd,weekStart } from './dates';
 import { reviewFacts,weekReview } from './engine';
@@ -50,8 +50,7 @@ export function Review() {
     <section className="review-page"><div className="toolbar-fields"><div className="segmented" role="group" aria-label="Look back on">{Object.entries(spans).map(([id,[name]])=><button type="button" key={id} aria-pressed={span===id} onClick={()=>{setSpan(id);setDay(today);}}>{name}</button>)}</div><div className="action-list"><button type="button" className="icon-button" aria-label={'Earlier '+word.toLowerCase()} onClick={()=>setDay(back(span,start,-1))}><ChevronLeft size={16}/></button><button type="button" className="icon-button" aria-label={'Later '+word.toLowerCase()} disabled={current} onClick={()=>setDay(back(span,start,1))}><ChevronRight size={16}/></button></div></div>
       <h3>{nameOf(span,start,end)}</h3><p className="muted">{view.days.size?'You left something here on '+plural(view.days.size,'day')+'.':'Nothing is recorded here. That can be a rest, or just a quiet stretch.'}</p>
       {!!bright.length&&<ul className="bright-list">{bright.map(entry=><li key={entry.id}><Pixel name={entry.kind==='milestone'?'star':entry.kind==='task'?'leaf':['book','movie','series'].includes(entry.kind)?'books':'sun'} size={20}/><button type="button" className="card-title" onClick={()=>edit(entry.kind,entry)}>{entry.title}</button></li>)}</ul>}
-      {!!recorded.length&&<table className="review-table"><thead><tr><th scope="col">From your records</th><th scope="col">{current?'So far':'This '+word.toLowerCase()}</th><th scope="col">{current?'Same point before':'The one before'}</th></tr></thead><tbody>{recorded.map(([label,a,b,kind])=><tr key={label}><th scope="row">{label}</th><td>{show(a,kind)}</td><td>{show(b,kind)}</td></tr>)}</tbody></table>}
-      <p className="muted">A dash means nothing was recorded, not zero.</p>
+      {!!recorded.length&&<Fold label={'Beside the '+word.toLowerCase()+' before'}><table className="review-table"><thead><tr><th scope="col">From your records</th><th scope="col">{current?'So far':'This '+word.toLowerCase()}</th><th scope="col">{current?'Same point before':'The one before'}</th></tr></thead><tbody>{recorded.map(([label,a,b,kind])=><tr key={label}><th scope="row">{label}</th><td>{show(a,kind)}</td><td>{show(b,kind)}</td></tr>)}</tbody></table><p className="muted">A dash means nothing was recorded, not zero.</p></Fold>}
       {current&&!!now.open.length&&<TextButton onClick={()=>open('reset')}>{plural(now.open.length,'task')} still open. Choose what comes with you</TextButton>}
     </section>
     <section className="review-page"><h3>In your own words</h3><Answers key={type+start} type={type} start={start} end={end}/><div className="action-list"><TextButton icon={Plus} onClick={()=>edit('task',null,{date:addDays([today,end].sort()[0],1),priority:true})}>One thing for what’s next</TextButton></div></section>

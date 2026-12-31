@@ -1,7 +1,7 @@
 import React,{ useMemo,useState } from 'react';
 import { Lightbulb,Plus } from 'lucide-react';
 import { kinds,shortDate } from './model';
-import { Empty,TextButton,Window } from './components';
+import { Empty,Fold,TextButton,Window,useLayout } from './components';
 import { useDesk } from './desk';
 import { dayOf,findInsights,insightTopics } from './engine';
 
@@ -18,15 +18,16 @@ function Insight({insight,note}) {
 }
 export function Insights() {
   const {records,today,profile,saveSettings,remove}=useDesk();
-  const allowed=profile?.insights||[];
+  const [all,setAll]=useState(useLayout().panels==='open'),allowed=profile?.insights||[];
   const found=useMemo(()=>findInsights(records,today,allowed),[records,today,allowed.join()]);
   const notes=new Map(records.filter(entry=>entry.kind==='insightNote').reverse().map(entry=>[entry.data?.insight,entry]));
   const shown=found.filter(item=>notes.get(item.id)?.data?.response!=='Dismissed');
   const hidden=found.filter(item=>notes.get(item.id)?.data?.response==='Dismissed');
   if(!profile)return <Empty>Sign in to see patterns in your own records.</Empty>;
   return <Window title="patterns.txt" icon={Lightbulb} collapsible={false}><div className="window-body">
-    <fieldset className="choice-field"><legend>Look for patterns in</legend><p className="muted">Off until you choose. Everything is worked out on this device from your own records, and nothing is sent anywhere.</p>{Object.entries(insightTopics).map(([id,[label]])=><label className="inline" key={id}><input type="checkbox" checked={allowed.includes(id)} onChange={event=>saveSettings({insights:event.target.checked?[...allowed,id]:allowed.filter(item=>item!==id)})}/>{label}</label>)}</fieldset>
-    {shown.map(item=><Insight key={item.id} insight={item} note={notes.get(item.id)}/>)}
+    <Fold label="Look for patterns in" note={allowed.length?allowed.length+' chosen':'Off'} open={!allowed.length}><fieldset className="choice-field"><legend className="visually-hidden">Look for patterns in</legend><p className="muted">Off until you choose. Everything is worked out on this device from your own records, and nothing is sent anywhere.</p>{Object.entries(insightTopics).map(([id,[label]])=><label className="inline" key={id}><input type="checkbox" checked={allowed.includes(id)} onChange={event=>saveSettings({insights:event.target.checked?[...allowed,id]:allowed.filter(item=>item!==id)})}/>{label}</label>)}</fieldset></Fold>
+    {shown.slice(0,all?undefined:3).map(item=><Insight key={item.id} insight={item} note={notes.get(item.id)}/>)}
+    {shown.length>3&&<TextButton icon={Plus} onClick={()=>setAll(!all)}>{all?'Show fewer':'View all '+shown.length}</TextButton>}
     {!shown.length&&<Empty>{allowed.length?'There isn’t enough recorded yet to say anything honest. Patterns need at least four days on each side of a comparison.':'Choose an area above to begin.'}</Empty>}
     {!!hidden.length&&<details><summary>Dismissed ({hidden.length})</summary>{hidden.map(item=><div className="trip-line" key={item.id}><span>{item.title}</span><button className="button" onClick={()=>remove(notes.get(item.id),true,true)}>Show again</button></div>)}</details>}
   </div></Window>;

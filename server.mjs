@@ -174,10 +174,10 @@ const profileSchema = z.object({
   }).optional(),
   waterTarget: z.number().int().min(1).max(20).default(8),
   motion: z.boolean().default(true),
-  desktopWidgets: z.array(z.enum(widgetIds)).max(widgetIds.length).default(['today','wellness','future','journal','calendar','companion','habits']),
-  widgetSizes: z.partialRecord(z.enum(widgetIds),z.enum(['small','wide'])).default({}),
+  desktopWidgets: z.array(z.enum(widgetIds)).max(widgetIds.length).default(['quick','today','calendar','wellness','habits']),
+  widgetSizes: z.partialRecord(z.enum(widgetIds),z.enum(['small','wide'])).default({today:'small'}),
   layouts: z.array(z.object({name:z.string().trim().min(1).max(40),widgets:z.array(z.enum(widgetIds)).max(widgetIds.length),sizes:z.partialRecord(z.enum(widgetIds),z.enum(['small','wide'])).default({})})).max(12).default([]),
-  quickActions: z.array(z.string().max(30)).max(12).default(['task','journal','water','transaction']),
+  quickActions: z.array(z.string().max(30)).max(12).default(['task','water','transaction','journal','event','focus']),
   hiddenSpaces: z.array(z.string().max(20)).max(12).default([]),
   iconImage: z.uuid().or(z.literal('')).default(''),
   region: z.enum(Object.keys(regions)).default('en-GB'),
@@ -344,7 +344,13 @@ function limitAuth(req,res,next) {
   }
   next();
 }
-const profile = (owner) => profileSchema.parse(JSON.parse(query('SELECT profile FROM accounts WHERE id=?').get(owner).profile));
+// A desktop nobody has rearranged gets the calmer starting layout. Anything someone chose for themselves is left as it is.
+const firstDesktop=['today','wellness','future','journal','calendar','companion','habits'].join();
+const profile = (owner) => {
+  const {desktopWidgets,widgetSizes,...rest}=JSON.parse(query('SELECT profile FROM accounts WHERE id=?').get(owner).profile);
+  const untouched=desktopWidgets?.join()===firstDesktop&&!Object.keys(widgetSizes||{}).length;
+  return profileSchema.parse({...rest,...(untouched||!desktopWidgets?{}:{desktopWidgets,widgetSizes:widgetSizes||{}})});
+};
 const deserialize = (row) => ({...JSON.parse(row.payload), id:row.id, version:row.version, created:row.created, updated:row.updated});
 const records = (owner) => query('SELECT * FROM records WHERE owner=? ORDER BY created DESC,id').all(owner).map(deserialize);
 function needAccount(req,res,next) {

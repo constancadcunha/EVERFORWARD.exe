@@ -47,8 +47,11 @@ export function Field({field,value,onChange,compact,name=''}) {
 }
 const needsLabel=field=>['date','time','number','int'].includes(field.type);
 const wide=['rows','longtext','tags','refs','weekdays','check'];
-export function DetailFields({kind,value,onChange}) {
-  const fields=(details[kind]||[]).filter(field=>!field.hidden);
+// The details worth asking for first. A kind that isn't named here starts with its first two.
+const firstDetails={task:[],event:['type','place'],goal:['lifeArea'],project:['due'],focus:['task'],journal:[],transaction:[],checkin:['emotions'],water:[],sleep:['bedtime','wake'],habit:['frequency','days','times'],workout:['activity'],recipe:['servings','ingredients','steps'],reminder:[],memory:['place','people'],book:['pages'],movie:[],series:['season','episode'],album:[],trip:['ends','city','country'],careerItem:['organization','stage'],workoutPlan:['days'],decision:['options','choice','expect','reviewOn'],affirmation:['type'],reflection:['type'],hobby:['why'],outfit:['pieces','occasion'],tripItem:['type','place'],contact:['relationship','birthday']};
+export const isFirstDetail=(kind,field)=>field.required||(firstDetails[kind]||(details[kind]||[]).filter(item=>!item.hidden).slice(0,2).map(item=>item.id)).includes(field.id);
+export function DetailFields({kind,value,onChange,only=()=>true}) {
+  const fields=(details[kind]||[]).filter(field=>!field.hidden&&only(field));
   if(!fields.length)return null;
   const relevant=field=>{
     if(kind==='habit'){

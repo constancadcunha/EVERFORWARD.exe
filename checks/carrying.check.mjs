@@ -84,7 +84,7 @@ describe('carrying',{concurrency:3},()=>{
   test('records connect to one another, carry photos, sound, video and files, and can be found by any of their words',async t=>{
     const {person}=await visit(t);const {page,dialog,add,records,reload,main,sees}=await person();
     await add('trip','Porto in the rain',{date:shift(-40),data:{country:'Portugal'}});await add('book','Middlemarch',{creator:'George Eliot'});await add('idea','A map of smells',{tags:['senses'],notes:'Start with the bakery'});
-    await reload('journal/entries');await main.getByRole('button',{name:'Free writing'}).click();const leaf=main.locator('.note-page');await leaf.locator('[contenteditable=true]').click();await page.keyboard.type('We read on the train');
+    await reload('journal/entries');await main.getByRole('button',{name:'Free writing',exact:true}).click();const leaf=main.locator('.note-page');await leaf.locator('[contenteditable=true]').click();await page.keyboard.type('We read on the train');
     await leaf.locator('.page-pocket > summary').click();const extras=leaf.locator('.page-pocket details',{has:page.getByText(/^Files, tags and connections/)});if(!await extras.evaluate(element=>element.open))await extras.locator('summary').first().click();
     for(const name of ['Porto in the rain','Middlemarch']){await extras.getByLabel(/^Connect to another record/).fill(name.slice(0,6));await extras.locator('.connection-results button').first().click();}
     await extras.locator('input[type=file]').first().setInputFiles([picture('window.png'),{name:'rain.wav',mimeType:'audio/wav',buffer:tone(1)},text('ticket.txt','Seat 21')]);await extras.locator('figure').nth(2).waitFor();

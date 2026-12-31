@@ -1,7 +1,7 @@
 import React,{ useEffect,useMemo,useRef,useState } from 'react';
 import { ArrowDownToLine,ArrowLeft,Copy,Image,Layers,Link2,Plus,RotateCcw,RotateCw,Share2,Sticker,StickyNote,Tag,Trash2,Undo2 } from 'lucide-react';
 import { download,fileUrl,preparePhoto,uploadFile } from './model';
-import { Empty,Window } from './components';
+import { Actions,Empty,Window } from './components';
 import { useDesk } from './desk';
 import { Pixel,drawSprite,nameOf,spriteRatio,stickers } from './pixels';
 import { canShareFiles,imagesToPdf,shareImage } from './pdf';
@@ -225,7 +225,7 @@ export function CollageEditor({record,close}) {
         {item.goal&&goals.some(goal=>goal.id===item.goal)&&<button className="button" onClick={()=>edit('goal',goals.find(goal=>goal.id===item.goal))}>Open goal</button>}
       </div>
     </div>:<p className="muted">Choose an item to change it. With the keyboard, arrows move it, + and − resize it, and [ and ] turn it.</p>}
-    <div className="form-actions"><button className="button" disabled={busy} onClick={()=>exportAs('png')}><ArrowDownToLine size={14}/>PNG</button><button className="button" disabled={busy} onClick={()=>exportAs('jpg')}>JPG</button><button className="button" disabled={busy} onClick={()=>exportAs('pdf')}>PDF</button>{canShareFiles()&&<button className="button" disabled={busy} onClick={()=>exportAs('share')}><Share2 size={14}/>Share</button>}<button className="button" disabled={busy||!page.elements.length} onClick={()=>open('share',{title:page.title||'A page',picture:async()=>canvasBlob(await renderCollage(newest.current,1800))})}><Link2 size={14}/>Share a link</button><button className="button plain danger-text" onClick={()=>edit('collage',latest.current)}>Page details or delete</button></div>
+    <div className="form-actions"><button className="button" disabled={busy} onClick={()=>exportAs('png')}><ArrowDownToLine size={14}/>PNG</button><Actions name="More ways to keep this page"><button className="button" disabled={busy} onClick={()=>exportAs('jpg')}>JPG</button><button className="button" disabled={busy} onClick={()=>exportAs('pdf')}>PDF</button>{canShareFiles()&&<button className="button" disabled={busy} onClick={()=>exportAs('share')}><Share2 size={14}/>Share</button>}<button className="button" disabled={busy||!page.elements.length} onClick={()=>open('share',{title:page.title||'A page',picture:async()=>canvasBlob(await renderCollage(newest.current,1800))})}><Link2 size={14}/>Share a link</button><button className="button plain danger-text" onClick={()=>edit('collage',latest.current)}>Page details or delete</button></Actions></div>
   </div></Window>;
 }
 export function CollageThumb({record}) {

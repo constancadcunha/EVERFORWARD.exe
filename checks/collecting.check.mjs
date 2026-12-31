@@ -66,7 +66,7 @@ describe('collecting',{concurrency:3},()=>{
     for(const [topic,title] of [['Song','Low Tide'],['Quotation','Begin anywhere.'],['Current obsession','Old maps'],['Food','Toast']])await add('favorite',title,{date:shift(0),data:{topic}});
     await reload('library/favorites');
     await sees('~ Collector’s little homepage ~','Learning to be slow','Begin anywhere.','Old maps');
-    await main.getByRole('button',{name:'Move Toast to past favorites'}).click();await page.waitForTimeout(400);await main.locator('summary').filter({hasText:'Past favorites (1)'}).click();await sees(/Food · until/);
+    await main.getByRole('button',{name:/Move Toast to past favorites/}).click();await page.waitForTimeout(400);await main.locator('summary').filter({hasText:'Past favorites (1)'}).click();await sees(/Food · until/);
     await main.getByRole('button',{name:'Keep a snapshot in the Archive'}).click();await page.waitForTimeout(500);
     const kept=(await records('memory'))[0];assert.match(kept.notes,/Song: Low Tide/);assert.doesNotMatch(kept.notes,/Toast/);assert.ok(dialog);
   });
@@ -79,7 +79,7 @@ describe('collecting',{concurrency:3},()=>{
     if(today().slice(5)!=='02-29')await sees('On this day','2 years ago · The pier');
     await main.locator('input[type=file]').first().setInputFiles([{name:'lamp.png',mimeType:'image/png',buffer:pixel}]);await main.locator('.memory-card').filter({hasText:'lamp'}).first().waitFor();
     const photo=(await records('memory')).find(entry=>entry.title==='lamp');assert.equal(photo.assets.length,1);
-    const cards=main.locator('.window').filter({has:page.getByRole('heading',{name:'Memories',exact:true})}).locator('.memory-card');
+    const cards=main.locator('.window').filter({has:page.getByRole('heading',{name:'memories.folder'})}).locator('.memory-card');
     for(const [label,value] of [['Person','Rui'],['Place','The pier'],['Tag','cold'],['Collection','Winter'],['Year',past.slice(0,4)]]){await choose(label,value);assert.equal(await cards.count(),1,label);await choose(label,'');}
     await main.getByRole('textbox',{name:'Find'}).fill('nothing happened');assert.equal(await cards.count(),1);await main.getByRole('textbox',{name:'Find'}).fill('');
     await main.getByRole('button',{name:'Random'}).click();await page.locator('dialog form.form').waitFor();
@@ -170,7 +170,7 @@ describe('collecting',{concurrency:3},()=>{
     await page.route('https://example.com/**',route=>route.fulfill({contentType:'text/html',body:'<h1>Article</h1>'}));
     await reload('gazette/news');await sees('A new telescope sees first light','Small museum buys a map','Also covered by 1 story',/1 story hidden by your muted words/,/^Updated /);
     assert.equal(await main.getByText('Celebrity gossip roundup').count(),0);assert.match(flat(await main.locator('.story').first().innerText()),/Harbor Post|The Second Paper/,'each story names its source');
-    await main.locator('.filters').getByRole('button',{name:'Culture'}).click();await sees('Small museum buys a map');assert.equal(await main.getByText('A new telescope sees first light').count(),0);
+    await main.locator('.news-sections').getByRole('button',{name:'Culture'}).click();await sees('Small museum buys a map');assert.equal(await main.getByText('A new telescope sees first light').count(),0);
     const [article]=await Promise.all([page.context().waitForEvent('page'),main.getByRole('link',{name:'Small museum buys a map'}).click()]);assert.equal(article.url(),'https://example.com/e');await article.close();
     await main.locator('.story').filter({hasText:'Small museum'}).getByRole('button',{name:'Save'}).click();await dialog.getByLabel('Your annotations').fill('Look up the mapmaker');await dialog.getByRole('button',{name:/^Save/}).click();await page.waitForTimeout(400);
     assert.equal((await records('article'))[0].data.annotation,'Look up the mapmaker');

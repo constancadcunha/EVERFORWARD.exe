@@ -1,6 +1,6 @@
 import React,{ useEffect,useRef,useState } from 'react';
 import { BellRing,Maximize2,Plus,X } from 'lucide-react';
-import { Empty,TextButton } from './components';
+import { Empty,TextButton,useLayout } from './components';
 import { Failure } from './forms';
 import { useDesk } from './desk';
 import { Friend } from './pixels';
@@ -57,12 +57,21 @@ export function TimerDial({session,setSession}) {
     onPointerDown={event=>{if(!free)return;turning.current=true;event.currentTarget.setPointerCapture(event.pointerId);point(event);}} onPointerMove={event=>{if(turning.current)point(event);}} onPointerUp={()=>{turning.current=false;}} onPointerCancel={()=>{turning.current=false;}}>
     <span className="dial-marks" aria-hidden="true">{Array.from({length:12},(_,index)=><i key={index} style={{transform:`rotate(${index*30}deg)`}}><b>{index*5}</b></i>)}</span><span className="dial-knob" aria-hidden="true" style={{transform:`rotate(${turn*360}deg)`}}/></div>;
 }
+// What pressing the big button does to the timer: begin, pause or go on.
+function pressTimer(session,zone) {
+  const running=isRunning(session),remaining=remainingOf(session),begun={started:true,startedAt:session.startedAt||clockKey(new Date(),zone)};
+  if(session.up)return running?{since:null,counted:elapsedOf(session)}:{...begun,since:Date.now()};
+  return running?{deadline:null,remaining}:{...begun,deadline:Date.now()+remaining*1000};
+}
 // The Focus page is the focus room: the desk by the window, the timer on it, and everything it needs underneath.
 export function FocusHall() {
-  const {focus,setFocus,profile,clock}=useDesk();
+  const {focus,setFocus,profile,clock,zone}=useDesk();
   const running=isRunning(focus),mood=focus.rest?'tea':running?(focus.subject?'studying':'typing'):'reading';
-  return <><Scene room="focus" label="Focus room" plain friend={{place:[104,200,44,44],mood}} className={running?'is-working':''}><WallClock room="focus" place="clock" clock={clock}/><div className="hall-timer"><TimerDial session={focus} setSession={setFocus}/><strong role="timer" aria-label={focus.up?'Time focused':'Remaining focus time'}>{countdownText(focus.up?elapsedOf(focus):remainingOf(focus))}</strong></div></Scene>
-    <section className="window hall-desk"><div className="window-body"><FocusRoom session={focus} setSession={setFocus} here/></div></section></>;
+  // The timer and its button stay with the room. The rest of the desk opens beside it, and by itself when a session is ready to be kept.
+  const whole=useLayout().panels==='open',[setup,setSetup]=useState(false),settling=focus.started&&!running,desk=whole||setup||settling;
+  const below=!desk&&<div className="scene-tools hall-keys"><button className="primary" onClick={()=>setFocus(current=>({...current,...pressTimer(current,zone)}))}>{running?'Pause':'Start'}</button>{!focus.started&&!focus.up&&[15,25,45].map(value=><button type="button" key={value} className="button" aria-pressed={focus.minutes===value} onClick={()=>setFocus(current=>({...current,minutes:value,remaining:value*60}))}>{value} min</button>)}<button type="button" className="button" onClick={()=>setSetup(true)}>Task, sound and length</button></div>;
+  return <div className="hall"><Scene room="focus" label="Focus room" below={below} friend={{place:[104,200,44,44],mood}} className={running?'is-working':''}><WallClock room="focus" place="clock" clock={clock}/><div className="hall-timer"><TimerDial session={focus} setSession={setFocus}/><strong role="timer" aria-label={focus.up?'Time focused':'Remaining focus time'}>{countdownText(focus.up?elapsedOf(focus):remainingOf(focus))}</strong></div></Scene>
+    {desk&&<section className={'window hall-desk'+(whole?'':' beside')} aria-label="At the desk"><div className="window-body">{!whole&&!settling&&<button type="button" className="square close-desk" aria-label="Put this away" onClick={()=>setSetup(false)}><X size={14}/></button>}<FocusRoom session={focus} setSession={setFocus} here/></div></section>}</div>;
 }
 export function FocusRoom({session,setSession,here}) {
   const {today,records,save,profile,zone,say}=useDesk();
@@ -89,11 +98,7 @@ export function FocusRoom({session,setSession,here}) {
   const setLength=value=>{if(Number.isInteger(value)&&value>=1&&value<=180)change({minutes:value,remaining:value*60});};
   const mood=rest?'tea':running?(subject?'studying':'typing'):started&&over?'celebrating':'idle';
   const reset=()=>{setSession({...initialFocus,minutes,up,remaining:minutes*60});stopAmbience();setSound('');setLengthText('');};
-  function press(){
-    const begun={started:true,startedAt:startedAt||clockKey(new Date(),zone)};
-    if(up)change(running?{since:null,counted:elapsed}:{...begun,since:Date.now()});
-    else change(running?{deadline:null,remaining}:{...begun,deadline:Date.now()+remaining*1000});
-  }
+  const press=()=>change(pressTimer(session,zone));
   async function finish(){
     setBusy(true);setError('');
     try{

@@ -5,12 +5,12 @@ import { RecordList,Stars,TextButton,Window,pinnedFirst } from './components';
 import { useDesk } from './desk';
 import { Failure } from './forms';
 import { FilePicker,useFileTypes } from './fields';
-import { Jacket,Pager,Scene,ShelfNote,Shelved,Sprite,Stage,at,coverOf,pause } from './scene';
+import { CoverShelf,Jacket,Pager,Scene,ShelfNote,Shelved,Sprite,Stage,at,coverOf,pause } from './scene';
 import { Spotify,Video,clockText,spotifyOf,usePlayer,videoOf } from './media';
 import { sizes } from './scenes';
 
 const of=(records,...wanted)=>records.filter(entry=>wanted.includes(entry.kind));
-const shelves=['shelf1','shelf2','shelf3'],per=24;
+const shelves=['shelf1','shelf2','shelf3'],per=18;
 const lastHeard=entry=>(entry.data?.listens||[]).map(item=>item.when).filter(Boolean).sort().at(-1)||'';
 function useStep(id,profile,before) {
   // The record leaves its sleeve, crosses the room and settles on the platter.
@@ -108,13 +108,15 @@ export function RecordRoom({lookup}) {
     finally{setBusy(false);}
   }
   const drawers={playlists:['playlists.crate',['playlist'],'Playlists open in the service you already use.'],songs:['songs_and_artists.txt',['song','artist'],'Songs and artists you want to remember.'],concerts:['concerts.tickets',['concert'],'Keep the ticket stub here.']};
+  const emptyShelf=<ShelfNote x={214} y={122} action={albums.length?'Add an album':'Add your first album'} onClick={()=>edit('album')}>{albums.length?'Nothing on this shelf yet.':'These shelves are waiting for the first record you love.'}</ShelfNote>;
   return <><Scene room="music" label="Record room" stage={album&&<RecordStage key={album.id} {...{album,before,player,find,busy,error}} close={()=>setPicked('')}/>}
+    shelf={<CoverShelf label="Records on this shelf" kind="album" items={list.slice(current*per*3,(current+1)*per*3)} onPick={pick} note={entry=>entry.favorite?'favorite':''}>{emptyShelf}</CoverShelf>}
     below={<div className="scene-tools"><label>Shelf<select value={shelf} onChange={event=>{setShelf(event.target.value);setPage(0);}}>{groups.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><Pager page={current} pages={pages} setPage={setPage} label="Shelves"/><button className="primary" onClick={()=>edit('album',null,{date:''})}><Plus size={15}/>Album</button></div>}
     spots={[{place:[24,96,92,50],name:onDeck?onDeck.title:'Turntable',detail:onDeck?(player.playing?'Playing '+player.track.title:'Paused'):albums.length?'Pick a record from the shelf':'Add your first album',act:()=>onDeck?pick(onDeck):albums.length?pick(list[0]||albums[0]):edit('album')},
       {place:'crate',name:'Playlists',detail:plural(of(records,'playlist').length,'playlist'),act:()=>show('playlists')},{place:'posters',name:'Concerts',detail:plural(of(records,'concert').length,'ticket'),act:()=>show('concerts')},{place:'bed',name:'Songs and artists',detail:plural(of(records,'song','artist').length,'entry','entries'),act:()=>show('songs')}]}>
       <Sprite name={onDeck?'deckOn':'deck'} x={34} y={115} className={player.playing?'deck-playing':''}/>
       <Shelved room="music" boxes={shelves} per={per} items={list.slice(current*per*3,(current+1)*per*3)} kind="album" onPick={pick} note={entry=>entry.favorite?'favorite':''}/>
-      {!list.length&&<ShelfNote x={214} y={122} phone={50} action={albums.length?'Add an album':'Add your first album'} onClick={()=>edit('album')}>{albums.length?'Nothing on this shelf yet.':'These shelves are waiting for the first record you love.'}</ShelfNote>}
+      {!list.length&&emptyShelf}
     </Scene>
     {!albums.length&&lookup}
     <div ref={drawerBox}>{drawer&&<Window title={drawers[drawer][0]} icon={Disc3} collapsible={false} tools={<button className="window-button" onClick={()=>setDrawer('')} aria-label="Close this drawer">×</button>}><div className="window-body"><p className="muted">{drawers[drawer][2]}</p><RecordList entries={of(records,...drawers[drawer][1]).sort((a,b)=>(b.date||'').localeCompare(a.date||''))} empty="Empty for now."/><div className="action-list">{drawers[drawer][1].map(kind=><TextButton key={kind} icon={Plus} onClick={()=>edit(kind)}>{kinds[kind][0]}</TextButton>)}</div></div></Window>}</div>

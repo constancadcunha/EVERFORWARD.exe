@@ -4,7 +4,7 @@ import { api,plural,shortDate } from './model';
 import { TextButton,pinnedFirst } from './components';
 import { useDesk } from './desk';
 import { Failure } from './forms';
-import { Jacket,Pager,Scene,ShelfNote,Shelved,Sprite,Stage,at,pause } from './scene';
+import { CoverShelf,Jacket,Pager,Scene,ShelfNote,Shelved,Sprite,Stage,at,pause } from './scene';
 import { Video,videoOf } from './media';
 
 const shelves=['shelf1','shelf4','shelf2','shelf5','shelf3','shelf6'],per=11;
@@ -72,11 +72,13 @@ export function CinemaRoom({lookup,onList}) {
   const room=per*6,pages=Math.max(1,Math.ceil(list.length/room)),current=Math.min(page,pages-1);
   const entry=all.find(item=>item.id===picked),waiting=all.filter(item=>!item.state||item.state==='Watchlist'),watching=all.filter(item=>item.state==='Watching');
   const surprise=()=>{const from=waiting.length?waiting:all;if(from.length)setPicked(from[Math.floor(Math.random()*from.length)].id);else edit('movie',null,{date:''});};
+  const emptyShelf=<ShelfNote x={214} y={104} action={all.length?'Add a film':'Add your first film'} onClick={()=>edit('movie')}>{all.length?'Nothing on this shelf yet.':'The house lights are up. What are we watching?'}</ShelfNote>;
   return <><Scene room="cinema" label="Cinema room" stage={entry&&<DiscStage key={entry.id} entry={entry} close={()=>setPicked('')}/>}
+    shelf={<CoverShelf label="Films and series on this shelf" kind="movie" items={list.slice(current*room,(current+1)*room)} onPick={item=>setPicked(item.id)} note={item=>item.state||'Watchlist'}>{emptyShelf}</CoverShelf>}
     below={<div className="scene-tools"><label>Shelf<select value={shelf} onChange={event=>{setShelf(event.target.value);setPage(0);}}>{[['','Everything'],['watchlist','Watchlist'],['watching','Watching'],['watched','Watched'],['favorites','Favorites'],['films','Films'],['series','Series'],...names.map(name=>['c:'+name,name]),...genres.map(name=>['g:'+name,'Genre: '+name])].map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><Pager page={current} pages={pages} setPage={setPage} label="Shelves"/><button className="primary" onClick={()=>edit('movie',null,{date:'',state:'Watchlist'})}><Plus size={15}/>Film</button><button className="button" onClick={()=>edit('series',null,{state:'Watchlist'})}><Plus size={15}/>Series</button></div>}
     spots={[{place:'tv',name:'Television',detail:all.length?'Pick something for me from '+(waiting.length?'the watchlist':'the shelves'):'Add your first film',act:surprise},{place:'player',name:'Up next',detail:watching[0]?watching[0].title:'Nothing in progress',act:()=>watching[0]?setPicked(watching[0].id):surprise()},{place:'sofa',name:'Film diary and goals',detail:plural(all.filter(seen).length,'title')+' watched',act:onList},{place:'popcorn',name:'Watchlist',detail:plural(waiting.length,'title'),act:()=>{setShelf('watchlist');setPage(0);}}]}>
       {watching[0]&&!entry&&<span className="tv-idle" style={at(162,58,130,90)} aria-hidden="true"><small>UP NEXT</small><strong>{watching[0].title}</strong><small>S{watching[0].data?.season||1} E{(watching[0].data?.episode||0)+1}</small></span>}
       <Shelved room="cinema" boxes={shelves} per={per} items={list.slice(current*room,(current+1)*room)} kind="movie" onPick={item=>setPicked(item.id)} note={item=>item.state||'Watchlist'}/>
-      {!list.length&&<ShelfNote x={214} y={104} action={all.length?'Add a film':'Add your first film'} onClick={()=>edit('movie')}>{all.length?'Nothing on this shelf yet.':'The house lights are up. What are we watching?'}</ShelfNote>}
+      {!list.length&&emptyShelf}
     </Scene>{!all.length&&lookup}</>;
 }
