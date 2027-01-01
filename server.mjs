@@ -11,6 +11,8 @@ import { DetailError,assetIds,catalogueKinds,cleanDetails,newsTopics,referenceFi
 import { calendarText } from './src/calendar-export.js';
 import { digests,insightTopics,noticeTopics,nudgeTypes,permitted,topics } from './src/engine.js';
 import { dateKey,regions } from './src/dates.js';
+import { calmDesktop,deskKey,launchers,lights,mostDesktops,pinnedPage,places,sceneries,untouchedDesktop } from './src/desktop.js';
+import { signIds } from './src/horoscope.js';
 import { fetchCover,fetchPublic,findPlaces,lookupMedia,findTracks,findTrailer,lookups,publishers,readFeed,readPage,readRecipe,readWeather } from './server/net.mjs';
 import { fileStore } from './server/files.mjs';
 import { shareService } from './server/shares.mjs';
@@ -160,8 +162,11 @@ const issue = (res, owner) => {
   res.cookie(cookie, token, { httpOnly: true, sameSite: 'strict', secure, path: '/', maxAge: sessionAge * 1000 });
 };
 
-const widgetIds=['today','wellness','future','journal','calendar','companion','habits','inbox','plan','mood','reading','memory','jar','news','countdown','quick','money','goalsteps','quote','favorites','grocery','pinned','projects','listening','reflection','random'];
+const widgetIds=['today','wellness','future','journal','calendar','companion','habits','inbox','plan','mood','reading','memory','jar','news','countdown','quick','money','goalsteps','quote','favorites','grocery','pinned','projects','listening','reflection','random','rituals','focus','weather','vision','morning','schedule','evening','daymemory','shelf','ahead','horoscope'];
 const clockSchema=z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
+// Where a window stands on the desktop: its share of the free width, its distance from the top, and its size if someone changed it.
+const spotsSchema=z.partialRecord(z.enum(widgetIds),z.object({x:z.number().min(0).max(1).default(0),y:z.number().min(0).max(4000).default(0),w:z.number().min(0).max(1600).default(0),h:z.number().min(0).max(1600).default(0),min:z.boolean().default(false),placed:z.boolean().default(false),size:z.enum(['compact','standard','expanded']).optional()}));
+const deskNameSchema=z.string().regex(deskKey);
 const profileSchema = z.object({
   name: z.string().trim().min(1).max(80),
   theme: z.enum(['dear', 'greenhouse', 'library', 'terminal', 'archive', 'dream', 'observatory']).default('dear'),
@@ -174,9 +179,20 @@ const profileSchema = z.object({
   }).optional(),
   waterTarget: z.number().int().min(1).max(20).default(8),
   motion: z.boolean().default(true),
-  desktopWidgets: z.array(z.enum(widgetIds)).max(widgetIds.length).default(['quick','today','calendar','wellness','habits']),
-  widgetSizes: z.partialRecord(z.enum(widgetIds),z.enum(['small','wide'])).default({today:'small'}),
-  layouts: z.array(z.object({name:z.string().trim().min(1).max(40),widgets:z.array(z.enum(widgetIds)).max(widgetIds.length),sizes:z.partialRecord(z.enum(widgetIds),z.enum(['small','wide'])).default({})})).max(12).default([]),
+  desktopWidgets: z.array(z.enum(widgetIds)).max(widgetIds.length).default(calmDesktop),
+  widgetSizes: z.partialRecord(z.enum(widgetIds),z.enum(['small','wide','compact'])).default({}),
+  desk: z.record(deskNameSchema,spotsSchema).default({}),
+  viewWidgets: z.record(deskNameSchema,z.array(z.enum(widgetIds)).max(widgetIds.length)).default({}),
+  desktops: z.array(z.object({id:deskNameSchema.refine(id=>id.startsWith('my-')),name:z.string().trim().min(1).max(24)})).max(mostDesktops).default([]),
+  deskNames: z.record(deskNameSchema,z.string().trim().min(1).max(24)).default({}),
+  shortcuts: z.array(z.object({id:z.enum(Object.keys(places)).or(z.string().regex(pinnedPage)),name:z.string().trim().max(24).default(''),c:z.number().int().min(0).max(60).optional(),r:z.number().int().min(0).max(60).optional()})).max(24).nullable().default(null),
+  launcher: z.enum(Object.keys(launchers)).default('bar'),
+  eveningLight: z.boolean().default(true),
+  sign: z.enum(signIds).or(z.literal('')).default(''),
+  deskLooks: z.record(deskNameSchema,z.object({scenery:z.enum([...Object.keys(sceneries),'mine']).optional(),light:z.enum(Object.keys(lights)).optional()})).default({}),
+  companionBoth: z.boolean().default(false),
+  scenery: z.enum(Object.keys(sceneries)).nullable().default(null),
+  layouts: z.array(z.object({name:z.string().trim().min(1).max(40),widgets:z.array(z.enum(widgetIds)).max(widgetIds.length),sizes:z.partialRecord(z.enum(widgetIds),z.enum(['small','wide','compact'])).default({}),spots:spotsSchema.optional()})).max(12).default([]),
   quickActions: z.array(z.string().max(30)).max(12).default(['task','water','transaction','journal','event','focus']),
   hiddenSpaces: z.array(z.string().max(20)).max(12).default([]),
   iconImage: z.uuid().or(z.literal('')).default(''),
@@ -345,10 +361,9 @@ function limitAuth(req,res,next) {
   next();
 }
 // A desktop nobody has rearranged gets the calmer starting layout. Anything someone chose for themselves is left as it is.
-const firstDesktop=['today','wellness','future','journal','calendar','companion','habits'].join();
 const profile = (owner) => {
   const {desktopWidgets,widgetSizes,...rest}=JSON.parse(query('SELECT profile FROM accounts WHERE id=?').get(owner).profile);
-  const untouched=desktopWidgets?.join()===firstDesktop&&!Object.keys(widgetSizes||{}).length;
+  const untouched=untouchedDesktop(desktopWidgets,widgetSizes||{});
   return profileSchema.parse({...rest,...(untouched||!desktopWidgets?{}:{desktopWidgets,widgetSizes:widgetSizes||{}})});
 };
 const deserialize = (row) => ({...JSON.parse(row.payload), id:row.id, version:row.version, created:row.created, updated:row.updated});

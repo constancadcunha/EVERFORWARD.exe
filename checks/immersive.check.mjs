@@ -66,8 +66,8 @@ describe('immersive',{concurrency:2},()=>{
     const {person}=await visit(t);const {page,main,api,add,reload,sees}=await person('Keeper',{motion:false});
     for(let index=0;index<10;index++)await add('memory','Picture '+index,{date:shift(-index)});
     await reload('archive/memories');await sees('Picture 0');assert.equal(await main.getByText('Picture 9').count(),0);await main.getByRole('button',{name:'Turn the page'}).click();await sees('Picture 9','Pages 3 of 3');
-    await reload('home');const before=(await api('workspace')).profile.desktopWidgets;const desktop=async name=>{await main.getByRole('button',{name:/Choose a desktop$/}).click();await main.locator('.view-keys').getByRole('button',{name,exact:true}).click();};await desktop('Evening');await sees('dear_today.txt');assert.deepEqual((await api('workspace')).profile.desktopWidgets,before);
-    await desktop('My desktop');await main.locator('.desktop-icons').getByRole('button',{name:'Vision board'}).click();await page.waitForTimeout(300);assert.match(page.url(),/future\/board/);
+    await reload('home');const before=(await api('workspace')).profile.desktopWidgets;const desktop=async name=>{await main.locator('.desk-tabs').getByRole('button',{name,exact:true}).click();};await desktop('Evening');await sees('tonight.notebook');assert.deepEqual((await api('workspace')).profile.desktopWidgets,before);
+    await desktop('My Desktop');await main.locator('.quick-launch').getByRole('button',{name:'Vision Board'}).click();await page.waitForTimeout(300);assert.match(page.url(),/future\/board/);
     await page.getByRole('button',{name:/^Say hello to/}).click();const chat=page.getByRole('dialog',{name:/^A conversation with/});await chat.waitFor();await page.evaluate(()=>{location.hash='study';});await page.waitForTimeout(300);assert.equal(await chat.count(),1,'the conversation comes along');await page.keyboard.press('Escape');
   });
   test('on a phone nothing runs off the side, and the notebook opens on its page',async t=>{

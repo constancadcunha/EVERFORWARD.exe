@@ -76,7 +76,7 @@ Each page shows its main thing first. Everything else is folded, on a tab or und
 
 | Folder | What you can do there |
 | --- | --- |
-| **Home** | A desktop in the countryside, with shortcuts and a few widgets to begin with. Add, arrange, resize and hide them. Switch between your own desktop and views for the morning, focused work, the evening and personal life. Pin records and folders, and save different desktops. |
+| **Home** | A desktop in the countryside that fits your screen, with five arrangements to switch between: **My Desktop**, **Morning**, **Focused Work**, **Evening** and **Personal**. Each is built around one main window, with smaller ones beside it, and keeps its own arrangement. Drag, resize, minimize or maximize any of them. **Quick Launch** at the top holds your shortcuts: drag them into order, collapse the bar, and find the rest under **More**. Under **Customize** you’ll find the widget library (with a horoscope for your sign, for fun), your shortcuts (rename them, pin any page, or lay them out as icons), the wallpaper and light (for every desktop or just one), and your desktops: rename them, make new ones, reset one, or let the hour choose. Windows that don’t fit wait in a drawer. On a phone it’s one column: today first, in panels that fold. |
 | **Planner** | An open agenda with a line for the day, three things that matter and the hours beside them. Day, week, month, year and agenda views. Drag work into the day, or move it with the arrow keys. Task list, board, priority matrix, batches and inbox. Projects with a timeline. An ideal week compared with the real one. **Plan this day** suggests times and leaves space. **Help me get started** finds one small step. |
 | **Focus room** | A countdown or a stopwatch that continues while you use other pages, with optional full screen, break reminders and background sound made on your device. |
 | **Future** | A road of five years, each a chapter with its own sentence, pictures, goals and milestones. A goal hierarchy from years to days, a career desk, a corkboard for your vision, collages and intentions. Drop or paste a picture to pin it. |
@@ -96,7 +96,7 @@ Each page shows its main thing first. Everything else is folded, on a tab or und
 
 ### The companion
 
-Your companion keeps you company in the corner of every page. Click it to talk, or send it home. Its animal, name, manner and what it wears are in **Settings → Companion**.
+Your companion keeps you company in the corner of every page. Click it to talk, minimize the conversation to keep it for later, or send it home. Now and then it leaves a short note on Home; you can turn that off in its window. Its animal, name, manner and what it wears are in **Settings → Companion**.
 
 The companion answers from rules that run in your browser. It reads only the topics you allow in **Settings → Companion**, and nothing is allowed until you choose it. It can also talk about your books, films and budget from what you’ve saved. It can suggest tasks, events and logs, which you edit and confirm before anything is saved. You can also write to it plainly:
 
@@ -201,6 +201,7 @@ To back up by hand, take the database and the files folder together. The databas
 | [src/catalogue.js](src/catalogue.js) | The fields of every record type, shared by the server and the forms. |
 | [src/engine.js](src/engine.js) | Calculations: money, habits, goals, planning, notices and patterns. |
 | [src/main.jsx](src/main.jsx) | The desktop shell. Each folder has its own file beside it. |
+| [src/home.jsx](src/home.jsx), [src/desk-window.jsx](src/desk-window.jsx), [src/desktop-tools.jsx](src/desktop-tools.jsx), [src/desktop.js](src/desktop.js), [src/horoscope.js](src/horoscope.js), [src/desktop.css](src/desktop.css) | Home: what its windows show, the horoscope, how they move, Quick Launch and the widget library, where everything stands, and how it looks. |
 | [src/scene.jsx](src/scene.jsx), [src/rooms.jsx](src/rooms.jsx) | What every room shares, and the rooms themselves. |
 | [src/worlds.js](src/worlds.js), [src/worlds.css](src/worlds.css) | Which room each page belongs to, and what it is made of: paper, cork, chalkboard, ledger and so on. |
 | [src/slips.jsx](src/slips.jsx), [src/slips.css](src/slips.css) | The small paper things: tickets, tags, folders, envelopes, cuttings and clothes. |
@@ -227,7 +228,7 @@ npm run check:firefox  # the same in Firefox; first run npx playwright-core inst
 npm run check:outside  # real book, film, music, weather and news services; needs the internet
 ```
 
-What works, what is partial and what is missing: [checklist](docs/checklist.md), [pictures of the rounded windows](docs/softer-windows), [the old computer](docs/old-computer), [the calmer layout before and after](docs/calmer-layout), [row-by-row audit](docs/implementation-audit.md), [foundation notes](docs/foundation.md).
+What works, what is partial and what is missing: [checklist](docs/checklist.md), [pictures of Home](docs/home-desktop), [pictures of the rounded windows](docs/softer-windows), [the old computer](docs/old-computer), [the calmer layout before and after](docs/calmer-layout), [row-by-row audit](docs/implementation-audit.md), [foundation notes](docs/foundation.md).
 
 ## Borrowed work
 

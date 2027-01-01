@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, Bell, CalendarDays, Clock3, House, Import, Menu, Monitor, PanelLeft, Plus, Search, UserRound, X } from './glyphs.js';
+import { ArrowDownToLine, ArrowLeft, ArrowRight, Bell, House, Import, Menu, Monitor, PanelLeft, Plus, Search, UserRound, X } from './glyphs.js';
 import { additionFor,api,calendarEntries,dateKey,datedTasks,example,fileUrl,fullDate,hiddenFromSearch,kinds,pictureFor,route,spaces } from './model';
 import { Dialog, Empty, Places, useLayout, usePhone, useUpright } from './components';
 import { arrange,currentTab,modes,roomStore,sheets,tabsOf,worlds } from './worlds';
@@ -14,7 +14,6 @@ import { cancelQueued,deactivateOffline,enableOffline,queueRecord,refreshWorkspa
 import { Desk } from './desk';
 import { addDays,nextRepeat,setRegion } from './dates';
 import { assetIds,referenceFields } from './catalogue';
-import { skyAt } from './daylight';
 import { dueNotices,goalProgress,quietNow } from './engine';
 import { FocusRoom,FocusStatus,Notices,chime,elapsedOf,initialFocus,isRunning } from './focus';
 import { Dashboard } from './home';
@@ -22,6 +21,7 @@ import { Pixel,PixelIcon } from './pixels';
 import './painted.css';
 import './os.css';
 import './soft.css';
+import './desktop.css';
 
 // Safari doesn't focus a button that is clicked, so a dialog wouldn't know where to send the keyboard when it closes.
 document.addEventListener('click',event=>{
@@ -95,6 +95,7 @@ function App() {
   const {profile,records,draftScope,offlineEnabled,pending=[],conflict,emailStatus}=workspace;
   const zone=profile?.timeZone;
   setRegion(profile?.region); // Set before anything below writes a date or an amount.
+  const ownPicture=Boolean(profile?.wallpaper&&!profile.scenery);
   const [locked,unlock]=useLock(profile&&draftScope,profile?.lockMinutes||0);
   const today=dateKey(now,zone);
   const clock=new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
@@ -443,11 +444,8 @@ function App() {
         </div>
       </aside></>}
 
-      {screen==='home'?<main id="page" ref={ground} onScroll={event=>places.current.set(historyIndex+screen+tab,event.currentTarget.scrollTop)} tabIndex={-1} className={'main home'+(profile?.wallpaper?' has-wallpaper':'')} style={profile?.wallpaper?{backgroundImage:`url("${fileUrl(profile.wallpaper)}")`}:undefined}>
-        {!os&&mode==='room'&&!profile?.wallpaper&&<div className="home-view" aria-hidden="true" data-sky={skyAt(clock)}><i/></div>}
-        <header className="home-heading"><div className="nameplate"><h1>{profile?'Welcome home, '+profile.name+'.':'Welcome home.'}</h1>{(away||!profile||profile.chapter)&&<p>{away?'It’s good to see you. Everything is where you left it, and nothing needs catching up on.':profile?profile.chapter:'A place for your plans, your memories, and the person you’re becoming.'}</p>}{away&&<button className="button" onClick={()=>open('reset')}>Start fresh from today <ArrowRight size={15}/></button>}{!profile&&ready&&<span className="hello-keys"><button className="primary" onClick={()=>setModal({type:'auth'})}>Make it yours <ArrowRight size={15}/></button><button className="button" onClick={()=>enterExample().catch(error=>say(error.message))}>Look around a fictional example</button><button className="text-button" onClick={()=>setModal({type:'auth',initial:'login'})}>I already have a workspace. Sign in</button></span>}</div><div className="date-stamp"><span><CalendarDays size={15}/>{fullDate(now,zone)}</span><span><Clock3 size={15}/>{fullDate(now,zone,{hour:'2-digit',minute:'2-digit'})}</span></div></header>
-        <Dashboard/>
-        {phone&&<div className="friend-spot" ref={setSpot}/>}
+      {screen==='home'?<main id="page" ref={ground} onScroll={event=>places.current.set(historyIndex+screen+tab,event.currentTarget.scrollTop)} tabIndex={-1} className={'main home'+(ownPicture?' has-wallpaper':'')} style={ownPicture?{backgroundImage:`url("${fileUrl(profile.wallpaper)}")`}:undefined}>
+        <Dashboard ownPicture={ownPicture} date={fullDate(now,zone,{weekday:'long',day:'numeric',month:'long'})} time={fullDate(now,zone,{hour:'2-digit',minute:'2-digit'})} away={away} guest={!profile&&ready} setSpot={setSpot} start={()=>setModal({type:'auth'})} enter={()=>setModal({type:'auth',initial:'login'})} example={()=>enterExample().catch(error=>say(error.message))}/>
       </main>:<main id="page" ref={ground} onScroll={event=>{if(event.target===event.currentTarget)places.current.set(historyIndex+screen+tab,event.currentTarget.scrollTop);}} tabIndex={-1} className={'main section-page'+(focused?' focus-page':compact?' plain-page':inWorld?' in-world':' in-room')+(inRoom?' has-room':'')} data-space={screen} data-surface={!os&&mode!=='plain'&&!inRoom&&page?page[1]:undefined}>
         {inWorld&&!os&&<WorldView picture={pictureFor(screen,tab)} spot={page[2]}/>}
         {!focused&&<header className="section-heading"><h1 className="nameplate">{os&&<PixelIcon name={screen} size={phone?16:20}/>}{currentLabel}</h1><Places {...{space:screen,tab,inRoom,clock}}/>{add}</header>}

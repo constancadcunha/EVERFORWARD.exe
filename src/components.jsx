@@ -119,8 +119,8 @@ export function Empty({children}) {
 export function Waiting({as,children,action}) {
   return <div className={'waiting waiting-'+as}><div className="blanks" aria-hidden="true">{[0,1,2,3].map(index=><i key={index}/>)}</div><p>{children}</p>{action}</div>;
 }
-export function TextButton({children,onClick,icon:Icon=ArrowRight}) {
-  return <button className="text-button" type="button" onClick={onClick}>{children}<Icon size={14}/></button>;
+export function TextButton({children,onClick,disabled,icon:Icon=ArrowRight}) {
+  return <button className="text-button" type="button" disabled={disabled} onClick={onClick}>{children}<Icon size={14}/></button>;
 }
 export function TaskRow({entry,toggle,edit}) {
   return <div className={'task-line '+(entry.done?'complete':'')} data-record={entry.id}>

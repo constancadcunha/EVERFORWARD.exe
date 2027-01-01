@@ -10,28 +10,28 @@ import { TagInput } from './fields';
 import { Mascot,Pixel,mascots,nameOf,outfits,stickers } from './pixels';
 import { Fold,useLayout } from './components';
 import { arrange,backdrops,looks,modes } from './worlds';
+import { calmDesktop } from './desktop.js';
 import { useDesk } from './desk';
 import { lockNow } from './lock';
 
-export const widgets={today:'Today’s priorities',plan:'Plan my day',inbox:'Quick inbox',wellness:'Water and sleep',future:'Future folder',goalsteps:'Steps toward goals',journal:'Journal',calendar:'Calendar',companion:'Companion room',habits:'Little habits',mood:'Mood check-in',reading:'Currently reading',memory:'On this day',jar:'Memory jar',news:'Morning headlines',countdown:'Countdowns',quick:'Quick add',money:'This month’s money',quote:'A passage or intention',favorites:'My favorites right now',grocery:'Grocery list',pinned:'Pinned',projects:'Projects under way',listening:'Last on the turntable',reflection:'A line about today',random:'A random memory'};
+export const widgets={today:'Today’s priorities',plan:'Plan my day',inbox:'Quick inbox',wellness:'Water and sleep',future:'Future folder',goalsteps:'Steps toward goals',journal:'Journal',calendar:'Calendar',companion:'Companion room',habits:'Little habits',mood:'Mood check-in',reading:'Currently reading',memory:'On this day',jar:'Memory jar',news:'Morning headlines',countdown:'Countdowns',quick:'Quick add',money:'This month’s money',quote:'A passage or intention',favorites:'My favorites right now',grocery:'Grocery list',pinned:'Pinned',projects:'Projects under way',listening:'Last on the turntable',reflection:'A line about today',random:'A random memory',rituals:'Daily rituals',focus:'Focus timer',weather:'Weather',vision:'Vision board',morning:'Morning page',schedule:'Today’s schedule',evening:'Evening notebook',daymemory:'A memory from today',horoscope:'Horoscope',shelf:'Books, music and films',ahead:'Looking forward'};
 export const personalities={gentle:'Gentle',witty:'Witty',scholarly:'Scholarly',direct:'Direct',encouraging:'Encouraging',quiet:'Quiet'};
+import { signs } from './horoscope.js';
 export const quickChoices={task:'Task',journal:'Journal entry',water:'Glass of water',transaction:'Expense',checkin:'Mood check-in',event:'Appointment',idea:'Idea',memory:'Memory',focus:'Focus timer',photobooth:'Photobooth',reminder:'Reminder',grocery:'Grocery item',sleep:'Sleep',workout:'Workout',habit:'Habit',book:'Book',movie:'Film',meal:'Meal'};
 export const quickDefaults=['task','water','transaction','journal','event','focus'];
-// What a new desktop holds. Everything else is one press away in the desktop menu.
-export const calmDesktop=['quick','today','calendar','wellness','habits'];
-// Four ways to see the desktop without rearranging it.
-export const views={morning:['Morning',['plan','habits','today','calendar','reflection','news','wellness','quote'],{today:'small'}],work:['Focused work',['today','projects','inbox','plan','goalsteps','calendar'],{}],evening:['Evening',['reflection','mood','wellness','habits','journal','reading','jar','companion'],{journal:'small'}],personal:['Personal',['favorites','listening','random','reading','jar','future','countdown','companion','quote'],{}]};
+// Until someone chooses their own, quick adding leaves out what already has a shortcut beside it.
+export const fewerQuick=profile=>{const chosen=profile?.quickActions||quickDefaults,there=(profile?.launcher||'bar')==='hidden'?[]:profile?.shortcuts?.map(item=>item.id)||['journal','focus'];return chosen.join()===quickDefaults.join()?chosen.filter(action=>!['journal','focus'].includes(action)||!there.includes(action)):chosen;};
 export const starterLayouts=[
-  {name:'Calm',widgets:calmDesktop,sizes:{today:'small'}},
-  {name:'Everything close by',widgets:['today','wellness','future','journal','calendar','companion','habits'],sizes:{}},
-  {name:'Study',widgets:['today','calendar','goalsteps','reading','plan','companion'],sizes:{plan:'wide'}},
-  {name:'Work',widgets:['plan','today','calendar','inbox','goalsteps','countdown'],sizes:{plan:'wide'}},
-  {name:'Weekend',widgets:['favorites','memory','jar','habits','reading','companion','grocery'],sizes:{favorites:'wide'}},
-  {name:'Relaxation',widgets:['companion','mood','quote','jar','reading','wellness','favorites'],sizes:{companion:'wide',quote:'small',favorites:'wide'}},
+  {name:'Calm',widgets:calmDesktop,sizes:{}},
+  {name:'Everything close by',widgets:['quick','today','wellness','future','journal','calendar','companion','habits'],sizes:{}},
+  {name:'Study',widgets:['quick','today','calendar','goalsteps','reading','plan','companion'],sizes:{}},
+  {name:'Work',widgets:['quick','plan','today','calendar','inbox','goalsteps','countdown'],sizes:{}},
+  {name:'Weekend',widgets:['quick','favorites','memory','jar','habits','reading','companion','grocery'],sizes:{favorites:'wide'}},
+  {name:'Relaxation',widgets:['quick','companion','mood','quote','jar','reading','wellness','favorites'],sizes:{favorites:'wide'}},
 ];
 const size=bytes=>bytes>=1e9?(bytes/1e9).toFixed(1)+' GB':bytes>=1e6?(bytes/1e6).toFixed(1)+' MB':Math.ceil(bytes/1e3)+' KB';
 
-function PhotoSetting({label,value,onChange,hint,working}) {
+export function PhotoSetting({label,value,onChange,hint,working}) {
   const [busy,setBusy]=useState(false);
   // Saving waits for the upload, so a chosen photo is never left behind.
   useEffect(()=>{working(busy);return()=>working(false);},[busy]);
@@ -58,8 +58,8 @@ function DesktopSettings({draft,set}) {
     <ul className="arrange-list">{shown.map((id,index)=><li key={id}><span>{widgets[id]}</span><button type="button" className="button" aria-pressed={isWide(id,draft.widgetSizes)} onClick={()=>set({widgetSizes:{...draft.widgetSizes,[id]:isWide(id,draft.widgetSizes)?'small':'wide'}})}>{isWide(id,draft.widgetSizes)?'Wide':'Small'}</button><button type="button" className="square" aria-label={'Move '+widgets[id]+' up'} disabled={!index} onClick={()=>move(index,-1)}><ArrowUp size={13}/></button><button type="button" className="square" aria-label={'Move '+widgets[id]+' down'} disabled={index===shown.length-1} onClick={()=>move(index,1)}><ArrowDown size={13}/></button><button type="button" className="button" onClick={()=>set({desktopWidgets:shown.filter(item=>item!==id)})}>Hide</button></li>)}</ul>
     {Object.keys(widgets).some(id=>!shown.includes(id))&&<div className="tag-list">{Object.entries(widgets).filter(([id])=>!shown.includes(id)).map(([id,label])=><button type="button" className="button" key={id} onClick={()=>set({desktopWidgets:[...shown,id]})}>+ {label}</button>)}</div>}
     <h3>Saved desktops</h3>
-    <div className="tag-list">{layouts.map(layout=><span className="tag" key={layout.name}><button type="button" className="card-title" onClick={()=>set({desktopWidgets:layout.widgets,widgetSizes:layout.sizes||{}})}>{layout.name}</button>{draft.layouts.includes(layout)&&<button type="button" aria-label={'Delete the '+layout.name+' desktop'} onClick={()=>set({layouts:draft.layouts.filter(item=>item!==layout)})}>×</button>}</span>)}</div>
-    <div className="form-inline"><input aria-label="Name this desktop" placeholder="Name this desktop" maxLength={40} value={name} onChange={event=>setName(event.target.value)}/><button type="button" className="button" disabled={!name.trim()||draft.layouts.length>=12} onClick={()=>{set({layouts:[...draft.layouts.filter(item=>item.name!==name.trim()),{name:name.trim(),widgets:shown,sizes:draft.widgetSizes}]});setName('');}}>Keep this layout</button></div>
+    <div className="tag-list">{layouts.map(layout=><span className="tag" key={layout.name}><button type="button" className="card-title" onClick={()=>set({desktopWidgets:layout.widgets,widgetSizes:layout.sizes||{},desk:{...draft.desk,mine:layout.spots||{}}})}>{layout.name}</button>{draft.layouts.includes(layout)&&<button type="button" aria-label={'Delete the '+layout.name+' desktop'} onClick={()=>set({layouts:draft.layouts.filter(item=>item!==layout)})}>×</button>}</span>)}</div>
+    <div className="form-inline"><input aria-label="Name this desktop" placeholder="Name this desktop" maxLength={40} value={name} onChange={event=>setName(event.target.value)}/><button type="button" className="button" disabled={!name.trim()||draft.layouts.length>=12} onClick={()=>{set({layouts:[...draft.layouts.filter(item=>item.name!==name.trim()),{name:name.trim(),widgets:shown,sizes:draft.widgetSizes,spots:draft.desk?.mine||{}}]});setName('');}}>Keep this layout</button></div>
     <Choices legend="Quick actions" options={quickChoices} value={draft.quickActions} onChange={value=>set({quickActions:value.slice(0,12)})}/>
     <Fold label="Rename, hide or pin folders">{spaces.map(([id,label])=><div className="folder-setting" key={id}><label>{label}<input value={draft.labels[id]||''} placeholder={label} maxLength={24} onChange={event=>{const next={...draft.labels};if(event.target.value.trim())next[id]=event.target.value;else delete next[id];set({labels:next});}}/></label>{id!=='home'&&<label className="inline"><input type="checkbox" checked={!draft.hiddenSpaces.includes(id)} onChange={event=>set({hiddenSpaces:event.target.checked?draft.hiddenSpaces.filter(item=>item!==id):[...draft.hiddenSpaces,id]})}/>Show</label>}{id!=='home'&&<label className="inline"><input type="checkbox" aria-label={'Pin '+label} checked={draft.pinnedSpaces.includes(id)} disabled={!draft.pinnedSpaces.includes(id)&&draft.pinnedSpaces.length>=4} onChange={event=>set({pinnedSpaces:event.target.checked?[...draft.pinnedSpaces,id]:draft.pinnedSpaces.filter(item=>item!==id)})}/>Pin</label>}</div>)}
     <p className="muted">Hiding a folder keeps everything inside it. Pin up to four to keep them at the top of the list and in the bar on your phone.</p></Fold>
@@ -186,6 +186,7 @@ export function ProfileForm({profile,emailStatus,onSave,onSkip,onLogout,onDelete
       {field('Your current chapter',draft.chapter,chapter=>set({chapter}),{maxLength:200,placeholder:'A sentence about this part of your life'})}
       {field('What would you love to be working toward?',draft.ambition,ambition=>set({ambition}),{maxLength:500,placeholder:'A role, a project, a way of living'})}
       <div className="form-grid">{field('Birthday',draft.about.birthday,birthday=>about({birthday}),{type:'date'})}{field('What you do',draft.about.occupation,occupation=>about({occupation}),{maxLength:200})}</div>
+      <label>Star sign, for the horoscope on Home<select value={draft.sign||''} onChange={event=>set({sign:event.target.value})}><option value="">Not chosen</option>{Object.entries(signs).map(([id,[name]])=><option key={id} value={id}>{name}</option>)}</select></label>
       <Fold label="More about me" open={Boolean(onboarding)}>{field('What keeps you going?',draft.about.motivation,motivation=>about({motivation}),{maxLength:500,placeholder:'People, curiosity, a deadline, a good playlist'})}
       {field('Interests',draft.about.interests,interests=>about({interests}),{maxLength:500})}
       <label>What makes days harder?<textarea rows={2} maxLength={1000} value={draft.about.difficulties} onChange={event=>about({difficulties:event.target.value})}/></label>
@@ -217,7 +218,7 @@ export function ProfileForm({profile,emailStatus,onSave,onSkip,onLogout,onDelete
       {!onboarding&&<LookSettings/>}
       <div className="theme-choices" role="group" aria-label="Theme">{Object.entries(themes).map(([id,label])=><button type="button" key={id} data-swatch={id} aria-pressed={draft.theme===id} onClick={()=>set({theme:id})}><i/><span>{label}</span></button>)}</div>
       <label>Accent color<span className="form-inline"><input type="color" value={draft.accent||'#253d50'} onChange={event=>set({accent:event.target.value})}/>{draft.accent&&<button type="button" className="button" onClick={()=>set({accent:''})}>Use the theme’s color</button>}</span></label>
-      <Fold label="Wallpaper and desktop icon"><PhotoSetting working={setUploading} label="Choose a wallpaper" value={draft.wallpaper} onChange={wallpaper=>set({wallpaper})} hint="Shown on your Home screen."/>
+      <Fold label="Wallpaper and desktop icon"><PhotoSetting working={setUploading} label="Choose a wallpaper" value={draft.wallpaper} onChange={wallpaper=>set({wallpaper,scenery:null})} hint="Shown on your Home screen."/>
       <fieldset className="choice-field"><legend>My desktop icon</legend><div className="sticker-shelf">{stickers.map(name=><button type="button" key={name} aria-label={nameOf(name)} aria-pressed={draft.icon===name} onClick={()=>set({icon:draft.icon===name?'':name})}><Pixel name={name} size={26}/></button>)}</div></fieldset>
       <PhotoSetting working={setUploading} label="Use my own icon" value={draft.iconImage} onChange={iconImage=>set({iconImage})} hint="A small square picture works best. It replaces the pixel icon."/></Fold>
       <label className="inline"><input type="checkbox" checked={draft.motion} onChange={event=>set({motion:event.target.checked})}/>Animations</label>
