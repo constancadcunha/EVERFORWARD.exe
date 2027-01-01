@@ -53,6 +53,8 @@ const privateKinds=['journal','reflection','checkin','water','sleep','workout','
 function Talk({mood,corner}) {
   const {records,today,clock,profile,save,edit,open}=useDesk();
   const name=profile?.mascot||'Mochi';
+  // In the corner, a few suggestions that fit the hour. The rest are one press away.
+  const [more,setMore]=useState(false),hour=Number(clock.slice(0,2)),fitting=hour<12?['plan','next','routine','overwhelm']:hour<18?['next','breakdown','overwhelm','goals']:['reflect','suggest','discuss','week'];
   const settings=profile?.companion||{topics:[],history:false,memory:true};
   const earlier=records.filter(entry=>entry.kind==='companionChat').slice(0,6).reverse();
   const [lines,setLines]=useState(()=>settings.history?earlier.map(entry=>({user:entry.notes,text:entry.reply,past:true})):[]);
@@ -109,7 +111,7 @@ function Talk({mood,corner}) {
       {!!line.used?.length&&<small className="muted">Worked out from your {line.used.map(item=>item.toLowerCase()).join(' and ')}.</small>}</div>)}<span ref={end}/></div>
     <form className="form-inline" onSubmit={send}><input aria-label="Message companion" value={draft} maxLength={1500} placeholder="Tell me something, or ask" onChange={event=>setDraft(event.target.value)} disabled={busy}/><Dictate compact onText={words=>setDraft(current=>[current,words].filter(Boolean).join(' ').slice(0,1500))}/><button className="primary" aria-label="Send" disabled={!draft.trim()||busy}>{busy?'Thinking…':<Send size={15}/>}</button></form>
     <Failure text={error}/>
-    <div className="tag-list">{Object.entries(guidePrompts).map(([id,label])=><button type="button" className="button" key={id} disabled={busy} onClick={()=>answer(id,label)}>{label}</button>)}</div>
+    <div className="tag-list">{Object.entries(guidePrompts).filter(([id])=>!corner||more||fitting.includes(id)).map(([id,label])=><button type="button" className="button" key={id} disabled={busy} onClick={()=>answer(id,label)}>{label}</button>)}{corner&&!more&&<button type="button" className="button plain" onClick={()=>setMore(true)}>More ideas</button>}</div>
     {settings.history?<label className="inline"><input type="checkbox" checked={private_} onChange={event=>setPrivate(event.target.checked)}/>Don’t save this conversation</label>:<small className="muted">Conversations aren’t kept. You can change that in Settings.</small>}
     <small className="muted">{name} is a planning companion, not a therapist, doctor or financial adviser.</small></>;
 }

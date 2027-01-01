@@ -29,12 +29,12 @@ describe('desktop',{concurrency:3},()=>{
     await dialog.getByRole('button',{name:'+ Quick inbox'}).click();
     // Going back loses nothing.
     await dialog.getByRole('button',{name:'Back'}).click();assert.equal(await dialog.getByRole('textbox',{name:'Name'}).inputValue(),'Pip');await next();
-    await dialog.getByRole('button',{name:'Open my desktop'}).click();await dialog.waitFor({state:'detached'});await page.getByText('Welcome home, Robin.').waitFor();
+    await dialog.getByRole('button',{name:'Open my desktop'}).click();await dialog.waitFor({state:'detached'});await page.getByRole('heading',{name:/, Robin\.$/}).waitFor();
     const made=(await records()).map(entry=>[entry.kind,entry.goalPeriod||'',entry.title].join('|')).sort();
     assert.deepEqual(made,['favorite||Middlemarch','favorite||Paterson','favorite||Rainy library','goal|annual|Finish the novel','goal|five-year|Become an editor','goal|five-year|Run a small press','habit||Read before bed','identity||curiosity']);
     const {profile}=await api('workspace');
     assert.equal(profile.theme,'library');assert.equal(profile.mascot,'Pip');assert.equal(profile.personality,'scholarly');assert.equal(profile.about.birthday,'1994-05-17');assert.deepEqual(profile.companion.topics,['goals']);assert.ok(profile.desktopWidgets.includes('inbox'));
-    assert.match(await page.locator('main').innerText(),/A year by the sea/);
+    await page.setViewportSize({width:1700,height:900});await page.locator('main').getByText('A year by the sea').waitFor();
   });
   test('a new account holds nothing that the person did not write, and questions can be skipped',async t=>{
     const {person}=await visit(t);
@@ -46,31 +46,19 @@ describe('desktop',{concurrency:3},()=>{
     const {person}=await visit(t);
     const {page,main,api,reload,dialog,go}=await person();
     const settings=async()=>(await api('workspace')).profile;
-    const menu=()=>main.getByRole('button',{name:/Choose a desktop$/}).click();
-    await reload('home');await menu();await main.getByRole('button',{name:'Arrange or add widgets'}).click();
-    const add=main.getByRole('combobox',{name:/^Add/});
-    const all=(await add.locator('option').evaluateAll(options=>options.map(option=>option.value))).filter(Boolean);
-    assert.ok(all.length>=13,'there are more widgets to choose from');
-    for(const id of all){await add.selectOption(id);await page.waitForTimeout(120);}
-    await page.waitForTimeout(400);assert.deepEqual((await settings()).desktopWidgets.slice(-all.length),all);
-    assert.equal(await main.locator('.widget').count(),5+all.length);
-    await main.getByRole('button',{name:'Hide Journal'}).click();await page.waitForTimeout(300);assert.ok(!(await settings()).desktopWidgets.includes('journal'));
-    const bar=main.locator('.widget',{has:page.getByRole('button',{name:'Hide Quick inbox'})});
-    const label=await bar.getByRole('button',{name:/^Make/}).innerText();await bar.getByRole('button',{name:/^Make/}).click();await page.waitForTimeout(300);
-    assert.equal((await settings()).widgetSizes.inbox,label==='Make wide'?'wide':'small');
-    const names=()=>main.locator('.desktop-work .arrange-bar strong').allInnerTexts();
-    let before=await names();await main.getByRole('button',{name:'Move '+before[1]+' earlier'}).click();await page.waitForTimeout(400);
-    let after=await names();assert.deepEqual(after.slice(0,2),[before[1],before[0]]);
-    // Bring both widgets clear of the bar that stays at the top.
-    await main.locator('.desktop-work .widget').first().evaluate(element=>{document.querySelector('main').scrollTop+=element.getBoundingClientRect().top-140;});await page.waitForTimeout(150);
-    await main.locator('.desktop-work .widget').nth(2).dragTo(main.locator('.desktop-work .widget').nth(0),{sourcePosition:{x:20,y:12},targetPosition:{x:20,y:12}});await page.waitForTimeout(900);
-    assert.equal((await names())[0],after[2],'dragging puts a widget where it was dropped');
-    await main.getByRole('button',{name:'More options'}).click();await dialog.getByLabel('Name this desktop').fill('Exam week');await dialog.getByRole('button',{name:'Keep this layout'}).click();
+    const open=async name=>{await main.locator('.desktop-menu > button').click();await main.locator('.desktop-menu .drop-panel').getByRole('button',{name,exact:true}).click();};
+    await reload('home');await open('Widget library');const list=dialog.locator('.library-list'),start=(await settings()).desktopWidgets,all=await list.getByRole('button').count();assert.ok(all>=35,'there are many widgets to choose from');
+    for(let index=0;index<all;index++){await list.getByRole('button').nth(index).click();const add=dialog.locator('.library-preview > .button-group').getByRole('button',{name:/^Add /});if(await add.count())await add.click();await page.waitForTimeout(60);}
+    await page.waitForTimeout(400);assert.equal((await settings()).desktopWidgets.length,all+1,'every widget can be added beside the quick add strip, from '+start.length);
+    await list.getByRole('button',{name:/^JournalOn this desktop|^Journal /}).click();await dialog.getByRole('button',{name:'Remove Journal'}).click();await page.waitForTimeout(300);assert.ok(!(await settings()).desktopWidgets.includes('journal'));
+    await list.getByRole('button',{name:/^Quick inbox/}).click();await dialog.getByRole('button',{name:'Expanded',exact:true}).click();await page.waitForTimeout(300);assert.equal((await settings()).desk.mine.inbox.size,'expanded');
+    const before=(await settings()).desktopWidgets.indexOf('inbox');await dialog.getByRole('button',{name:'Move Quick inbox earlier'}).click();await page.waitForTimeout(400);assert.equal((await settings()).desktopWidgets.indexOf('inbox'),before-1);
+    await dialog.getByRole('button',{name:'Desktops',exact:true}).click();await dialog.getByRole('button',{name:'More options'}).click();await dialog.getByLabel('Name this desktop').fill('Exam week');await dialog.getByRole('button',{name:'Keep this layout'}).click();
     await dialog.getByRole('button',{name:'Save settings'}).click();await page.waitForTimeout(500);const mine=(await settings()).desktopWidgets;
-    await go('home');const desktops=main.getByLabel('Switch desktop');
-    for(const [name,expected] of [['Study','reading'],['Work','countdown'],['Weekend','jar'],['Relaxation','quote']]){await menu();await desktops.selectOption(name);await page.waitForTimeout(350);await page.keyboard.press('Escape');assert.ok((await settings()).desktopWidgets.includes(expected),name);}
-    await menu();await desktops.selectOption('Exam week');await page.waitForTimeout(400);assert.deepEqual((await settings()).desktopWidgets,mine);
-    await reload('home');assert.equal(await main.locator('.widget').count(),mine.length);
+    await go('home');await open('Desktops and names');const desktops=dialog.getByLabel('Switch desktop');
+    for(const [name,expected] of [['Study','reading'],['Work','countdown'],['Weekend','jar'],['Relaxation','quote']]){await desktops.selectOption(name);await page.waitForTimeout(350);assert.ok((await settings()).desktopWidgets.includes(expected),name);}
+    await desktops.selectOption('Exam week');await page.waitForTimeout(400);assert.deepEqual((await settings()).desktopWidgets,mine);
+    await reload('home');const waiting=main.locator('.desk-drawer > button');const more=await waiting.count()?parseInt(await waiting.innerText()):0;assert.equal(await main.locator('.widget').count()+more,mine.length-1,'the rest are in the drawer');
   });
   test('home widgets do what they say',async t=>{
     const {person}=await visit(t);
@@ -84,7 +72,8 @@ describe('desktop',{concurrency:3},()=>{
     await add('memory','The lighthouse',{date:(Number(today().slice(0,4))-1)+today().slice(4).replace('02-29','02-28')});
     await add('habit','Stretch',{data:{frequency:'Every day',measure:'Done or not'}});await add('idea','A pinned idea',{pinned:true});
     await add('task','Write the letter',{date:today(),priority:true,estimate:30});
-    await reload('home');
+    // Practical screens rarely hold seventeen windows, so this one is large.
+    await page.setViewportSize({width:2400,height:1700});await reload('home');
     await sees('Middlemarch','Porto','9 days','€1,000.00','Find a room','A line to keep','Rainy windows','Lemons','A pinned idea','Open a studio','Stretch');
     if(!today().endsWith('02-28'))await sees('The lighthouse');
     await main.getByLabel('Quick capture').fill('Call the framer');await main.getByRole('button',{name:'Keep',exact:true}).click();await sees('1 thing to sort');
@@ -166,12 +155,12 @@ describe('desktop',{concurrency:3},()=>{
     // Each choice of shortcut leads to a form of its own.
     await open('Desktop');const box=dialog.locator('fieldset').filter({hasText:'Quick actions'});const labels=await box.locator('label').allInnerTexts();
     for(const input of await box.getByRole('checkbox').all())await input.uncheck();for(const input of (await box.getByRole('checkbox').all()).slice(0,12))await input.check();await keep();await api('profile','PUT',{desktopWidgets:['quick','today']});
-    const seen=new Set();const buttons=()=>main.locator('.quick-add button:not(.quick-more)');await reload('home');await buttons().first().waitFor();const count=await buttons().count();assert.equal(count,Math.min(12,labels.length));
-    for(let index=0;index<count;index++){const name=(await buttons().nth(index).innerText()).trim();if(/water|glass/i.test(name)){await buttons().nth(index).click();await page.waitForTimeout(300);assert.equal((await records('water')).length,1);continue;}await buttons().nth(index).click();const title=await dialog.locator('h2').first().innerText();assert.ok(!seen.has(title),name+' opens '+title);seen.add(title);await go('home');}
+    const seen=new Set();const buttons=()=>main.locator('.quick-add button');await reload('home');await buttons().first().waitFor();const count=await buttons().count();assert.equal(count,Math.min(12,labels.length));
+    for(let index=0;index<count;index++){const name=(await buttons().nth(index).getAttribute('aria-label')).trim();if(/water|glass/i.test(name)){await buttons().nth(index).click();await page.waitForTimeout(300);assert.equal((await records('water')).length,1);continue;}await buttons().nth(index).click();const title=await dialog.locator('h2').first().innerText();assert.ok(!seen.has(title),name+' opens '+title);seen.add(title);await go('home');}
     t.diagnostic('shortcuts: '+[...seen].join(', '));
     // The kind of day changes how full the plan may be.
     const kinds=await (async()=>{await api('profile','PUT',{desktopWidgets:['plan','today']});await reload('home');return main.getByLabel('Kind of day').locator('option').evaluateAll(options=>options.map(option=>option.value));})();assert.deepEqual(kinds,['standard','deep','busy','low','rest','reset']);
     for(const kind of kinds){await main.getByLabel('Kind of day').selectOption(kind);await page.waitForTimeout(250);assert.equal((await settings()).dayMode.mode,kind);}
-    const fold=main.getByRole('button',{name:/^Minimize /}).first();await fold.click();await main.getByRole('button',{name:/^Expand /}).first().click();
+    const fold=main.getByRole('button',{name:/^Minimize /}).first();await fold.click();await main.getByRole('button',{name:/^Restore /}).first().click();
   });
 });

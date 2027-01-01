@@ -59,11 +59,9 @@ export const kinds = {
   article:['Saved article','gazette',Newspaper],attachment:['Attachment','archive',Paperclip],
 };
 export const hiddenFromSearch=['companionChat','insightNote','taskLog','habitLog'];
-// Home widgets that fill the main column, and those that sit beside it, until someone chooses otherwise.
-const wideWidgets=['quick','today','plan','journal','favorites','goalsteps'];
-const sideWidgets=['calendar','companion','habits','countdown','jar','quote'];
+// Home windows that start out wide, until someone chooses otherwise.
+const wideWidgets=['quick','favorites','morning','evening'];
 export const isWide=(id,sizes={})=>sizes[id]?sizes[id]==='wide':wideWidgets.includes(id);
-export const isSide=(id,sizes={})=>sideWidgets.includes(id)&&!isWide(id,sizes);
 export const planningPeriods={'five-year':'Five-year',annual:'Annual',quarterly:'Quarterly',monthly:'Monthly',weekly:'Weekly',daily:'Daily'};
 export const taskStates={inbox:'Inbox',planned:'Planned','in progress':'In progress',waiting:'Waiting',done:'Done',archived:'Archived'};
 export const careerCategories=['Research','Course','Certification','Portfolio','Accomplishment','CV','Internship','Job application','Networking','Mentor','Interview','Learning resource'];

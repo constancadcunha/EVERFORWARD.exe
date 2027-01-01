@@ -56,7 +56,7 @@ describe('calm',{concurrency:1},()=>{
     const {person}=await visit(t,laptop);const {page,main,reload,records,dialog,go,sees}=await person('Quick',{currency:'EUR',motion:false});await reload('home');
     await main.locator('.quick-add').getByRole('button',{name:'Glass of water'}).click();await page.waitForTimeout(400);assert.equal((await records('water')).length,1);
     const asked=()=>dialog.locator('form').evaluate(form=>[...form.querySelectorAll('input,select,textarea')].filter(item=>item.checkVisibility()&&!item.closest('details:not([open])')).length);
-    for(const name of ['Task','Expense','Appointment']){await main.locator('.quick-add').getByRole('button',{name}).click();await dialog.locator('form').waitFor();const first=await asked();assert.ok(first<=8,name+' asks '+first);await dialog.locator('summary',{hasText:'More details'}).click();assert.ok(await asked()>first,name+' has more to say');await page.keyboard.press('Escape');await page.waitForTimeout(80);}
+    for(const name of ['Task','Expense','Event']){await main.locator('.quick-add').getByRole('button',{name}).click();await dialog.locator('form').waitFor();const first=await asked();assert.ok(first<=8,name+' asks '+first);await dialog.locator('summary',{hasText:'More details'}).click();assert.ok(await asked()>first,name+' has more to say');await page.keyboard.press('Escape');await page.waitForTimeout(80);}
     await page.locator('.toolbar').getByRole('button',{name:'New',exact:true}).click();await dialog.getByRole('button',{name:/^A glass of water/}).click();await page.waitForTimeout(400);assert.equal((await records('water')).length,2);
     await page.locator('.toolbar').getByRole('button',{name:'New',exact:true}).click();await dialog.getByLabel('Find a record type').fill('warran');await dialog.getByText(/^Nothing by that name/).or(dialog.locator('.quick-menu .button').first()).first().waitFor();await page.keyboard.press('Escape');
     await go('budget/month');await main.getByLabel('Spent').fill('4.5');await main.getByLabel('On',{exact:true}).fill('Coffee');await main.getByRole('button',{name:'Write it down'}).click();await page.waitForTimeout(400);
@@ -96,7 +96,7 @@ describe('calm',{concurrency:1},()=>{
     const find=async words=>{await page.locator('.toolbar').getByRole('button',{name:/^Search/}).click();await dialog.getByLabel('Search your workspace').fill(words);};
     await find('transac');await dialog.getByRole('group',{name:'Pages'}).getByRole('button',{name:/^Open Transactions/}).click();await page.waitForURL(/#budget\/transactions$/);
     await find('Flashcards');await page.keyboard.press('Enter');await page.waitForURL(/#study\/cards$/);
-    await page.getByRole('button',{name:'Leave',exact:true}).click();await page.getByRole('button',{name:/I already have a workspace/}).click();await dialog.getByRole('button',{name:'Sign in',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Leave',exact:true}).click();await page.locator('.home').getByRole('button',{name:'Sign in',exact:true}).click();await dialog.getByRole('button',{name:'Sign in',exact:true}).waitFor();
     assert.deepEqual(problems||[],[]);
   });
   for(const theme of ['dear','library'])test('the calm pages keep to the accessibility rules, '+theme,async t=>{

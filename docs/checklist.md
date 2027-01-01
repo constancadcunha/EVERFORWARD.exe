@@ -57,6 +57,29 @@ Pictures: [desktop](old-computer/desktop.jpg), [phone](old-computer/phone.jpg). 
 - [x] It’s a choice in **Settings → Look**. The painted rooms are what you start with.
 - [x] Handwriting on journal pages, and in letters, reflections, study notes, ideas, memories and a few others: pen, highlighter, eraser, colors, widths, undo, and lines that follow how hard you press. A palm leaves no marks once a pen has been used.
 
+## Added by the Home desktop
+
+Pictures: [My Desktop](home-desktop/my-desktop.jpg), [Morning](home-desktop/morning.jpg), [Focused Work](home-desktop/focused-work.jpg), [Evening](home-desktop/evening.jpg), [Personal](home-desktop/personal.jpg), [large screen](home-desktop/large.jpg), [tablet](home-desktop/tablet.jpg), [phone](home-desktop/phone.jpg), [widget library](home-desktop/library.jpg), [Personal with covers and photos](home-desktop/covers.jpg), and [a new, empty account](home-desktop/empty.jpg). They use the fictional example, except the one with covers, which is a made-up test account, and the empty one.
+
+- [x] Each desktop is built around one main window: today’s priorities, the morning page, tasks with projects, the evening notebook, or your favorites. Smaller windows stand beside or under it, and the right of the wallpaper stays in view where there’s room.
+- [x] Main windows have larger words and a clear first step: plan the day, add a task, start a timer, log a glass, write a line, add a favorite or a memory.
+- [x] A horoscope for the day. You choose your sign, and a birthday in Settings only points out which one goes with it. The lines were written for this app and are picked by the sign the moon is really in that day, so nothing is looked up or sent anywhere.
+- [x] The shelf on Personal shows a book, a record and a film or series.
+- [x] Book covers, album covers, photos and goal progress show when a record has them. Nothing is filled in for you.
+- [x] Five desktops, each with its own windows and arrangement. All five fit without scrolling the page, empty or full, from a 1280 × 640 laptop to a large desktop and a tablet held either way. On the smallest laptop a long window may scroll inside itself.
+- [x] Windows you can drag, resize, minimize and maximize, with a grid to settle on and no overlaps. The arrow keys move and resize them too. Size and put-away buttons only show while you edit a desktop.
+- [x] When more windows are open than fit, the rest wait in a drawer and open from there.
+- [x] Quick Launch near the top: drag to reorder, rename, remove, pin any page, collapse, and a More folder for the rest. Until you choose your own, the quick adding strip leaves out what already has a shortcut beside it. Or lay shortcuts out as icons on a grid.
+- [x] A widget library in seven groups, with a preview and three sizes for each widget.
+- [x] Your own desktops, up to eight in all: copy, name, rename, reset and delete them. None of that touches a record.
+- [x] The hour can choose the desktop if you turn that on. One you pick yourself stays for the rest of the day.
+- [x] The focus timer starts from its window. Evening has one notebook page for how the day went, your mood and tomorrow.
+- [x] A short greeting by name and time of day. The invitation to sign up or sign in only appears for guests.
+- [x] Eight wallpapers or your own picture, which is kept when you try another. Each desktop can also have a wallpaper and a light of its own: the hour’s, daylight, golden evening or moonlight. Evening starts out golden.
+- [x] One companion at a time: in the corner, or as a window if you add it, or both if you ask. Its conversation can be minimized. Its notes come at most every four hours and never mention anything missed. It only mentions your calendar if you let it read your schedule.
+- [x] On a phone: today first, panels that fold, the month tucked away.
+- [x] The bar at the top and the folders on the left have softly squared buttons instead of pills. That shows on every page; nothing else outside Home was restyled.
+
 ## Added by the softer windows
 
 Pictures: [desktop](softer-windows/desktop.jpg), [phone](softer-windows/phone.jpg). They use the fictional example.
@@ -103,7 +126,7 @@ These are explained in [What needs you](foundation.md#what-needs-you).
 
 ### By automated tests
 
-`npm test` runs 67 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, and twelve people writing at once.
+`npm test` runs 78 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, twelve people writing at once, and how Home places its windows.
 
 ### What was checked in a browser
 
@@ -132,11 +155,11 @@ Those early scripts weren’t kept. The checks below are part of the project, so
 
 ### By repeatable browser checks
 
-The browser checks hold 126 tests, which use the whole app against a real server and a temporary database. They need about ten minutes in each browser. Run on 31 December 2026:
+The browser checks hold 142 tests, which use the whole app against a real server and a temporary database. They need about ten minutes in each browser. Run on 1 January 2027, with the new Home.
 
-- **Chrome** (`npm run check`), with the softer windows: 122 of 126 passed in the full run, on a busy computer. The other four passed when their files were run again on a quiet one.
-- **WebKit, the engine inside Safari** (`npm run check:safari`): 124 pass and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page. This was before the softer windows, and hasn’t been run since. Two of the 124 failed in the full run and passed on their own once they were corrected.
-- **Firefox** (`npm run check:firefox`): 124 pass and 2 are skipped, because only Chrome can draw the printed page here, and Firefox can’t pretend to be a phone on its side. This was also before the softer windows.
+- **Chrome** (`npm run check`): 129 passed in the full run. The other 13 stopped because the packages were being installed again at that moment, and all 13 passed when run again.
+- **WebKit, the engine inside Safari** (`npm run check:safari`): all 16 Home tests pass on the final version. The full run was made just before the last changes to spacing, films and the horoscope: 138 passed, one waited too long and passed when run again, and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page.
+- **Firefox** (`npm run check:firefox`): all 16 Home tests pass on the final version. In the full run before those last changes 128 passed, 11 waited too long or failed and passed when run again, and 2 are skipped, because only Chrome can draw the printed page here, and Firefox can’t pretend to be a phone on its side.
 
 The rooms are checked in both looks.
 
