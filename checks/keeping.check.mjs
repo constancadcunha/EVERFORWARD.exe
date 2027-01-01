@@ -51,7 +51,8 @@ describe('keeping',{concurrency:2},()=>{
   test('cycle and health notes stay covered until asked for, and screen time uses what was entered',async t=>{
     const {person}=await visit(t);const {add,reload,main,sees}=await person();
     for(const back of [58,30,1])await add('cycleLog','Cycle note',{date:shift(-back),data:{phase:'Period started'}});await add('healthNote','Sore knee',{date:today()});await add('screenTime','Screen time',{date:today(),data:{minutes:95}});
-    await reload('wellness/body');await main.getByRole('img',{name:/Minutes logged/}).or(main.getByText('Minutes logged')).first().waitFor();assert.ok(/95/.test(await main.innerText())||/95/.test(await main.locator('.window').filter({hasText:'Minutes logged'}).first().innerHTML()),'the logged minutes are shown');assert.equal(await main.getByText('Sore knee').count(),0);await main.getByRole('button',{name:'Show my notes (4)'}).click();await sees('Sore knee',/28, 29 days/);await main.getByRole('button',{name:'Hide notes'}).click();assert.equal(await main.getByText('Sore knee').count(),0);
+    await reload('wellness/body');await main.getByRole('img',{name:/Minutes logged/}).or(main.getByText('Minutes logged')).first().waitFor();assert.ok(/95/.test(await main.innerText())||/95/.test(await main.locator('.window').filter({hasText:'Minutes logged'}).first().innerHTML()),'the logged minutes are shown');assert.equal(await main.getByText('Sore knee').count(),0);await main.getByRole('button',{name:'Show my notes (1)'}).click();await sees('Sore knee');await main.getByRole('button',{name:'Hide notes'}).click();assert.equal(await main.getByText('Sore knee').count(),0);
+    await reload('wellness/cycle');await sees('Day 2 of your period.','29 days','28 days');
   });
   test('a receipt stays with its expense, and deleting asks first, says when it is final, and can otherwise be undone',async t=>{
     const {person}=await visit(t);const {page,add,records,reload,main,dialog,api}=await person();

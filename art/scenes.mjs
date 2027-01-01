@@ -193,8 +193,11 @@ export const scenes={
   },
   admin(c){
     t.walls(c,{paper:sage,at:4,pattern:'check',floor:206,trim:cream});
-    // Wardrobe, open.
-    c.shadow(66,212,62,5);c.panel(12,30,108,180,wood,{at:3,grain:'v'});c.panel(8,24,116,9,wood,{at:4});c.rect(18,38,96,164,dark[1]);c.rect(18,38,96,4,dark[0]);c.rect(20,50,92,2,stone[3]);for(let i=0;i<8;i++){const s=[blue,pink,cream,navy,sage,brick,butter,plum][i],x=22+i*11;c.line(x+4,52,x+4,55,stone[3]);c.poly([[x,60],[x+4,55],[x+9,60],[x+10+i%2,96+i%3*14],[x-1,96+i%3*14]],s[3]);c.line(x+1,62,x,94+i%3*14,s[1]);c.line(x+6,64,x+6,92+i%3*14,s[2]);}for(let i=0;i<3;i++){c.rect(22+i*30,192,12,8,[brick,navy,butter][i][3]);c.rect(35+i*30,192,12,8,[brick,navy,butter][i][2]);}
+    // A tall cupboard, open: blankets, boxes, books and jars.
+    c.shadow(66,212,62,5);c.panel(12,30,108,180,wood,{at:3,grain:'v'});c.panel(8,24,116,9,wood,{at:4});c.rect(18,38,96,164,dark[1]);c.rect(18,38,96,4,dark[0]);for(const y of [78,119,160])c.panel(18,y,96,4,wood,{at:4,grain:''});
+    for(let i=0;i<4;i++)c.panel(23,70-i*6+2,38,6,[blue,cream,pink,sage][i],{at:4,grain:''});for(let i=0;i<3;i++)c.panel(68,72-i*7,40,7,[butter,navy,cream][i],{at:4,grain:''});
+    t.boxFile(c,22,119,26,24,brick);t.boxFile(c,51,119,26,24,sage);t.plant(c,96,119,'leafy',.7,butter);
+    t.books(c,20,160,58,28,{});t.globe(c,97,160);t.basket(c,22,202,40,24);t.basket(c,68,202,42,28);
     // Labeled drawers.
     t.cabinet(c,146,122,120,86,{shades:pale,drawers:4,legs:4});c.panel(158,104,34,18,brick,{at:3,grain:''});c.oval(175,103,14,4,brick[2]);c.rect(160,97,30,5,brick[4]);c.rect(158,97,6,8,brick[3]);c.rect(186,97,6,8,brick[3]);c.oval(175,113,6,6,cream[4]);c.oval(175,113,2,2,brick[2]);t.plant(c,214,122,'leafy',.7,cream);t.stack(c,232,122,4,26);
     c.panel(146,24,62,58,cream,{at:4,grain:''});c.rect(147,25,60,12,blue[2]);for(let j=0;j<4;j++)for(let i=0;i<7;i++)c.rect(151+i*8,42+j*9,6,7,(j*7+i)%11===4?pink[3]:cream[3]);
@@ -203,7 +206,7 @@ export const scenes={
     c.shadow(440,214,22,4);c.poly([[424,170],[456,170],[452,212],[428,212]],blue[3]);c.rect(422,166,36,5,blue[4]);c.line(434,170,426,96,wood[3],3);c.line(448,170,452,104,wood[4],2);c.poly([[418,78],[434,76],[436,98],[420,100]],butter[3]);for(let i=0;i<5;i++)c.line(420+i*4,79,422+i*3,99,butter[1]);c.oval(452,100,6,8,pink[3]);
     t.window(c,424,20,38,40,{from:[300,20],curtain:null});t.rug(c,214,226,190,34,blue,cream);t.basket(c,414,262,46,24,(x,y)=>{c.rect(x+4,y-9,8,14,leaf[3]);c.rect(x+15,y-12,10,16,butter[4]);c.oval(x+32,y-4,6,6,brick[3]);});
     c.dim(.26);
-    return {wardrobe:[10,26,112,184],drawers:[146,130,120,72],phone:[156,94,38,28],calendar:[144,20,66,64],keys:[222,26,44,50],gifts:[290,34,110,40],boxes:[290,78,110,42],shelf:[290,120,110,40],shopping:[412,234,50,30],cleaning:[416,74,46,140],books:[230,104,32,20]};
+    return {drawers:[146,130,120,72],phone:[156,94,38,28],calendar:[144,20,66,64],keys:[222,26,44,50],gifts:[290,34,110,40],boxes:[290,78,110,42],shelf:[290,120,110,40],shopping:[412,234,50,30],cleaning:[416,74,46,140],books:[230,104,32,20]};
   },
   identity(c){
     t.walls(c,{paper:plum,at:5,pattern:'star',floor:206,trim:cream});

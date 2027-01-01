@@ -57,6 +57,35 @@ Pictures: [desktop](old-computer/desktop.jpg), [phone](old-computer/phone.jpg). 
 - [x] It’s a choice in **Settings → Look**. The painted rooms are what you start with.
 - [x] Handwriting on journal pages, and in letters, reflections, study notes, ideas, memories and a few others: pen, highlighter, eraser, colors, widths, undo, and lines that follow how hard you press. A palm leaves no marks once a pen has been used.
 
+## Added by the Planner
+
+Recordings of a first visit, from a full head to a finished task: [on a laptop](planner/first-visit.mp4), [on a phone](planner/first-visit-phone.mp4). Every screen before and after: [with things in it](planner/before-and-after.jpg), [new and empty](planner/before-and-after-empty.jpg). Pictures: [Today](planner/today.jpg), [a new account](planner/first-time.jpg), [week](planner/week.jpg), [month](planner/month.jpg), [Tasks](planner/tasks.jpg), [the inbox](planner/inbox.jpg), [Help me plan my day](planner/plan.jpg), [Projects](planner/projects.jpg), [Focus](planner/focus.jpg), [Review](planner/reviews.jpg), [phone](planner/phone.jpg), [tablet](planner/tablet.jpg). They use made-up accounts.
+
+- [x] The same six places on every page, and a button back to the desk. Each page has one toolbar, one title and one main button.
+- [x] On a laptop or an iPad, every page fits the screen, empty or with months in it, and only the inside of a list or calendar scrolls. On a phone the page scrolls naturally.
+- [x] **Today** shows three priorities, what’s happening and what to do next. The day’s words, clearing your head, energy, habits and water, looking back, **I’m overwhelmed** and the filled-in example are under **More for this day**. A box there, or on the desk, makes the desk the first page on that device.
+- [x] Three priorities you write straight onto the page or take from your tasks. Taking one never makes a second copy.
+- [x] **Help me plan my day** asks five questions and can be closed at any of them. It goes around appointments, puts priorities first, leaves breaks and open time, says why something has no time, and changes nothing until you save.
+- [x] One calendar with **Day**, **Week**, **Month**, **Year** and **Agenda**. A day opens beside the calendar. Tasks wait in a drawer until you place them. Your hours, sizes, reminders and the calendars you follow are under **Options**. Overlaps are one line with **Have a look**.
+- [x] In the year, a day opens with a click or a tap. With a keyboard or a screen reader, choose the month first, and every day is a button there.
+- [x] The inbox takes a whole page of thoughts and shows them before saving, and **Sort one at a time** asks about them one by one. Turning a thought into something else keeps the original in the archive, and can be undone.
+- [x] Tasks are one list, with **Filter** and **Find**. The board, the matrix, subtasks, batches, the time audit and the archive are under **Other views**. A card in the matrix can be dragged or moved from its menu. A task can have a reminder of its own.
+- [x] Projects as folders with their next step. Inside: an overview, tasks and milestones, notes and files, and a timeline. A project can be linked to a goal, and finishing its tasks moves that goal.
+- [x] The focus room keeps the task, **Start** and a break in one row. Length, sound and earlier sessions are under **Options**. Pausing asks nothing, and finishing asks how it went.
+- [x] **I’m overwhelmed** asks for time and energy, then offers one thing. Broken into smaller steps, it offers the first of them. The rest of the day can wait with one button, and can be brought back.
+- [x] Tasks left from earlier are looked at four at a time: today, another day, no day yet, let go, or leave it.
+- [x] **Review** has the day, week, month and year, **Routines** has your routines and the ideal week, and **Insights** has patterns and planning notes. Routines can be put in another order.
+- [x] **Falling Forward** asks five questions, one at a time, and can stop at any of them.
+
+## Period calendar, and the wardrobe removed
+
+Pictures: [period calendar](planner/period.jpg), [on a phone](planner/period-phone.jpg). They use the fictional example.
+
+- [x] A page of its own in **Wellness → Body → Period**. One tap for “it started” and “it ended”, and any earlier day by hand, with flow, how it felt and a note.
+- [x] Your usual cycle and period, counted only from days you wrote down. The next start is shown as a range, after two starts. Gaps under 15 or over 60 days are listed but never used for the guess.
+- [x] The companion and the patterns can’t read it. The page can be covered on a device. It says it’s no medical advice and can’t be used to prevent or plan a pregnancy.
+- [x] The wardrobe and outfits are gone from Life admin, its room, **New** and importing. Anything saved there before still opens from Search and stays in exports and backups.
+
 ## Added by the Home desktop
 
 Pictures: [My Desktop](home-desktop/my-desktop.jpg), [Morning](home-desktop/morning.jpg), [Focused Work](home-desktop/focused-work.jpg), [Evening](home-desktop/evening.jpg), [Personal](home-desktop/personal.jpg), [large screen](home-desktop/large.jpg), [tablet](home-desktop/tablet.jpg), [phone](home-desktop/phone.jpg), [widget library](home-desktop/library.jpg), [Personal with covers and photos](home-desktop/covers.jpg), and [a new, empty account](home-desktop/empty.jpg). They use the fictional example, except the one with covers, which is a made-up test account, and the empty one.
@@ -126,7 +155,7 @@ These are explained in [What needs you](foundation.md#what-needs-you).
 
 ### By automated tests
 
-`npm test` runs 78 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, twelve people writing at once, and how Home places its windows.
+`npm test` runs 83 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, twelve people writing at once, and how Home places its windows.
 
 ### What was checked in a browser
 
@@ -155,17 +184,19 @@ Those early scripts weren’t kept. The checks below are part of the project, so
 
 ### By repeatable browser checks
 
-The browser checks hold 142 tests, which use the whole app against a real server and a temporary database. They need about ten minutes in each browser. Run on 1 January 2027, with the new Home.
+The browser checks hold 158 tests, which use the whole app against a real server and a temporary database. They need about fifteen minutes in each browser. Run on 1 January 2027, with the new Planner. The last fixes for the narrowest phones came after these full runs, and were checked with all 13 Planner tests in Chrome and the narrow phone test in Chrome and Firefox.
 
-- **Chrome** (`npm run check`): 129 passed in the full run. The other 13 stopped because the packages were being installed again at that moment, and all 13 passed when run again.
-- **WebKit, the engine inside Safari** (`npm run check:safari`): all 16 Home tests pass on the final version. The full run was made just before the last changes to spacing, films and the horoscope: 138 passed, one waited too long and passed when run again, and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page.
-- **Firefox** (`npm run check:firefox`): all 16 Home tests pass on the final version. In the full run before those last changes 128 passed, 11 waited too long or failed and passed when run again, and 2 are skipped, because only Chrome can draw the printed page here, and Firefox can’t pretend to be a phone on its side.
+- **Chrome** (`npm run check`): 157 passed. The other one, a handwriting test, began before the page had finished turning. The test now waits for it, and passed six times out of six.
+- **WebKit, the engine inside Safari** (`npm run check:safari`): 156 passed and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page. This run was made before the last changes to messages and the focus clock on phones.
+- **Firefox** (`npm run check:firefox`): 149 passed and 2 are skipped, because only Chrome can draw the printed page here, and Firefox can’t pretend to be a phone on its side. Six waited too long and passed when run again. One found Today too wide on a phone of 320 pixels. That is fixed, and the test passes.
 
 The rooms are checked in both looks.
 
 Each file in [checks/](../checks/) covers one part of the app:
 
 - [x] Tasks, days, projects, goals, career, resets and Who I Am.
+- [x] The Planner for a beginner: a full head, a project, a goal, a plan, a focus session and the evening, with nothing typed twice. Also the six places on every page, priorities, plans, coming back after a while, heavy days, the hours and the example.
+- [x] The period calendar, and that the wardrobe is gone without losing anything saved in it.
 - [x] Journal, letters, water, habits, sleep, movement, meals, calm, challenges and money.
 - [x] Library, hobbies, favorites, memories, travel, study, life admin and the Gazette.
 - [x] Every field of every record type, filled in, saved and opened again.
@@ -175,7 +206,7 @@ Each file in [checks/](../checks/) covers one part of the app:
 - [x] Imports from text and files, exports, backup and restore, search, sharing, the lock, and 9,000 records in one workspace.
 - [x] Every door of every room by keyboard, on a desk and a phone, own audio and e-books, and wall colors.
 - [x] Accessibility rules in seven themes, and where the focus goes.
-- [x] The world around the pages: rooms, notebook, roadmap, corkboard, sleep, moods, ledger, albums, reviews, outfits and empty pages.
+- [x] The world around the pages: rooms, notebook, roadmap, corkboard, sleep, moods, ledger, albums, reviews and empty pages.
 - [x] Connecting a calendar, choosing between two versions, phone readings and links that fill themselves in.
 - [x] A file from each module, printed pages, sharing and deleting a photo strip, and PNG, JPG and WebP pictures.
 - [x] Every page on five phone sizes: nothing scrolls sideways, is cut off or makes an iPhone zoom in. This includes everything open, all three workspaces, an empty workspace, and very long names and large amounts.
@@ -192,6 +223,8 @@ Each workflow in the newest brief was carried out by a script and recorded. They
 
 ### Problems these checks found, now fixed
 
+- On the painted date in the planner, the arrows to the day before and after couldn’t be clicked, because the sky lay over them.
+- The clock on the wall of the focus room stood still while the small one counted.
 - A printed vision board came out as two almost empty sheets, a photo strip wasted a second sheet, and the yearbook printed in pale gray with a stray link on its cover.
 - In Firefox, a pause while typing in the journal could save a hidden non-breaking space, so searching for that phrase missed the page. New and edited pages are now saved with ordinary spaces.
 - In Safari’s engine, closing a book or a window lost the keyboard’s place, because Safari doesn’t focus a button that is clicked.

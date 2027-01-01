@@ -97,7 +97,9 @@ describe('looking back',{concurrency:2},()=>{
   });
   test('a blank account shows blank objects, not thin messages',async t=>{
     const {person}=await visit(t);const {main,go}=await person('Newcomer',{motion:false});
-    for(const [path,shape] of [['planner/projects','folders'],['planner/tasks','lines'],['wellness/habits','stamps'],['budget/savings','jars'],['archive/memories','photos'],['archive/photobooth','strips'],['study/cards','cards'],['admin/people','index'],['journal/letters','letters']]){await go(path);await main.locator('.waiting-'+shape).waitFor();}
+    for(const [path,shape] of [['wellness/habits','stamps'],['budget/savings','jars'],['archive/memories','photos'],['archive/photobooth','strips'],['study/cards','cards'],['admin/people','index'],['journal/letters','letters']]){await go(path);await main.locator('.waiting-'+shape).waitFor();}
+    // The Planner says what a page is for and offers one thing to do instead.
+    for(const [path,action] of [['planner/projects','Create your first project'],['planner/tasks','Get everything out of my head']]){await go(path);await main.locator('.first-step').getByRole('button',{name:action}).waitFor();}
   });
   test('pictures can be dropped on the board and pasted into the album, and a reached milestone can be kept',async t=>{
     const {person}=await visit(t);const {page,main,records,reload,add,dialog}=await person('Gatherer',{motion:false});

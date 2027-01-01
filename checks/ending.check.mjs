@@ -10,14 +10,14 @@ describe('ending',{concurrency:2},()=>{
   test('each module gives its own records as a file',async t=>{
     const {person}=await visit(t);const {page,add,reload,main}=await person();
     await add('transaction','Bread',{date:today(),amount:-3.5,category:'Food',currency:'EUR'});await add('book','Middlemarch, again',{creator:'George Eliot',state:'Read',done:true});await add('movie','Paterson',{state:'Watched',done:true});
-    await add('task','Post the parcel',{date:today()});await add('contact','Ana');await add('garment','Blue coat');await add('event','Tea',{date:shift(2),time:'16:00',duration:30});
+    await add('task','Post the parcel',{date:today()});await add('contact','Ana');await add('event','Tea',{date:shift(2),time:'16:00',duration:30});
     const field='11111111-1111-4111-8111-111111111111',tracker=await add('collection','Birds',{fields:[{id:field,name:'Place',type:'text',choices:[]}]});await add('collectionEntry','Robin',{parent:tracker.id,date:today(),values:{[field]:'Garden'}});
     const file=async(path,button,...words)=>{
       await reload(path);if(path.startsWith('library')&&await main.getByRole('button',{name:'List',exact:true}).getAttribute('aria-pressed')!=='true')await main.getByRole('button',{name:'List',exact:true}).click();const [download]=await Promise.all([page.waitForEvent('download'),button().click()]);const content=await readFile(await download.path(),'utf8');for(const word of words)assert.ok(content.includes(word),path+' '+word+' in '+content.slice(0,200));return content;
     };
     await file('budget/transactions',()=>main.getByRole('button',{name:'CSV'}).first(),'Bread','-3.5','Food','EUR');
     await file('library/books',()=>main.getByRole('button',{name:'Download as CSV'}).first(),'"Middlemarch, again"','George Eliot');await file('library/screen',()=>main.getByRole('button',{name:'Download as CSV'}).first(),'Paterson');
-    await file('admin/people',()=>main.getByRole('button',{name:/^Download .* as CSV$/}).first(),'Ana');await file('admin/wardrobe',()=>main.getByRole('button',{name:/^Download .* as CSV$/}).first(),'Blue coat');
+    await file('admin/people',()=>main.getByRole('button',{name:/^Download .* as CSV$/}).first(),'Ana');
     await file('planner/calendars',()=>main.getByRole('button',{name:'Tasks as CSV'}),'Post the parcel');const calendar=await file('planner/calendars',()=>main.getByRole('button',{name:'Download .ics'}),'SUMMARY:Tea','DURATION:PT30M');assert.match(calendar,/PRODID:-\/\/EVERFORWARD\.exe/);
   });
   test('photographs come in as PNG, JPG and WebP, and anything pretending to be one is refused',async t=>{

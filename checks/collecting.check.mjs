@@ -122,7 +122,7 @@ describe('collecting',{concurrency:3},()=>{
     await go('study/notes');await main.getByRole('button',{name:'Test my recall'}).click();assert.equal(await main.getByText('They are not seeds.').count(),1);await main.getByRole('button',{name:'Compare with my note'}).click();await main.locator('.card-answer').getByText('They are not seeds.').waitFor();
     await go('study/subjects');await sees('Name what I walk past','3 of 6',/1 of 2 assignments and exams done/);
   });
-  test('life admin: people, dates, chores, shopping, wardrobe, papers, decisions, bucket list, bookmarks',async t=>{
+  test('life admin: people, dates, chores, shopping, papers, decisions, bucket list, bookmarks',async t=>{
     const {person}=await visit(t);
     const {page,add,records,reload,main,sees,go,choose}=await person('Keeper',{currency:'EUR'});
     const friend=await add('contact','Ines',{data:{relationship:'Friend',birthday:'1991'+shift(6).slice(4).replace('02-29','02-28'),keepInTouch:7,lastContact:shift(-20)}});
@@ -131,8 +131,6 @@ describe('collecting',{concurrency:3},()=>{
     await main.getByRole('button',{name:'We talked'}).click();await page.waitForTimeout(400);assert.equal((await records('contact'))[0].data.lastContact,today());
     await add('chore','Descale the kettle',{data:{room:'Kitchen',every:30,last:shift(-40)}});await add('shopping','Batteries',{category:'Hardware shop',data:{price:4}});
     await reload('admin/home');await sees('Hardware shop');await main.getByRole('button',{name:'Done',exact:true}).click();await sees('Done today');await main.getByLabel('Check off Batteries').click();await page.waitForTimeout(300);assert.equal((await records('shopping'))[0].done,true);
-    const coat=await add('garment','Blue coat',{data:{type:'Outerwear',colors:['blue'],worn:2}});await add('outfit','Ferry day',{data:{pieces:[coat.id],occasion:'Travel'}});
-    await reload('admin/wardrobe');await main.locator('.memory-card').filter({hasText:'Ferry day'}).locator('.button').click();await page.waitForTimeout(700);assert.equal((await records('garment'))[0].data.worn,3,'wearing an outfit counts for its pieces');await choose('Show','Outerwear');await sees('Blue coat');
     await add('document','Library card',{data:{where:'Blue drawer',expires:shift(20)}});await add('belonging','Typewriter',{data:{value:90,where:'Shelf'}});await add('belonging','Radio',{data:{value:30}});
     await reload('admin/papers');await sees(/Library card expires/,/Recorded value: €120\.00/);
     await add('decision','Move or stay',{date:shift(-100),data:{expect:'More light',reviewOn:shift(-1)}});await add('idea','A map of benches',{date:shift(0)});await reload('admin/decisions');await sees('Some time has passed. How did these turn out?','A map of benches');
@@ -147,12 +145,11 @@ describe('collecting',{concurrency:3},()=>{
     assert.match(await main.locator('.slip-decision').first().innerText(),/Take the night class[\s\S]*Tired Tuesdays[\s\S]*Write what happened/,'a decision that is ready comes first');await sees(/Look back on /,'#walks');
     await main.locator('.slip-decision').first().getByRole('button',{name:'Write what happened'}).click();await dialog.getByLabel('What happened').fill('Tired, and glad.');await dialog.getByRole('button',{name:/^Save/}).click();await sees('Tired, and glad.');assert.equal(await main.locator('.look-back').count(),0);
     await main.getByRole('button',{name:'Make it a project'}).click();assert.equal(await dialog.getByLabel('Title').inputValue(),'A map of smells');await dialog.getByRole('button',{name:/^Save/}).click();await page.waitForTimeout(400);const [idea]=await records('idea');assert.deepEqual((await records('project'))[0].links,[idea.id]);
-    await add('bucket','Sleep in a lighthouse',{data:{with:['Ana']}});await add('garment','Red scarf',{data:{type:'Accessory',colors:['red']}});await add('garment','Wool coat',{data:{type:'Outerwear',colors:['not a colour']}});
+    await add('bucket','Sleep in a lighthouse',{data:{with:['Ana']}});
     await add('bookmark','Tide tables',{url:'https://example.com/tides',data:{folder:'Sea'}});await add('reminder','Water the fern',{date:shift(1),time:'09:00',recurrence:'daily'});
     await add('recurring','Rent',{date:shift(3),amount:500,currency:'EUR',recurrence:'monthly',data:{type:'Bill'}});
     await add('idealBlock','Early shift',{data:{day:'Monday',start:'05:00',minutes:240,area:'Work'}});await add('idealBlock','Choir',{data:{day:'Monday',start:'08:00',minutes:60,area:'Social'}});
     await reload('admin/bucket');await sees('with Ana');await main.getByRole('button',{name:'Check off Sleep in a lighthouse'}).click();await sees('1 of 1 done');await main.getByRole('button',{name:'Save the memory'}).click();assert.equal(await dialog.getByLabel('Title').inputValue(),'Sleep in a lighthouse');
-    await go('admin/wardrobe');assert.equal(await main.locator('.pile-rail .garment').count(),1);assert.equal(await main.locator('.pile-shelf .garment').count(),1,'a scarf is folded, not hung');
     await go('admin/links');assert.equal(await main.getByRole('link',{name:'Tide tables'}).getAttribute('href'),'https://example.com/tides');await main.getByRole('button',{name:'Edit Tide tables'}).click();await dialog.getByLabel('Title').waitFor();
     await go('planner/reminders');await main.getByRole('button',{name:'Done with Water the fern'}).click();await page.waitForTimeout(400);const [reminder]=await records('reminder');assert.equal(reminder.done,false);assert.equal(reminder.date,shift(2),'a repeating reminder moves to its next day');
     await go('budget/bills');await main.locator('.slip-envelope').filter({hasText:'Rent'}).first().getByRole('button',{name:'Record'}).click();await dialog.getByRole('button',{name:'Save transaction'}).click();await sees('Recorded ✓');

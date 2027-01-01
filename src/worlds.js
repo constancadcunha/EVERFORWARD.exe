@@ -7,10 +7,11 @@ export const shelves={'Every day':['planner','journal','wellness','budget'],'Loo
    the thing in the room it opens from, and a few words about it. `groups` are the drawers it is filed in. */
 export const worlds={
   planner:{room:'the planning desk',pages:{
-    room:['The desk'],day:['Day','agenda','planner','Your agenda, open at the day'],week:['Week','spread','planner','Seven days across two pages'],month:['Month','wall','calendar','The calendar on the wall'],year:['Year','wall','calendar','The whole year, pinned up'],agenda:['Agenda','cards','notebooks','What is coming, card by card'],
+    room:['The Desk'],today:['Today','agenda','planner','The book, open at today'],day:['Day','agenda','planner','Your agenda, open at the day'],week:['Week','spread','planner','Seven days across two pages'],month:['Month','wall','calendar','The calendar on the wall'],year:['Year','wall','calendar','The whole year, pinned up'],agenda:['Agenda','cards','notebooks','What is coming, card by card'],
     tasks:['Tasks','clipboard','board','The list on the clipboard'],inbox:['Inbox','tray','inbox','Loose papers, waiting to be sorted'],projects:['Projects','folder','folders','One folder for each thing you’re making'],focus:['Focus','desk','clock','Lamp on, door closed'],
-    ideal:['Ideal week','grid','board','A pattern to lean on, in pencil'],notes:['Notes','notebook','notebooks','Brain dumps and intentions'],reminders:['Reminders','sticky','board','Little notes stuck where you’ll see them'],calendars:['Calendars','screen','computer','Calendars you follow'],resets:['Resets','letter','window','Every time you began again']},
-    groups:{Plan:['day','week','month','year','agenda'],Do:['tasks','inbox','projects','focus'],Shape:['ideal','notes','reminders','calendars','resets']}},
+    reviews:['Review','notebook','notebooks','Looking back, routines and what they show'],ideal:['Ideal week','grid','board','A pattern to lean on, in pencil'],notes:['Planning notes','notebook','notebooks','What a day, a week or a month is for'],reminders:['Reminders','sticky','board','Little notes stuck where you’ll see them'],calendars:['Calendars','screen','computer','Calendars you follow'],resets:['Falling Forward','letter','window','Every time you began again']},
+    // Six places that are always there, whatever is open. Each opens on its first page.
+    opens:'today',main:{Today:['today'],Calendar:['month','day','week','year','agenda','calendars','reminders'],Tasks:['tasks','inbox'],Projects:['projects'],Focus:['focus'],Review:['reviews','ideal','notes','resets']}},
   future:{room:'the drawing table',pages:{
     room:['The room'],roadmap:['Five-year roadmap','map','desk','The road from here'],hierarchy:['Goal hierarchy','grid','desk','From the long view down to today'],career:['Career desk','folder','career','Roles, skills, people and proof'],
     board:['Vision board','cork','board','Pictures and words on the wall'],collages:['Collages','cork','picture','Pages you’ve cut and pasted'],intentions:['Intentions','letter','drawers','Words to live by, and what bears them out']},
@@ -19,8 +20,8 @@ export const worlds={
     room:['The room'],entries:['Entries','notebook','diary','Your own pages'],calendar:['Calendar and pixels','wall','window','A year of days'],letters:['Letters','letter','letters','To someone, or to a later you'],reflections:['Reflections','notebook','drawers','Looking back, on purpose'],intentions:['Intentions','letter','candle','Words to keep near the candle']}},
   wellness:{room:'the wellness room',pages:{
     room:['The room'],today:['Today','clipboard','habits','How today is going'],habits:['Habits','stamps','habits','A stamp for each time'],water:['Water','water','glass','One glass at a time'],sleep:['Sleep','night','bed','Nights, as they were'],mood:['Mood','mirror','mirror','A look in the mirror'],movement:['Movement','clipboard','mat','What your body did'],
-    meals:['Meals','recipe','meals','The recipe book on the counter'],calm:['Calm','calm','plant','A minute by the plants'],challenges:['Challenges','cards','weights','Cards to collect'],body:['Body and screens','notebook','basket','Private notes'],trackers:['My trackers','jars','jars','Anything else you keep an eye on']},
-    groups:{Daily:['today','habits','water','sleep','mood'],Body:['movement','meals','body'],More:['calm','challenges','trackers']}},
+    meals:['Meals','recipe','meals','The recipe book on the counter'],calm:['Calm','calm','plant','A minute by the plants'],challenges:['Challenges','cards','weights','Cards to collect'],cycle:['Period','wall','window','A calendar only you see'],body:['Body and screens','notebook','basket','Private notes'],trackers:['My trackers','jars','jars','Anything else you keep an eye on']},
+    groups:{Daily:['today','habits','water','sleep','mood'],Body:['movement','meals','cycle','body'],More:['calm','challenges','trackers']}},
   budget:{room:'the counting house',pages:{
     room:['The room'],month:['This month','ledger','ledger','The ledger, open at this month'],transactions:['Transactions','ledger','ledger','Every line in the ledger'],accounts:['Accounts','ledger','safe','What’s in the safe'],bills:['Bills and subscriptions','envelope','envelopes','Envelopes, by date'],savings:['Savings and wishes','jars','jars','The savings shelf'],year:['Yearly summary','printout','chart','The year, printed out']},
     groups:{Money:['month','transactions','accounts'],Plans:['bills','savings','year']}},
@@ -33,8 +34,8 @@ export const worlds={
   study:{room:'the study',pages:{
     room:['The room'],desk:['Study desk','chalk','board','What’s on the chalkboard'],cards:['Flashcards','cards','cards','One question at a time'],notes:['Notes','notebook','folders','Lectures, readings and questions'],subjects:['Subjects and skills','folder','subjects','What you’re learning']}},
   admin:{room:'the hallway',pages:{
-    room:['The room'],people:['People and dates','address','phone','The address book'],home:['Home and shopping','fridge','cleaning','The list on the fridge'],wardrobe:['Wardrobe','closet','wardrobe','What’s on the hangers'],papers:['Documents and things','drawer','drawers','The filing cabinet'],decisions:['Decisions and ideas','notebook','keys','Thinking it through'],bucket:['Bucket list','cards','shelf','Someday, and why'],links:['Bookmarks','screen','books','Places on the internet worth keeping']},
-    groups:{House:['home','wardrobe'],Life:['people','papers','decisions'],Wishes:['bucket','links']}},
+    room:['The room'],people:['People and dates','address','phone','The address book'],home:['Home and shopping','fridge','cleaning','The list on the fridge'],papers:['Documents and things','drawer','drawers','The filing cabinet'],decisions:['Decisions and ideas','notebook','keys','Thinking it through'],bucket:['Bucket list','cards','shelf','Someday, and why'],links:['Bookmarks','screen','books','Places on the internet worth keeping']},
+    groups:{House:['home'],Life:['people','papers','decisions'],Wishes:['bucket','links']}},
   gazette:{room:'the breakfast table',pages:{
     room:['The breakfast table'],morning:['Morning Edition','newspaper','paper','Today’s paper'],evening:['Evening Edition','newspaper','paper','This evening’s paper'],news:['All stories','newspaper','stack','Every headline, by topic'],saved:['Clippings','kraft','basket','Cut out and kept'],history:['Reading history','notebook','stack','What you’ve read here'],sources:['Sources and topics','radio','radio','Who you hear from']},
     groups:{Papers:['morning','evening','news'],Kept:['saved','history','sources']}},
@@ -44,13 +45,13 @@ export const worlds={
     room:['The observatory'],numbers:['In numbers','notebook','records','The period in a few sentences'],review:['Looking back','notebook','globe','A week, a month or a year, in your own words'],charts:['Charts','printout','charts','How things moved over time'],lists:['Breakdowns','printout','scrolls','Where time and money went'],goals:['Where things stand','map','telescope','Open goals and skills'],years:['Year beside year','ledger','records','The same dates, compared fairly']},
     groups:{Reports:['numbers','review','charts'],Compare:['lists','goals','years']}},
 };
-const kept=(key,fallback='')=>{try{return localStorage.getItem(key)??fallback;}catch{return fallback;}};
-const keep=(key,value)=>{try{localStorage.setItem(key,value);}catch{/* Storage may be turned off. */}};
+export const kept=(key,fallback='')=>{try{return localStorage.getItem(key)??fallback;}catch{return fallback;}};
+export const keep=(key,value)=>{try{localStorage.setItem(key,value);}catch{/* Storage may be turned off. */}};
 /* How the workspace is arranged on this device. Every part of the app reads it from here, so a change shows everywhere at once.
    mode: 'room' is the painted rooms, 'plain' is the practical app, 'focus' is one activity and nothing else.
    rail: the folders on the left, folded to icons. panels: 'open' starts with every window open. status: the bar at the bottom. */
 export const modes={room:['Room','Every section opens on its folder.'],plain:['Practical','Plain pages, closer together.'],focus:['Focus','Only the page you’re on.']};
-let layout={mode:modes[kept('everforward-mode')]?kept('everforward-mode'):(kept('everforward-compact')==='on'?'plain':'room'),rail:kept('everforward-rail'),panels:kept('everforward-panels','calm'),status:kept('everforward-status','on'),start:kept('everforward-start','room')};
+let layout={mode:modes[kept('everforward-mode')]?kept('everforward-mode'):(kept('everforward-compact')==='on'?'plain':'room'),rail:kept('everforward-rail'),panels:kept('everforward-panels','calm'),status:kept('everforward-status','on'),start:kept('everforward-start','room'),planner:kept('everforward-planner')};
 const readers=new Set();
 /* look: 'os' is the old computer, with windows, folders and flat icons. 'painted' is the drawn rooms and materials it had before. */
 export const looks={painted:['Painted rooms','Drawn rooms, wood and paper.'],os:['Old computer','Grey windows, folders and flat icons.']};
@@ -83,6 +84,7 @@ export function tabsOf(space,clock='') {
 export function currentTab(space=route()) {
   const ids=Object.keys(worlds[space]?.pages||{}),part=location.hash.split('/')[1];
   if(ids.includes(part)){if(part!=='room')keep('everforward-last:'+space,part);return part;}
+  if(worlds[space]?.opens)return layout.mode==='room'&&layout[space]==='desk'?'room':worlds[space].opens;
   if(ids[0]!=='room')return ids.includes(kept('everforward-last:'+space))?kept('everforward-last:'+space):ids[0]||'';
   if(layout.mode==='room'&&layout.start!=='list')return 'room';
   const last=kept('everforward-last:'+space);

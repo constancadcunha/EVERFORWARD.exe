@@ -4,7 +4,7 @@ import { api,fullDate,kinds,saving,spaces } from './model';
 import { useDesk } from './desk';
 import { Friend,PixelIcon } from './pixels';
 import { places } from './scenes';
-import { arrange,layoutStore,leaveFocus,modes,shelves,tabsOf } from './worlds';
+import { arrange,layoutStore,leaveFocus,modes,shelves,tabsOf,worlds } from './worlds';
 import { Drop,useLayout,usePhone,useUpright } from './components';
 import { quietly } from './scene';
 import { Daylight } from './daylight';
@@ -32,10 +32,10 @@ export function Folders({order,pins,screen,tab,clock}) {
   const [shut,setShut]=useState(()=>{try{return JSON.parse(localStorage.getItem('everforward-shelves'))||{};}catch{return {};}});
   const flip=(name,shown)=>{const next={...shut,[name]:shown};setShut(next);try{localStorage.setItem('everforward-shelves',JSON.stringify(next));}catch{/* Storage may be turned off. */}};
   const folder=([id,label])=>{
-    const name=profile?.labels[id]||label,inside=Object.entries(tabsOf(id,clock)),shown=open===id&&!icons;
+    const name=profile?.labels[id]||label,inside=worlds[id]?.main?Object.entries(worlds[id].main).map(([title,pages])=>[pages[0],title,pages]):Object.entries(tabsOf(id,clock)),shown=open===id&&!icons;
     return <div className={'folder'+(shown?' open':'')} key={id}><a href={'#'+id} title={icons?name:undefined} className={screen===id?'active':''} aria-current={screen===id?'page':undefined}><PixelIcon name={id}/><span>{name}</span>{pins.includes(id)&&screen!==id&&<Pin size={12} className="folder-arrow" aria-label="Pinned"/>}</a>
       {inside.length>1&&!icons&&!phone&&<button type="button" className="folder-toggle" aria-expanded={shown} aria-label={(shown?'Close ':'Look inside ')+name} onClick={()=>setOpen(shown?'':id)}>{shown?<ChevronDown size={13}/>:<ChevronRight size={13}/>}</button>}
-      {shown&&<ul>{inside.map(([page,title])=><li key={page}><a href={'#'+id+'/'+page} aria-current={screen===id&&tab===page?'page':undefined}>{title}</a></li>)}</ul>}</div>;
+      {shown&&<ul>{inside.map(([page,title,pages=[page]])=><li key={page}><a href={'#'+id+'/'+page} aria-current={screen===id&&pages.includes(tab)?'page':undefined}>{title}</a></li>)}</ul>}</div>;
   };
   if(icons||phone)return order.map(folder);
   return <>{order.filter(([id])=>id==='home'||pins.includes(id)).map(folder)}{Object.entries(shelves).map(([name,ids],index)=>{

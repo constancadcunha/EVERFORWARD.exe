@@ -83,7 +83,7 @@ const iconOf={
   archive:{albums:'picture',boxes:'archive',keepsakes:'gift',jar:'jar',drawers:'admin',booth:'camera',trunk:'archive',suitcase:'suitcase',polaroids:'picture',letters:'letter'},
   travel:{map:'map',passport:'identity',postcards:'letter',itinerary:'list',ticket:'ticket',suitcase:'suitcase',case2:'suitcase',souvenirs:'gift',photos:'picture'},
   study:{board:'board',computer:'computer',subjects:'library',cards:'cards',folders:'folder',shelf:'library',clock:'clock',certificate:'ticket',window:'globe',notes:'text'},
-  admin:{wardrobe:'shirt',drawers:'admin',phone:'phone',calendar:'calendar',keys:'key',gifts:'gift',boxes:'archive',shelf:'heart',shopping:'basket',cleaning:'home',books:'library'},
+  admin:{drawers:'admin',phone:'phone',calendar:'calendar',keys:'key',gifts:'gift',boxes:'archive',shelf:'heart',shopping:'basket',cleaning:'home',books:'library'},
   identity:{mirror:'identity',portrait:'picture',gallery:'picture',computer:'computer',box:'archive',objects:'star',books:'library',chair:'stats',stack:'text',window:'globe'},
   stats:{telescope:'star',charts:'stats',records:'list',scrolls:'text',moon:'moon',globe:'globe'},
   gazette:{paper:'gazette',radio:'radio',basket:'basket',coffee:'glass',stack:'text',breakfast:'meal'},

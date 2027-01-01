@@ -45,12 +45,12 @@ describe('companion',{concurrency:3},()=>{
     const {page,add,reload,dialog,records}=await person();
     await add('task','Sort the receipts',{date:today(),estimate:10,energy:1});await add('task','Write chapter two',{date:today(),priority:true,estimate:120,energy:3,nextAction:'Open the draft'});
     await reload('home');await command(page,dialog,'Help me get started');
-    await dialog.locator('.choice-buttons').waitFor();const reasons=await dialog.locator('.choice-buttons button').allInnerTexts();assert.equal(reasons.length,6);const advice=new Set();
-    for(const reason of reasons){await dialog.getByRole('button',{name:reason}).click();advice.add(await dialog.locator('form p').first().innerText());await dialog.locator('.next-action h3').waitFor();await dialog.getByRole('button',{name:'Back'}).click();}
+    const begin=()=>dialog.getByRole('button',{name:'Show me one thing'}).click(),way=dialog.locator('.fold-inside .tag-list button');await way.first().waitFor();const reasons=await way.allInnerTexts();assert.equal(reasons.length,6);const advice=new Set();
+    for(const reason of reasons){await way.filter({hasText:reason}).click();await begin();advice.add(await dialog.locator('form p').first().innerText());await dialog.locator('.one-thing h3').waitFor();await dialog.getByRole('button',{name:'Back'}).click();}
     assert.equal(advice.size,6);
-    await dialog.getByRole('button',{name:'I don’t know where to begin'}).click();const one=await dialog.locator('.next-action h3').innerText();await dialog.getByRole('button',{name:'Something else'}).click();assert.notEqual(await dialog.locator('.next-action h3').innerText(),one);
-    const title=await dialog.locator('.next-action h3').innerText();await dialog.getByLabel('The first tiny step').fill('Read the last line');await dialog.getByRole('button',{name:'2 min',exact:true}).click();await dialog.getByRole('button',{name:/^Start 2 minutes/}).click();
-    await dialog.getByRole('timer').waitFor();assert.match(await dialog.getByRole('timer').innerText(),/^0[12]:/);await dialog.getByRole('button',{name:'Pause'}).waitFor();
+    await begin();const one=await dialog.locator('.one-thing h3').innerText();await dialog.getByRole('button',{name:'Something else'}).click();assert.notEqual(await dialog.locator('.one-thing h3').innerText(),one);
+    const title=await dialog.locator('.one-thing h3').innerText();await dialog.getByLabel('The first tiny step').fill('Read the last line');await dialog.getByRole('button',{name:'Back'}).click();await dialog.getByRole('button',{name:'5 min',exact:true}).click();await begin();await dialog.getByRole('button',{name:/^Start 5 minutes/}).click();
+    await dialog.getByRole('timer').waitFor();assert.match(await dialog.getByRole('timer').innerText(),/^0[45]:/);await dialog.getByRole('button',{name:'Pause'}).waitFor();
     const task=(await records('task')).find(entry=>entry.title===title);assert.equal(task.state,'in progress');assert.equal(task.nextAction,'Read the last line');
   });
   test('the companion writes things down from plain words, only after a yes, and undo removes them',async t=>{

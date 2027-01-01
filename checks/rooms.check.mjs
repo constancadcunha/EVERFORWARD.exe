@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { printed,shift,today,visit } from './browser.mjs';
 import { picture,pixel,text,tone } from './files.mjs';
 
-const rooms=['planner','future','journal','identity','library/books','library/movies','library/music','library/hobbies','archive','archive/travel','study','wellness','budget','admin','stats','gazette'];
+const rooms=['planner/room','future','journal','identity','library/books','library/movies','library/music','library/hobbies','archive','archive/travel','study','wellness','budget','admin','stats','gazette'];
 const furnish=async add=>{
   await add('book','Middlemarch',{creator:'George Eliot',state:'Reading',data:{pages:800,page:120}});await add('album','Harbor Lights',{creator:'The Tides'});await add('movie','Paterson',{state:'Watched',done:true,date:today()});await add('trip','Porto',{date:shift(-30),data:{country:'Portugal'}});
   await add('goal','Open a studio',{goalPeriod:'five-year'});await add('journal','A page',{date:today(),notes:'Rain'});await add('account','Everyday',{amount:100,currency:'EUR'});await add('course','Botany');await add('hobby','Pottery');await add('task','Post the parcel',{date:today()});

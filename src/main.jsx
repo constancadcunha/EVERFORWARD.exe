@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowDownToLine, ArrowLeft, ArrowRight, Bell, House, Import, Menu, Monitor, PanelLeft, Plus, Search, UserRound, X } from './glyphs.js';
-import { additionFor,api,calendarEntries,dateKey,datedTasks,example,fileUrl,fullDate,hiddenFromSearch,kinds,pictureFor,route,spaces } from './model';
+import { additionFor,api,calendarEntries,dateKey,datedTasks,example,fileUrl,fullDate,hiddenFromSearch,kinds,pictureFor,retired,route,spaces } from './model';
 import { Dialog, Empty, Places, useLayout, usePhone, useUpright } from './components';
 import { arrange,currentTab,modes,roomStore,sheets,tabsOf,worlds } from './worlds';
 import { ContextMenu,FocusBar,Folders,Lifted,ModeMenu,SaveLight,StartMenu,WorldView,setMode } from './shell';
@@ -22,6 +22,8 @@ import './painted.css';
 import './os.css';
 import './soft.css';
 import './desktop.css';
+import './planner.css';
+import './cycle.css';
 
 // Safari doesn't focus a button that is clicked, so a dialog wouldn't know where to send the keyboard when it closes.
 document.addEventListener('click',event=>{
@@ -41,7 +43,7 @@ const rooms={
   budget:room(()=>import('./money'),'Budget'),library:room(()=>import('./library'),'Library'),archive:room(()=>import('./archive'),'ArchiveRoom'),study:room(()=>import('./study'),'Study'),admin:room(()=>import('./admin'),'Admin'),
   gazette:room(()=>import('./gazette'),'Gazette'),stats:room(()=>import('./stats'),'Stats'),identity:room(()=>import('./life-systems'),'Identity'),
 };
-const PlanDay=room(()=>import('./planner'),'PlanDay'),GetStarted=room(()=>import('./planner'),'GetStarted');
+const PlanDay=room(()=>import('./guided'),'PlanDay'),GetStarted=room(()=>import('./guided'),'GetStarted'),CatchUp=room(()=>import('./guided'),'CatchUp');
 const RevisionHistory=room(()=>import('./life-systems'),'RevisionHistory'),ResetPanel=room(()=>import('./life-systems'),'ResetPanel');
 const VisionPhoto=room(()=>import('./future'),'VisionPhoto'),CareerRoadmap=room(()=>import('./future'),'CareerRoadmap');
 const Companion=room(()=>import('./companion'),'Companion'),Photobooth=room(()=>import('./photobooth'),'Photobooth');
@@ -84,8 +86,11 @@ function App() {
   const [focus,setFocus]=useState(initialFocus);
   const [menu,setMenu]=useState(false);
   const [message,setNote]=useState(null);
-  const say=(text,undo)=>setNote(text?{text,undo}:null);
-  useEffect(()=>{if(!message)return;const timer=setTimeout(()=>setNote(null),message.undo?30000:12000);return()=>clearTimeout(timer);},[message]);
+  // A message belongs where it was said: one from the page doesn't follow into a window that opens after it.
+  const windowOpen=useRef(false);
+  useLayoutEffect(()=>{windowOpen.current=Boolean(modal);},[modal]);
+  const say=(text,undo)=>setNote(text?{text,undo,inside:windowOpen.current}:null);
+  useEffect(()=>{if(!message)return;const timer=setTimeout(()=>setNote(null),message.undo?20000:6000);return()=>clearTimeout(timer);},[message]);
   const [statsPeriod,setStatsPeriod]=useState('month');
   const [dismissed,setDismissed]=useState([]);
   const [online,setOnline]=useState(navigator.onLine);
@@ -219,7 +224,7 @@ function App() {
     if(kind==='photostrip'&&!entry){open('photobooth');return;}
     if(kind==='attachment'&&!entry){gated({type:'import'});return;}
     const undated=['task','goal','milestone','habit','project','book','movie','attachment','vision','budgetLimit','challenge','trip','letter','course','assignment','exam','series','album','concert','outfit','bucket','decision','tripItem','workoutPlan','recipe','collage','yearbook'];
-    const date=kind==='budgetLimit'?today.slice(0,8)+'01':undated.includes(kind)?'':screen==='planner'?selected:today;
+    const date=kind==='budgetLimit'?today.slice(0,8)+'01':undated.includes(kind)?'':screen==='planner'&&tab!=='today'?selected:today;
     if(entry?.occurrence&&kind==='task')entry=records.find(record=>record.id===entry.id)||entry;
     gated({type:'entry',kind,entry,defaults:{date,...(kind==='reminder'?{time:clock}:{}),...(['transaction','budgetLimit','saving'].includes(kind)?{currency:profile?.currency}:{}),...defaults}});
   }
@@ -321,12 +326,15 @@ function App() {
   }
   const progress=id=>{const goal=records.find(entry=>entry.id===id);return goal?goalProgress(goal,records):{done:0,total:0,unit:''};};
   // The example is made in this tab and thrown away. Real sign-ins always start from an empty slate.
-  async function enterExample(){
+  // Someone signed in can look around too: their own workspace waits here untouched, and nothing is written while the example is open.
+  const [own,setOwn]=useState(null);
+  async function enterExample(to='home'){
+    if(profile&&!demo)setOwn(workspace);
     const {demoWorkspace}=await import('./demo');
     const place=Intl.DateTimeFormat().resolvedOptions().timeZone;
     example.on=true;
     setWorkspace(demoWorkspace(dateKey(new Date(),place),place));
-    close();say('');go('home');
+    close();say('');go(typeof to==='string'?to:'home');
   }
   function endExample(){
     example.on=false;forgetLock('example');
@@ -334,9 +342,9 @@ function App() {
     store('everforward-focus:example',null);store('everforward-dismissed:example',null);store('everforward-read:example',null);
     setFocus(initialFocus);setDismissed([]);setPicked('');stopAmbience();
   }
-  function leaveExample(next=null){endExample();setWorkspace(guest);setModal(next);go('home');}
+  function leaveExample(next=null){endExample();if(own){setWorkspace(own);setOwn(null);setModal(null);refreshWorkspace().then(setWorkspace).catch(()=>{});return;}setWorkspace(guest);setModal(next);go('home');}
   function setAuth(state,isNew){
-    if(demo)endExample();
+    if(demo)endExample();setOwn(null);
     forgetLock(state.draftScope);
     setWorkspace(state);
     refreshWorkspace().then(setWorkspace).catch(()=>{});
@@ -390,32 +398,32 @@ function App() {
   const horizon=addDays(today,60);
   const upcoming=useMemo(()=>[...calendarEntries(records,today,horizon),...records.filter(entry=>entry.kind==='event'&&entry.date>horizon).map(entry=>({...entry,occurrence:entry.date})).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))],[records,today]);
   const hidden=profile?.hiddenSpaces||[];
-  const desk={records,profile,today,clock,zone,selected,setPicked,upcoming,focus,setFocus,edit,save,remove,toggle,open,progress,quickWater,say,refresh,saveSettings,scope:draftScope,statsPeriod,setStatsPeriod};
+  const desk={records,profile,today,clock,zone,selected,setPicked,upcoming,focus,setFocus,edit,save,remove,toggle,open,progress,quickWater,say,refresh,saveSettings,demo,showExample:enterExample,scope:draftScope,statsPeriod,setStatsPeriod};
   const pins=(profile?.pinnedSpaces||[]).filter(id=>spaces.some(space=>space[0]===id));
   const rank=id=>id==='home'?-1:pins.includes(id)?pins.indexOf(id):99;
   const order=spaces.filter(([id])=>id===screen||!hidden.includes(id)).sort((a,b)=>rank(a[0])-rank(b[0]));
-  const dialogTitle={auth:'workspace.setup',accountRecovery:'account_recovery.exe',onboarding:'first_run.exe',settings:'settings.ini',entry:modal?.entry?'edit_record.txt':'new_record.txt',import:'import_wizard.exe',importHistory:'import_history.log',search:'find.exe',new:'new_file.exe',install:'install.exe',about:'about.txt',companion:'companion.room',visionPhoto:'vision_upload.exe',photobooth:'photobooth.exe',reminders:'notices.exe',planDay:'plan_my_day.exe',getStarted:'one_small_step.exe',reset:'falling_forward.exe',history:'revisions.log',sync:'sync_status.log',career:'career_roadmap.exe',focus:'focus_room.exe',restore:'restore_backup.exe',share:'share_page.exe',tracker:'custom_tracker.exe',trackerEntry:'tracker_entry.txt'};
+  const dialogTitle={auth:'workspace.setup',accountRecovery:'account_recovery.exe',onboarding:'first_run.exe',settings:'settings.ini',entry:modal?.entry?'edit_record.txt':'new_record.txt',import:'import_wizard.exe',importHistory:'import_history.log',search:'find.exe',new:'new_file.exe',install:'install.exe',about:'about.txt',companion:'companion.room',visionPhoto:'vision_upload.exe',photobooth:'photobooth.exe',reminders:'notices.exe',planDay:'plan_my_day.exe',getStarted:'one_small_step.exe',catchUp:'from_earlier.txt',reset:'falling_forward.exe',history:'revisions.log',sync:'sync_status.log',career:'career_roadmap.exe',focus:'focus_room.exe',restore:'restore_backup.exe',share:'share_page.exe',tracker:'custom_tracker.exe',trackerEntry:'tracker_entry.txt'};
   const Section=rooms[screen];
   // Someone who has been away is welcomed, and never told what they missed.
   const latest=records.reduce((last,entry)=>entry.updated>last?entry.updated:last,'');
   const away=Boolean(latest)&&Date.now()-Date.parse(latest)>5*86400000;
   const visit=id=>()=>{close();go(id);};
   const commands=[
-    ...(profile?[{label:'Plan my day',first:true,run:()=>open('planDay')}]:[]),{label:'Start a focus session',first:true,run:()=>open('focus')},{label:'Help me get started',first:true,run:()=>open('getStarted')},{label:'Talk to '+(profile?.mascot||'my companion'),first:true,run:()=>open('companion')},
+    ...(profile?[{label:'Plan my day',first:true,run:()=>open('planDay')}]:[]),{label:'Start a focus session',first:true,run:()=>open('focus')},{label:'Help me get started',first:true,run:()=>open('getStarted')},{label:'Look at what’s left from earlier',run:()=>open('catchUp')},{label:'Talk to '+(profile?.mascot||'my companion'),first:true,run:()=>open('companion')},
     ...['task','event','journal','checkin','transaction','idea'].map((kind,index)=>({label:'New '+kinds[kind][0].toLowerCase(),first:index<3,run:()=>edit(kind)})),
     ...spaces.filter(([id])=>!hidden.includes(id)).map(([id])=>({label:'Open '+titleFor(profile,id),run:visit(id)})),
     ...[['agenda','the agenda'],['year','the year view'],['week','this week'],['inbox','the inbox']].map(([tab,label])=>({label:'Open '+label,run:visit('planner/'+tab)})),
     ...Object.entries(worlds).filter(([id])=>!hidden.includes(id)).flatMap(([id,{pages}])=>Object.entries(pages).filter(([tab])=>tab!=='room').map(([tab,[name]])=>({label:'Open '+name,page:name,inside:titleFor(profile,id),run:visit(id+'/'+tab)}))),
-    ...Object.keys(kinds).filter(kind=>!['task','event','journal','checkin','transaction','idea',...hiddenFromSearch,'reset','collectionEntry','companionMemory','media','debtPayment'].includes(kind)).map(kind=>({label:'New '+kinds[kind][0].toLowerCase(),run:()=>edit(kind)})),
+    ...Object.keys(kinds).filter(kind=>!['task','event','journal','checkin','transaction','idea',...hiddenFromSearch,...retired,'reset','collectionEntry','companionMemory','media','debtPayment'].includes(kind)).map(kind=>({label:'New '+kinds[kind][0].toLowerCase(),run:()=>edit(kind)})),
     ...Object.entries(modes).map(([id,[name]])=>({label:'Switch to '+name.toLowerCase()+' mode',run:()=>{close();setMode(id);}})),{label:status==='off'?'Show the status bar':'Hide the status bar',run:()=>{close();arrange({status:status==='off'?'on':'off'});}},
     {label:'Open the photobooth',run:()=>open('photobooth')},{label:'Fall forward with a reset',run:()=>open('reset')},{label:'Open notices',run:()=>open('reminders')},{label:'Import something',run:()=>open('import')},{label:'Open settings',run:()=>open('settings')},{label:'Install the app',run:()=>setModal({type:'install'})},
     ...(profile?[{label:'Back up my workspace',run:()=>open('settings',{start:'data'})},{label:'Lock this workspace',run:()=>{close();lockNow(draftScope);}}]:[]),
   ];
   const accent=profile?.accent;
   if(locked&&profile)return <div className="shell" data-theme={profile.theme}><LockScreen name={profile.name} unlock={unlock} signOut={()=>signOut()}/></div>;
-  const add=addition&&<button className="primary section-add" onClick={()=>edit(addition,null,screen==='planner'&&['task','event'].includes(addition)?tab==='inbox'?{state:'inbox'}:{date:selected}:{})}><Plus size={16}/>{kinds[addition][0]}</button>;
+  const add=addition&&!(screen==='planner'&&!inRoom)&&<button className="primary section-add" onClick={()=>edit(addition,null,screen==='planner'&&['task','event'].includes(addition)?tab==='inbox'?{state:'inbox'}:tab==='tasks'?{}:{date:tab==='today'?today:selected}:{})}><Plus size={16}/>{kinds[addition][0]}</button>;
   const pageName=tabsOf(screen,clock)[tab],find=()=>{setQuery('');setModal({type:'search'});};
-  const account=<button className="account-button" title={profile&&!demo?profile.name:'Sign in'} onClick={()=>demo?leaveExample({type:'auth',initial:'login'}):profile?setModal({type:'settings'}):setModal({type:'auth',initial:'login'})}>{profile?.avatar?<img className="avatar" src={fileUrl(profile.avatar)} alt=""/>:<UserRound size={16}/>}<span>{profile&&!demo?profile.name:'Sign in'}</span></button>;
+  const account=<button className="account-button" title={profile&&!demo?profile.name:own?'Back to my own':'Sign in'} onClick={()=>demo?leaveExample({type:'auth',initial:'login'}):profile?setModal({type:'settings'}):setModal({type:'auth',initial:'login'})}>{profile?.avatar?<img className="avatar" src={fileUrl(profile.avatar)} alt=""/>:<UserRound size={16}/>}<span>{profile&&!demo?profile.name:own?'Back to my own':'Sign in'}</span></button>;
   return <Desk.Provider value={desk}><div className="shell" data-theme={profile?.theme||'dear'} data-motion={profile?.motion??true} data-mode={mode} data-look={look} data-backdrop={os?backdrop:undefined} data-rail={rail||undefined} data-panels={panels} data-status={status} data-example={demo||undefined} data-compact={compact||undefined} style={accent?{'--navy':accent,'--on-accent':readableOn(accent)}:undefined}>
     <a className="skip-link" href="#page" onClick={event=>{event.preventDefault();document.getElementById('page')?.focus();}}>Skip to the page</a>
     {focused?<FocusBar place={pageName?currentLabel+' · '+pageName:currentLabel}>{add}<button className="square" aria-label="Search" title="Search" onClick={find}><Search size={16}/></button></FocusBar>:<header className="toolbar" aria-label="Toolbar">
@@ -429,7 +437,7 @@ function App() {
       <button className="primary toolbar-new" aria-label="New" onClick={()=>setModal({type:'new'})}><Plus size={17}/><span>New</span></button>
       {account}
     </header>}
-    {demo&&<section className="example-bar" aria-label="Fictional example"><p><strong>Fictional example.</strong> Nothing here is real or saved, so try anything.</p><button className="primary" onClick={()=>leaveExample({type:'auth',initial:'signup'})}>Make my own</button><button className="button" onClick={()=>leaveExample()}>Leave</button></section>}
+    {demo&&<section className="example-bar" aria-label="Fictional example"><p><strong>Fictional example.</strong> {own?'Your own workspace is untouched, and nothing here is saved.':'Nothing here is real or saved, so try anything.'}</p>{own?<button className="primary" onClick={()=>leaveExample()}>Back to my own</button>:<><button className="primary" onClick={()=>leaveExample({type:'auth',initial:'signup'})}>Make my own</button><button className="button" onClick={()=>leaveExample()}>Leave</button></>}</section>}
 
     <div className="layout">
       {!focused&&<>{menu&&<div className="sheet-shade" onClick={()=>setMenu(false)}/>}<aside className={'sidebar '+(menu?'mobile-open':'')} aria-label="Workspace folders">
@@ -458,7 +466,7 @@ function App() {
     <ContextMenu startNew={()=>setModal({type:'new'})} find={find}/>
     {ready&&!focused&&<CompanionCorner resting={Boolean(modal)} spot={phone?spot:null}/>}
     {message&&!modal&&<div className="toast" role="status">{message.text}{message.undo&&<button className="undo" onClick={undo}>Undo</button>}<button aria-label="Dismiss message" onClick={()=>say('')}><X size={15}/></button></div>}
-    {modal&&<Dialog key={modal.type+(modal.entry?.id||modal.kind||'')} title={dialogTitle[modal.type]} close={close} sheet={!os&&mode==='room'&&modal.type==='entry'?sheets[modal.kind]:undefined}><Suspense fallback={<Empty>One moment…</Empty>}>
+    {modal&&<Dialog key={modal.type+(modal.entry?.id||modal.kind||'')} title={dialogTitle[modal.type]} close={close} className={screen==='planner'&&modal.type==='entry'?'side':undefined} sheet={!os&&mode==='room'&&modal.type==='entry'?sheets[modal.kind]:undefined}><Suspense fallback={<Empty>One moment…</Empty>}>
       {modal.type==='auth'&&<AuthForm initial={modal.initial||(modal.after?'login':'signup')} complete={setAuth} onForgot={emailStatus?.enabled?()=>setModal({type:'accountRecovery',mode:'request'}):undefined}/>}
       {modal.type==='accountRecovery'&&<AccountRecovery {...modal} close={()=>setModal({type:'auth',initial:'login'})} complete={async mode=>{
         const state=await refreshWorkspace();
@@ -471,6 +479,7 @@ function App() {
       {modal.type==='reset'&&<ResetPanel {...{records,today}} complete={async()=>{setWorkspace(await refreshWorkspace());close();say('Reset saved.');}}/>}
       {modal.type==='share'&&<ShareForm {...{title:modal.title,items:modal.items,picture:modal.picture}}/>}
       {modal.type==='getStarted'&&<GetStarted/>}
+      {modal.type==='catchUp'&&<CatchUp close={close}/>}
       {modal.type==='planDay'&&<PlanDay day={modal.day} close={close}/>}
       {modal.type==='new'&&<NewMenu open={edit} space={screen} water={()=>{close();quickWater();}} timer={()=>open('focus')}/>}
       {modal.type==='search'&&<SearchBox {...{query,setQuery,records,edit,commands}}/>}
@@ -488,7 +497,7 @@ function App() {
       {modal.type==='focus'&&<FocusRoom session={focus} setSession={setFocus}/>}
       {modal.type==='reminders'&&<Notices notices={notices} dismiss={dismiss}/>}
       {modal.type==='install'&&<div className="form"><h2>Keep your desktop close.</h2>{install&&<button className="primary" onClick={async()=>{await install.prompt();setInstall(null);}}>Install EVERFORWARD.exe<ArrowDownToLine size={16}/></button>}<p>On iPhone or iPad, open the site in Safari, tap Share, then Add to Home Screen. On desktop or Android, look for Install or Add to Home Screen in your browser menu.</p><p>On Android, Chrome shows Install app in its menu. On a Mac, Safari has Add to Dock in the File menu.</p><p>The interface opens without a connection. To read and edit your records offline too, turn on offline editing in Sync settings on that device.</p></div>}
-    </Suspense>{message&&<div className="dialog-note" role="status">{message.text}{message.undo&&<button className="undo" onClick={undo}>Undo</button>}<button aria-label="Dismiss message" onClick={()=>say('')}><X size={14}/></button></div>}</Dialog>}
+    </Suspense>{message?.inside&&<div className="dialog-note" role="status">{message.text}{message.undo&&<button className="undo" onClick={undo}>Undo</button>}<button aria-label="Dismiss message" onClick={()=>say('')}><X size={14}/></button></div>}</Dialog>}
   </div></Desk.Provider>;
 }
 

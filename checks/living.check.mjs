@@ -88,7 +88,7 @@ describe('living',{concurrency:3},()=>{
     await reload('wellness/sleep');
     assert.match(flat(await main.locator('.number-strip').innerText()),/7 h .*3 of 5 .*3 of 5/s,'naps are left out of the average night');
     await add('checkin','Mood check-in',{date:shift(0),rating:5,energy:4});await reload('wellness/mood');await sees('Mood and energy');
-    await go('wellness/body');await sees('Cycle note');
+    await go('wellness/cycle');await sees('Mark the day your last period started, or wait for the next one.');
     assert.equal((await records('habitLog')).length,3);assert.ok(page);
   });
   test('movement: a plan, a live session with rest, recovery days and personal bests',async t=>{

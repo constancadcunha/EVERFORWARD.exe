@@ -694,7 +694,7 @@ app.post('/api/reset',needAccount,(req,res)=>{
   const reset=z.object({
     date:z.iso.date(),label:z.enum(['Today','Sunday','Monthly','Annual','Study','Career','Financial','Home','Custom']),
     reflection:z.string().max(30000).default(''),
-    moves:z.array(z.object({id:z.uuid(),version:z.number().int().positive(),action:z.enum(['reschedule','archive']),date:z.iso.date().optional()})).max(100),
+    moves:z.array(z.object({id:z.uuid(),version:z.number().int().positive(),action:z.enum(['reschedule','wait','archive']),date:z.iso.date().optional()})).max(100),
     actions:z.object({essential:z.string().trim().max(500),future:z.string().trim().max(500),rest:z.string().trim().max(500)}),
   }).parse(req.body);
   if(new Set(reset.moves.map(move=>move.id)).size!==reset.moves.length)throw problem(400,'Choose one change for each task.');
@@ -707,9 +707,9 @@ app.post('/api/reset',needAccount,(req,res)=>{
       const record=deserialize(row);
       if(record.kind!=='task'||record.done)throw problem(400,'Only unfinished tasks can be included in a reset.');
       if(move.action==='reschedule'&&!move.date)throw problem(400,'Choose a date for each rescheduled task.');
-      if(move.action==='reschedule'&&record.recurrence)throw problem(400,'Edit a repeating task directly to reschedule its series.');
+      if(move.action!=='archive'&&record.recurrence)throw problem(400,'Edit a repeating task directly to reschedule its series.');
       changes.push({id:record.id,title:record.title,date:record.date||'',time:record.time||'',state:record.state||''});
-      const next=move.action==='archive'?{...record,state:'archived'}:{...record,date:move.date,state:'planned'};
+      const next=move.action==='archive'?{...record,state:'archived'}:move.action==='wait'?{...record,date:'',time:'',state:'planned',priority:false}:{...record,date:move.date,state:'planned'};
       added.push(write(req.owner,recordSchema.parse(next)));
     }
     const labels={essential:'Essential',future:'Future',rest:'Restorative'};

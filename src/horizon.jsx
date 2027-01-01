@@ -1,6 +1,7 @@
-import React,{ useMemo } from 'react';
-import { CalendarDays,ChevronLeft,ChevronRight,Plus } from './glyphs.js';
-import { Empty,TextButton,Window } from './components';
+import React,{ useMemo,useState } from 'react';
+import { CalendarDays } from './glyphs.js';
+import { CalendarBar,DaySheet } from './calendar';
+import { Page,useKept } from './page';
 import { calendarEntries,datedTasks,fullDate,kinds,localDate } from './model';
 import { isOpen,occasions,upcomingBills } from './engine';
 import { addDays,addMonths,daysBetween,daysIn,monthEnd,weekday } from './dates';
@@ -28,22 +29,22 @@ function dated(records,feeds,from,to) {
   for(const list of days.values())list.sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   return days;
 }
+const ranges={7:'Next 7 days',14:'Next two weeks',45:'Next six weeks',90:'Next three months'};
 export function Agenda({feeds}) {
-  const {records,today,edit}=useDesk();
-  const until=addDays(today,45);
-  const days=useMemo(()=>[...dated(records,feeds,today,until)].sort(([a],[b])=>a.localeCompare(b)),[records,feeds,today]);
-  return <Window title="agenda.txt" icon={CalendarDays} collapsible={false}><div className="window-body"><h3>The next six weeks</h3>
-    {days.map(([day,items])=><section className="agenda-day" key={day}><h3 className="shelf-name">{day===today?'Today':day===addDays(today,1)?'Tomorrow':fullDate(localDate(day),undefined,{weekday:'long',day:'numeric',month:'long'})}</h3><ul>{items.map(({entry,title,time,label},index)=><li key={index}><time>{time||'Any time'}</time>{entry.feed?<span>{entry.title}</span>:<button className="card-title" onClick={()=>edit(entry.kind,entry)}>{title||entry.title}</button>}<small>{label}</small></li>)}</ul></section>)}
-    {!days.length&&<Empty>Nothing is dated in the next six weeks.</Empty>}</div></Window>;
+  const {records,today,edit}=useDesk(),[range,setRange]=useKept('agenda-range','14'),until=addDays(today,Number(range)||14);
+  const days=useMemo(()=>[...dated(records,feeds,today,until)].sort(([a],[b])=>a.localeCompare(b)),[records,feeds,today,until]);
+  return <Page file="agenda.txt" icon={CalendarDays} bar={<CalendarBar view="agenda" title="Agenda" date={today} extra={<select aria-label="How far ahead" value={range} onChange={event=>setRange(event.target.value)}>{Object.entries(ranges).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select>}/>}>
+    <div className="agenda-list">{days.map(([day,items])=><section className="agenda-day" key={day}><h3>{day===today?'Today':day===addDays(today,1)?'Tomorrow':fullDate(localDate(day),undefined,{weekday:'long',day:'numeric',month:'long'})}</h3><ul>{items.map(({entry,title,time,label},index)=><li key={index} className={entry.feed?'feed':entry.kind==='event'?'event':entry.kind==='task'&&label==='Task'?'task':'due'}><time>{time||(label==='Task'?'':'all day')}</time>{entry.feed?<span>{entry.title}</span>:<button type="button" className="card-title" onClick={()=>edit(entry.kind,entry)}>{title||entry.title}</button>}<small>{label==='Event'?'':label}</small></li>)}</ul></section>)}
+    {!days.length&&<p>Nothing is set for the {ranges[range]?.toLowerCase()||'days ahead'}.</p>}</div></Page>;
 }
 export function Year({selected,setPicked}) {
-  const {records,today}=useDesk();
-  const year=selected.slice(0,4);
+  const {records,today}=useDesk(),[sheet,setSheet]=useState(''),year=selected.slice(0,4);
   const days=useMemo(()=>dated(records,{events:[]},year+'-01-01',year+'-12-31'),[records,year]);
-  const jump=(day,tab)=>{setPicked(day);location.hash='planner/'+tab;};
-  return <Window title="year.plan" icon={CalendarDays} collapsible={false}><div className="window-body"><div className="button-group"><button className="square" aria-label="Previous year" onClick={()=>setPicked(addMonths(selected,-12))}><ChevronLeft size={14}/></button><h3>{year}</h3><button className="square" aria-label="Next year" onClick={()=>setPicked(addMonths(selected,12))}><ChevronRight size={14}/></button></div>
-    <div className="year-grid">{Array.from({length:12},(_,index)=>addMonths(year+'-01-01',index)).map(first=><section key={first}><h3><button className="card-title" onClick={()=>jump(first,'month')}>{fullDate(localDate(first),undefined,{month:'long'})}</button></h3><div className="year-days">{Array.from({length:weekday(first)},(_,index)=><span key={index}/>)}{[...daysIn(first,monthEnd(first))].map(day=>{
-      const count=days.get(day)?.length||0;
-      return <button key={day} className={day===today?'today':''} data-busy={Math.min(3,count)||undefined} aria-label={fullDate(localDate(day),undefined,{day:'numeric',month:'long'})+(count?', '+count+' planned':'')} onClick={()=>jump(day,'day')}>{Number(day.slice(8))}</button>;
-    })}</div></section>)}</div></div></Window>;
+  // The small days are for pointing at. With a keyboard or a screen reader the month is the way in, and every day is a button there.
+  const labelOf=first=>{const busy=[...days.keys()].filter(day=>day.startsWith(first.slice(0,7))).length;return fullDate(localDate(first),undefined,{month:'long'})+(busy?', '+busy+(busy===1?' day':' days')+' with plans':'');};
+  return <Page file="year.plan" icon={CalendarDays} bar={<CalendarBar view="year" title={year} date={selected} steps={['year',addMonths(selected,-12),addMonths(selected,12)]} now={today.startsWith(year)}/>}>
+    <div className="year-grid">{Array.from({length:12},(_,index)=>addMonths(year+'-01-01',index)).map(first=><section key={first} className={today.startsWith(first.slice(0,7))?'this-month':''}><h3><button type="button" className="card-title" aria-label={labelOf(first)} onClick={()=>{setPicked(first);location.hash='planner/month';}}>{fullDate(localDate(first),undefined,{month:'long'})}</button></h3><div className="year-days" aria-hidden="true" onClick={event=>{const day=event.target.closest('[data-day]')?.dataset.day;if(day)setSheet(day);}}>{Array.from({length:weekday(first)},(_,index)=><span key={index}/>)}{[...daysIn(first,monthEnd(first))].map(day=>{
+      const list=days.get(day)||[],count=list.length,due=list.some(item=>!['Event','Task'].includes(item.label));
+      return <span key={day} data-day={day} className={day===today?'today':''} data-busy={Math.min(3,count)||undefined} data-due={due||undefined} title={list.slice(0,4).map(item=>item.title||item.entry.title).join('\n')||undefined}>{Number(day.slice(8))}</span>;
+    })}</div></section>)}</div>{sheet&&<DaySheet day={sheet} feeds={[]} close={()=>setSheet('')}/>}</Page>;
 }
