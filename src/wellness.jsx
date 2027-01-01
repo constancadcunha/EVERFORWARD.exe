@@ -5,6 +5,7 @@ import { drawCertificate } from './certificate';
 import { canShareFiles,shareImage } from './pdf';
 import { DayPick,Empty,Fold,Photo,RecordList,Tabs,TaskRow,TextButton,Waiting,Window,usePhone,useTab } from './components';
 import { WellnessRoom } from './rooms';
+import { Cycle } from './cycle';
 import { useDesk } from './desk';
 import { addDays,daysIn,weekday,weekStart } from './dates';
 import { bucketsFor,challengeProgress,groceryNeeds,habitMet,habitPlanned,habitSummary,personalRecords,series } from './engine';
@@ -272,13 +273,10 @@ function Calm() {
 function Body() {
   const {records,today,edit}=useDesk();
   const [show,setShow]=useState(false);
-  const cycle=of(records,'cycleLog').sort((a,b)=>b.date.localeCompare(a.date));
-  const starts=cycle.filter(entry=>entry.data?.phase==='Period started').map(entry=>entry.date).sort();
-  const gaps=starts.slice(1).map((day,index)=>Math.round((Date.parse(day)-Date.parse(starts[index]))/86400000));
   const screens=of(records,'screenTime'),buckets=span(today,14);
   return <><Window title="body_notes.private" icon={Heart} collapsible={false}><div className="window-body"><p className="muted">Entirely optional and private. These notes are never used by the companion. They’re a record, not medical advice.</p>
-    <div className="action-list"><TextButton icon={Plus} onClick={()=>edit('healthNote',null,{date:today})}>Health note</TextButton><TextButton icon={Plus} onClick={()=>edit('cycleLog',null,{date:today,title:'Cycle note'})}>Cycle note</TextButton><TextButton icon={Plus} onClick={()=>edit('event',null,{date:today,data:{type:'Appointment'}})}>Appointment</TextButton></div>
-    {show?<><h4>Cycle</h4>{gaps.length>0&&<p>Your last {gaps.length>1?gaps.length+' cycles were ':'cycle was '}{gaps.slice(-6).join(', ')} days, counted between the start dates you logged.</p>}<RecordList entries={cycle} limit={12} empty="No cycle notes."/><h4>Health notes</h4><RecordList entries={of(records,'healthNote')} limit={12} empty="No health notes."/><button className="button" onClick={()=>setShow(false)}>Hide notes</button></>:<button className="button" onClick={()=>setShow(true)}>Show my notes ({cycle.length+of(records,'healthNote').length})</button>}</div></Window>
+    <div className="action-list"><TextButton icon={Plus} onClick={()=>edit('healthNote',null,{date:today})}>Health note</TextButton><TextButton onClick={()=>{location.hash='wellness/cycle';}}>Period calendar</TextButton><TextButton icon={Plus} onClick={()=>edit('event',null,{date:today,data:{type:'Appointment'}})}>Appointment</TextButton></div>
+    {show?<><h4>Health notes</h4><RecordList entries={of(records,'healthNote')} limit={12} empty="No health notes."/><button className="button" onClick={()=>setShow(false)}>Hide notes</button></>:<button className="button" onClick={()=>setShow(true)}>Show my notes ({of(records,'healthNote').length})</button>}</div></Window>
   <Window title="screen_time.log" icon={Timer} fold="Screen time"><div className="window-body"><div className="widget-heading"><h3>Screen time</h3><TextButton icon={Plus} onClick={()=>edit('screenTime',null,{date:today,title:'Screen time'})}>Log it</TextButton></div><p className="muted">Browsers can’t read your device’s screen-time report, so this uses what you enter.</p><TimeChart title="Minutes logged" labels={buckets.map(item=>item.label)} series={[{name:'Minutes',values:series(screens,buckets,entry=>entry.data?.minutes||0)}]}/><RecordList entries={screens} limit={8} empty="Nothing logged."/></div></Window></>;
 }
 function Challenges() {
@@ -296,7 +294,7 @@ function Challenges() {
 }
 export function Wellness() {
   const [tab,setTab]=useTab('wellness');
-  const Room={room:WellnessRoom,today:Today,habits:Habits,water:Water,sleep:Sleep,mood:Mood,movement:Movement,meals:Meals,calm:Calm,challenges:Challenges,body:Body,trackers:Trackers}[tab];
+  const Room={room:WellnessRoom,today:Today,habits:Habits,water:Water,sleep:Sleep,mood:Mood,movement:Movement,meals:Meals,calm:Calm,challenges:Challenges,cycle:Cycle,body:Body,trackers:Trackers}[tab];
   return <div className="workbench"><Room go={setTab}/></div>;
 }
 function Mood() {

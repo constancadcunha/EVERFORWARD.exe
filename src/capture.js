@@ -64,3 +64,18 @@ export function proposeCapture(text,today,records=[]){
   }
   return null;
 }
+
+/* A page of loose thoughts, one to a line, without its bullets and numbers. Only a line that plainly says when is
+   offered as a reminder or an appointment. Everything else stays undecided. */
+export function thoughtsIn(text,today,records=[]) {
+  const seen=new Set();
+  return String(text||'').split(/\r?\n/).flatMap(line=>{
+    const title=line.replace(/^\s*(?:(?:[-*•–—]|\d{1,3}[.)]|\[[ xX]?\]|[☐☑✓✔])\s*)+(?=\S)/,'').trim().slice(0,500);
+    if(!title||!/[\p{L}\p{N}]/u.test(title)||seen.has(title.toLowerCase()))return [];
+    seen.add(title.toLowerCase());
+    // “Call Ana tomorrow at 10:00” says when as plainly as “remind me to”. Without an hour it is left alone.
+    const timed=/\b(?:[01]?\d|2[0-3]):[0-5]\d\b|\bat \d{1,2} ?(?:am|pm)\b/i.test(title);
+    const found=[proposeCapture(title,today,records),timed&&proposeCapture('remind me to '+title,today,records)].find(item=>item&&['reminder','event'].includes(item.kind)),when=found&&found.date&&found.time;
+    return [when?{keep:true,kind:found.kind,title:found.title,date:found.date,time:found.time}:{keep:true,kind:'inbox',title,date:'',time:''}];
+  }).slice(0,200);
+}

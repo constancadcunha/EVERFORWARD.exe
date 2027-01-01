@@ -29,10 +29,10 @@ The counts in the table above cover the three earlier briefs. The newest brief h
 - **A8** Two-way calendar: [server/caldav.mjs](../server/caldav.mjs), [src/calendar-sync.js](../src/calendar-sync.js), [src/connections.jsx](../src/connections.jsx). Tests: [connections](../test/connections.test.mjs).
 - **A9** Phone readings and page details: [server/readings.mjs](../server/readings.mjs), `readPage` in [server/net.mjs](../server/net.mjs). Tests: [connections](../test/connections.test.mjs).
 - **B1** Five-year plan, goals, career and intentions: [src/future.jsx](../src/future.jsx), [src/life-systems.jsx](../src/life-systems.jsx). Tests: [workspace](../test/workspace.test.mjs), [engine](../test/engine.test.mjs).
-- **B2** Calendar, day planning, year and agenda: [src/planner.jsx](../src/planner.jsx), [src/horizon.jsx](../src/horizon.jsx), `planDay` in [src/engine.js](../src/engine.js). Tests: [engine](../test/engine.test.mjs).
+- **B2** Calendar, day planning, year and agenda: [src/calendar.jsx](../src/calendar.jsx), [src/horizon.jsx](../src/horizon.jsx), [src/guided.jsx](../src/guided.jsx), `planDay` in [src/engine.js](../src/engine.js). Tests: [engine](../test/engine.test.mjs).
 - **B3** Task list, board, matrix, batches, inbox and time audit: `TaskDesk` in [src/life-systems.jsx](../src/life-systems.jsx).
 - **B4** Focus room: [src/focus.jsx](../src/focus.jsx), [src/ambience.js](../src/ambience.js).
-- **B5** Help me get started and Falling Forward: [src/planner.jsx](../src/planner.jsx), [src/life-systems.jsx](../src/life-systems.jsx), `POST /api/reset`. Tests: [workspace](../test/workspace.test.mjs).
+- **B5** I’m overwhelmed and Falling Forward: [src/guided.jsx](../src/guided.jsx), [src/life-systems.jsx](../src/life-systems.jsx), `POST /api/reset`. Tests: [workspace](../test/workspace.test.mjs).
 - **B6** Study: [src/study.jsx](../src/study.jsx).
 - **C1** Who I Am, Life Wheel and earlier versions: [src/life-systems.jsx](../src/life-systems.jsx). Tests: [workspace](../test/workspace.test.mjs).
 - **C2** Journal, letters and reflections: [src/journal.jsx](../src/journal.jsx), [src/rich.jsx](../src/rich.jsx), fields in [src/catalogue.js](../src/catalogue.js).
@@ -70,10 +70,12 @@ The counts in the table above cover the three earlier briefs. The newest brief h
 - **K14** The same browser checks in WebKit, the engine inside Safari. Run with `npm run check:safari`, after `npx playwright-core install webkit`. In Firefox: `npm run check:firefox`, after `npx playwright-core install firefox`.
 - **K15** Connecting a calendar, choosing between two versions, phone readings and links that fill themselves in: [checks/connecting.check.mjs](../checks/connecting.check.mjs). Run with `npm run check`.
 - **K16** A file from each module, printed pages, sharing and deleting a strip, and picture formats: [checks/ending.check.mjs](../checks/ending.check.mjs). Run with `npm run check`.
+- **K17** The Planner: from a full head to a finished task, every page fitting one screen, sorting, planning, routines and projects: [checks/planner.check.mjs](../checks/planner.check.mjs). Run with `npm run check`.
+- **K18** The period calendar, and the wardrobe removed without losing old records: [checks/cycle.check.mjs](../checks/cycle.check.mjs). Run with `npm run check`.
 - **P1** Every kind of pattern at and below its threshold, wording that never blames, and many people at once: [test/people.test.mjs](../test/people.test.mjs).
 - **W1** Pages as objects in their rooms, daylight and materials: [src/worlds.js](../src/worlds.js), [src/shell.jsx](../src/shell.jsx), [src/daylight.jsx](../src/daylight.jsx), [src/worlds.css](../src/worlds.css).
 - **W2** Home: [src/home.jsx](../src/home.jsx), [src/home.css](../src/home.css).
-- **W3** Agenda: [src/agenda.jsx](../src/agenda.jsx), [src/planner.jsx](../src/planner.jsx).
+- **W3** Agenda: [src/today.jsx](../src/today.jsx), [src/agenda.jsx](../src/agenda.jsx), [src/planner.jsx](../src/planner.jsx).
 - **W4** Roadmap and corkboard: [src/roadmap.jsx](../src/roadmap.jsx), [src/corkboard.jsx](../src/corkboard.jsx).
 - **W5** Notebook: [src/notebook.jsx](../src/notebook.jsx).
 - **W6** Sleep, mood, cards and recipes: [src/nightstand.jsx](../src/nightstand.jsx).
@@ -151,7 +153,7 @@ This brief asks for five statuses of its own, so they are used here. One row can
 | 21. Companion | On every page in its own chat window, permissions, confirmed proposals, memories you can edit, eight animals, six things to wear | Fully implemented and tested | W9, K4, K13 |
 | 21. Companion | AI replies | Dependent on external configuration | X1 — tested against a stand-in |
 | 22. Newspaper | Morning and evening editions from real sources, clippings, history | Fully implemented and tested | E5, K3, K12 |
-| 23–24. Study, hobbies, life admin | Chalkboard, flashcards, hobby room, address book, wardrobe, papers | Fully implemented and tested | K3 |
+| 23–24. Study, hobbies, life admin | Chalkboard, flashcards, hobby room, address book, papers | Fully implemented and tested | K3 |
 | 23–24. Study, hobbies, life admin | Smaller pages as objects: tickets, decision spreads, a clothes rail, a fridge door, folders, tags, a links page, exercise books, cuttings, passbooks, envelopes | Fully implemented and tested | W12, K1, K2, K3, K10 |
 | 25. Statistics | Charts, year beside year, and a weekly, monthly or yearly review written beside the records | Fully implemented and tested | W10, K4, K13 |
 | 26. Falling Forward | Choose what moves, rests or stays, look at goals again, rebuild routines, see what is still yours | Fully implemented and tested | K1, S17 |
@@ -275,7 +277,7 @@ This brief has 37 sections. Each row covers a group of its requirements, and get
 | 22. Study room | Illustrated desk linked to the study tools | Fully implemented and tested | V1, B6, V3 |
 | 22. Study room | Courses, exams, notes, flashcards and skills | Fully implemented and tested | B6, K3 |
 | 23. Life administration | Illustrated drawers and cupboards | Fully implemented and tested | V1, D3, V3 |
-| 23. Life administration | People, home, wardrobe, papers and decisions | Fully implemented and tested | D3, K3 |
+| 23. Life administration | People, home, papers and decisions | Fully implemented and tested | D3, K3 |
 | 23. Life administration | Custom trackers | Fully implemented and tested | D4 |
 | 24. Gazette | Real feeds, custom feeds and grouped stories | Fully implemented and tested | E5 |
 | 24. Gazette | Topics, muting, clippings, notes and history | Fully implemented and tested | E5, K3 |
@@ -735,7 +737,7 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 526 | Albums. | Fully implemented and tested | E1, K3 |
 | 527 | Food. | Fully implemented and tested | E1, K3 |
 | 528 | Drinks. | Fully implemented and tested | E1, K3 |
-| 529 | Outfits. | Fully implemented and tested | E1, K3 |
+| 529 | Outfits. | Removed on request, 1 January 2027 | E1, K3 |
 | 530 | Places. | Fully implemented and tested | E1, K3 |
 | 531 | Quotations. | Fully implemented and tested | E1, K3 |
 | 532 | Games. | Fully implemented and tested | E1, K3 |
@@ -909,7 +911,7 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 734 | Home organization. | Fully implemented and tested | D3, K3 |
 | 735 | Cleaning schedules. | Fully implemented and tested | D3, K3 |
 | 736 | Shopping lists. | Fully implemented and tested | D3, K3 |
-| 737 | Wardrobe. | Fully implemented and tested | D3, K3 |
+| 737 | Wardrobe. | Removed on request, 1 January 2027 | D3, K3 |
 | 738 | Outfit planning. | Fully implemented and tested | D3, K3 |
 | 739 | Personal inventories. | Fully implemented and tested | D3, K3 |
 | 740 | Appointments. | Fully implemented and tested | D3, K3 |
@@ -2365,7 +2367,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1653 | Cleaning schedules. | Fully implemented and tested | D3, K3 |
 | 1654 | Shopping lists. | Fully implemented and tested | D3, K3 |
 | 1655 | Pantry organization. | Fully implemented and tested | D1, K2 |
-| 1656 | Wardrobe. | Fully implemented and tested | D3, K3 |
+| 1656 | Wardrobe. | Removed on request, 1 January 2027 | D3, K3 |
 | 1657 | Outfit planning. | Fully implemented and tested | D3, K3 |
 | 1658 | Personal inventories. | Fully implemented and tested | D3, K3 |
 | 1659 | Appointments. | Fully implemented and tested | D3, K3 |

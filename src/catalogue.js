@@ -28,7 +28,7 @@ const ingredientColumns=[f('item','Ingredient'),f('quantity','Quantity','number'
 
 // Structured details for each record type, stored under `data`.
 export const details={
-  task:[pick('context','Batch or context',['Deep work','Admin','Errands','Calls and messages','Creative','Reading','Home','Computer']),f('due','Deadline','date'),pick('outcome','If it won’t be done by you',['Canceled','Delegated']),f('delegate','Delegated to'),f('postponed','Times postponed','int',{hidden:true}),pick('lifeArea','Life area','lifeAreas')],
+  task:[pick('remind','Remind me',['At its time','10 minutes before','30 minutes before','1 hour before']),pick('context','Batch or context',['Deep work','Admin','Errands','Calls and messages','Creative','Reading','Home','Computer']),f('due','Deadline','date'),pick('outcome','If it won’t be done by you',['Canceled','Delegated']),f('delegate','Delegated to'),f('postponed','Times postponed','int',{hidden:true}),pick('lifeArea','Life area','lifeAreas')],
   event:[pick('type','Type',['Appointment','Class','Work','Social','Birthday','Anniversary','Travel','Break','Personal time','Other']),f('flexible','Flexible, it can move','check'),f('place','Place'),f('countdown','Show a countdown on Home','check')],
   goal:[pick('lifeArea','Life area','lifeAreas'),f('metric','What you measure'),f('metricNow','Current value','number'),f('metricTarget','Target value','number'),f('habits','Habits that support it','refs',{of:'habit'}),f('resources','Resources','longtext')],
   vision:[f('statement','Vision statement for the year','check',{hidden:true}),f('look','Card','text',{hidden:true}),f('pin','Pin color','text',{hidden:true}),f('tilt','Tilt','number',{hidden:true}),f('top','Lifted','number',{hidden:true}),ref('goal','Goal it stands for','goal')],
@@ -61,7 +61,7 @@ export const details={
 
   water:[f('ml','Milliliters','int',{max:10000})],
   sleep:[f('bedtime','Bedtime','time'),f('wake','Wake-up time','time'),f('quality','Sleep quality (1 to 5)','int',{max:5}),f('morningEnergy','Morning energy (1 to 5)','int',{max:5}),f('nap','This was a nap','check')],
-  habit:[pick('frequency','How often',['Every day','Chosen days','Times per week']),f('days','On these days','weekdays'),f('times','Times per week','int',{max:7}),pick('measure','Measured by',['Done or not','Quantity','Minutes']),f('target','Target per check-in','number'),f('unit','Unit'),f('remindAt','Remind me at (optional)','time'),pick('routine','Part of a routine',['Morning','Evening','Anytime']),f('steps','Routine steps','longtext',{hint:'One step per line'})],
+  habit:[pick('frequency','How often',['Every day','Chosen days','Times per week']),f('days','On these days','weekdays'),f('times','Times per week','int',{max:7}),pick('measure','Measured by',['Done or not','Quantity','Minutes']),f('target','Target per check-in','number'),f('unit','Unit'),f('remindAt','Remind me at (optional)','time'),pick('routine','Part of a routine',['Morning','Evening','Anytime']),f('steps','Routine steps','longtext',{hint:'One step per line'}),f('order','Place in its routine','int',{hidden:true})],
   habitLog:[pick('status','Status',['Done','Rest day','Skipped'])],
   workoutPlan:[rows('days','Weekly training plan',[pick('day','Day',weekdays),f('focus','Focus'),...exerciseColumns])],
   exercise:[pick('activity','Activity',activities),f('muscles','Muscles or focus','tags'),pick('equipment','Where',['Gym','Home','Outdoors','Anywhere']),f('how','How to do it','longtext')],

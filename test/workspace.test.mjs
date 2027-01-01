@@ -102,6 +102,10 @@ test('private workspace persists linked records, files, and approved imports', a
   const reset=await (await request('reset',{method:'POST',cookie:owner,expected:201,body:{label:'Sunday',date:'2027-01-05',moves:[{id:displaced.id,version:displaced.version,action:'reschedule',date:'2027-01-05'}],actions:{essential:'Make tea',future:'',rest:''}}})).json();
   assert.equal(reset.entry.resetChanges[0].date,'2027-01-04');
   assert.equal(reset.added.find(record=>record.id===displaced.id).date,'2027-01-05');
+  const heavy=await writer(owner,{kind:'task',title:'Sort the cupboard',date:'2027-01-04',time:'10:00',priority:true,state:'planned'});
+  const lighter=await (await request('reset',{method:'POST',cookie:owner,expected:201,body:{label:'Today',date:'2027-01-05',moves:[{id:heavy.id,version:heavy.version,action:'wait',date:'2027-01-05'}],actions:{essential:'',future:'',rest:''}}})).json();
+  const waiting=lighter.added.find(record=>record.id===heavy.id);
+  assert.equal(waiting.date,'');assert.equal(waiting.done,false);assert.notEqual(waiting.state,'archived');assert.equal(lighter.entry.resetChanges[0].date,'2027-01-04');
   const step=await writer(owner,{kind:'milestone',title:'Finish portfolio project',parent:goal.id,done:true});
   const task=await writer(owner,{kind:'task',title:'Draft the case study',parent:goal.id,date:'2027-01-03'});
   await writer(owner,{...task,done:true});

@@ -72,7 +72,7 @@
 
   & .main :is(.task-card,.record-list > .record,.empty.at-rest,.actions > button,.next-action,.goal-branch,.skill-list > article,.tracker-card,.week-strip > div,.meal-chip,.note-wall > article,.letter-shelf > article,.reset-letter,.links-page > details,.choice-field,.time-scroll,.time-block,.ideal-ghost,.monogram,.slip-page,.slip-commonplace,.slip-magnet,.slip-decision,.slip-envelope,.board-actions,.yearbook-cover,.yearbook-cover ol,.chapter-art,.filing-top,.cabinet button,.chapter,textarea:not(.scribble *,.page-sheet *)) { border-radius:14px; }
   & .main :is(.task-card,.record-list > .record,.goal-branch,.next-action,.skill-list > article,.tracker-card,.week-strip > div,.reset-letter,.time-scroll,.meal-chip,.day-card) { border-color:var(--edge); }
-  & .main :is(.monogram,.actions > button) { border-radius:50%; } & .main :is(.ink-stamp,.time-block,.ideal-ghost,.year-days button,.day-cells button,.meal-chip) { border-radius:8px; }
+  & .main :is(.monogram,.actions > button) { border-radius:50%; } & .main :is(.ink-stamp,.time-block,.ideal-ghost,.year-days [data-day],.day-cells button,.meal-chip) { border-radius:8px; }
   & .main .seven-leaves { border-radius:16px; overflow:clip; } & .main .day-card { border-radius:0; }
   & [data-surface=folder] .window { border-radius:0 16px 16px 16px; } & [data-surface=folder] .window-title { border-radius:14px 14px 0 0; }
   & :is([data-surface=kraft],[data-surface=stamps]) .window:not(.folded) { border-radius:6px; }

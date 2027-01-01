@@ -101,6 +101,12 @@ export function dueNotices(records,today,clock,profile) {
   const notices=[];
   const add=(topic,key,entry,title,detail)=>{if(!off.has(topic))notices.push({topic,key:entry.id+':'+key,entry,title,detail});};
   for(const entry of of(records,'reminder'))if(!entry.done&&entry.date+entry.time<=today+clock)add('reminders',entry.date+entry.time,entry,entry.title,entry.date===today?entry.time:entry.date+' · '+entry.time);
+  // A task speaks up only when asked to, and waits for the morning when it has no time of its own.
+  const ticked=new Set(of(records,'taskLog').filter(entry=>entry.date===today).map(entry=>entry.parent));
+  for(const entry of of(records,'task'))if(data(entry).remind&&isOpen(entry)&&!ticked.has(entry.id)&&eventOnDate(entry,today)){
+    const ahead={'10 minutes before':10,'30 minutes before':30,'1 hour before':60}[data(entry).remind]||0;
+    if(entry.time?minutesOf(clock)>=minutesOf(entry.time)-ahead:morning)add('reminders','task'+today+entry.time,entry,entry.title,entry.time?'Planned for '+entry.time:'On today’s page');
+  }
   for(const entry of of(records,'event'))if(entry.time&&eventOnDate(entry,today)){
     const wait=minutesOf(entry.time)-minutesOf(clock);
     if(wait>0&&wait<=30)add('events',today,entry,entry.title,'Starts at '+entry.time);
@@ -241,11 +247,35 @@ export function upcomingBills(records,today,within=30) {
 export const monthlyCost=(entry)=>Math.round(cents(entry.amount)*({daily:365/12,weekly:52/12,monthly:1,yearly:1/12}[entry.recurrence]||0));
 
 /* ---------- Goals, tasks and planning ---------- */
+/* Periods, counted only from the days someone wrote down. A period begins at its first marked day after ten days without one.
+   Gaps too long or short to be one cycle are shown but never used for the estimate, because a month may simply not have been noted. */
+export function cycleFacts(records,today) {
+  const logs=of(records,'cycleLog').filter(entry=>entry.state!=='archived'&&entry.date&&entry.date<=today).sort((a,b)=>a.date.localeCompare(b.date));
+  const periods=[];
+  for(const {date,data:{phase}={}} of logs){
+    if(!['Period started','Period','Period ended'].includes(phase))continue;
+    const now=periods.at(-1);
+    if(now&&daysBetween(now.last,date)<10&&!(now.ended&&phase==='Period started'&&daysBetween(now.start,date)>=15)){now.last=date;now.ended=phase==='Period ended';}
+    else periods.push({start:date,last:date,ended:phase==='Period ended'});
+  }
+  const lengths=periods.slice(1).map((period,index)=>daysBetween(periods[index].start,period.start)),usable=lengths.slice(-6).filter(days=>days>=15&&days<=60);
+  const middle=list=>{const sorted=[...list].sort((a,b)=>a-b),half=sorted.length>>1;return sorted.length%2?sorted[half]:Math.round((sorted[half-1]+sorted[half])/2);};
+  const latest=periods.at(-1),usual=usable.length?middle(usable):0,spread=usable.length?Math.max(usable.length<3?3:2,...usable.map(days=>Math.abs(days-usual))):0;
+  const days=periods.filter(period=>period.ended).slice(-6).map(period=>daysBetween(period.start,period.last)+1);
+  return {periods,lengths,usable,usual,bleeding:days.length?middle(days):0,latest,
+    day:latest?daysBetween(latest.start,today)+1:0,inPeriod:Boolean(latest&&!latest.ended&&daysBetween(latest.last,today)<=2),
+    next:usual?{on:addDays(latest.start,usual),from:addDays(latest.start,usual-spread),to:addDays(latest.start,usual+spread)}:null};
+}
+// Still to be sorted: written down, without a day, a project or a decision about what it is.
+export const unsorted=entry=>entry.kind==='task'&&isOpen(entry)&&!entry.date&&(entry.state==='inbox'||!entry.state&&!entry.project&&!entry.parent);
 export function goalProgress(goal,records) {
   const {metricNow,metricTarget,metric}=data(goal);
   if(metricTarget)return {done:Math.max(0,metricNow||0),total:metricTarget,unit:metric||'measured'};
   const steps=records.filter(entry=>entry.parent===goal.id&&entry.kind==='milestone');
-  const items=steps.length?steps:records.filter(entry=>entry.parent===goal.id&&['task','goal','project','book','course','careerItem'].includes(entry.kind)&&entry.state!=='archived');
+  const linked=records.filter(entry=>entry.parent===goal.id&&['task','goal','project','book','course','careerItem'].includes(entry.kind)&&entry.state!=='archived');
+  // A project counts by its tasks, so finishing one moves the goal too. An empty project counts as one step.
+  const inside=project=>{const tasks=records.filter(entry=>entry.kind==='task'&&entry.project===project.id&&entry.state!=='archived');return tasks.length?tasks.map(task=>project.done?{...task,done:true}:task):[project];};
+  const items=steps.length?steps:[...new Map(linked.flatMap(entry=>entry.kind==='project'?inside(entry):[entry]).map(entry=>[entry.id,entry])).values()];
   return {done:items.filter(entry=>entry.done).length,total:items.length,unit:steps.length?'milestones':'linked steps'};
 }
 export function goalPath(entry,index) {
@@ -327,7 +357,8 @@ export function freeSlots(blocks,from,to) {
   return slots.filter(([start,end])=>end-start>=10);
 }
 // Proposes times for flexible tasks around what is already on the calendar. It never moves an existing commitment.
-export function planDay(records,day,{today=day,clock='00:00',from='09:00',to='18:00',mode='standard',energy=''}={}) {
+export function planDay(records,day,{today=day,clock='00:00',from='09:00',to='18:00',mode='standard',energy='',chosen=null,first=[]}={}) {
+  if(chosen)return planChosen(records,day,{today,clock,from,to,mode,energy,chosen,first});
   const existing=dayBlocks(records,day);
   const start=Math.max(minutesOf(from),day===today?Math.ceil(minutesOf(clock)/15)*15:0);
   const end=minutesOf(to);
@@ -345,6 +376,24 @@ export function planDay(records,day,{today=day,clock='00:00',from='09:00',to='18
     room-=minutes;
   }
   return {proposals:proposals.sort((a,b)=>a.start.localeCompare(b.start)),later,free,existing,conflicts:overlaps(existing)};
+}
+/* The same for a day someone has chosen the tasks of. The priorities get their time first, then the rest as far as the
+   kind of day leaves room, with a pause after each and a longer one after an hour and a half. What isn't placed says why. */
+function planChosen(records,day,{today,clock,from,to,mode,energy,chosen,first}) {
+  const existing=dayBlocks(records,day),start=Math.max(minutesOf(from),day===today?Math.ceil(minutesOf(clock)/15)*15:0),end=minutesOf(to);
+  const slots=freeSlots(existing,start,end).map(slot=>[...slot,0]),free=sum(slots,([a,b])=>b-a),low=energy==='low'||['low','reset'].includes(mode);
+  let room=Math.round(free*(dayModes[mode]?.[1]??.65)*(energy==='low'&&mode!=='low'?.7:1));
+  const ranks=rankTasks(records,day,{energy:low?'low':''}),place=new Map(ranks.map((item,index)=>[item.task.id,index])),wanted=[...new Set([...first,...chosen])];
+  const ranked=wanted.flatMap(id=>{const task=records.find(entry=>entry.id===id&&entry.kind==='task'&&isOpen(entry));return task&&!(task.time&&task.date===day)?[ranks[place.get(id)]||{task,reasons:['You chose it'],score:0}]:[];}).sort((a,b)=>Number(first.includes(b.task.id))-Number(first.includes(a.task.id))||(place.get(a.task.id)??999)-(place.get(b.task.id)??999));
+  const proposals=[],later=[],breaks=[];
+  for(const item of ranked){
+    const minutes=item.task.estimate||30,matters=first.includes(item.task.id),fits=slots.find(([a,b])=>b-a>=minutes);
+    if(mode==='rest'||!fits||!matters&&minutes>room){later.push({...item,why:mode==='rest'?'Today is for resting.':end<=start?'The hours you set are over for today.':!fits?'It needs '+minutes+' minutes in one piece, and there isn’t a gap that long.':'Left without a time, so the day keeps some room.'});continue;}
+    proposals.push({...item,start:timeOf(fits[0]),minutes,assumed:!item.task.estimate});
+    fits[2]+=minutes;const pause=fits[2]>=90?20:10;if(fits[2]>=90)fits[2]=0;
+    fits[0]+=minutes;if(fits[1]-fits[0]>=pause)breaks.push({start:timeOf(fits[0]),minutes:pause});fits[0]+=pause;room-=minutes+pause;
+  }
+  return {proposals:proposals.sort((a,b)=>a.start.localeCompare(b.start)),later,free,existing,breaks,conflicts:overlaps(existing)};
 }
 export function weekReview(records,start,end) {
   const within=records.filter(entry=>dayOf(entry)>=start&&dayOf(entry)<=end);

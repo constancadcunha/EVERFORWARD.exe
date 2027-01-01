@@ -13,14 +13,14 @@ export const spaces = [
   ['library','Library',BookOpen,'Keep the books, films and interests you want to come back to.',['book','movie','favorite','hobby','media']],
   ['archive','Archive',Archive,'Save the little things you want to remember.',['memory','trip','photostrip','attachment']],
   ['study','Study',GraduationCap,'Learn at your own pace, one card or chapter at a time.',['subject','course','assignment','exam','studyNote','flashcard']],
-  ['admin','Life admin',ListChecks,'The practical things, kept somewhere you can find them.',['contact','importantDate','gift','chore','shopping','garment','outfit','belonging','document','bookmark','decision','bucket','idea','resource']],
+  ['admin','Life admin',ListChecks,'The practical things, kept somewhere you can find them.',['contact','importantDate','gift','chore','shopping','belonging','document','bookmark','decision','bucket','idea','resource']],
   ['gazette','Gazette',Newspaper,'Set aside articles worth coming back to.',['article']],
   ['identity','Who I Am',Heart,'Keep track of what matters to you and how it changes.',['identity','lifeArea']],
   ['stats','Stats',Folder,'See what you’ve recorded over time.'],
 ];
 
 // What the Add button offers in each part of a section.
-const additions={planner:{day:'event',week:'event',month:'event',year:'event',agenda:'event',tasks:'task',inbox:'task',projects:'project',ideal:'idealBlock',notes:'planNote',reminders:'reminder',calendars:'calendarFeed',focus:'',resets:''},future:{hierarchy:'goal',career:'careerItem',board:'vision',collages:'',intentions:'intention'},journal:{letters:'letter',reflections:'reflection',intentions:'intention'},wellness:{water:'water',sleep:'sleep',mood:'checkin',movement:'workout',meals:'meal',calm:'calm',challenges:'challenge',body:'healthNote',trackers:'collection'},budget:{accounts:'account',bills:'recurring',savings:'saving'},library:{screen:'movie',music:'album',ideas:'culture',hobbies:'hobby',favorites:'favorite'},archive:{scrapbook:'',photobooth:'',trips:'trip',yearbook:'',files:'attachment'},study:{desk:'assignment',cards:'flashcard',notes:'studyNote',subjects:'subject'},admin:{people:'contact',home:'chore',wardrobe:'garment',papers:'document',decisions:'decision',bucket:'bucket',links:'bookmark'},gazette:{sources:'feedSource'},identity:{wheel:'lifeArea',insights:''}};
+const additions={planner:{today:'task',reviews:'',day:'event',week:'event',month:'event',year:'event',agenda:'event',tasks:'task',inbox:'task',projects:'project',ideal:'idealBlock',notes:'planNote',reminders:'reminder',calendars:'calendarFeed',focus:'',resets:''},future:{hierarchy:'goal',career:'careerItem',board:'vision',collages:'',intentions:'intention'},journal:{letters:'letter',reflections:'reflection',intentions:'intention'},wellness:{water:'water',sleep:'sleep',mood:'checkin',movement:'workout',meals:'meal',calm:'calm',challenges:'challenge',cycle:'',body:'healthNote',trackers:'collection'},budget:{accounts:'account',bills:'recurring',savings:'saving'},library:{screen:'movie',music:'album',ideas:'culture',hobbies:'hobby',favorites:'favorite'},archive:{scrapbook:'',photobooth:'',trips:'trip',yearbook:'',files:'attachment'},study:{desk:'assignment',cards:'flashcard',notes:'studyNote',subjects:'subject'},admin:{people:'contact',home:'chore',papers:'document',decisions:'decision',bucket:'bucket',links:'bookmark'},gazette:{sources:'feedSource'},identity:{wheel:'lifeArea',insights:''}};
 export const additionFor=(space,tab)=>additions[space]?.[tab]??spaces.find(([id])=>id===space)?.[4]?.[0]??'';
 // Which painted room belongs to each part of a section.
 const pictures={'planner/focus':'focus','library/books':'library','library/screen':'cinema','library/music':'music','library/hobbies':'hobbies','library/ideas':'library','library/favorites':'identity','archive/trips':'travel'};
@@ -50,7 +50,7 @@ export const kinds = {
   affirmation:['Intention note','future',Sparkles],evidence:['Evidence of progress','future',Trophy],collage:['Collage page','archive',Image],yearbook:['Yearbook','archive',BookOpen],
   subject:['Subject','study',GraduationCap],course:['Course','study',GraduationCap],assignment:['Assignment','study',NotebookPen],exam:['Exam','study',CalendarDays],studyNote:['Study note','study',NotebookPen],flashcard:['Flashcard','study',Brain],
   letter:['Letter to the future','journal',Mail],
-  workoutPlan:['Workout plan','wellness',Dumbbell],exercise:['Exercise','wellness',Dumbbell],recipe:['Recipe','wellness',Utensils],pantry:['Pantry item','wellness',ShoppingBasket],grocery:['Grocery item','wellness',ShoppingBasket],cycleLog:['Cycle note','wellness',Heart],healthNote:['Health note','wellness',NotebookPen],screenTime:['Screen-time log','wellness',CloudSun],calm:['Calm session','wellness',CloudSun],
+  workoutPlan:['Workout plan','wellness',Dumbbell],exercise:['Exercise','wellness',Dumbbell],recipe:['Recipe','wellness',Utensils],pantry:['Pantry item','wellness',ShoppingBasket],grocery:['Grocery item','wellness',ShoppingBasket],cycleLog:['Period or cycle note','wellness',Heart],healthNote:['Health note','wellness',NotebookPen],screenTime:['Screen-time log','wellness',CloudSun],calm:['Calm session','wellness',CloudSun],
   account:['Account','budget',Wallet],transfer:['Transfer','budget',Coins],recurring:['Recurring payment','budget',CalendarDays],contribution:['Savings contribution','budget',Coins],wish:['Wishlist item','budget',Gift],debt:['Debt','budget',Wallet],debtPayment:['Debt payment','budget',Coins],
   readingSession:['Reading session','library',BookOpen],passage:['Favorite passage','library',Quote],mediaGoal:['Reading or film goal','library',Trophy],series:['TV series','library',Tv],album:['Album','library',Music],song:['Song','library',Music],artist:['Artist','library',Music],playlist:['Playlist link','library',Music],concert:['Concert','library',Music],culture:['Culture and ideas entry','library',Lightbulb],hobbyEntry:['Hobby entry','library',Heart],
   tripItem:['Trip item','archive',MapPin],feedSource:['News feed','gazette',Rss],
@@ -58,6 +58,8 @@ export const kinds = {
   insightNote:['Insight response','identity',Brain],
   article:['Saved article','gazette',Newspaper],attachment:['Attachment','archive',Paperclip],
 };
+// The wardrobe is gone. Anything saved in it still opens, exports and backs up, but there is nowhere to add more.
+export const retired=['garment','outfit'];
 export const hiddenFromSearch=['companionChat','insightNote','taskLog','habitLog'];
 // Home windows that start out wide, until someone chooses otherwise.
 const wideWidgets=['quick','favorites','morning','evening'];

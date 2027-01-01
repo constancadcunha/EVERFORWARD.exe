@@ -1,8 +1,8 @@
 import React,{ useState } from 'react';
-import { ArrowDownToLine,Bookmark,CalendarDays,Check,Gift,House,Lightbulb,Pencil,Plus,Shirt,ShoppingBasket,Sparkles,UserRound,Archive } from './glyphs.js';
+import { ArrowDownToLine,Bookmark,CalendarDays,Check,Gift,House,Lightbulb,Pencil,Plus,ShoppingBasket,Sparkles,UserRound,Archive } from './glyphs.js';
 import { downloadTable,fullDate,kinds,localDate,money,plural,shortDate } from './model';
 import { Photo,RecordList,TextButton,Window,useTab,Waiting } from './components';
-import { Extras,Garment,Name,Pile,Slip } from './slips';
+import { Extras,Name,Pile,Slip } from './slips';
 import { AdminRoom } from './rooms';
 import { useDesk } from './desk';
 import { addDays,daysBetween } from './dates';
@@ -48,20 +48,6 @@ function Home() {
   return <div className="two-windows">
     <Shelf title="home_care.txt" icon={House} kind="chore" name="Home and cleaning"><Pile entries={chores} as="magnets">{chore=>{const due=chore.data?.every?choreDue(chore,today):'';return <Slip key={chore.id} entry={chore} as="magnet">{chore.data?.room&&<small className="slip-label">{chore.data.room}</small>}<Name entry={chore}/><small>{[chore.data?.last?'last done '+shortDate(chore.data.last):'not logged yet',due&&due>today&&'next around '+shortDate(due)].filter(Boolean).join(' · ')}</small><Extras entry={chore}/><button className={due&&due<=today?'primary':'button'} disabled={chore.data?.last===today} onClick={()=>save({...chore,data:{...chore.data,last:today}},true)}>{chore.data?.last===today?'Done today':'Done'}</button></Slip>;}}</Pile>{!chores.length&&<Waiting as="notes">Add the things your home needs now and then.</Waiting>}</Shelf>
     <Shelf drawer title="shopping.list" icon={ShoppingBasket} kind="shopping" name="Shopping lists" note="Groceries live in Wellness, next to your meals."><div className="till">{stores.map(store=>{const list=shopping.filter(entry=>(entry.category||'Anywhere')===store).sort((a,b)=>Number(a.done)-Number(b.done)),prices=list.filter(entry=>entry.data?.price);return <section className="slip slip-receipt" key={store}><h4>{store}</h4>{list.map(entry=><CheckLine key={entry.id} entry={entry} detail={[entry.data?.quantity,entry.data?.price&&money(entry.data.price,profile?.currency)].filter(Boolean).join(' · ')}/>)}{prices.length>1&&<p className="till-sum"><span>{prices.length<list.length?'Priced items':'Together'}</span><b>{money(prices.reduce((sum,entry)=>sum+entry.data.price,0),profile?.currency)}</b></p>}</section>;})}</div>{!shopping.length&&<Waiting as="receipts">The list is empty.</Waiting>}</Shelf></div>;
-}
-const folded=['Shoes','Accessory','Other'];
-const Worn=({entry})=>entry.assets?.length?<Photo entry={entry}/>:<Garment entry={entry}/>;
-function Wardrobe() {
-  const {records,edit,save,today}=useDesk();
-  const [type,setType]=useState('');
-  const garments=of(records,'garment');
-  const outfits=of(records,'outfit');
-  async function wear(outfit){
-    for(const id of outfit.data?.pieces||[]){const piece=garments.find(entry=>entry.id===id);if(piece)await save({...piece,data:{...piece.data,worn:(piece.data?.worn||0)+1}},true,true);}
-    await save({...outfit,date:today},true);
-  }
-  return <><Shelf title="wardrobe.inventory" icon={Shirt} kind="garment" name="Wardrobe"><label className="compact">Show<select value={type} onChange={event=>setType(event.target.value)}><option value="">Everything</option>{[...new Set(garments.map(entry=>entry.data?.type).filter(Boolean))].map(value=><option key={value}>{value}</option>)}</select></label>{[['rail',entry=>!folded.includes(entry.data?.type)],['shelf',entry=>folded.includes(entry.data?.type)]].map(([place,belongs])=>{const list=garments.filter(entry=>belongs(entry)&&(!type||entry.data?.type===type));return !!list.length&&<Pile key={place} entries={list} as={place}>{piece=><button className="hanging" key={piece.id} data-record={piece.id} onClick={()=>edit('garment',piece)}><Worn entry={piece}/><strong>{piece.title}</strong><small>{[piece.data?.type,piece.data?.colors?.join(', '),piece.data?.worn&&'worn '+plural(piece.data.worn,'time')].filter(Boolean).join(' · ')}</small></button>}</Pile>;})}{!garments.length&&<Waiting as="hangers">Photograph a favorite piece to begin.</Waiting>}</Shelf>
-    <Shelf drawer title="outfits.lookbook" icon={Shirt} kind="outfit" name="Outfits"><div className="memory-grid lookbook">{outfits.map(outfit=><article className="memory-card" key={outfit.id} data-record={outfit.id}><button className="outfit-pieces" onClick={()=>edit('outfit',outfit)}>{outfit.assets?.length?<Photo entry={outfit}/>:(outfit.data?.pieces||[]).map(id=>garments.find(entry=>entry.id===id)).filter(Boolean).map(piece=><span className="plain-piece" key={piece.id}><Worn entry={piece}/>{piece.title}</span>)}<span className="visually-hidden">Open {outfit.title}</span></button><strong>{outfit.title}</strong><small>{[outfit.data?.occasion,outfit.date&&(outfit.date>today?'planned for ':'worn ')+shortDate(outfit.date)].filter(Boolean).join(' · ')}</small><button className="button" disabled={outfit.date===today} onClick={()=>wear(outfit)}>{outfit.date===today?'Wearing today':'Wear today'}</button></article>)}</div>{!outfits.length&&<Waiting as="cards">Add a few garments, then put them together.</Waiting>}</Shelf></>;
 }
 function Paperwork() {
   const {records,today,profile}=useDesk();
@@ -112,6 +98,6 @@ function Links() {
 }
 export function Admin() {
   const [tab,setTab]=useTab('admin');
-  const Room={room:AdminRoom,people:People,home:Home,wardrobe:Wardrobe,papers:Paperwork,decisions:Decisions,bucket:Bucket,links:Links}[tab];
+  const Room={room:AdminRoom,people:People,home:Home,papers:Paperwork,decisions:Decisions,bucket:Bucket,links:Links}[tab];
   return <div className="workbench"><Room go={setTab}/></div>;
 }

@@ -7,7 +7,7 @@ import { shift,today,visit } from './browser.mjs';
 const axe=await readFile(new URL('../node_modules/axe-core/axe.min.js',import.meta.url),'utf8');
 // Every page there is, read from the list the app itself uses.
 const list=(await readFile(new URL('../src/worlds.js',import.meta.url),'utf8')).split('export const worlds={')[1].split('\n};')[0];
-const every=['home',...list.split(/\n  (?=\w+:\{room:)/).slice(1).flatMap(part=>[...part.split('groups:{')[0].matchAll(/(\w+):\['/g)].map(([,page])=>part.match(/^\w+/)[0]+'/'+page))];
+const every=['home',...list.split(/\n  (?=\w+:\{room:)/).slice(1).flatMap(part=>[...part.split(/(?:groups|main):\{/)[0].matchAll(/(\w+):\['/g)].map(([,page])=>part.match(/^\w+/)[0]+'/'+page))];
 assert.ok(every.length>85,every.length+' pages');
 const laptop={width:1366,height:768,open:false,list:false};
 // The fictional example has something on every page.
@@ -18,7 +18,7 @@ async function example(t,options) {
   const go=async path=>{await page.evaluate(path=>{location.hash=path;},path);await page.waitForTimeout(170);};
   return {page,main:page.locator('main'),go,problems};
 }
-const measure=page=>page.evaluate(()=>{const main=document.querySelector('main'),shown=[...document.querySelectorAll('.world-object .window,.world-object .scene,.desktop-grid')].map(item=>item.getBoundingClientRect()).filter(box=>box.height)[0];return {tall:main.scrollHeight/main.clientHeight,top:shown?.top??0,outside:document.documentElement.scrollHeight-innerHeight,wide:Math.max(document.documentElement.scrollWidth-innerWidth,main.scrollWidth-main.clientWidth)};});
+const measure=page=>page.evaluate(()=>{const main=document.querySelector('main'),shown=[...document.querySelectorAll('.world-object .window,.world-object .scene,.world-object .beginning,.desktop-grid')].map(item=>item.getBoundingClientRect()).filter(box=>box.height)[0];return {tall:main.scrollHeight/main.clientHeight,top:shown?.top??0,outside:document.documentElement.scrollHeight-innerHeight,wide:Math.max(document.documentElement.scrollWidth-innerWidth,main.scrollWidth-main.clientWidth)};});
 
 describe('calm',{concurrency:1},()=>{
   for(const [name,open] of [['full of things',true],['empty',false]])test('every page that is '+name+' starts near the top of a small laptop and stays short',async t=>{
@@ -45,7 +45,7 @@ describe('calm',{concurrency:1},()=>{
   });
   test('rooms, plain pages and focus show the same records, and focus gives the workspace back',async t=>{
     const {person}=await visit(t,laptop);const {page,main,add,go,reload,sees,view}=await person('Mover',{motion:false});await add('task','Post the parcel',{date:today(),priority:true});
-    await reload('planner');await page.locator('main.in-room').waitFor();await go('planner/tasks');await sees('Post the parcel');
+    await reload('planner');await sees('Post the parcel');await go('planner/room');await page.locator('main.in-room').waitFor();await go('planner/tasks');await sees('Post the parcel');
     await view('Practical');await sees('Post the parcel');assert.equal(await page.locator('main.plain-page').count(),1);await go('planner');assert.equal(await main.locator('.scene').count(),0);await sees('Post the parcel');
     await view('Focus');await sees('Post the parcel');assert.equal(await page.locator('.toolbar,.sidebar,.statusbar').filter({visible:true}).count(),0,'only the page is left');
     await page.getByRole('button',{name:'Leave focus'}).click();await page.locator('main.plain-page').waitFor();await view('Room');await page.locator('main.in-world').waitFor();await sees('Post the parcel');
@@ -67,8 +67,8 @@ describe('calm',{concurrency:1},()=>{
   });
   test('falling forward goes one step at a time and can stop early',async t=>{
     const {person}=await visit(t,laptop);const {page,add,records,reload,dialog}=await person('Again',{motion:false});for(let index=0;index<9;index++)await add('task','Left over '+index,{date:shift(-3-index)});
-    await reload('home');await page.locator('.sidebar').getByRole('button',{name:'Falling Forward'}).click();await dialog.getByText('Step 1 of 4').waitFor();assert.equal(await dialog.getByText('Left over').count(),0,'nothing unfinished is on the first step');
-    await dialog.getByRole('button',{name:'Next'}).click();assert.equal(await dialog.getByRole('combobox').count(),5,'only a few at first');await dialog.getByRole('combobox').first().selectOption('reschedule');
+    await reload('home');await page.locator('.sidebar').getByRole('button',{name:'Falling Forward'}).click();await dialog.getByText('Step 1 of 5').waitFor();assert.equal(await dialog.getByText('Left over').count(),0,'nothing unfinished is on the first step');
+    await dialog.getByRole('button',{name:'Next'}).click();assert.equal(await dialog.getByRole('checkbox').count(),7,'only a few at first');await dialog.getByRole('checkbox').first().check();
     await dialog.getByRole('button',{name:'That’s enough for today'}).click();await dialog.getByText(/^1 task change/).waitFor();await dialog.getByRole('button',{name:'Begin again'}).click();await dialog.waitFor({state:'detached'});
     assert.equal((await records('task')).filter(entry=>entry.date===today()).length,1);
   });

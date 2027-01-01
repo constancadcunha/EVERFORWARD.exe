@@ -77,15 +77,15 @@ Each page shows its main thing first. Everything else is folded, on a tab or und
 | Folder | What you can do there |
 | --- | --- |
 | **Home** | A desktop in the countryside that fits your screen, with five arrangements to switch between: **My Desktop**, **Morning**, **Focused Work**, **Evening** and **Personal**. Each is built around one main window, with smaller ones beside it, and keeps its own arrangement. Drag, resize, minimize or maximize any of them. **Quick Launch** at the top holds your shortcuts: drag them into order, collapse the bar, and find the rest under **More**. Under **Customize** you’ll find the widget library (with a horoscope for your sign, for fun), your shortcuts (rename them, pin any page, or lay them out as icons), the wallpaper and light (for every desktop or just one), and your desktops: rename them, make new ones, reset one, or let the hour choose. Windows that don’t fit wait in a drawer. On a phone it’s one column: today first, in panels that fold. |
-| **Planner** | An open agenda with a line for the day, three things that matter and the hours beside them. Day, week, month, year and agenda views. Drag work into the day, or move it with the arrow keys. Task list, board, priority matrix, batches and inbox. Projects with a timeline. An ideal week compared with the real one. **Plan this day** suggests times and leaves space. **Help me get started** finds one small step. |
+| **Planner** | Opens on **Today**: what matters, what’s happening and what to do next, in an open book that fits one screen. The same six places are on every page, **Today**, **Calendar**, **Tasks**, **Projects**, **Focus** and **Review**, with a button back to **The Desk**. Write everything on your mind into **Tasks → Inbox** and sort it later, one thing at a time if you like. **Help me plan my day** asks five short questions, leaves room, and saves nothing until you say so. **I’m overwhelmed** offers one small thing and a lighter day. Projects are folders and can belong to a goal, so finishing a step moves the goal too. The board, the priority matrix and batches are under **Tasks → Other views**. Routines, the ideal week, patterns, planning notes and **Falling Forward** are under **Review**. |
 | **Focus room** | A countdown or a stopwatch that continues while you use other pages, with optional full screen, break reminders and background sound made on your device. |
 | **Future** | A road of five years, each a chapter with its own sentence, pictures, goals and milestones. A goal hierarchy from years to days, a career desk, a corkboard for your vision, collages and intentions. Drop or paste a picture to pin it. |
 | **Journal** | A notebook you type or write in by hand, which saves as you go. Choose the paper and handwriting, add stickers, photos and voice notes, or hide everything but the page. Also tags, a calendar, a year in pixels, reflections and letters that open on a date you choose. |
-| **Wellness** | Habits you stamp, a glass that fills, a night sky for sleep, a mirror for your mood, workouts, meals with recipes and groceries, breathing and meditation, challenges, optional cycle and health notes, and trackers you design yourself. |
+| **Wellness** | Habits you stamp, a glass that fills, a night sky for sleep, a mirror for your mood, workouts, meals with recipes and groceries, breathing and meditation, challenges, a private period calendar, health notes, and trackers you design yourself. |
 | **Budget** | A ledger you can read as paper or edit as a spreadsheet, accounts, transfers, budgets that can roll over, bills and subscriptions, savings jars, wishes, debts, net worth and a yearly summary. |
 | **Library** | Three rooms with your own collection on the shelves. Pull out a **book** and it opens on your reading record. Choose a **record** and it slides from its sleeve onto the turntable, which turns only while sound is playing (a cassette deck on the old computer). Choose a **film** and its trailer plays on the television. Also series, culture, hobbies and a homepage of your favorites. |
 | **Archive** | Photo albums with pages that turn, a memory jar with notes that unfold, scrapbook pages, the photobooth, trips on a map with a stamp for each country visited, and a yearbook you can edit and save as a PDF or pictures. |
-| **Study** and **Life admin** | Courses, exams and flashcards. People, dates, gifts, home, wardrobe, documents, decisions, a bucket list and bookmarks. |
+| **Study** and **Life admin** | Courses, exams and flashcards. People, dates, gifts, home, documents, decisions, a bucket list and bookmarks. |
 | **Gazette** | Morning and evening editions from the publishers and RSS feeds you choose. Articles open on the publisher’s site, with your own subscription. |
 | **Who I Am** | A personal encyclopedia that keeps earlier versions, a Life Wheel, and patterns with the records behind them. |
 | **Stats** | Charts for any period, this year beside last year, and a weekly, monthly or yearly review where you write beside what you recorded. A gap means nothing was recorded, which isn’t the same as zero. |
@@ -121,13 +121,13 @@ Replies written by AI are a separate choice, made in each conversation, and need
 | A recipe’s web address | Read in Wellness → Meals, when the page describes its recipe in the standard format. |
 | Goodreads and Letterboxd exports | Recognized from their columns. |
 | Bank statements | Choose the columns and check the signs. No bank sign-in is involved. |
-| Calendars | An ICS file, or a private ICS address to follow in Planner → Calendars. iCloud, Fastmail and other CalDAV calendars can stay in step both ways, with an app password. |
+| Calendars | An ICS file, or a private ICS address to follow in Planner → Calendar → Options → Calendars I follow. iCloud, Fastmail and other CalDAV calendars can stay in step both ways, with an app password. |
 | Apple Health `export.zip` | Sleep, workouts and water. The file is read on your device and only the rows you confirm are saved. A phone can also send readings by itself: see **Settings → Privacy and data**. |
 | Photos, video, audio and other files | Kept as private files. HEIC photos from an iPhone are converted on your device. |
 
 Beside the link of an article, bookmark or resource, **Fill in from the page** adds the title and description the page gives itself. It never copies the page’s text.
 
-**Keep a calendar in step.** Go to **Planner → Calendars → Connect a calendar**, choose the service, and enter your name and an app password made in that service’s settings. Then pick the calendar. Events from the last month onward are shared both ways, including changes and single deletions you make here.
+**Keep a calendar in step.** Go to **Planner → Calendar**, open **Options → Calendars I follow** and choose **Connect a calendar**. Pick the service, and enter your name and an app password made in that service’s settings. Then pick the calendar. Events from the last month onward are shared both ways, including changes and single deletions you make here.
 
 - If both sides changed the same thing, or an event was deleted in the other calendar, the app asks you which to keep.
 - If you delete more than five events here at once, it asks before deleting them there.
@@ -202,6 +202,8 @@ To back up by hand, take the database and the files folder together. The databas
 | [src/engine.js](src/engine.js) | Calculations: money, habits, goals, planning, notices and patterns. |
 | [src/main.jsx](src/main.jsx) | The desktop shell. Each folder has its own file beside it. |
 | [src/home.jsx](src/home.jsx), [src/desk-window.jsx](src/desk-window.jsx), [src/desktop-tools.jsx](src/desktop-tools.jsx), [src/desktop.js](src/desktop.js), [src/horoscope.js](src/horoscope.js), [src/desktop.css](src/desktop.css) | Home: what its windows show, the horoscope, how they move, Quick Launch and the widget library, where everything stands, and how it looks. |
+| [src/planner.jsx](src/planner.jsx), [src/page.jsx](src/page.jsx), [src/today.jsx](src/today.jsx), [src/calendar.jsx](src/calendar.jsx), [src/agenda.jsx](src/agenda.jsx), [src/horizon.jsx](src/horizon.jsx), [src/tasklist.jsx](src/tasklist.jsx), [src/tray.jsx](src/tray.jsx), [src/projects.jsx](src/projects.jsx), [src/guided.jsx](src/guided.jsx), [src/routines.jsx](src/routines.jsx), [src/planner.css](src/planner.css) | The Planner: its frame, Today, the calendars and agenda, the task list, the inbox, projects, the guided steps, routines, and how it looks. |
+| [src/cycle.jsx](src/cycle.jsx), [src/cycle.css](src/cycle.css) | The period calendar. |
 | [src/scene.jsx](src/scene.jsx), [src/rooms.jsx](src/rooms.jsx) | What every room shares, and the rooms themselves. |
 | [src/worlds.js](src/worlds.js), [src/worlds.css](src/worlds.css) | Which room each page belongs to, and what it is made of: paper, cork, chalkboard, ledger and so on. |
 | [src/slips.jsx](src/slips.jsx), [src/slips.css](src/slips.css) | The small paper things: tickets, tags, folders, envelopes, cuttings and clothes. |
@@ -228,7 +230,7 @@ npm run check:firefox  # the same in Firefox; first run npx playwright-core inst
 npm run check:outside  # real book, film, music, weather and news services; needs the internet
 ```
 
-What works, what is partial and what is missing: [checklist](docs/checklist.md), [pictures of Home](docs/home-desktop), [pictures of the rounded windows](docs/softer-windows), [the old computer](docs/old-computer), [the calmer layout before and after](docs/calmer-layout), [row-by-row audit](docs/implementation-audit.md), [foundation notes](docs/foundation.md).
+What works, what is partial and what is missing: [checklist](docs/checklist.md), [pictures of Home](docs/home-desktop), [pictures and recordings of the Planner](docs/planner), [pictures of the rounded windows](docs/softer-windows), [the old computer](docs/old-computer), [the calmer layout before and after](docs/calmer-layout), [row-by-row audit](docs/implementation-audit.md), [foundation notes](docs/foundation.md).
 
 ## Borrowed work
 

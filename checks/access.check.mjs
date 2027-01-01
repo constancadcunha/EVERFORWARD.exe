@@ -26,7 +26,7 @@ describe('access',{concurrency:3},()=>{
     assert.deepEqual(found.slice(0,12),[]);
   });
   // The fictional example has something on every small page, so it shows each paper object in each kind of theme.
-  const small=['admin/people','admin/home','admin/wardrobe','admin/papers','admin/decisions','admin/bucket','admin/links','study/desk','study/notes','study/subjects','identity/topics','identity/timeline','library/ideas','planner/ideal','planner/notes','planner/reminders','planner/inbox','planner/resets','planner/calendars','budget/accounts','budget/bills','budget/savings','gazette/saved','journal/reflections','future/career','future/intentions','wellness/movement','wellness/trackers'];
+  const small=['admin/people','admin/home','wellness/cycle','admin/papers','admin/decisions','admin/bucket','admin/links','study/desk','study/notes','study/subjects','identity/topics','identity/timeline','library/ideas','planner/ideal','planner/notes','planner/reminders','planner/inbox','planner/resets','planner/calendars','budget/accounts','budget/bills','budget/savings','gazette/saved','journal/reflections','future/career','future/intentions','wellness/movement','wellness/trackers'];
   for(const themes of [['dear','terminal'],['archive','library','observatory']])test('the smaller pages keep to the same rules with things on them, '+themes.join(' and '),async t=>{
     const {app,browser}=await visit(t);const page=await browser.newPage({viewport:{width:1360,height:900},reducedMotion:'reduce'}),found=[];page.setDefaultTimeout(6000);
     await page.goto(app.origin);await page.getByRole('button',{name:/fictional example/}).click();await page.locator('.folders').first().waitFor({state:'attached'});await page.evaluate(axe);

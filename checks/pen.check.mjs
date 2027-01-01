@@ -61,9 +61,10 @@ test('a mouse writes once the pen is out, and a long page grows',{timeout:90000}
   const {page,go,main}=await person();
   await go('journal/entries');
   const sheet=main.locator('.page-sheet');await sheet.waitFor();
+  await page.waitForTimeout(500); // The page turns into place first.
   const before=(await sheet.boundingBox()).height;
   await main.getByRole('button',{name:'Write by hand'}).click();
-  await sheet.scrollIntoViewIfNeeded();
+  await sheet.scrollIntoViewIfNeeded();await sheet.click({trial:true}); // Waits until the page stands still.
   const box=await sheet.boundingBox(),y=Math.min(740,box.y+box.height-20);
   await page.mouse.move(box.x+100,y);await page.mouse.down();await page.mouse.move(box.x+200,y-30,{steps:6});await page.mouse.move(box.x+300,y,{steps:6});await page.mouse.up();
   assert.equal(await strokes(page,1),1);

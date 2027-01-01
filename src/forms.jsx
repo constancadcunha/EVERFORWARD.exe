@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowRight, Droplets, Link2, Plus, Timer, Trash2 } from './glyphs.js';
-import { api,careerCategories,eventOnDate,identityTopics,kinds,planningPeriods,taskStates } from './model';
+import { api,careerCategories,eventOnDate,identityTopics,kinds,planningPeriods,retired,taskStates } from './model';
 import { handwritten,assetIds,details,forms,mealTypes } from './catalogue';
 import { InkPad } from './ink';
 import { minutesOf } from './dates';
@@ -179,7 +179,7 @@ export function EntryForm({kind,entry,defaults,records,onSave,onDelete,draftScop
 // What people reach for every day. Water needs no form, and the timer opens straight away.
 const everyday=['task','event','journal','transaction','memory','sleep','checkin','habit','book','movie'];
 export function NewMenu({open,space,water,timer}) {
-  const entries=Object.keys(kinds).filter(key=>!['habitLog','attachment','photostrip','collectionEntry','reset','taskLog','companionChat','collage','yearbook','insightNote','debtPayment'].includes(key));
+  const entries=Object.keys(kinds).filter(key=>!['habitLog','attachment','photostrip','collectionEntry','reset','taskLog','companionChat','collage','yearbook','insightNote','debtPayment',...retired].includes(key));
   const [needle,setNeedle]=useState(''),whole=useLayout().panels==='open';
   const look=needle.trim().toLowerCase(),here=entries.filter(key=>kinds[key][1]===space&&!everyday.includes(key));
   const choice=key=>{const [label,,Icon]=kinds[key];return <button key={key} className="button" onClick={()=>open(key)}><Icon size={16}/>{label}<Plus size={14}/></button>;};

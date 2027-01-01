@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { strToU8,zipSync } from 'fflate';
 import * as engine from '../src/engine.js';
+import { thoughtsIn } from '../src/capture.js';
 import * as documents from '../src/documents.js';
 import { addDays,addMonths,nextRepeat,repeatsOn } from '../src/dates.js';
 import { calendarText } from '../src/calendar-export.js';
@@ -186,4 +187,48 @@ test('a review compares two stretches and leaves unrecorded measures empty',asyn
   const records=[{kind:'focus',date:'2026-03-03',amount:50},{kind:'sleep',date:'2026-03-03',amount:7},{kind:'sleep',date:'2026-03-04',amount:8},{kind:'sleep',date:'2026-03-04',amount:1,data:{nap:true}},{kind:'transaction',date:'2026-02-24',amount:-12.5,currency:'EUR'},{kind:'transaction',date:'2026-03-03',amount:-9,currency:'USD'},{kind:'task',date:'2026-03-03',done:false}];
   const facts=Object.fromEntries(reviewFacts(records,['2026-03-02','2026-03-08'],['2026-02-23','2026-03-01'],'EUR').map(([name,...rest])=>[name,rest.slice(0,2)]));
   assert.deepEqual(facts['Focus'],[50,null]);assert.deepEqual(facts['Sleep, average hours'],[7.5,null]);assert.deepEqual(facts['Spent'],[null,12.5]);assert.deepEqual(facts['Tasks finished'],[null,null]);
+});
+
+test('a chosen plan puts the priorities first, leaves pauses and says why something has no time',()=>{
+  const day='2027-01-04',meeting=make('event',{title:'Class',date:day,time:'10:00',duration:60});
+  const [small,main,long,fixed]=[make('task',{title:'Small',estimate:20,date:day}),make('task',{title:'Main',estimate:60}),make('task',{title:'Long',estimate:600}),make('task',{title:'Fixed',date:day,time:'15:00',estimate:30})];
+  const records=[meeting,small,main,long,fixed],before=JSON.stringify(records);
+  const plan=engine.planDay(records,day,{from:'09:00',to:'17:00',chosen:[small.id,main.id,long.id,fixed.id],first:[main.id]});
+  assert.deepEqual(plan.proposals.map(item=>[item.task.title,item.start]),[['Main','09:00'],['Small','11:00']]);
+  assert.match(plan.later.find(item=>item.task.id===long.id).why,/600 minutes in one piece/);
+  assert.ok(!plan.proposals.some(item=>item.task.id===fixed.id),'what has a time keeps it');assert.ok(plan.breaks.length>0);
+  assert.ok(plan.proposals.reduce((sum,item)=>sum+item.minutes,0)<plan.free*.8,'the day is never filled');
+  assert.equal(engine.planDay(records,day,{mode:'rest',chosen:[small.id]}).proposals.length,0);assert.equal(JSON.stringify(records),before);
+});
+test('a page of loose thoughts becomes lines, and only a plain time becomes a reminder or an appointment',()=>{
+  const found=thoughtsIn('- buy paper\n1. Buy paper\n\n   \n[ ] call the bank\n— \nremind me to ring Ana tomorrow at 10:00','2027-01-04');
+  assert.deepEqual(found.map(item=>[item.kind,item.title.toLowerCase()]).slice(0,2),[['inbox','buy paper'],['inbox','call the bank']]);
+  assert.equal(found.length,3);assert.deepEqual([found[2].kind,found[2].date,found[2].time],['reminder','2027-01-05','10:00']);assert.deepEqual(thoughtsIn('','2027-01-04'),[]);
+  assert.deepEqual(thoughtsIn('call the framer tomorrow at 11:00\n11 lemons for tomorrow\nread chapter 10:15 notes','2027-01-04').map(item=>[item.kind,item.title,item.date,item.time]).slice(0,2),[['reminder','Call the framer','2027-01-05','11:00'],['inbox','11 lemons for tomorrow','','']]);
+});
+test('finishing a task in a project moves the goal it belongs to',()=>{
+  const goal=make('goal'),project=make('project',{parent:goal.id}),empty=make('project',{parent:goal.id}),one=make('task',{project:project.id,done:true}),two=make('task',{project:project.id}),gone=make('task',{project:project.id,state:'archived'});
+  const of=records=>{const {done,total}=engine.goalProgress(goal,records);return [done,total];};
+  assert.deepEqual(of([goal,project,empty,one,two,gone]),[1,3]);assert.deepEqual(of([goal,project,one,two,{...one,parent:goal.id}]),[1,2],'a task linked both ways counts once');
+  assert.deepEqual(of([goal,project,one,make('milestone',{parent:goal.id})]),[0,1],'milestones still decide when there are any');
+});
+test('a task reminds only when asked to, at the time chosen',()=>{
+  const day='2027-01-04',at=(records,clock)=>engine.dueNotices(records,day,clock,{}).filter(notice=>notice.topic==='reminders').map(notice=>notice.detail);
+  const timed=make('task',{date:day,time:'14:00',data:{remind:'30 minutes before'}}),loose=make('task',{date:day,data:{remind:'At its time'}}),quiet=make('task',{date:day,time:'08:00'});
+  assert.deepEqual(at([timed,quiet],'13:29'),[]);assert.deepEqual(at([timed,quiet],'13:30'),['Planned for 14:00']);assert.deepEqual(at([loose],'08:00'),[]);assert.deepEqual(at([loose],'09:00'),['On today’s page']);
+  assert.deepEqual(at([{...timed,done:true}],'15:00'),[]);assert.deepEqual(at([{...timed,date:'2027-01-03'}],'15:00'),[]);
+  const weekly={...timed,date:'2026-12-28',recurrence:'weekly'};assert.equal(at([weekly],'14:00').length,1);assert.deepEqual(at([weekly,make('taskLog',{parent:weekly.id,date:day})],'14:00'),[]);
+});
+test('periods are counted from the days written down, and the guess stays a range',()=>{
+  const note=(date,phase)=>make('cycleLog',{date,data:{phase}}),today='2027-03-10';
+  assert.equal(engine.cycleFacts([],today).latest,undefined);assert.equal(engine.cycleFacts([],today).next,null);
+  const one=engine.cycleFacts([note('2027-03-09','Period started')],today);assert.deepEqual([one.day,one.inPeriod,one.next],[2,true,null],'one start is no pattern');
+  const logs=[note('2026-12-15','Period started'),note('2026-12-19','Period ended'),note('2027-01-12','Period'),note('2027-01-13','Period'),note('2027-01-15','Period ended'),note('2027-01-28','Spotting'),note('2027-02-11','Period started'),note('2027-02-15','Period ended')];
+  const facts=engine.cycleFacts(logs,today);
+  assert.deepEqual(facts.periods.map(period=>period.start),['2026-12-15','2027-01-12','2027-02-11'],'a period begins at its first marked day, and spotting isn’t one');
+  assert.deepEqual([facts.lengths,facts.usual,facts.bleeding,facts.inPeriod,facts.day],[[28,30],29,5,false,28]);assert.deepEqual(facts.next,{on:'2027-03-12',from:'2027-03-09',to:'2027-03-15'});
+  const missed=engine.cycleFacts([note('2026-08-01','Period started'),...logs],today);assert.equal(missed.lengths[0],136);assert.equal(missed.usual,29,'a forgotten month changes nothing');
+  assert.equal(engine.cycleFacts([...logs,note('2027-04-01','Period started')],today).periods.length,3,'later days are ignored');
+  assert.equal(engine.cycleFacts([note('2027-01-01','Period started'),note('2027-01-03','Period'),note('2027-01-04','Period started')],today).periods.length,1);
+  assert.equal(engine.permitted([logs[0]],Object.keys(engine.topics)).length,0,'the companion and the patterns can never read it');
 });
