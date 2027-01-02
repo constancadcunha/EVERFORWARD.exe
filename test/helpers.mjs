@@ -6,6 +6,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+// PHONE_ENGINE=<file> asks the same questions of the copy that runs inside the iPhone app.
+export const phoneHost=process.env.PHONE_HOST||'ios/engine/host.mjs';
+// Some things only a computer that stays on can do. The phone passes them on, which test/twin.test.mjs covers.
+export const computerOnly=process.env.PHONE_ENGINE?'only on a computer':false;
+const usual=process.env.PHONE_ENGINE?phoneHost:'server.mjs';
+
 // A stand-in for an outside service, on this machine only.
 export async function fake(t,answer) {
   const server=createServer(async(req,res)=>{
@@ -18,7 +24,7 @@ export async function fake(t,answer) {
   return 'http://127.0.0.1:'+server.address().port;
 }
 // Runs the real server with a database that is deleted afterwards.
-export async function start(t,env={},prepare) {
+export async function start(t,env={},prepare,program=usual) {
   const temp=await mkdtemp(join(tmpdir(),'everforward-test-'));
   const probe=createServer().listen(0,'127.0.0.1');
   await once(probe,'listening');
@@ -27,12 +33,12 @@ export async function start(t,env={},prepare) {
   const origin='http://127.0.0.1:'+port;
   const file=join(temp,'test.sqlite');
   await prepare?.(file);
-  const server=spawn(process.execPath,['server.mjs'],{stdio:['ignore','pipe','inherit'],env:{...process.env,PORT:String(port),HOST:'127.0.0.1',NODE_ENV:'test',EVERFORWARD_HTTPS:'0',EVERFORWARD_ORIGIN:origin,EVERFORWARD_DB:file,EVERFORWARD_FILES:'',EVERFORWARD_SMTP_URL:'',EVERFORWARD_OPENAI_API_KEY:'',EVERFORWARD_OPENAI_MODEL:'',...env}});
+  const server=spawn(process.execPath,[program],{stdio:['ignore','pipe','inherit'],env:{...process.env,PORT:String(port),HOST:'127.0.0.1',NODE_ENV:'test',EVERFORWARD_HTTPS:'0',EVERFORWARD_ORIGIN:origin,EVERFORWARD_DB:file,EVERFORWARD_FILES:'',EVERFORWARD_SMTP_URL:'',EVERFORWARD_OPENAI_API_KEY:'',EVERFORWARD_OPENAI_MODEL:'',...env}});
   t.after(async()=>{
     if(server.exitCode===null&&server.signalCode===null){server.kill();await once(server,'exit');}
     await rm(temp,{recursive:true,force:true});
   });
-  await Promise.race([once(server.stdout,'data'),once(server,'exit').then(([code])=>{throw new Error('Test server exited with code '+code);})]);
+  await Promise.race([new Promise(done=>server.stdout.on('data',text=>{if(program==='server.mjs'||String(text).includes('ready'))done();})),once(server,'exit').then(([code])=>{throw new Error('Test server exited with code '+code);})]);
   const request=async(path,{method='GET',body,cookie,expected=200,root='/api/'}={})=>{
     const headers={origin};
     if(cookie)headers.cookie=cookie;

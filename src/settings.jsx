@@ -5,6 +5,7 @@ import { digests,insightTopics,noticeTopics,nudgeTypes,topics } from './engine';
 import { regions } from './dates';
 import { PhoneReadings } from './connections';
 import { SharedPages } from './share';
+import { ConnectedPhones,onPhone,outsideOrigin,PhoneCopy } from './twin';
 import { Failure } from './forms';
 import { TagInput } from './fields';
 import { Mascot,Pixel,mascots,nameOf,outfits,stickers } from './pixels';
@@ -102,12 +103,12 @@ function PushSetting() {
     }catch(failure){setError(failure.message);setState(on?'off':'on');}
   }
   return <div><h3>Notices on this device</h3>
-    <p className="muted">{state==='unsupported'?'This browser can’t receive notices while the app is closed. On iPhone and iPad, add the app to your Home Screen first and open it from there.':'Get a notice even when the app is closed. It only says that something is waiting, never what it is.'}</p>
+    <p className="muted">{state==='unsupported'?onPhone?'This app shows what is waiting when you open it. Notices while it is closed come from your computer, to a browser that has them turned on.':'This browser can’t receive notices while the app is closed. On iPhone and iPad, add the app to your Home Screen first and open it from there.':'Get a notice even when the app is closed. It only says that something is waiting, never what it is.'}</p>
     {state!=='unsupported'&&<button type="button" className="button" disabled={state==='checking'} onClick={()=>change(state!=='on')}>{state==='checking'?'Checking…':state==='on'?'Turn off on this device':'Turn on for this device'}</button>}
     <Failure text={error}/></div>;
 }
 function DataSettings({emailStatus,onRestore,onLogout,onDelete}) {
-  const {profile,saveSettings,scope,open}=useDesk();
+  const {profile,saveSettings,scope,open,refresh}=useDesk();
   const [storage,setStorage]=useState(null);
   const [link,setLink]=useState(null);
   const [address,setAddress]=useState('');
@@ -122,6 +123,7 @@ function DataSettings({emailStatus,onRestore,onLogout,onDelete}) {
   },[]);
   const run=async action=>{setBusy(true);setError('');try{await action();}catch(failure){setError(failure.message);}finally{setBusy(false);}};
   return <>
+    {onPhone?<Fold label="This phone and your computer" open><PhoneCopy refresh={refresh}/></Fold>:<Fold label="Phones with a copy"><ConnectedPhones/></Fold>}
     <Fold label="Storage">{storage&&<><progress aria-label="Storage used" value={storage.used} max={storage.workspace}/><p className="muted">{size(storage.used)} of {size(storage.workspace)} used by {storage.count} {storage.count===1?'file':'files'}. Each file can be up to {size(storage.file)}.</p></>}</Fold>
     <Fold label="Lock screen"><p className="muted">Asks for your password after a while without use. It keeps passing eyes out, but it doesn’t encrypt what this browser stores, so lock your device too.</p>
     <div className="form-inline"><select aria-label="Lock after" value={profile.lockMinutes} onChange={event=>saveSettings({lockMinutes:Number(event.target.value)},'Lock setting saved.')}>{[[0,'Never lock by itself'],[5,'After 5 minutes'],[15,'After 15 minutes'],[60,'After an hour'],[480,'After 8 hours']].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select><button type="button" className="button" onClick={()=>{open('');lockNow(scope);}}>Lock now</button></div></Fold>
@@ -131,13 +133,13 @@ function DataSettings({emailStatus,onRestore,onLogout,onDelete}) {
     <Fold label="Share your calendar with another app"><p className="muted">Creates a private address that Apple, Google or Outlook calendars can subscribe to. It includes event titles and times, never your notes. Anyone with the address can see them.</p>
     {address&&<div className="form-inline"><input readOnly aria-label="Private calendar address" value={address} onFocus={event=>event.target.select()}/><button type="button" className="square" aria-label="Copy address" onClick={()=>navigator.clipboard?.writeText(address)}><Copy size={14}/></button></div>}
     {address&&<small className="muted">Copy this now. It won’t be shown again.</small>}
-    <div className="form-actions"><button type="button" className="button" disabled={busy} onClick={()=>run(async()=>{const result=await api('calendar-link','POST',{});setAddress(location.origin+result.path);setLink(true);})}>{link?'Replace the address':'Create an address'}</button>{link&&<button type="button" className="button" disabled={busy} onClick={()=>run(async()=>{await api('calendar-link','DELETE');setAddress('');setLink(false);})}>Turn off</button>}</div></Fold>
+    <div className="form-actions"><button type="button" className="button" disabled={busy} onClick={()=>run(async()=>{const result=await api('calendar-link','POST',{});setAddress(outsideOrigin()+result.path);setLink(true);})}>{link?'Replace the address':'Create an address'}</button>{link&&<button type="button" className="button" disabled={busy} onClick={()=>run(async()=>{await api('calendar-link','DELETE');setAddress('');setLink(false);})}>Turn off</button>}</div></Fold>
     <Fold label="Readings from your phone"><PhoneReadings/></Fold>
     <Fold label="Pages you’ve shared"><SharedPages/></Fold>
     {emailStatus?.enabled&&<><h3>Email</h3><p className="muted">{emailStatus.verified?'Your email is verified, so you can recover this account.':'Verify your email so you can recover this account.'}</p>{!emailStatus.verified&&<button type="button" className="button" disabled={busy||sent} onClick={()=>run(async()=>{await api('account/resend-verification','POST',{});setSent(true);})}>{sent?'Email sent':'Send a verification email'}</button>}</>}
     <Failure text={error}/>
     <div className="account-actions"><button type="button" className="button" onClick={onLogout}>Sign out</button><button type="button" className="button plain danger-text" onClick={()=>setConfirm(!confirm)}>Delete account</button></div>
-    {confirm&&<div className="form"><p>This permanently deletes your workspace and its files. Download a backup first if you want to keep a copy.</p><label>Your password<input type="password" value={password} autoComplete="current-password" onChange={event=>setPassword(event.target.value)}/></label><button type="button" className="danger" disabled={password.length<12||busy} onClick={()=>run(()=>onDelete(password))}>Delete everything</button></div>}
+    {confirm&&<div className="form"><p>{onPhone?'This permanently deletes the copy on this phone. What is on your computer stays there, and anything not synced yet is lost.':'This permanently deletes your workspace and its files. Download a backup first if you want to keep a copy.'}</p><label>Your password<input type="password" value={password} autoComplete="current-password" onChange={event=>setPassword(event.target.value)}/></label><button type="button" className="danger" disabled={password.length<12||busy} onClick={()=>run(()=>onDelete(password))}>Delete everything</button></div>}
   </>;
 }
 

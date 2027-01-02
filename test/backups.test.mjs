@@ -4,7 +4,7 @@ import { copyFile,cp,mkdir,mkdtemp,readFile,readdir,rm,stat } from 'node:fs/prom
 import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { start } from './helpers.mjs';
+import { computerOnly,start } from './helpers.mjs';
 import { backupService } from '../server/backups.mjs';
 
 test('a daily backup can be restored on another server, with its files, and old days are cleared',async t=>{
@@ -46,7 +46,7 @@ test('a daily backup can be restored on another server, with its files, and old 
   assert.deepEqual(await readFile(copy).then(data=>data.subarray(0,15).toString()),'SQLite format 3');
 });
 
-test('the server makes a backup when it starts',async t=>{
+test('the server makes a backup when it starts',{skip:computerOnly},async t=>{
   const folder=await mkdtemp(join(tmpdir(),'everforward-backup-'));
   t.after(()=>rm(folder,{recursive:true,force:true}));
   await start(t,{EVERFORWARD_BACKUPS:folder});

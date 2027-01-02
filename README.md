@@ -25,7 +25,7 @@ While changing the code, use `npm run dev` instead.
 
 ### Put it on your devices
 
-To use it everywhere, the app needs to be hosted at an HTTPS address first. See [Hosting](#hosting). An iPhone or iPad can also use it straight [from your Mac](#on-an-iphone-or-ipad-from-your-mac), with nothing hosted.
+To use it everywhere, the app needs to be hosted at an HTTPS address first. See [Hosting](#hosting). An iPhone or iPad can also have [an app of its own](#on-an-iphone-or-ipad-from-your-mac), with nothing hosted.
 
 | Device | How to install |
 | --- | --- |
@@ -36,19 +36,28 @@ To use it everywhere, the app needs to be hosted at an HTTPS address first. See 
 
 ### On an iPhone or iPad, from your Mac
 
-This installs a small app that opens the workspace running on your Mac. You need Xcode, signed in with an Apple ID, and a cable.
+This installs an app that carries the whole workspace: the pages, the pictures and your records. It works anywhere, with the Mac shut down and without internet. You need Xcode, signed in with an Apple ID, and a cable.
 
 ```sh
-npm run phone:install   # with the iPhone or iPad connected and unlocked
-npm run phone           # leave this running beside npm start
+npm start               # the workspace on the Mac
+npm run phone           # lets the phone reach it, in a second Terminal window
+npm run phone:install   # in a third, with the iPhone or iPad connected and unlocked
 ```
 
-- It works while the Mac is awake, with `npm start` and `npm run phone` both running, and with the phone on the same Wi-Fi. Allow **Local Network** when the phone asks.
-- The connection is encrypted, and only an app installed from your Mac is let in. Other devices on the Wi-Fi are refused before they reach the sign-in page. The keys are made on your Mac and kept in `ios/private` and `ios/App/private`, which git ignores.
-- Your records stay on the Mac. You sign in on the phone with the same email and password.
-- With a free Apple ID the app stops opening after seven days. Run `npm run phone:install` again to renew it.
-- It can’t show notices while it is closed, or work offline. The hosted version can.
-- If you use another Mac or rename this one, install it again.
+Open the app and sign in with the email and password you use on the Mac. This first time the Mac has to be on, so everything can be copied. Allow **Local Network** when the phone asks. You can also create an account on the phone and connect it to the Mac later.
+
+**How the two stay the same.** When `npm start` and `npm run phone` are running and the phone is on the same Wi-Fi, changes, removals, photos and files go both ways by themselves: when you open the app, a few seconds after you write something, and once a minute while it is open. **Settings → Privacy and data → This phone and your computer** says when they last agreed.
+
+- If you changed different parts of one thing on each side, both changes are kept.
+- If you changed the same part on both, the newer version is used. The other one is kept in that panel, and you can choose it instead.
+- An edit on one side wins over a removal on the other. If very many records are gone on one side, nothing is removed until you answer.
+- Older versions of goals and tasks come along the first time. After that each side keeps its own history of edits.
+
+**What still needs the Mac.** Shared links, a connected calendar account, the calendar and readings addresses, notices while the app is closed, and the optional AI services. Looking up books, films, music, news and weather needs only internet.
+
+**Every seven days.** With a free Apple ID, Apple lets the app open for a week. Run `npm run phone:install` again to renew it. Your records stay on the phone when you install over the old app. Deleting the app deletes the phone’s copy.
+
+**Privacy.** The connection is encrypted, and only an app installed from your Mac is let in. Other devices on the Wi-Fi are refused before they reach the sign-in page. The keys are made on your Mac and kept in `ios/private` and `ios/App/private`, which git ignores. If you lose the phone, disconnect it on the Mac in **Settings → Privacy and data → Phones with a copy**. If you use another Mac or rename this one, install the app again.
 
 ## A tour
 
@@ -239,7 +248,8 @@ To back up by hand, take the database and the files folder together. The databas
 | [src/tokens.css](src/tokens.css), [src/system.css](src/system.css), [src/styles.css](src/styles.css) | The design system. The first has the measures: letters, spaces, corners, heights. The second has the parts every page is built from: buttons, rows of choices, menus, fields, windows, the bar with the places. The third says in which order the styles apply, so the parts always look the same. |
 | [src/soft.css](src/soft.css), [src/os.css](src/os.css) | The painted look, its rounded shapes and small details, and the old computer. |
 | [src/strokes.js](src/strokes.js), [src/ink.jsx](src/ink.jsx) | Handwriting: how strokes are kept, and the page you write on. |
-| [ios/](ios/) | The iPhone app, and the encrypted way in from it. |
+| [ios/](ios/) | The iPhone app. [ios/engine/](ios/engine/) packs this same server into it, with small stand-ins for the parts of Node it uses. [ios/App/](ios/App/) runs that, serves the pages and holds the database. [ios/connect.mjs](ios/connect.mjs) is the encrypted way to the Mac. |
+| [server/twin.mjs](server/twin.mjs), [server/phone.mjs](server/phone.mjs), [src/twin.jsx](src/twin.jsx) | Keeping the phone and the Mac the same: what the Mac answers, what the phone compares, and the screens for it. |
 | [art/](art/) | The code that draws the rooms, objects and desktop icons. `npm run art` writes them to `public/rooms`. |
 | [src/demo.js](src/demo.js) | The fictional example. |
 | [src/documents.js](src/documents.js), [src/ocr.js](src/ocr.js), [src/health.js](src/health.js) | Reading imported files and scans. |

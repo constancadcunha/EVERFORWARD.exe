@@ -3,6 +3,7 @@ import { Copy,Link2 } from './glyphs.js';
 import { api,kinds,plural,shortDate,uploadFile } from './model';
 import { Empty } from './components';
 import { Failure } from './forms';
+import { outsideOrigin } from './twin';
 import { useDesk } from './desk';
 
 const lengths=[[7,'For a week'],[30,'For a month'],[365,'For a year'],[0,'Until I turn it off']];
@@ -22,7 +23,7 @@ export function ShareForm({title,items=[],picture}) {
     try{
       const asset=picture?(await uploadFile(new File([await picture()],'shared-page.png',{type:'image/png'}),true)).id:'';
       const made=await api('shares','POST',{title:name.trim(),items:picture?[]:chosen,asset,days});
-      setAddress(location.origin+made.path);
+      setAddress(outsideOrigin()+made.path);
     }catch(failure){setError(failure.message);}
     finally{setBusy(false);}
   }

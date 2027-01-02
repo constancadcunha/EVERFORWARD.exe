@@ -9,7 +9,7 @@ struct EverForwardApp: App {
     }
 }
 
-/// Where the workspace lives, and what proves each side is who it says it is. Written by `npm run phone:install`.
+/// The computer this app was installed from, and what proves each side is who it says it is. Written by `npm run phone:install`.
 struct Connection {
     let address: URL
     let fingerprint: String
@@ -30,9 +30,7 @@ struct Connection {
                           identity: URLCredential(identity: identity, certificates: nil, persistence: .forSession))
     }()
 
-    func owns(_ url: URL?) -> Bool {
-        url?.scheme == address.scheme && url?.host() == address.host() && url?.port == address.port
-    }
+    var origin: String { "https://\(address.host() ?? ""):\(address.port ?? 443)" }
 
     /// Only the certificate made for this workspace is accepted for its address. Every other site is checked by iOS as usual.
     func answer(_ challenge: URLAuthenticationChallenge) -> (URLSession.AuthChallengeDisposition, URLCredential?) {
@@ -59,10 +57,9 @@ struct WorkspaceView: UIViewControllerRepresentable {
 }
 
 final class WorkspaceController: UIViewController {
-    private let connection = Connection.current
+    private let pages = Pages()
+    private let video = VideoWindow()
     private var page: WKWebView!
-    private let notice = UIStackView()
-    private let words = UILabel()
     private var saved: [ObjectIdentifier: URL] = [:]
     private var keep: [WKDownload] = []
 
@@ -73,20 +70,42 @@ final class WorkspaceController: UIViewController {
         view.backgroundColor = UIColor(named: "Backdrop")
         page = makePage(WKWebViewConfiguration())
         fill(page, in: view)
-        buildNotice()
-        open()
+        page.load(URLRequest(url: URL(string: Pages.origin + "/")!))
+        Engine.shared.changed = { [weak self] in self?.page.evaluateJavaScript("dispatchEvent(new Event('everforward-synced'))") }
+        Engine.shared.wake()
         NotificationCenter.default.addObserver(self, selector: #selector(returned), name: UIApplication.willEnterForegroundNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(left), name: UIApplication.didEnterBackgroundNotification, object: nil)
     }
+
+    @objc private func returned() { Engine.shared.wake() }
+    /// The last thing written still reaches the computer after the app is closed, if the computer answers.
+    @objc private func left() {
+        let app = UIApplication.shared
+        var task = UIBackgroundTaskIdentifier.invalid
+        let end = { if task != .invalid { app.endBackgroundTask(task); task = .invalid } }
+        task = app.beginBackgroundTask(expirationHandler: end)
+        Engine.shared.wake()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15, execute: end)
+    }
+
+    /// What a page inside an app lacks: printing, files as request bodies, and knowing that its workspace is always there.
+    private static let helpers = """
+    window.print=()=>window.webkit.messageHandlers.print.postMessage('');
+    window.everforwardPhone={play:id=>window.webkit.messageHandlers.video.postMessage(id),computer:\(Connection.current.map { "'" + $0.origin + "'" } ?? "''")};
+    Object.defineProperty(Navigator.prototype,'onLine',{get:()=>true,configurable:true});
+    {const ask=window.fetch.bind(window);window.fetch=async(to,options)=>ask(to,options&&options.body instanceof Blob?{...options,body:await options.body.arrayBuffer()}:options);}
+    """
 
     private func makePage(_ settings: WKWebViewConfiguration) -> WKWebView {
         settings.allowsInlineMediaPlayback = true
         settings.preferences.isElementFullscreenEnabled = true
         settings.applicationNameForUserAgent = "EverForwardPhone"
-        // Web pages inside an app have no print command of their own, so it is handed to the iPhone's print sheet.
+        if settings.urlSchemeHandler(forURLScheme: Pages.scheme) == nil { settings.setURLSchemeHandler(pages, forURLScheme: Pages.scheme) }
         settings.userContentController.removeAllScriptMessageHandlers()
         settings.userContentController.removeAllUserScripts()
-        settings.userContentController.add(PrintRequest { [weak self] in self?.printPage($0) }, name: "print")
-        settings.userContentController.addUserScript(WKUserScript(source: "window.print=()=>window.webkit.messageHandlers.print.postMessage('')", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        settings.userContentController.add(PageRequest { [weak self] page, _ in self?.printPage(page) }, name: "print")
+        settings.userContentController.add(PageRequest { [weak self] _, id in self?.playVideo(id) }, name: "video")
+        settings.userContentController.addUserScript(WKUserScript(source: Self.helpers, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let made = WKWebView(frame: .zero, configuration: settings)
         made.navigationDelegate = self
         made.uiDelegate = self
@@ -108,47 +127,31 @@ final class WorkspaceController: UIViewController {
         ])
     }
 
-    private func buildNotice() {
-        words.numberOfLines = 0
-        words.textAlignment = .center
-        words.textColor = .white
-        words.font = .preferredFont(forTextStyle: .body)
-        words.adjustsFontForContentSizeCategory = true
-        var look = UIButton.Configuration.filled()
-        look.title = "Try again"
-        look.baseBackgroundColor = .white
-        look.baseForegroundColor = UIColor(named: "Backdrop")
-        look.cornerStyle = .small
-        look.contentInsets = .init(top: 12, leading: 22, bottom: 12, trailing: 22)
-        let again = UIButton(configuration: look, primaryAction: UIAction { [weak self] _ in self?.open() })
-        notice.axis = .vertical
-        notice.alignment = .center
-        notice.spacing = 20
-        notice.addArrangedSubview(words)
-        notice.addArrangedSubview(again)
-        notice.isHidden = true
-        notice.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(notice)
-        NSLayoutConstraint.activate([
-            notice.centerYAnchor.constraint(equalTo: view.centerYAnchor), notice.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            notice.widthAnchor.constraint(lessThanOrEqualToConstant: 420), notice.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 28)
-        ])
+    /// YouTube only plays for an app that says who it is, so its player gets a window that can. That window knows nothing of the workspace.
+    private func playVideo(_ id: String) {
+        guard id.wholeMatch(of: /[\w-]{11}/) != nil, let url = URL(string: "https://www.youtube-nocookie.com/embed/\(id)?playsinline=1&rel=0&autoplay=1") else { return }
+        let settings = WKWebViewConfiguration()
+        settings.websiteDataStore = .nonPersistent()
+        settings.allowsInlineMediaPlayback = true
+        settings.mediaTypesRequiringUserActionForPlayback = []
+        settings.preferences.isElementFullscreenEnabled = true
+        let player = WKWebView(frame: .zero, configuration: settings)
+        player.navigationDelegate = video
+        player.uiDelegate = video
+        player.isOpaque = false
+        player.backgroundColor = .black
+        var request = URLRequest(url: url)
+        request.setValue("https://\(Bundle.main.bundleIdentifier ?? "")", forHTTPHeaderField: "Referer")
+        player.load(request)
+        present(player, over: .black)
     }
 
-    private func open() {
-        guard let connection else { return say("This copy was built without the details of your workspace. Install it again with npm run phone:install on your computer.") }
-        notice.isHidden = true
-        page.isHidden = false
-        page.load(URLRequest(url: page.url.flatMap { connection.owns($0) ? $0 : nil } ?? connection.address, timeoutInterval: 20))
-    }
-
-    @objc private func returned() { if !notice.isHidden { open() } }
-
-    private func say(_ text: String) {
-        words.text = text
-        page.isHidden = true
-        notice.isHidden = false
-        UIAccessibility.post(notification: .screenChanged, argument: words)
+    private func present(_ window: WKWebView, over color: UIColor?) {
+        let holder = UIViewController()
+        holder.view.backgroundColor = color
+        fill(window, in: holder.view)
+        holder.navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { [weak holder] _ in holder?.dismiss(animated: true) })
+        front.present(UINavigationController(rootViewController: holder), animated: true)
     }
 
     private func printPage(_ source: WKWebView) {
@@ -167,27 +170,36 @@ final class WorkspaceController: UIViewController {
     }
 }
 
-private final class PrintRequest: NSObject, WKScriptMessageHandler {
-    let act: (WKWebView) -> Void
-    init(_ act: @escaping (WKWebView) -> Void) { self.act = act }
+private final class PageRequest: NSObject, WKScriptMessageHandler {
+    let act: (WKWebView, String) -> Void
+    init(_ act: @escaping (WKWebView, String) -> Void) { self.act = act }
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        if let page = message.webView { act(page) }
+        if let page = message.webView, message.frameInfo.isMainFrame { act(page, message.body as? String ?? "") }
+    }
+}
+
+/// Anything pressed in YouTube's player that leads elsewhere opens outside the app.
+private final class VideoWindow: NSObject, WKNavigationDelegate, WKUIDelegate {
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+        guard let url = action.request.url, action.targetFrame?.isMainFrame ?? true, url.host() != "www.youtube-nocookie.com" else { return .allow }
+        await UIApplication.shared.open(url)
+        return .cancel
+    }
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = action.request.url { UIApplication.shared.open(url) }
+        return nil
     }
 }
 
 extension WorkspaceController: WKNavigationDelegate {
-    func webView(_ webView: WKWebView, respondTo challenge: URLAuthenticationChallenge) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
-        let answer = connection?.answer(challenge) ?? (.cancelAuthenticationChallenge, nil)
-        if answer.0 == .cancelAuthenticationChallenge, webView === page {
-            say("Something answered, but it isn’t the computer this app was installed from, so nothing was sent to it.\n\nIf you changed computers or made new keys, install the app again with npm run phone:install.")
-        }
-        return answer
-    }
-
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
-        if action.shouldPerformDownload { return .download }
+        if action.shouldPerformDownload {
+            guard Pages.owns(action.request.url) else { return .download }
+            save(action.request)
+            return .cancel
+        }
         guard let url = action.request.url, action.targetFrame?.isMainFrame ?? true else { return .allow }
-        if connection?.owns(url) == true || ["blob", "about"].contains(url.scheme) { return .allow }
+        if Pages.owns(url) || ["blob", "about"].contains(url.scheme) { return .allow }
         // Other sites open in the browser, so the workspace never shares its window with them.
         if action.navigationType == .linkActivated || action.targetFrame == nil { await UIApplication.shared.open(url) }
         return .cancel
@@ -195,28 +207,30 @@ extension WorkspaceController: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
         let kept = (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition")?.lowercased().hasPrefix("attachment") ?? false
-        return kept || !response.canShowMIMEType ? .download : .allow
+        guard kept || !response.canShowMIMEType else { return .allow }
+        guard let url = response.response.url, Pages.owns(url) else { return .download }
+        save(URLRequest(url: url))
+        return .cancel
     }
 
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { begin(download) }
     func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { begin(download) }
     private func begin(_ download: WKDownload) { download.delegate = self; keep.append(download) }
 
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        let code = (error as NSError).code
-        // 102 is a page that turned into a download, and a cancelled load was replaced by another one.
-        guard webView === page, code != NSURLErrorCancelled, code != 102 else { return }
-        say("Your workspace isn’t answering.\n\nCheck that your computer is awake with EVERFORWARD.exe and npm run phone both running, that this phone is on the same Wi-Fi, and that Local Network is on for this app in Settings.")
+    /// For finding out why a phone shows nothing: run with `devicectl device process launch --console`. Says whether the page was drawn, and never what is on it.
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard webView === page else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            webView.evaluateJavaScript("(document.querySelector('.shell')?'drawn':'empty')+', scripts '+document.scripts.length") { found, _ in
+                FileHandle.standardError.write(Data("EVERFORWARD page: \(found ?? "no answer"), engine: \(Engine.shared.failure ?? "ready")\n".utf8))
+            }
+        }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
 }
 
 extension WorkspaceController: WKDownloadDelegate {
-    func download(_ download: WKDownload, respondTo challenge: URLAuthenticationChallenge) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
-        connection?.answer(challenge) ?? (.cancelAuthenticationChallenge, nil)
-    }
-
     func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String) async -> URL? {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -227,7 +241,12 @@ extension WorkspaceController: WKDownloadDelegate {
 
     func downloadDidFinish(_ download: WKDownload) {
         keep.removeAll { $0 === download }
-        guard let file = saved.removeValue(forKey: ObjectIdentifier(download)) else { return }
+        if let file = saved.removeValue(forKey: ObjectIdentifier(download)) { share(file) }
+    }
+
+    fileprivate func save(_ request: URLRequest) { Pages.ask(request, Saving { [weak self] file in if let file { self?.share(file) } else { self?.sayUnsaved() } }) }
+
+    private func share(_ file: URL) {
         let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
         sheet.popoverPresentationController?.sourceView = view
         sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
@@ -239,6 +258,10 @@ extension WorkspaceController: WKDownloadDelegate {
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
         keep.removeAll { $0 === download }
         if let file = saved.removeValue(forKey: ObjectIdentifier(download)) { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+        sayUnsaved()
+    }
+
+    private func sayUnsaved() {
         let alert = UIAlertController(title: "The file wasn’t saved", message: "Nothing in your workspace changed. Please try again.", preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default))
         front.present(alert, animated: true)
@@ -248,14 +271,10 @@ extension WorkspaceController: WKDownloadDelegate {
 extension WorkspaceController: WKUIDelegate {
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         guard let url = action.request.url else { return nil }
-        guard connection?.owns(url) == true || url.scheme == "blob" else { UIApplication.shared.open(url); return nil }
+        guard Pages.owns(url) || url.scheme == "blob" else { UIApplication.shared.open(url); return nil }
         // Photos, files and shared pages of the workspace open over it, with a way back.
         let window = makePage(configuration)
-        let holder = UIViewController()
-        holder.view.backgroundColor = UIColor(named: "Backdrop")
-        fill(window, in: holder.view)
-        holder.navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { [weak holder] _ in holder?.dismiss(animated: true) })
-        front.present(UINavigationController(rootViewController: holder), animated: true)
+        present(window, over: UIColor(named: "Backdrop"))
         return window
     }
 
@@ -280,6 +299,6 @@ extension WorkspaceController: WKUIDelegate {
 
     /// iOS still asks before the camera or microphone is used the first time. This only skips a second question from the page.
     func webView(_ webView: WKWebView, decideMediaCapturePermissionsFor origin: WKSecurityOrigin, initiatedBy frame: WKFrameInfo, type: WKMediaCaptureType) async -> WKPermissionDecision {
-        origin.host == connection?.address.host() && frame.isMainFrame ? .grant : .deny
+        origin.protocol == Pages.scheme && frame.isMainFrame ? .grant : .deny
     }
 }

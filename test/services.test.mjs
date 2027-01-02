@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createPublicKey, generateKeyPairSync, verify } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { fake, start } from './helpers.mjs';
+import { computerOnly,fake, start } from './helpers.mjs';
 import { fetchPublic, isPrivate } from '../server/net.mjs';
 import { pushEndpoint, vapidToken } from '../server/push.mjs';
 import { parseCalendar } from '../src/calendar-import.js';
@@ -20,7 +20,7 @@ test('a database from the first release is upgraded without losing records or fi
     db.close();
   });
   const db=new DatabaseSync(app.file);
-  assert.equal(db.prepare('PRAGMA user_version').get().user_version,8);
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version,9);
   const cookie=await app.register('Old');
   const owner=db.prepare('SELECT id FROM accounts').get().id;
   const id='0b6a1a5e-6f0c-4b52-9a39-2d8c1f3c7d11';
@@ -120,7 +120,7 @@ test('addresses inside the network are never fetched',async t=>{
   assert.ok((await fetch(app.origin+'/api/recipe?url='+encodeURIComponent(inside),{headers:{cookie}})).status>=400);
 });
 
-test('AI only sees permitted records, and its suggestions are checked and never saved',async t=>{
+test('AI only sees permitted records, and its suggestions are checked and never saved',{skip:computerOnly},async t=>{
   const asked=[];
   let reply='Start with the outline.\n```proposals\n[{"kind":"task","title":"Outline","date":"2027-01-05"},{"kind":"companionMemory","title":"Sneaky"},{"kind":"task","title":"Bad date","date":"soon"},{"kind":"account","title":"Money"}]\n```';
   const model=await fake(t,({body,url})=>{asked.push({url,...JSON.parse(body)});return {content:{output:[{type:'message',content:[{type:'output_text',text:reply}]}]}};});
@@ -150,7 +150,7 @@ test('AI only sees permitted records, and its suggestions are checked and never 
   await ask({},429);
 });
 
-test('AI never receives private pages, closed notebooks or letters, even when the journal is open to it',async t=>{
+test('AI never receives private pages, closed notebooks or letters, even when the journal is open to it',{skip:computerOnly},async t=>{
   const asked=[];
   const model=await fake(t,({body})=>{asked.push(body);return {content:{output:[{type:'message',content:[{type:'output_text',text:'Noted.'}]}]}};});
   const app=await start(t,{EVERFORWARD_OPENAI_API_KEY:'test-key',EVERFORWARD_OPENAI_MODEL:'test-model',EVERFORWARD_OPENAI_BASE_URL:model});

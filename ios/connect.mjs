@@ -1,6 +1,6 @@
-// Lets one phone reach the workspace on this computer, without opening the workspace to the rest of the Wi-Fi.
+// The iPhone app carries the whole workspace. This lets it compare notes with the one on this computer, without opening the workspace to the rest of the Wi-Fi.
 //   node ios/connect.mjs            opens the way, until it is stopped
-//   node ios/connect.mjs --install  builds the app for the connected phone and installs it
+//   node ios/connect.mjs --install  puts the workspace into the app, builds it for the connected phone and installs it
 import {createHash,randomBytes,X509Certificate} from 'node:crypto';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {chmodSync,existsSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
@@ -59,7 +59,7 @@ function serve() {
   server.listen(port,()=>console.log(`Your phone can reach the workspace at ${address}\nOnly the app installed from this computer is let in. Press Control-C to close the way.`));
 }
 
-function install() {
+async function install() {
   const env={...process.env,DEVELOPER_DIR:process.env.DEVELOPER_DIR||'/Applications/Xcode.app/Contents/Developer'};
   const run=(...args)=>{const done=spawnSync('xcrun',args,{env,cwd:import.meta.dirname,stdio:'inherit'});if(done.status)process.exit(done.status||1);};
   const list=at('devices.json');
@@ -70,11 +70,13 @@ function install() {
   const phone=phones.find(device=>device.hardwareProperties.udid===wanted)||(!wanted&&phones.length===1&&phones[0]);
   if(!phone){console.error(phones.length?'More than one is connected. Set PHONE_ID to one of:\n'+phones.map(device=>`${device.hardwareProperties.udid}  ${device.hardwareProperties.marketingName}`).join('\n'):'Connect your iPhone or iPad with a cable, unlock it and trust this computer.');process.exit(1);}
   const id=phone.hardwareProperties.udid;
+  const {build}=await import('./engine/build.mjs');
+  await build();
   run('xcodebuild','-project','EverForward.xcodeproj','-scheme','EverForward','-configuration','Release','-destination','id='+id,'-derivedDataPath',at('build'),'-allowProvisioningUpdates','-allowProvisioningDeviceRegistration','-quiet','build');
   run('devicectl','device','install','app','--device',id,at('build','Build','Products','Release-iphoneos','EverForward.app'));
-  console.log('Installed. Keep npm start and npm run phone running on this computer, then open EVERFORWARD on the phone.');
+  console.log('Installed. Open EVERFORWARD on the phone and sign in once while npm start and npm run phone are running here. After that it works by itself, and the two are brought into step whenever both are on.');
 }
 
 certificates();
-if(process.argv.includes('--install'))install();
+if(process.argv.includes('--install'))await install();
 else if(!process.argv.includes('--prepare'))serve();

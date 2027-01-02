@@ -1,11 +1,19 @@
 import React,{ useEffect,useRef,useState } from 'react';
+import { onPhone } from './twin';
 
 const video=/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/;
 export const videoOf=url=>String(url||'').match(video)?.[1]||'';
 export const spotifyOf=url=>{const found=String(url||'').match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?(album|playlist|track|artist|episode|show)\/([A-Za-z0-9]{10,40})/);return found?found[1]+'/'+found[2]:'';};
 const host='https://www.youtube-nocookie.com';
+// Inside the iPhone app, YouTube's player opens in a sheet of its own over the room. What it is doing there can't be heard here, so the room stays still.
+function SheetVideo({id,title,start,className}) {
+  const play=()=>onPhone.play(id);
+  useEffect(()=>{if(start)play();},[id]);
+  return <div className={'sheet-video '+className}><button type="button" className="button" aria-label={'Play '+title} onClick={play}>{start?'Play again':'Play the video'}</button></div>;
+}
+export function Video(props) {return onPhone?.play?<SheetVideo {...props}/>:<PageVideo {...props}/>;}
 /* YouTube's own player. It reports what it is really doing, so the room only moves when something is playing. */
-export function Video({id,title,onPlaying,onFail,start,className=''}) {
+function PageVideo({id,title,onPlaying,onFail,start,className=''}) {
   const frame=useRef(),report=useRef({});
   report.current={onPlaying,onFail};
   useEffect(()=>{

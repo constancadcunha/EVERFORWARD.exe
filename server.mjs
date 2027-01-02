@@ -21,6 +21,8 @@ import { calendarSync } from './server/caldav.mjs';
 import { readingService } from './server/readings.mjs';
 import { pushEndpoint,pushService } from './server/push.mjs';
 import { backupService } from './server/backups.mjs';
+import { twinService } from './server/twin.mjs';
+import { phoneService } from './server/phone.mjs';
 
 const deriveLegacy = promisify(scrypt);
 const derivePassword = promisify(argon2);
@@ -134,6 +136,13 @@ if (db.prepare('PRAGMA user_version').get().user_version === 7) db.exec(`
   CREATE TABLE reading_links (owner TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, digest TEXT UNIQUE NOT NULL, created INTEGER NOT NULL, received INTEGER);
   CREATE TABLE reading_items (owner TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, name TEXT NOT NULL, record_id TEXT NOT NULL, version INTEGER NOT NULL, PRIMARY KEY(owner,name));
   PRAGMA user_version=8;
+  COMMIT;
+`);
+// Phones that keep their own copy of this workspace. Only a digest of each one's key is stored.
+if (db.prepare('PRAGMA user_version').get().user_version === 8) db.exec(`
+  BEGIN;
+  CREATE TABLE twins (digest TEXT PRIMARY KEY, id TEXT UNIQUE NOT NULL, owner TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, name TEXT NOT NULL, created INTEGER NOT NULL, seen INTEGER NOT NULL);
+  PRAGMA user_version=9;
   COMMIT;
 `);
 const app = express();
@@ -342,6 +351,14 @@ app.get('/ocr/*name',(req,res)=>{
 });
 app.use('/api', (req,res,next) => {
   res.set('Cache-Control','no-store');
+  // A connected phone proves itself with its own key. A web page can't send one from another site, so its origin says nothing.
+  const key = /^Bearer ([a-f0-9]{64})$/.exec(req.get('authorization') || '')?.[1];
+  if (key) {
+    req.owner = twins.owner(key);
+    if (!req.owner) return res.status(401).json({error:'This phone is no longer connected.'});
+    req.twin = hash(key);
+    return next();
+  }
   if (!['GET','HEAD','OPTIONS'].includes(req.method)) {
     const source = req.get('origin');
     const expected = process.env.EVERFORWARD_ORIGIN || `${secure ? 'https' : 'http'}://${req.get('host')}`;
@@ -356,7 +373,7 @@ app.use('/api', (req,res,next) => {
 });
 const json = express.json({limit:'1mb'});
 const largeJson = express.json({limit:'6mb'});
-app.use('/api',(req,res,next)=>['/restore','/restore-backup','/files','/assets'].includes(req.path)&&req.method==='POST'?next():(['/import','/read-picture'].includes(req.path)?largeJson:json)(req,res,next));
+app.use('/api',(req,res,next)=>['/restore','/restore-backup','/files','/assets','/twin/write'].includes(req.path)&&req.method==='POST'?next():(['/import','/read-picture'].includes(req.path)?largeJson:json)(req,res,next));
 const attempts = new Map();
 function limitAuth(req,res,next) {
   const now = Date.now();
@@ -384,6 +401,33 @@ function needAccount(req,res,next) {
 }
 // Counts attempts for this account alone, so one person's mistakes never lock out another.
 function byAccount(req,res,next) { req.body = {...req.body,email:req.owner}; next(); }
+async function checkLogin(body) {
+  const {email,password} = loginSchema.parse(body);
+  const account = query('SELECT * FROM accounts WHERE email=?').get(email);
+  const candidate = await passwordDigest(password,account?.salt || '6b2d8d27d90a20309b7721aad4fb4e4c',account?.password);
+  if (!account || !timingSafeEqual(candidate,storedDigest(account.password))) return null;
+  if (!account.password.startsWith('argon2id:')) {
+    const upgraded = 'argon2id:'+(await passwordDigest(password,account.salt)).toString('hex');
+    query('UPDATE accounts SET password=? WHERE id=? AND password=?').run(upgraded,account.id,account.password);
+  }
+  return account;
+}
+async function setPassword(owner,password) {
+  const salt = randomBytes(16).toString('hex');
+  query('UPDATE accounts SET salt=?,password=? WHERE id=?').run(salt,'argon2id:'+(await passwordDigest(password,salt)).toString('hex'),owner);
+}
+async function addAccount(body,settings) {
+  const {email,password} = loginSchema.parse(body);
+  const owner = randomUUID();
+  const salt = randomBytes(16).toString('hex');
+  const digest = 'argon2id:'+(await passwordDigest(password,salt)).toString('hex');
+  return query('INSERT INTO accounts (id,email,salt,password,profile) VALUES (?,?,?,?,?) ON CONFLICT(email) DO NOTHING').run(owner,email,salt,digest,JSON.stringify(settings)).changes ? owner : '';
+}
+const aiReady = () => ({ai:companionEnabled,transcription:Boolean(companionKey&&transcribeModel)});
+const twins = twinService({app,express,query,transaction,hash,problem,files,profile,profileSchema,recordSchema,cleanDetails,removeRecord,dropUnused:(...rest)=>dropUnused(...rest),assetIds,profilePhotos,needAccount,limitAuth,checkLogin,features:aiReady});
+// Set only inside the iPhone app, where this same program runs on the phone itself.
+const phone = process.env.EVERFORWARD_PHONE === '1' ? phoneService({app,db,query,transaction,problem,files,twins,hash,profile,recordSchema,cleanDetails,assetIds,profilePhotos,needAccount,checkLogin,setPassword,addAccount,ask:globalThis.askComputer,changed:()=>globalThis.tellPages()}) : null;
+export const wake = () => phone?.wake();
 async function checkPassword(req) {
   const password = z.string().min(12).max(128).parse(req.body.password);
   const account = query('SELECT salt,password FROM accounts WHERE id=?').get(req.owner);
@@ -391,30 +435,21 @@ async function checkPassword(req) {
 }
 
 // Hosts and container tools ask this to see whether the server and its database answer.
-app.get('/api/health',(_req,res)=>res.json({ok:query('SELECT 1 AS ok').get().ok===1,handwriting:true,journal:true,colors:true,wellness:true,money:true}));
+app.get('/api/health',(_req,res)=>res.json({ok:query('SELECT 1 AS ok').get().ok===1,handwriting:true,journal:true,colors:true,wellness:true,money:true,phones:true}));
 app.get('/api/workspace',(req,res) => res.json(req.owner ? {profile:profile(req.owner), records:records(req.owner),draftScope:req.owner,emailStatus:emailStatus(req.owner)} : {profile:null,records:[],emailStatus:emailStatus()}));
 app.post('/api/register', limitAuth, async (req,res) => {
-  const {email,password} = loginSchema.parse(req.body);
+  const {email} = loginSchema.parse(req.body);
   const settings = profileSchema.parse({name:req.body.name,timeZone:req.body.timeZone});
-  const owner = randomUUID();
-  const salt = randomBytes(16).toString('hex');
-  const digest = 'argon2id:'+(await passwordDigest(password,salt)).toString('hex');
-  const inserted = query('INSERT INTO accounts (id,email,salt,password,profile) VALUES (?,?,?,?,?) ON CONFLICT(email) DO NOTHING').run(owner,email,salt,digest,JSON.stringify(settings));
-  if (!inserted.changes) return res.status(409).json({error:'An account with this email already exists.'});
+  const owner = await addAccount(req.body,settings);
+  if (!owner) return res.status(409).json({error:'An account with this email already exists.'});
   if (req.session) query('DELETE FROM sessions WHERE token=?').run(req.session);
   issue(res,owner);
   mail.send('verify',{id:owner,email});
   res.status(201).json({profile:settings,records:[],draftScope:owner,emailStatus:emailStatus(owner)});
 });
 app.post('/api/login', limitAuth, async (req,res) => {
-  const {email,password} = loginSchema.parse(req.body);
-  const account = query('SELECT * FROM accounts WHERE email=?').get(email);
-  const candidate = await passwordDigest(password,account?.salt || '6b2d8d27d90a20309b7721aad4fb4e4c',account?.password);
-  if (!account || !timingSafeEqual(candidate,storedDigest(account.password))) return res.status(401).json({error:'Check your email and password.'});
-  if (!account.password.startsWith('argon2id:')) {
-    const upgraded = 'argon2id:'+(await passwordDigest(password,account.salt)).toString('hex');
-    query('UPDATE accounts SET password=? WHERE id=? AND password=?').run(upgraded,account.id,account.password);
-  }
+  const account = await checkLogin(req.body);
+  if (!account) return res.status(401).json({error:'Check your email and password.'});
   if (req.session) query('DELETE FROM sessions WHERE token=?').run(req.session);
   issue(res,account.id);
   res.json({profile:profile(account.id),records:records(account.id),draftScope:account.id,emailStatus:emailStatus(account.id)});
@@ -460,6 +495,7 @@ app.put('/api/profile',needAccount,(req,res) => {
 });
 app.delete('/api/account',needAccount,byAccount,limitAuth,async (req,res) => {
   await checkPassword(req);
+  await phone?.release(phone.linkOf(req.owner));
   query('DELETE FROM accounts WHERE id=?').run(req.owner);
   files.removeOwner(req.owner);
   res.clearCookie(cookie,{path:'/',secure,sameSite:'strict',httpOnly:true}).json({});
@@ -988,7 +1024,7 @@ function limitCalls(req,res,next) {
   next();
 }
 const outside=async(operation,message)=>{try{return await operation();}catch{throw problem(424,message);}};
-app.get('/api/services',needAccount,(req,res)=>res.json({lookups,push:true,ai:companionEnabled,transcription:Boolean(companionKey&&transcribeModel),email:mail.enabled,publishers:publishers.map(({url,...item})=>item)}));
+app.get('/api/services',needAccount,(req,res)=>res.json({lookups,push:true,...phone?phone.can(req.owner):aiReady(),email:mail.enabled,publishers:publishers.map(({url,...item})=>item)}));
 app.get('/api/lookup',needAccount,limitCalls,async(req,res)=>{
   const {kind,q}=z.object({kind:z.enum(['book','album','series','movie']),q:z.string().trim().min(1).max(200)}).parse(req.query);
   res.json(await outside(()=>lookupMedia(kind,q),'The catalog could not be reached. You can fill in the details yourself.'));
@@ -1103,7 +1139,7 @@ const companionEnabled=Boolean(companionKey&&companionModel);
 const companionLimit=Math.max(1,Number(process.env.EVERFORWARD_AI_DAILY_LIMIT)||100);
 let companionDay='';
 const companionCalls=new Map();
-app.get('/api/companion',needAccount,(_req,res)=>res.json({enabled:companionEnabled}));
+app.get('/api/companion',needAccount,(req,res)=>res.json({enabled:phone?phone.can(req.owner).ai:companionEnabled}));
 function spendCall(owner) {
   const day=new Date().toISOString().slice(0,10);
   if(day!==companionDay){companionCalls.clear();companionDay=day;}
