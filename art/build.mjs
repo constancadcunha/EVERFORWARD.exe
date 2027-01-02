@@ -1,6 +1,7 @@
 // Draws every picture in public/rooms and writes where things stand to src/scenes.js.
 // `npm run art` redraws everything, `npm run art music book` only the pictures named.
-import { writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync,writeFileSync } from 'node:fs';
 import { Art,ramp } from './kit.mjs';
 import { draw,scenes } from './scenes.mjs';
 import { appIcon,desktop,desktopSheet } from './desktop.mjs';
@@ -27,10 +28,12 @@ for(const name of Object.keys(scenes)){const {c,spots}=draw(name);places[name]=s
   }}
 for(const [name,make] of Object.entries(sprites)){const c=make();sizes[name]=[c.w,c.h];if(wanted(name))c.save(out+name+'.png');}
 for(const kind of Object.keys(friends))if(wanted('friend-'+kind))friendSheet(kind).save(out+'friend-'+kind+'.png');
+// A small view of every room, for the doors on a phone.
+mkdirSync(out+'small',{recursive:true});for(const name of Object.keys(scenes))if(wanted(name)&&!name.endsWith('Tall'))execFileSync('ffmpeg',['-v','error','-y','-i',out+name+'.png','-vf','scale=320:180:flags=area','-q:v','4',out+'small/'+name+'.jpg']);
 if(wanted('desktop'))desktopSheet().save(out+'desktop.png',2);
 if(only.includes('app-icon'))for(const [path,scale] of [['../public/icon-192.png',3],['../public/icon-512.png',8],['../ios/App/Assets.xcassets/AppIcon.appiconset/icon.png',16]])appIcon().save(new URL(path,import.meta.url).pathname,scale);
-if(wanted('icons'))iconSheet().save(out+'icons.png');
-writeFileSync(new URL('../src/scenes.js',import.meta.url),`// Written by art/build.mjs. Each place is [left, top, width, height] in a room of 480 × 270.
+if(wanted('icons'))iconSheet().save(new URL('../src/icons.png',import.meta.url).pathname);
+writeFileSync(new URL('../src/scenes.js',import.meta.url),`// Written by art/build.mjs. Each place is [left, top, width, height] in a room of 480 × 270, or 240 × 420 in an upright one.
 export const places=${JSON.stringify(places).replace(/\},/g,'},\n')};
 // The colors each room can be repainted in, besides its own.
 export const paints=${JSON.stringify(walls)};

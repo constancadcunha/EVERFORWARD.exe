@@ -1,7 +1,7 @@
 // The companion's guided replies. Each one is worked out on this device from records the person has allowed it to read,
 // says what it couldn't see, and only ever proposes changes.
 import { addDays,currentRegion,monthEnd,shortDate,weekStart } from './dates.js';
-import { cents,dayEvents,goalProgress,habitSummary,isOpen,limitState,monthSummary,permitted,planDay,rankTasks,stepsTowardGoals,topics,upcomingBills,weekReview } from './engine.js';
+import { cents,dayEvents,goalProgress,habitSummary,isOpen,jarTotal,limitState,limitsFor,monthSummary,permitted,planDay,rankTasks,stepsTowardGoals,topics,upcomingBills,weekReview } from './engine.js';
 
 const of=(records,kind)=>records.filter(entry=>entry.kind===kind);
 const list=items=>items.length<2?items.join(''):items.slice(0,-1).join(', ')+' and '+items.at(-1);
@@ -117,12 +117,13 @@ export function guidedReply(intent,{records,today,clock,profile,text='',subject=
     const currency=profile?.currency||'EUR',month=today.slice(0,7);
     const amount=value=>new Intl.NumberFormat(currentRegion(),{style:'currency',currency}).format(value/100);
     const state=monthSummary(seen,month,currency);
-    const limits=of(seen,'budgetLimit').filter(entry=>entry.date.startsWith(month)&&(entry.currency||currency)===currency).map(limit=>({limit,...limitState(limit,seen,currency)}));
+    const limits=limitsFor(seen,month,currency).map(limit=>({limit,...limitState(limit,seen,currency)}));
     const tight=limits.filter(item=>item.spent>=item.available*.8).sort((a,b)=>a.remaining-b.remaining)[0];
-    const bills=upcomingBills(seen,today,30).filter(item=>!item.recorded&&item.entry.amount<0&&(item.entry.currency||currency)===currency&&item.date<=monthEnd(today));
+    const bills=upcomingBills(seen,today,30).filter(item=>!item.recorded&&item.entry.data?.type!=='Income'&&(item.entry.currency||currency)===currency&&item.date<=monthEnd(today));
     if(!state.rows.length&&!limits.length&&!bills.length)return end({text:'There’s nothing recorded for this month yet, so I can’t say much. One number is enough to begin.',actions:[{label:'Add a transaction',edit:'transaction',defaults:{date:today}},{label:'Set a budget',edit:'budgetLimit',defaults:{date:month+'-01'}}]});
-    const due=bills.reduce((total,item)=>total-cents(item.entry.amount),0);
-    return end({text:['This month you’ve recorded '+amount(state.income)+' in and '+amount(state.expenses)+' out.',state.categories[0]?.cents>0?'The most went to '+state.categories[0].name+', '+amount(state.categories[0].cents)+'.':'',bills.length?many(bills.length,'bill')+' still to come this month, '+amount(due)+' together.':'',tight?quote(tight.limit.category)+(tight.remaining<0?' is '+amount(-tight.remaining)+' over the limit you set.':' has '+amount(tight.remaining)+' left of '+amount(tight.available)+'.'):limits.length?'Every budget you set still has room.':'You haven’t set a budget for any category.','This only adds up what you’ve written down. It isn’t financial advice.'].filter(Boolean).join(' '),actions:[{label:'Add a transaction',edit:'transaction',defaults:{date:today}},{label:'Set a budget',edit:'budgetLimit',defaults:{date:month+'-01'}}]});
+    const jar=of(seen,'saving').filter(entry=>!entry.done&&entry.target>0).sort((a,b)=>jarTotal(b,seen)/b.target-jarTotal(a,seen)/a.target)[0];
+    const due=bills.reduce((total,item)=>total+Math.abs(cents(item.entry.amount)),0);
+    return end({text:['This month you’ve recorded '+amount(state.income)+' in and '+amount(state.expenses)+' out.',state.categories[0]?.cents>0?'The most went to '+state.categories[0].name+', '+amount(state.categories[0].cents)+'.':'',bills.length?many(bills.length,'bill')+' still to come this month, '+amount(due)+' together.':'',tight?quote(tight.limit.category)+(tight.remaining<0?' is '+amount(-tight.remaining)+' over the limit you set.':' has '+amount(tight.remaining)+' left of '+amount(tight.available)+'.'):limits.length?'Every budget you set still has room.':'You haven’t set a budget for any category.',jar?quote(jar.title)+' is '+Math.min(100,Math.floor(jarTotal(jar,seen)/cents(jar.target)*100))+'% full.':'','This only adds up what you’ve written down. It isn’t financial advice.'].filter(Boolean).join(' '),actions:[{label:'Add a transaction',edit:'transaction',defaults:{date:today}},{label:'Set a budget',edit:'budgetLimit',defaults:{date:month+'-01'}}]});
   }
   const question=questions[Number(today.replaceAll('-',''))%questions.length];
   return end({text:question,actions:[{label:'Write about it',edit:'journal',defaults:{title:question.slice(0,200),date:today}}]});

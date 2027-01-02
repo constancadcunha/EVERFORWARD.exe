@@ -7,7 +7,7 @@ export default {
   plugins:[{
     name:'rooms-list',
     generateBundle(_options,bundle) {
-      this.emitFile({type:'asset',fileName:'rooms.json',source:JSON.stringify(Object.keys(bundle).filter(name=>name.startsWith('assets/')&&!/heic/.test(name)).map(name=>'/'+name).concat(readdirSync('public/rooms').map(name=>'/rooms/'+name)))});
+      this.emitFile({type:'asset',fileName:'rooms.json',source:JSON.stringify(Object.keys(bundle).filter(name=>name.startsWith('assets/')&&!/heic/.test(name)).map(name=>'/'+name).concat(readdirSync('public/rooms',{recursive:true}).filter(name=>/\.(png|jpg)$/.test(name)&&!name.startsWith('walls')).map(name=>'/rooms/'+name.replaceAll('\\','/'))))});
     },
   }],
 };

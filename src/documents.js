@@ -230,8 +230,8 @@ export function statementColumns(columns) {
     category:find(/categor/i),currency:find(/currency|moeda|divisa/i),
   };
 }
-export function fromStatement(rows,map,{account='',currency='',flip=false}={}) {
-  const {order,sure}=dateOrder(rows.map(row=>row[map.date]));
+export function fromStatement(rows,map,{account='',currency='',flip=false,order:chosen=''}={}) {
+  const seen=dateOrder(rows.map(row=>row[map.date])),order=chosen||seen.order,sure=seen.sure||Boolean(chosen);
   const skipped=[];
   const records=rows.flatMap((row,index)=>{
     const split=map.debit&&map.credit;

@@ -175,6 +175,36 @@ Before and after, with the fictional example: [with things in it](journal/before
 - [x] An optional lock that asks for the password once in each window. It hides the journal on this screen and doesn’t encrypt it.
 - [ ] The screen recording named in the brief didn’t arrive, so nothing was compared with it.
 
+## Wellness, windows and icons
+
+- [x] Wellness has four places: the room, **Today**, **Trackers** and **Insights**. Trackers is a folder of small programs in six groups, seen whole on a laptop. The menu beside the page’s name goes from one tracker to another. Every earlier address still works.
+- [x] Each page has a surface of its own: fresh water, a night, a recipe book, a training notebook, a manila file, a monitor, a little room with a candle. The punched holes stay only on the checklist and the two notebooks.
+- [x] **Insights** leads to eleven histories, and needs no permission for that. Counting still does.
+- [x] On a low-energy day a note says what is hidden, that nothing was removed, and how to show it again.
+- [x] Movements show what they are: lifting, walking, yoga, swimming, cycling, a game or a rest.
+- [x] The pantry is gone from every menu and from the grocery list, which now names everything the week’s recipes need. Pantry items written earlier were not deleted: search finds them and the backup holds them.
+- [x] Empty pages are centred in their window, across and up and down, in whatever room is left under a toolbar or a line for adding. A check measures both.
+- [x] The small icons can no longer go blank after an update. Their picture has a new address whenever it changes, a missing picture is answered as missing instead of with the page, and the copy kept for working offline never stores a page under a picture’s name.
+- [x] One list of icons in [src/icons.js](../src/icons.js) for every page, record and window. What has no picture gets a folder.
+- [x] One kind of window for adding, changing, logging, importing and settings, in the middle of the screen, in three sizes. It asks before it loses what was written. Nothing slides in from a side or from the bottom.
+- [x] Phones have a bar, five keys and upright rooms of their own. **New** begins with what the present page is for.
+
+## The Budget as a counting house
+
+- [x] Six pages beside the room: Overview, Transactions, Accounts, Bills, Savings and Reports. Each opens with its main action in sight, and windows are as tall as what is in them.
+- [x] A page with nothing in it shows what it is about: a month sheet, envelopes, the open ledger, passbooks, a payment book, a wall calendar, a shelf of jars, price tags or the almanac. They carry no amounts, and most of what is in them opens the matching form.
+- [x] The things in the room open their own pages: the ledger, the calculator, the envelopes, the coins, the safe, the drawers, the framed graph and the books.
+- [x] A plan for each month, with expected income, fixed and flexible costs and money to put aside. Last month can be copied, a plan can be kept as a template, and an envelope can carry what is left into the next month.
+- [x] Categories can be renamed, put in order, given a picture and a color, or put away. Renaming one changes every record that used it.
+- [x] Income, expenses, refunds, money paid back, transfers, savings and debt payments, with a split between categories. Transfers and savings are never counted as spending.
+- [x] The spreadsheet writes in its cells, moves by keyboard, sorts, files several lines at once and can undo that.
+- [x] Statements from CSV, Excel, OFX, QFX, QIF, PDF, a photo or a pasted table. Every line is shown before anything is saved, and lines that look like ones already there start unticked.
+- [x] A bill is only a plan until someone says it was paid. It can be joined to a transaction that is already there, so it is counted once. The Planner’s calendar shows payments without amounts, and that can be turned off.
+- [x] Savings jars, moving money between them, a wishlist that can become a jar or a purchase, and debts with an estimate that says it is one.
+- [x] Monthly and yearly reports, a page to print, and CSV files. Months without records stay blank.
+- [x] One button hides the amounts everywhere, and notices never show one.
+- [ ] No connection to a bank, and no conversion between currencies. Seven currencies can be chosen.
+
 ## Partly there
 
 - [ ] **Apple Pencil and iPad.** The pen was checked with simulated pen input in Chrome, WebKit and Firefox, at iPad sizes. The iPad app was also tried in Apple’s simulator, where lines drawn by touch were kept after closing it. No real iPad or Pencil has been tried.
@@ -213,7 +243,7 @@ These are explained in [What needs you](foundation.md#what-needs-you).
 
 ### By automated tests
 
-`npm test` runs 99 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, twelve people writing at once, and how Home places its windows.
+`npm test` runs 119 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, bank statements in several formats, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, twelve people writing at once, and how Home places its windows.
 
 ### What was checked in a browser
 
@@ -242,13 +272,14 @@ Those early scripts weren’t kept. The checks below are part of the project, so
 
 ### By repeatable browser checks
 
-The browser checks hold 225 tests, which use the whole app against a real server and a temporary database. They need about fifteen minutes in each browser. Run in Chrome on 2 January 2027, after writing and typing became one page and every list, date and color got a picker of the app’s own.
+The browser checks hold 243 tests, which use the whole app against a real server and a temporary database. They need about twenty minutes in each browser. Run on 2 January 2027, after the Budget was rebuilt.
 
-- **Chrome** (`npm run check`): 219 passed and six failed on a computer that was busy with other work. Two of the six were tests that needed correcting: one expected a writing menu to give the keyboard back to its button, where it goes back to the page, and one mixed up a field with its picker. With that done, each of the six was run again on its own and passed.
-- **WebKit, the engine inside Safari** (`npm run check:safari`), before those last changes: 208 passed and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page. Nine failed: five that still looked for the old Journal forms and have been corrected since, two because of a real fault in menus that is now fixed, and the two about music.
-- **Firefox** (`npm run check:firefox`), before those last changes: 215 passed and 2 are skipped, because only Chrome can draw the printed page here, and Firefox can’t pretend to be a phone on its side. Three failed: one sign-up waited too long and passed when run again, and the two about music.
+- **Chrome** (`npm run check`): 242 of 243 passed in one run on the finished build. The one that reads files from elsewhere waited too long for a button, and passed twice when run again by itself.
+- **WebKit, the engine inside Safari** (`npm run check:safari`): every check was run, in parts and with fixes in between. Two are skipped, because WebKit has no pretend camera and can’t draw the printed page. The ones that failed were corrected, or had waited too long on a busy computer, and each passed when it was run again.
+  After the empty Budget pages got their pictures, only the Budget, phone and calm pages were run again in WebKit. All 33 passed.
+- **Firefox** (`npm run check:firefox`): only the Budget, phone, window, menu, picker and calm pages were run this time. 47 passed and 2 are skipped, because Firefox can’t pretend to be a phone. The rest was last run before the Journal became one page.
 
-**Still open:** the two tests in which the turntable and the cassette deck play someone’s own files fail in WebKit and Firefox on this run. They pass in Chrome, and passed in both on 1 January. Nothing in the players changed since. A bare page outside the app couldn’t play a sound in WebKit at that time either, so the sound of this computer is the likely cause. They should be run again.
+**Found in WebKit and fixed:** choosing from a list, a calendar or a clock closed it without choosing anything, and on a computer the month field opened a color box.
 
 The plan for a day is made with the real clock, so that test needs about forty minutes left before midnight. It was run again the next day.
 
@@ -283,6 +314,7 @@ Each file in [checks/](../checks/) covers one part of the app:
 - [x] Lists, calendars, clocks and suggestions of the app’s own, by mouse, by keyboard and by finger, inside menus and windows.
 - [x] Typing and the pen on one page: colors made by the person, fonts, sizes, highlights, words under a drawing, two fingers to scroll, and letters read on the sheet they were written on.
 - [x] Handwriting: a pen, a palm, the eraser, undo, a highlighter, a long page, typed words beside it, letters, and a finger on a phone.
+- [x] Windows: 27 places that open one, on a laptop and on a phone, always in the middle and on the screen, and what was written is never lost without a question. The tracker folder, and the way from one tracker to another.
 - [x] Yearbook, vision board, canceled and delegated tasks, snoozing, private notes, receipts, undo, recipe links and every companion.
 
 `npm run check:outside` asks the real public services a few general questions. Books, films, series, albums, the weather and 18 of the 19 news sources answered on the last run. Nature didn’t that time, and had answered earlier.
@@ -325,5 +357,10 @@ Each workflow in the newest brief was carried out by a script and recorded. They
 - Opening a list from a room changed your preferred view for good.
 - Escape did nothing in a room after focus was lost, and closing a window didn’t return you to where you were.
 - Deleting a record with files didn’t say that the files can’t be brought back.
+
+- On a phone turned on its side, rooms showed only their top third. They now use the wide painting there.
+- At 360 pixels the controls above a day in the calendar lay over one another.
+- In dark themes, the names of finished workouts and of the days around them couldn’t be read.
+- A tracker’s button told a screen reader less than it showed.
 
 Not checked: Safari on a real iPhone, iPad or Mac, real cameras, paper printing, screen readers, and more than one person using the same server under load.

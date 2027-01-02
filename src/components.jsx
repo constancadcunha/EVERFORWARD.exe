@@ -1,11 +1,12 @@
-import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Star, ArrowDownToLine,ArrowRight,BookOpen,CalendarDays,Check,ChevronDown,ChevronLeft,ChevronRight,ClipboardList,DoorOpen,Ellipsis,Folder,Heart,ListChecks,Mail,Maximize2,Minimize2,Minus,NotebookPen,Pin,Plus,Timer,X } from './glyphs.js';
+import React, { useEffect,useRef,useState,useSyncExternalStore,createContext,useCallback,useContext,useLayoutEffect,useMemo } from 'react';
+import { Star,ArrowDownToLine,ArrowRight,Check,ChevronDown,ChevronLeft,ChevronRight,DoorOpen,Ellipsis,Maximize2,Minimize2,Minus,Pin,Plus,X } from './glyphs.js';
 import { dateKey, eventOnDate, fileUrl, fullDate, kinds, localDate, money, monthKey, route, shortDate } from './model';
 import { PixelIcon } from './pixels';
+import { kindIcon,pageIcon } from './icons';
 import { InkView } from './ink';
 import { useDesk } from './desk';
 import { focusOn,useFloat } from './float';
-import { currentTab,keepPanel,layoutStore,panelKept,tabsOf,worlds } from './worlds';
+import { currentTab,keepPanel,layoutStore,panelKept,tabsOf,worlds,appsOf } from './worlds';
 
 // A long row shows its first few names, and keeps the rest behind one button that says which of them is open.
 export function Tabs({items,value,onChange,label,className='',most=5,more='More'}) {
@@ -31,6 +32,8 @@ const sizeOf=query=>{const size=matchMedia(query),hear=tell=>{size.addEventListe
 // Between a phone and a laptop there is no room for every place of a section in one row.
 const useSnug=sizeOf('(max-width:1060px)');
 export const usePhone=sizeOf('(max-width:760px),(max-height:500px) and (pointer:coarse)');
+// The upright paintings are for a phone held upright. On its side it has room for the wide ones.
+export const useTall=sizeOf('(max-width:760px) and (orientation:portrait)');
 // A tablet held upright: the folders fold to icons, and a room leaves space for a list of what is in it.
 export const useUpright=sizeOf('(min-width:761px) and (max-width:1100px) and (orientation:portrait)');
 /* A button that opens a small panel. On a phone the panel comes up from the bottom of the screen.
@@ -41,7 +44,7 @@ export function Drop({label,name,icon:Icon,children,className='',bare,stay,arrow
   // Whatever was chosen may open something of its own, so the button has the focus back before that happens.
   const choose=event=>{if(stay||!event.target.closest('button,a'))return;focusOn(trigger.current);close();};
   return <span className={'drop '+className}><button type="button" ref={trigger} className={bare?undefined:'button'} aria-expanded={open} aria-label={name&&typeof label==='string'?label+'. '+name:label?undefined:name} title={name} onClick={()=>setOpen(!open)} onKeyDown={event=>{if(!open&&event.key==='ArrowDown'){event.preventDefault();setOpen(true);requestAnimationFrame(()=>panel.current&&focusOn(panel.current));}}}>{Icon&&<Icon size={15}/>}{label&&<span>{label}</span>}{arrow&&<ChevronDown size={13} className="drop-arrow"/>}</button>
-    {open&&<span className="drop-panel" popover="manual" ref={panel} onClick={choose}>{typeof children==='function'?children(close):children}</span>}</span>;
+    {open&&<span className="drop-panel" popover="manual" ref={panel} onClick={choose}>{typeof children==='function'?children(close):children}<button type="button" className="sheet-close" aria-label="Close" onClick={event=>{event.stopPropagation();focusOn(trigger.current);close();}}><X size={17}/></button></span>}</span>;
 }
 // The same top layer for a small panel that belongs to something else, like the tools of one picture.
 export function Floating({anchor,close,className='',label,match=false,children}) {
@@ -49,19 +52,22 @@ export function Floating({anchor,close,className='',label,match=false,children})
   useFloat({open:true,close,anchor,panel,sheet:false,match});
   return <span className={'floating '+className} popover="manual" role="group" aria-label={label} ref={panel}>{children}</span>;
 }
+/* Which tracker is open, and the way to another one. The folder they are all in is beside it, under Trackers. */
+function TrackerSwitch({space,tab}) {
+  const here=location.hash.slice(1).split('/').slice(1,3).join('/'),groups=appsOf(space),all=groups.flatMap(([,list])=>list),now=all.find(({id})=>id===here)||all.find(({id})=>id===tab);
+  return now?<Drop bare className="tracker-switch" name="Another tracker" label={<><PixelIcon name={now.icon} size={24}/><strong>{now.name}</strong></>}><span className="app-list">{groups.map(([name,list])=><span role="group" aria-label={name} key={name}><small aria-hidden="true">{name}</small>{list.map(({id,name:title,href,icon})=><a key={id} href={href} aria-current={id===now.id?'page':undefined}><PixelIcon name={icon}/><span>{title}</span></a>)}</span>)}</span></Drop>:null;
+}
 /* The ways around a section. Pages that belong together sit side by side, and the rest wait in their own drawer,
    so a section with fifteen pages never shows fifteen buttons. A phone has room for one button, which lists them all. */
-const marks={Today:ClipboardList,Calendar:CalendarDays,Tasks:ListChecks,Projects:Folder,Focus:Timer,Review:NotebookPen,Entries:BookOpen,'Calendar & Pixels':CalendarDays,Letters:Mail,Reflections:NotebookPen,Intentions:Heart};
-const PlaceMark=({name})=>{const Icon=marks[name];return Icon?<Icon size={18}/>:null;};
 export function Places({space,tab,inRoom,clock}) {
-  const names=tabsOf(space,clock),{groups,room,main}=worlds[space],phone=usePhone(),snug=useSnug(),{mode}=useLayout();
+  const names=tabsOf(space,clock),{groups,room,main,apps}=worlds[space],phone=usePhone(),snug=useSnug(),{mode}=useLayout();
   const go=id=>{location.hash=space+'/'+id;};
   if(!Object.keys(names).length)return null;
   const page=id=>names[id]&&<button type="button" key={id} aria-pressed={tab===id} className={tab===id?'active':''} onClick={()=>go(id)}>{names[id]}</button>;
-  const home=names.room&&mode==='room',called=phone&&!main?'Room':names.room==='The room'?room.replace(/^the /,'').replace(/^./,letter=>letter.toUpperCase()):names.room;
+  const home=names.room&&mode==='room',called=phone&&!main||apps?'Room':names.room==='The room'?room.replace(/^the /,'').replace(/^./,letter=>letter.toUpperCase()):names.room;
   const back=home&&<button type="button" className="go-back" aria-pressed={tab==='room'} title={tab==='room'?undefined:'Back to '+room} aria-label={main||tab==='room'?called:('back to '+room).includes(called.toLowerCase())?'Back to '+room:called+'. Back to '+room} onClick={()=>tab!=='room'&&go('room')}>{phone&&<DoorOpen size={16}/>}<span>{called}</span></button>;
   // A section with a few main places shows the same ones everywhere, on a phone too.
-  if(main)return <nav className="places main-places" aria-label="Pages in this section">{phone&&back}<span className="place-group">{!phone&&back}{Object.entries(main).map(([name,ids])=><button type="button" key={name} aria-pressed={ids.includes(tab)} className={ids.includes(tab)?'active':''} onClick={()=>tab!==ids[0]&&go(ids[0])}>{phone&&<PlaceMark name={name}/>}<span>{phone?name.split(' ')[0]:name}</span></button>)}</span></nav>;
+  if(main)return <nav className="places main-places" aria-label="Pages in this section">{phone&&back}<span className="place-group">{!phone&&back}{Object.entries(main).map(([name,ids])=><button type="button" key={name} aria-pressed={ids.includes(tab)} className={ids.includes(tab)?'active':''} onClick={()=>tab!==ids[0]&&go(ids[0])}>{phone&&<PixelIcon name={pageIcon(space+'/'+ids[0])} size={24}/>}<span>{phone?name.split(' ')[0]:name}</span></button>)}</span>{apps&&main.Trackers.includes(tab)&&tab!=='all'&&<TrackerSwitch space={space} tab={tab}/>}</nav>;
   const drawers=Object.entries(groups||{Pages:Object.keys(names)}).map(([name,ids])=>[name,Object.keys(names).filter(id=>id!=='room'&&ids.includes(id))]);
   if(phone)return <nav className="places" aria-label="Pages in this section">{!inRoom&&back}<Drop bare className="place-drawer" label={inRoom&&names[tab]===names.room?'Go to':names[tab]}><span className="sheet-title">{'Pages in this section'}</span>{mode!=='room'&&page('room')}{drawers.map(([name,ids])=><span className="place-list" role="group" aria-label={name} key={name}>{drawers.length>1&&<small aria-hidden="true">{name}</small>}{ids.map(page)}</span>)}</Drop></nav>;
   // The first pages stand side by side and the rest wait in drawers. The row is the same on every page, so nothing in it moves.
@@ -100,29 +106,47 @@ export function Window({title,icon:Icon,tools,children,className='',collapsible=
   const setCollapsed=next=>{setChosen(next?'folded':'open');if(fold)keepPanel(title,!next);};
   const [full,setFull]=useState(false);
   useEffect(()=>{if(!full)return;const press=event=>{if(event.key==='Escape'&&!event.defaultPrevented&&!document.querySelector('dialog[open]'))setFull(false);};document.addEventListener('keydown',press);return()=>document.removeEventListener('keydown',press);},[full]);
-  if(fold&&collapsed)return <section className={'window folded '+className} aria-label={fold}><button type="button" className="fold-bar" aria-expanded={false} onClick={()=>setCollapsed(false)}>{Icon&&<Icon size={16}/>}<span>{fold}</span><Plus size={14}/></button></section>;
+  if(fold&&collapsed)return <section className={'window folded '+className} aria-label={fold}><button type="button" className="fold-bar" aria-expanded={false} onClick={()=>setCollapsed(false)}>{Icon&&<PixelIcon name={Icon} size={24}/>}<span>{fold}</span><Plus size={14}/></button></section>;
   return <section className={'window '+className+(full?' maximized':'')}>
-    <header className="window-title">{Icon && <Icon size={15}/>}<h2>{title}</h2><span className="window-lines" aria-hidden="true"/>
+    <header className="window-title">{Icon&&<PixelIcon name={Icon} size={24}/>}<h2>{title}</h2><span className="window-lines" aria-hidden="true"/>
       <div className="window-controls">{tools}{(collapsible||fold) && !full && <button className="window-button" type="button" aria-label={(collapsed?'Expand ':'Minimize ')+title} aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}>{collapsed?<Plus size={13}/>:<Minus size={13}/>}</button>}
         {!collapsed&&<button className="window-button grow" type="button" aria-label={(full?'Restore ':'Maximize ')+title} aria-pressed={full} onClick={()=>setFull(!full)}>{full?<Minimize2 size={12}/>:<Maximize2 size={12}/>}</button>}{leave&&!full&&<button className="window-button shut" type="button" aria-label={leave.name} title={leave.name} onClick={leave.act}><X size={13}/></button>}</div>
     </header>
     {!collapsed && children}
   </section>;
 }
-export function Dialog({title,close,children,sheet,className}) {
-  const ref = useRef();
+/* Every window that opens in front of a page: the same bar, the same close button, the same place in the middle. It comes small, medium or
+   large. On a phone it stays in the middle too, and takes the whole screen once what is in it is taller than that.
+   A form that has been changed asks before it is closed without saving. */
+const InDialog=createContext(null);
+export function Dialog({title,icon,close,children,sheet,className='',size='small'}) {
+  const ref=useRef(),inside=useRef(),touched=useRef(false),form=useRef(false),[asking,setAsking]=useState(false),[whole,setWhole]=useState(false),phone=usePhone();
   // Whatever opened the dialog gets the focus back, so a keyboard carries on from the same place.
   useEffect(()=>{const before=document.activeElement;ref.current.showModal();return()=>{if(before?.isConnected&&before!==document.body)before.focus({preventScroll:true});};},[]);
-  return <dialog ref={ref} className={className} data-surface={sheet} onCancel={event=>{event.preventDefault();close();}} aria-labelledby="dialog-title">
-    <div className="window-title"><span id="dialog-title">{title}</span><span className="window-lines" aria-hidden="true"/><button className="window-button shut" aria-label="Close dialog" onClick={close}><X size={15}/></button></div>
-    <div className="dialog-content">{children}</div>
+  useLayoutEffect(()=>{
+    if(!phone){setWhole(false);return;}
+    const look=()=>inside.current&&setWhole(now=>now||inside.current.scrollHeight+46>innerHeight*.86),watch=new ResizeObserver(look);look();watch.observe(inside.current);for(const child of inside.current.children)watch.observe(child);return()=>watch.disconnect();
+  },[phone]);
+  const ask=useCallback(()=>{if(form.current&&touched.current)setAsking(true);else close();},[close]),touch=event=>{if(event.type!=='click'||event.target.closest?.('[aria-pressed]'))touched.current=true;};
+  const value=useMemo(()=>({ask,form}),[ask]);
+  return <dialog ref={ref} className={'pop-up '+className} data-size={size} data-whole={whole||undefined} data-surface={sheet} onCancel={event=>{if(event.target!==ref.current)return;event.preventDefault();if(asking)setAsking(false);else ask();}} aria-labelledby="dialog-title">
+    <div className="window-title">{icon&&<PixelIcon name={icon} size={24}/>}<span id="dialog-title">{title}</span><span className="window-lines" aria-hidden="true"/><button type="button" className="window-button shut" aria-label="Close dialog" onClick={ask}><X size={15}/></button></div>
+    <div className="dialog-content" ref={inside} onInput={touch} onClick={touch}><InDialog.Provider value={value}>{children}</InDialog.Provider></div>
+    {asking&&<div className="ask-first" role="alertdialog" aria-label="Close without saving?"><p>Close without saving? What you changed here would be lost.</p><span className="button-group"><button type="button" className="button" onClick={close}>Close without saving</button><button type="button" className="primary" autoFocus onClick={()=>setAsking(false)}>Keep editing</button></span></div>}
   </dialog>;
+}
+/* The last line of a form in a pop-up. It adds a Cancel, which does what the close button does. A form that keeps an unfinished draft by itself
+   passes `kept`, and isn't asked about. */
+export function FormEnd({children,kept}) {
+  const dialog=useContext(InDialog);
+  useEffect(()=>{if(!dialog||kept)return;dialog.form.current=true;return()=>{dialog.form.current=false;};},[dialog,kept]);
+  return <div className="form-actions">{children}{dialog&&<button type="button" className="button form-cancel" onClick={dialog.ask}>Cancel</button>}</div>;
 }
 // A painted object from the current room sits beside the words. Loading lines (they end in an ellipsis) stay plain.
 export function Empty({children}) {
   const place=route(),waiting=typeof children==='string'&&children.endsWith('…');
   if(waiting||place==='home')return <p className="empty" role={waiting?'status':undefined}>{children}</p>;
-  return <div className="empty at-rest"><PixelIcon name={place} size={40}/><p>{children}</p></div>;
+  return <div className="empty at-rest"><PixelIcon name={pageIcon()} size={40}/><p>{children}</p></div>;
 }
 /* A page with nothing on it yet shows the blank object it will become: empty frames, blank cards, unlabelled jars. */
 export function Waiting({as,children,action}) {
@@ -174,11 +198,10 @@ export function RecordList({entries:given,empty,limit=60,...props}) {
   const [shown,setShown]=useState(limit);
   return entries.length ? <><div className="record-list">{entries.slice(0,shown).map(entry=>{
     if(entry.kind==='task') return <TaskRow key={entry.id+(entry.occurrence||'')} entry={entry} edit={edit} toggle={toggle}/>;
-    const Icon=kinds[entry.kind][2];
     const steps=entry.kind==='goal'?progress(entry.id):null;
     return <article className="record" data-record={entry.id} key={entry.id+(entry.occurrence||'')}>
       <button className="record-main" onClick={()=>edit(entry.kind,entry)}>
-        {entry.assets?.length&&['memory','book','movie','series','album','hobbyEntry','garment','recipe','favorite'].includes(entry.kind)?<Photo entry={entry}/>:<Icon size={17}/>}<span><strong>{entry.title}{entry.favorite&&<span className="priority-mark" title="Favorite"> ★</span>}{entry.pinned&&<Pin size={12} className="pin-mark" aria-label="Pinned"/>}</strong><small>{describe(entry,profile?.currency)}</small></span><ChevronRight size={16}/>
+        {entry.assets?.length&&['memory','book','movie','series','album','hobbyEntry','garment','recipe','favorite'].includes(entry.kind)?<Photo entry={entry}/>:<PixelIcon name={kindIcon(entry.kind)} size={24}/>}<span><strong>{entry.title}{entry.favorite&&<span className="priority-mark" title="Favorite"> ★</span>}{entry.pinned&&<Pin size={12} className="pin-mark" aria-label="Pinned"/>}</strong><small>{describe(entry,profile?.currency)}</small></span><ChevronRight size={16}/>
       </button>
       {steps?.total>0 && <div className="record-progress"><progress aria-label={entry.title+' progress'} value={steps.done} max={steps.total}/><span>{steps.done}/{steps.total} {steps.unit}</span></div>}
       {entry.notes && <p>{entry.notes.length>400?entry.notes.slice(0,400)+'…':entry.notes}</p>}

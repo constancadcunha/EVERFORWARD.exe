@@ -5,11 +5,11 @@ import { useDesk } from './desk';
 import { Friend,PixelIcon } from './pixels';
 import { arrange,layoutStore,leaveFocus,modes,shelves,tabsOf,worlds } from './worlds';
 import { Drop,useLayout,usePhone,useUpright } from './components';
-import { quietly } from './scene';
+import { quietly,useArt } from './scene';
 import { Daylight } from './daylight';
 
 /* The room behind whatever is open. It is one still picture for a whole section, so it never moves between pages. */
-export const WorldView=({picture})=><div className="world-view" aria-hidden="true"><div className="world-picture" key={picture} style={{backgroundImage:`url(/rooms/${picture}.png)`}}><Daylight room={picture}/></div></div>;
+export const WorldView=({picture})=>{const art=useArt(picture);return <div className="world-view" aria-hidden="true"><div className="world-picture" data-tall={art!==picture||undefined} key={art} style={{backgroundImage:`url(/rooms/${art}.png)`}}><Daylight room={picture} art={art}/></div></div>;};
 // A link to the place someone is already in does nothing: the page, its part and what was typed in it stay as they are.
 export const stayOn=here=>here?event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey)event.preventDefault();}:undefined;
 /* The folders on the left: the pinned ones, then a few shelves. The everyday shelf is open, and so is the one you are in. */
@@ -36,7 +36,7 @@ export function Folders({order,pins,screen,tab,clock}) {
 export function StartMenu({order,profile,add,settings}) {
   return <Drop bare className="start-menu" name="Start" label={<><PixelIcon name="computer" size={18}/>Start</>} arrow={false}>{()=><><span className="start-side" aria-hidden="true">EVERFORWARD.exe</span>{order.map(([id,label])=><a key={id} href={'#'+id}><PixelIcon name={id} size={20}/><span>{profile?.labels[id]||label}</span></a>)}<hr/><button type="button" onClick={add}><PixelIcon name="text" size={20}/><span>New…</span></button><button type="button" onClick={settings}><PixelIcon name="settings" size={20}/><span>Settings</span></button></>}</Drop>;
 }
-const modeIcons={room:Sofa,plain:Rows3,focus:Focus};
+export const modeIcons={room:Sofa,plain:Rows3,focus:Focus};
 export const setMode=mode=>mode===layoutStore.read().mode||arrange({mode});
 // Room, Practical or Focus. The same pages and records, with more or less around them.
 export function ModeMenu() {

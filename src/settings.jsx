@@ -13,6 +13,7 @@ import { arrange,backdrops,looks,modes } from './worlds';
 import { calmDesktop } from './desktop.js';
 import { useDesk } from './desk';
 import { lockNow } from './lock';
+import { choicesOf,waterUnits } from './wellbeing';
 
 export const widgets={today:'Today’s priorities',plan:'Plan my day',inbox:'Quick inbox',wellness:'Water and sleep',future:'Future folder',goalsteps:'Steps toward goals',journal:'Journal',calendar:'Calendar',companion:'Companion room',habits:'Little habits',mood:'Mood check-in',reading:'Currently reading',memory:'On this day',jar:'Memory jar',news:'Morning headlines',countdown:'Countdowns',quick:'Quick add',money:'This month’s money',quote:'A passage or intention',favorites:'My favorites right now',grocery:'Grocery list',pinned:'Pinned',projects:'Projects under way',listening:'Last on the turntable',reflection:'A line about today',random:'A random memory',rituals:'Daily rituals',focus:'Focus timer',weather:'Weather',vision:'Vision board',morning:'Morning page',schedule:'Today’s schedule',evening:'Evening notebook',daymemory:'A memory from today',horoscope:'Horoscope',shelf:'Books, music and films',ahead:'Looking forward'};
 export const personalities={gentle:'Gentle',witty:'Witty',scholarly:'Scholarly',direct:'Direct',encouraging:'Encouraging',quiet:'Brief'};
@@ -197,10 +198,11 @@ export function ProfileForm({profile,emailStatus,onSave,onSkip,onLogout,onDelete
         <label>Write dates and numbers in<select value={draft.region} onChange={event=>set({region:event.target.value})}>{Object.entries(regions).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
         <label>Temperature<select value={draft.temperature} onChange={event=>set({temperature:event.target.value})}><option value="C">Celsius</option><option value="F">Fahrenheit</option></select></label></div></Fold>
       <p className="muted">The words in the app are in English for now. You can write in any language.</p>
-      {!onboarding&&<><Fold label="Water, food and allergies"><div className="form-grid">
-        <label>Daily water target in glasses<input type="number" min="1" max="20" required value={draft.waterTarget} onChange={event=>set({waterTarget:Number(event.target.value)})}/></label>
+      {!onboarding&&<><Fold label="Wellness, food and allergies"><div className="form-grid">
+        <label>Daily water target in glasses, or 0 for none<input type="number" min="0" max="40" step="any" required value={draft.waterTarget} onChange={event=>set({waterTarget:Number(event.target.value)})}/></label>
         <label>Glass size in ml<input type="number" min="50" max="2000" required value={draft.waterServing} onChange={event=>set({waterServing:Number(event.target.value)})}/></label>
-        <label>Show water in<select value={draft.waterUnit} onChange={event=>set({waterUnit:event.target.value})}>{['glasses','ml','fl oz'].map(unit=><option key={unit}>{unit}</option>)}</select></label></div>
+        <label>Show water in<select value={draft.waterUnit} onChange={event=>set({waterUnit:event.target.value})}>{waterUnits.map(unit=><option key={unit}>{unit}</option>)}</select></label></div>
+        <label className="inline"><input type="checkbox" checked={!choicesOf(draft).hidePeriod} onChange={event=>set({wellness:{...choicesOf(draft),hidePeriod:!event.target.checked}})}/>Show the period calendar in the menus</label>
         {field('Dietary preferences',draft.dietary,dietary=>set({dietary}),{maxLength:500})}
         {field('Allergies to check recipes for',draft.allergies,allergies=>set({allergies}),{maxLength:500,placeholder:'nuts, shellfish'})}</Fold>
       <TagInput label="My life areas" value={draft.lifeAreas.length?draft.lifeAreas:defaultAreas} onChange={areas=>set({lifeAreas:areas.slice(0,24)})}/></>}

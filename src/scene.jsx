@@ -7,11 +7,13 @@ import { paints,places,sizes } from './scenes';
 import { enterRoom,viewOf } from './worlds';
 import { Daylight } from './daylight';
 import { useDecor } from './decorate';
-import { useLayout,usePhone,useUpright } from './components';
+import { useLayout,usePhone,useTall,useUpright } from './components';
 
 // Rooms are drawn on a grid of 480 by 270 art pixels. `--u` is the size of one of them on this screen.
 export const at=(x,y,w,h)=>({left:`calc(var(--u)*${x})`,top:`calc(var(--u)*${y})`,width:w===undefined?undefined:`calc(var(--u)*${w})`,height:h===undefined?undefined:`calc(var(--u)*${h})`});
 export const placeOf=(room,name)=>places[room][name];
+// A phone shows a room in its upright painting when it has one. The things in it are the same, and have the same names.
+export const useArt=room=>useTall()&&places[room+'Tall']?room+'Tall':room;
 export function Sprite({name,x=0,y=0,scale=1,style,className='',...props}) {
   const [w,h]=sizes[name];
   return <img className={'sprite '+className} src={`/rooms/${name}.png`} alt="" draggable="false" style={{...at(x,y,w*scale,h*scale),...style}} {...props}/>;
@@ -39,20 +41,20 @@ export const pause=(ms,profile)=>new Promise(resolve=>setTimeout(resolve,quietly
    and `shelf`, the things that stand in it, is set out underneath at a size a thumb can use. */
 // What each thing in a room looks like as an icon in a folder.
 const iconOf={
-  planner:{planner:'planner',calendar:'calendar',board:'board',computer:'computer',clock:'clock',folders:'folder',inbox:'tray',notebooks:'journal',pencils:'pen',window:'globe',shelf:'library'},
-  future:{board:'board',desk:'list',career:'suitcase',letters:'letter',drawers:'note',picture:'picture',window:'globe',folder1:'folder',folder2:'pinkfolder',folder3:'bluefolder',folder4:'folder',folder5:'pinkfolder'},
-  journal:{diary:'journal',letters:'letter',pen:'pen',shelf:'library',drawers:'note',photos:'picture',boxes:'archive',window:'calendar',candle:'heart',lamp:'star',chair:'text'},
-  wellness:{glass:'glass',habits:'calendar',meals:'meal',bed:'moon',mat:'heart',weights:'dumbbell',fruit:'basket',jars:'jar',mirror:'identity',plant:'plant',window:'globe',basket:'list'},
-  budget:{ledger:'list',calculator:'stats',receipts:'text',envelopes:'letter',coins:'coins',chart:'stats',safe:'safe',jars:'jar',window:'globe'},
-  archive:{albums:'picture',boxes:'archive',keepsakes:'gift',jar:'jar',drawers:'admin',booth:'camera',trunk:'archive',suitcase:'suitcase',polaroids:'picture',letters:'letter'},
-  travel:{map:'map',passport:'identity',postcards:'letter',itinerary:'list',ticket:'ticket',suitcase:'suitcase',case2:'suitcase',souvenirs:'gift',photos:'picture'},
-  study:{board:'board',computer:'computer',subjects:'library',cards:'cards',folders:'folder',shelf:'library',clock:'clock',certificate:'ticket',window:'globe',notes:'text'},
-  admin:{drawers:'admin',phone:'phone',calendar:'calendar',keys:'key',gifts:'gift',boxes:'archive',shelf:'heart',shopping:'basket',cleaning:'home',books:'library'},
-  identity:{mirror:'identity',portrait:'picture',gallery:'picture',computer:'computer',box:'archive',objects:'star',books:'library',chair:'stats',stack:'text',window:'globe'},
-  stats:{telescope:'star',charts:'stats',records:'list',scrolls:'text',moon:'moon',globe:'globe'},
-  gazette:{paper:'gazette',radio:'radio',basket:'basket',coffee:'glass',stack:'text',breakfast:'meal'},
-  hobbies:{easel:'palette',guitar:'music',camera:'camera',sewing:'shirt',yarn:'heart',game:'cards',tools:'text',books:'library'},
-  music:{crate:'cassette',bed:'music',posters:'ticket'},cinema:{tv:'computer',player:'disc',sofa:'journal',popcorn:'list'},library:{chair:'journal',table:'text',stack:'library',globe:'star'},
+  planner:{planner:'planner',calendar:'calendar',board:'tasks',computer:'weather',clock:'focus',folders:'projects',inbox:'tray',notebooks:'notebook',pencils:'notebook',window:'weather',shelf:'library'},
+  future:{board:'corkboard',desk:'goals',career:'wallet',letters:'letters',drawers:'notebook',picture:'photos',window:'map',folder1:'projects',folder2:'projects',folder3:'projects',folder4:'projects',folder5:'projects'},
+  journal:{diary:'journal',letters:'letters',pen:'notebook',shelf:'library',drawers:'notebook',photos:'photos',boxes:'box',window:'calendar',candle:'quote',lamp:'evening',chair:'mood'},
+  wellness:{glass:'water',habits:'habits',meals:'meals',bed:'sleep',mat:'movement',weights:'movement',fruit:'groceries',jars:'screens',mirror:'insights',plant:'challenges',window:'cycle',basket:'health',lamp:'calm',notebook:'mood',cabinet:'directory'},
+  budget:{ledger:'ledger',calculator:'calculator',receipts:'bills',envelopes:'letters',coins:'coins',chart:'progress',safe:'passbook',jars:'coinjar',books:'notebook',drawers:'admin'},
+  archive:{albums:'photos',boxes:'box',keepsakes:'gift',jar:'jar',drawers:'admin',booth:'photobooth',trunk:'box',suitcase:'trips',polaroids:'photos',letters:'letters'},
+  travel:{map:'map',passport:'identity',postcards:'letters',itinerary:'tasks',ticket:'ticket',suitcase:'trips',case2:'trips',souvenirs:'gift',photos:'photos'},
+  study:{board:'tasks',computer:'projects',subjects:'study',cards:'cards',folders:'projects',shelf:'library',clock:'focus',certificate:'challenges',window:'weather',notes:'notebook'},
+  admin:{drawers:'admin',phone:'people',calendar:'calendar',keys:'scales',gifts:'gift',boxes:'box',shelf:'goals',shopping:'groceries',cleaning:'house',books:'bookmarks'},
+  identity:{mirror:'identity',portrait:'photos',gallery:'photos',computer:'notebook',box:'box',objects:'goals',books:'library',chair:'insights',stack:'paper',window:'weather'},
+  stats:{telescope:'goals',charts:'insights',records:'ledger',scrolls:'notebook',moon:'sleep',globe:'map'},
+  gazette:{paper:'gazette',radio:'radio',basket:'clippings',coffee:'tea',stack:'library',breakfast:'meals'},
+  hobbies:{easel:'palette',guitar:'music',camera:'photobooth',sewing:'box',yarn:'palette',game:'cards',tools:'paper',books:'library'},
+  music:{crate:'music',bed:'music',posters:'ticket'},cinema:{tv:'screen',player:'music',sofa:'quote',popcorn:'tasks'},library:{chair:'library',table:'notebook',stack:'library',globe:'goals'},
 };
 /* The same room on the old computer: a folder with an icon for everything in it. */
 function FolderRoom({room,label,spots,shelf,face,below,stage,whole,className}) {
@@ -66,7 +68,7 @@ function FolderRoom({room,label,spots,shelf,face,below,stage,whole,className}) {
       {face}
       {shelf}
       {spots.length>0&&<ul className="folder-icons" aria-label="In this folder">{spots.map(({id,place,name,detail,act,href})=>{const Tag=href?'a':'button',key=id||name;
-        return <li key={key}><Tag type={href?undefined:'button'} href={href} onClick={act} onPointerEnter={()=>setNear(key)} onFocus={()=>setNear(key)}><PixelIcon name={iconOf[room]?.[place]||(room==='budget'?'jar':room==='music'?'disc':'folder')} size={48}/><strong>{name}</strong>{detail&&<small>{detail}</small>}</Tag></li>;})}</ul>}
+        return <li key={key}><Tag type={href?undefined:'button'} href={href} onClick={act} onPointerEnter={()=>setNear(key)} onFocus={()=>setNear(key)}><PixelIcon name={iconOf[room]?.[place]||(room==='budget'?'coinjar':room==='music'?'music':'projects')} size={48}/><strong>{name}</strong>{detail&&<small>{detail}</small>}</Tag></li>;})}</ul>}
       <p className="folder-status" aria-hidden="true">{spots.length>0&&<span>{spots.length} object{spots.length===1?'':'s'}</span>}<span>{shown?shown.name+(shown.detail?': '+shown.detail:''):label}</span></p></div>
   </section>;
 }
@@ -74,7 +76,9 @@ export function Scene({room,label,framed,spots=[],children,stage,below,plain,fri
   const {look}=useLayout();
   const {profile}=useDesk();
   const [near,setNear]=useState('');
-  const {decor,editing,begin,layer,tools}=useDecor(room);
+  const art=useArt(room),tall=art!==room,[tags,setTags]=useState(()=>{try{return localStorage.getItem('everforward-room-names')!=='off';}catch{return true;}}),shown=tall&&tags;
+  const {decor,editing,begin,layer,tools}=useDecor(room,art,tall?1.7:1);
+  const flip=()=>{setTags(!tags);setNear('');try{localStorage.setItem('everforward-room-names',tags?'off':'on');}catch{/* Storage may be turned off. */}};
   const touch=useRef(false),whole=useRef(),phone=usePhone(),upright=useUpright();
   const [large,setLarge]=useState(false),[listed,setListed]=useState(false);
   useEffect(()=>{if(!large)return;const press=event=>{if(event.key==='Escape'&&!event.defaultPrevented&&!document.querySelector('dialog[open],.stage'))setLarge(false);};document.addEventListener('keydown',press);return()=>document.removeEventListener('keydown',press);},[large]);
@@ -85,23 +89,24 @@ export function Scene({room,label,framed,spots=[],children,stage,below,plain,fri
   const spotted=spots.filter(Boolean);
   if(look==='os')return <FolderRoom {...{room,label,shelf,face,below,stage,whole,className}} spots={spotted}/>;
   return <section className={'scene '+className+(large&&!editing?' enlarged':'')+(editing?' redecorating':'')} aria-label={label} ref={whole}>
-    <div className="scene-layers"><div className="scene-scroll" inert={Boolean(stage)||phone&&Boolean(shelf)&&!editing}><div className="scene-size"><div className="scene-room" data-light={decor.light||undefined} style={{backgroundImage:`url(/rooms/${room}.png)`}}>
-      {paints[room]?.includes(decor.paper)&&<span className="scene-paint" style={{backgroundImage:`url(/rooms/walls/${room}-${decor.paper}.png)`}} aria-hidden="true"/>}
+    <div className="scene-layers"><div className="scene-scroll" inert={Boolean(stage)||phone&&Boolean(shelf)&&!editing}><div className="scene-size" data-tall={tall||undefined}><div className={'scene-room'+(shown&&!editing?' with-names':'')} data-light={decor.light||undefined} style={{backgroundImage:`url(/rooms/${art}.png)`}}>
+      {paints[art]?.includes(decor.paper)&&<span className="scene-paint" style={{backgroundImage:`url(/rooms/walls/${art}-${decor.paper}.png)`}} aria-hidden="true"/>}
       {children}
       {layer}
       {friend&&<span className="scene-friend" style={at(...friend.place)}><Friend kind={profile?.mascotKind} wears={profile?.mascotWears} mood={friend.mood}/></span>}
-      <Daylight room={room} weather={decor.weather} off={Boolean(decor.light)}/>
+      <Daylight room={room} art={art} weather={decor.weather} off={Boolean(decor.light)}/>
       <span className="scene-light" aria-hidden="true"/>
-      {!editing&&spotted.filter(spot=>spot.place).map(({id,place,name,detail,act,href,edge})=>{const box=typeof place==='string'?places[room][place]:place;const Tag=href?'a':'button';
-        return <Tag key={id||name} type={href?undefined:'button'} href={href} className={'spot'+(near===(id||name)?' near':'')} data-edge={edge||(box[0]<70?'left':box[0]+box[2]>410?'right':undefined)} data-top={box[1]<36||undefined} style={at(...box)} aria-label={name+(detail?'. '+detail:'')}
+      {!editing&&spotted.filter(spot=>spot.place).map(({id,place,name,tag,detail,act,href,edge})=>{const box=typeof place==='string'?places[art][place]:place,middle=box[0]+box[2]/2,half=(tag||name).length*2.05+6;const Tag=href?'a':'button';
+        return <Tag key={id||name} type={href?undefined:'button'} href={href} className={'spot'+(near===(id||name)?' near':'')} data-place={typeof place==='string'?place:undefined} data-edge={edge||(tall?middle<half?'left':middle>240-half?'right':undefined:box[0]<70?'left':box[0]+box[2]>410?'right':undefined)} data-top={box[1]<36||undefined} style={at(...box)} aria-label={name+(detail?'. '+detail:'')}
           onPointerDown={event=>{touch.current=event.pointerType!=='mouse';}} onBlur={()=>setNear('')}
-          onClick={event=>{const key=id||name;if(touch.current&&near!==key){event.preventDefault();setNear(key);return;}setNear('');act?.();}}><span className="spot-label" aria-hidden="true"><strong>{name}</strong>{' '}{detail&&<small>{detail}</small>}{' '}<em>Tap again to open</em></span></Tag>;})}
+          onClick={event=>{const key=id||name;if(touch.current&&!shown&&near!==key){event.preventDefault();setNear(key);return;}setNear('');act?.();}}>{shown&&<span className="spot-tag" aria-hidden="true">{tag||name}</span>}<span className="spot-label" aria-hidden="true"><strong>{name}</strong>{' '}{detail&&<small>{detail}</small>}{' '}<em>Tap again to open</em></span></Tag>;})}
     </div></div></div>{stage}</div>
     {!plain&&!editing&&(!phone||below)&&<div className="scene-foot">{below}{!stage&&!phone&&<span className="scene-keys">{begin&&<button type="button" className="button plain decorate" title="Decorate" onClick={begin}><Paintbrush size={14}/>Decorate</button>}<button type="button" className="button plain" title={large?'Back to the page':'Enlarge'} aria-pressed={large} onClick={()=>setLarge(!large)}>{large?<Minimize2 size={14}/>:<Maximize2 size={14}/>}{large?'Back to the page':'Enlarge'}</button>{spotted.length>0&&<button type="button" className="button plain" aria-expanded={listed} onClick={()=>setListed(!listed)}><LayoutList size={14}/>In this room</button>}</span>}</div>}
     {tools}
     {phone&&!editing&&!stage&&shelf}
-    {spotted.length>0&&!editing&&!(phone&&stage)&&(listed||phone||upright||plain)&&<ul className="scene-list" aria-label={'In this room'}>{spotted.map(({id,name,detail,act,href})=><li key={id||name}>{href?<a href={href}><strong>{name}</strong><small>{detail}</small></a>:<button type="button" onClick={act}><strong>{name}</strong><small>{detail}</small></button>}</li>)}</ul>}
-    {phone&&!plain&&!editing&&!stage&&begin&&<div className="scene-foot decorate-last"><button type="button" className="button plain" onClick={begin}><Paintbrush size={14}/>Decorate this room</button></div>}
+    {tall&&!editing&&!stage&&(spotted.length>0||begin)&&<div className="room-keys" role="group" aria-label="This room">{spotted.length>0&&<><button type="button" aria-pressed={tags} onClick={flip}>Names</button><button type="button" aria-expanded={listed} onClick={()=>setListed(!listed)}><LayoutList size={15}/>As a list</button></>}{begin&&<button type="button" onClick={begin}><Paintbrush size={15}/>Decorate</button>}</div>}
+    {spotted.length>0&&!editing&&!(phone&&stage)&&(listed||phone&&!tall||upright||plain)&&<ul className="scene-list" aria-label={'In this room'}>{spotted.map(({id,name,detail,act,href})=><li key={id||name}>{href?<a href={href}><strong>{name}</strong><small>{detail}</small></a>:<button type="button" onClick={act}><strong>{name}</strong><small>{detail}</small></button>}</li>)}</ul>}
+    {phone&&!tall&&!plain&&!editing&&!stage&&begin&&<div className="scene-foot decorate-last"><button type="button" className="button plain" onClick={begin}><Paintbrush size={14}/>Decorate this room</button></div>}
   </section>;
 }
 // Something taken off a shelf and brought close. Escape puts it back, and focus returns to where it was.

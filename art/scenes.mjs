@@ -46,6 +46,63 @@ export const scenes={
     t.glowLamp(c,344,212,104,92);c.glow(166,60,170,70,'#ffcf87',.16);c.dim(.5,'#33304e');
     return {shelf1:shelf[0],shelf2:shelf[1],shelf3:shelf[2],shelf4:shelf[3],chair:[360,166,60,62],table:[426,178,40,54],stack:[286,226,34,26],window:[352,18,88,102],globe:[26,214,30,36]};
   },
+  /* The three rooms that are opened most have an upright painting too, for a phone: the same things, standing closer together. 240 by 420, and a shorter phone sees a little less of the wall and the floor. */
+  wellnessTall(c){
+    t.walls(c,{paper:sage,at:5,pattern:'stripe',floor:260,trim:cream,boards:pale});c.down=24;
+    t.window(c,28,26,76,70,{from:[276,8],curtain:cream,panes:[2,2]});
+    c.panel(138,18,72,70,cream,{at:4,grain:''});c.rect(139,19,70,12,leaf[3]);for(let j=0;j<5;j++)for(let i=0;i<7;i++)c.rect(143+i*9,36+j*10,7,8,cream[3]);
+    c.panel(114,128,118,5,wood,{at:4});for(let i=0;i<3;i++){c.drum(120+i*13,110,10,18,[butter,brick,pink][i]);c.rect(120+i*13,108,10,3,wood[2]);}t.stack(c,164,128,3,26);t.plant(c,212,128,'trail',.8,cream);
+    t.clock(c,222,104,9,cream);t.frame(c,172,142,26,32,t.pictures.moon,wood);
+    c.shadow(80,238,74,4);c.panel(6,164,146,72,cream,{at:4,grain:''});for(let i=0;i<3;i++){c.panel(11+i*46,173,43,57,sage,{at:3,grain:''});c.oval(i%2?15+i*46:49+i*46,200,1.5,1.5,butter[2]);}c.panel(2,158,154,8,wood,{at:4});
+    c.poly([[72,160],[77,148],[98,148],[98,160]],cream[5]);c.poly([[100,160],[100,148],[121,148],[126,160]],cream[4]);c.rect(98,148,2,12,brick[2]);for(let i=0;i<4;i++)c.rect(81,150+i*2,13,1,brick[3]);c.oval(111,153,5,3,leaf[3]);
+    c.oval(139,159,15,3,blue[2]);c.oval(139,156,15,3,blue[4]);for(let i=0;i<5;i++)c.ball(130+i*5,152-(i%2)*4,4,4,[brick,butter,leaf][i%3]);
+    t.lamp(c,56,159,{tall:30,shade:cream});
+    c.rect(160,186,80,48,(c.paper||sage)[4]);t.bed(c,164,246,122,{quilt:sage,head:pale});
+    c.poly([[84,296],[222,296],[234,314],[70,314]],plum[4]);c.poly([[84,296],[222,296],[223,299],[82,299]],plum[5]);c.oval(77,305,9,9,plum[3]);c.oval(77,305,6,6,plum[4]);c.oval(77,305,3,3,plum[2]);
+    for(const [x,y] of [[140,276],[170,284]]){c.rect(x,y-3,20,3,stone[3]);for(const d of [0,16]){c.drum(x+d-2,y-8,6,13,black);}}
+    t.plant(c,32,318,'leafy',1.5,brick);t.basket(c,74,278,34,18,(x,y)=>{c.rect(x+2,y-7,8,10,blue[4]);c.rect(x+11,y-9,8,12,pink[3]);c.rect(x+19,y-6,6,9,cream[4]);});
+    c.beam([[28,96],[104,96],[224,400],[70,400]],'#fff7d6',.2);c.dim(.2,'#52608a');
+    return {glass:[12,104,34,54],habits:[136,14,76,76],meals:[70,142,58,20],bed:[162,184,78,64],mat:[66,292,168,24],weights:[134,264,60,24],fruit:[122,140,32,22],jars:[118,106,40,24],mirror:[168,138,34,40],plant:[8,262,48,58],window:[12,14,108,90],basket:[72,250,38,30],lamp:[42,128,28,32],clock:[213,95,19,19],notebook:[160,112,34,18],cabinet:[8,172,144,60]};
+  },
+  plannerTall(c){
+    t.walls(c,{paper:butter,at:4,pattern:'check',floor:260,trim:cream});c.down=24;
+    t.window(c,24,28,54,54,{from:[262,6],curtain:sage});
+    c.panel(164,18,62,72,cream,{at:4,grain:''});c.rect(165,19,60,15,brick[3]);c.rect(172,14,3,8,stone[1]);c.rect(215,14,3,8,stone[1]);for(let j=0;j<6;j++)for(let i=0;i<7;i++)c.rect(169+i*8,39+j*8,6,6,cream[3]);
+    t.clock(c,126,48,17,wood);
+    c.rect(14,106,140,70,'#241a2a',.18);c.panel(10,102,140,70,wood,{at:3});c.rect(15,107,130,60,pale[2]);for(let i=0;i<200;i++)c.set(15+c.random.int(0,129),107+c.random.int(0,59),pale[c.random()<.5?1:3]);
+    c.panel(162,118,74,5,wood,{at:4});t.stack(c,166,118,4,28);t.pencils(c,202,118,blue);t.plant(c,226,118,'trail',.6,cream);
+    t.desk(c,6,192,228,84,{shades:wood});
+    t.computer(c,172,193);t.keyboard(c,180,198,36);
+    for(let i=0;i<5;i++){const s=[blue,sage,butter,brick,plum][i];c.panel(14+i*5,158-i,40,34+i,s,{at:3,grain:''});c.rect(18+i*7,155-i,12,4,s[4]);}
+    c.poly([[82,196],[90,184],[158,184],[166,196]],cream[1]);c.poly([[86,194],[93,183],[123,183],[123,194]],cream[5]);c.poly([[125,194],[125,183],[155,183],[162,194]],cream[4]);c.rect(123,183,2,12,brick[2]);for(let i=0;i<4;i++){c.rect(95,185+i*2,24,1,blue[2]);c.rect(129,185+i*2,24,1,blue[2]);}c.line(136,192,152,181,brick[3],2);
+    t.rug(c,122,290,150,30,sage,cream);t.chair(c,108,308,wood,sage);t.basket(c,12,322,38,28,(x,y)=>{for(let i=0;i<4;i++)c.rect(x+i*8,y-8+i%2*3,6,14,cream[4-i%2]);});t.plant(c,212,320,'leafy',1.35,brick);
+    c.beam([[24,82],[78,82],[214,400],[56,400]],'#fff3c9',.17);c.dim(.24);
+    return {board:[10,102,140,70],calendar:[162,12,66,80],clock:[108,30,36,36],computer:[170,140,58,62],folders:[12,152,66,42],planner:[80,178,88,20],pencils:[198,94,18,26],notebooks:[164,100,32,20],inbox:[10,286,42,38],window:[8,16,86,72],shelf:[162,94,74,30]};
+  },
+  journalTall(c){
+    t.walls(c,{paper:pink,at:4,pattern:'sprig',floor:260,trim:cream});c.down=24;
+    t.window(c,122,28,80,70,{sky:'dusk',from:[240,20],curtain:cream,panes:[2,2]});
+    const shelf=t.shelves(c,4,44,84,196,3,{shades:wood});shelf.forEach(([x,y,w,h],i)=>{if(i<2)t.books(c,x+2,y+h,w-(i?34:6),h-22,{lean:false,palette:[brick,blue,sage,butter,plum,pink]});if(i===1)t.plant(c,x+w-16,y+h,'trail',.7,cream);if(i===2)for(let k=0;k<2;k++)t.boxFile(c,x+3+k*34,y+h,30,26,[blue,pink][k]);});
+    t.polaroid(c,112,120,t.pictures.hills);t.polaroid(c,136,128,t.pictures.moon);t.polaroid(c,160,118,t.pictures.flowers);t.garland(c,98,116,206,114,6,false);
+    t.desk(c,92,194,146,82,{shades:wood});
+    c.shadow(154,195,40,3);c.poly([[116,196],[126,178],[182,178],[192,196]],brick[1]);c.poly([[117,193],[127,176],[181,176],[191,193]],brick[3]);c.poly([[121,191],[129,178],[179,178],[187,191]],brick[4]);c.poly([[124,189],[131,180],[177,180],[184,189]],brick[3]);c.rect(117,193,74,3,cream[4]);c.rect(117,194,74,1,cream[1]);c.oval(154,185,6,2.4,butter[3]);c.rect(174,176,4,24,butter[2]);
+    t.lamp(c,216,195,{tall:44});
+    t.rug(c,120,312,178,22,sage,cream);
+    t.desk(c,8,284,92,40,{shades:dark,drawers:false});t.letterStack(c,18,284);c.rect(56,274,10,11,navy[2]);c.rect(58,271,6,4,navy[3]);c.line(62,271,72,252,cream[4],2);c.line(63,267,73,250,cream[2]);t.candle(c,100,195);
+    t.armchair(c,168,324,sage);
+    t.glowLamp(c,216,195,44,76);c.glow(103,183,22,18,'#ffcf87',.4);c.dim(.32);
+    return {diary:[114,172,80,28],letters:[14,264,30,24],pen:[52,248,22,40],shelf:[4,44,84,126],drawers:[180,200,48,54],photos:[108,114,74,38],boxes:[4,176,84,58],window:[104,14,116,92],candle:[96,177,14,20],lamp:[200,152,32,44],chair:[166,264,58,62]};
+  },
+  focusTall(c){
+    t.walls(c,{paper:navy,at:3,pattern:'star',floor:260,trim:blue,boards:dark});c.down=24;
+    t.window(c,26,16,84,64,{sky:'night',from:[190,14],curtain:blue,frame:cream,panes:[2,2]});
+    t.shelves(c,146,18,86,62,2,{shades:wood}).forEach(([x,y,w,h],i)=>{t.books(c,x+2,y+h,i?w-28:w-8,h-6,{seed:i});if(i)t.plant(c,x+w-12,y+h,'cactus',.5,brick);});
+    t.garland(c,4,104,236,102,10);
+    t.desk(c,4,212,232,68,{shades:wood});t.lamp(c,218,213,{tall:44});t.stack(c,56,213,5,30);t.mug(c,92,213,brick);t.stack(c,172,213,3,28);t.pencils(c,150,213,sage);
+    t.rug(c,120,290,176,30,plum,butter);t.chair(c,108,300,dark,brick);t.plant(c,214,304,'palm',1.2,brick);
+    t.glowLamp(c,218,213,44,80);c.glow(120,140,86,80,'#9fc4e8',.16);t.glowGarland(c,4,104,236,102,10);c.dim(.45,'#2b2c55');
+    return {window:[26,16,84,64],lamp:[202,168,32,46],mascot:[8,172,40,40]};
+  },
   planner(c){
     t.walls(c,{paper:butter,at:4,pattern:'check',floor:206,trim:cream});
     t.window(c,34,30,70,64,{from:[250,0],curtain:sage});
@@ -121,7 +178,7 @@ export const scenes={
     for(const [x,y] of [[374,252],[404,258]]){c.rect(x,y-3,20,3,stone[3]);for(const d of [0,16]){c.drum(x+d-2,y-8,6,13,black);}}
     t.plant(c,34,254,'leafy',1.5,brick);t.basket(c,64,262,32,18,(x,y)=>{c.rect(x+2,y-7,8,10,blue[4]);c.rect(x+11,y-9,8,12,pink[3]);c.rect(x+19,y-6,6,9,cream[4]);});
     c.beam([[40,100],[136,100],[270,270],[110,270]],'#fff7d6',.2);c.dim(.22,'#52608a');
-    return {glass:[82,94,34,54],habits:[158,16,76,76],meals:[194,134,78,18],bed:[364,150,116,64],mat:[162,240,196,26],weights:[368,240,62,24],fruit:[288,130,48,22],jars:[292,40,54,22],mirror:[396,20,34,46],plant:[12,200,46,56],window:[24,14,128,92],basket:[62,234,36,30]};
+    return {glass:[82,94,34,54],habits:[158,16,76,76],meals:[194,134,78,18],bed:[364,150,116,64],mat:[162,240,196,26],weights:[368,240,62,24],fruit:[288,130,48,22],jars:[292,40,54,22],mirror:[396,20,34,46],plant:[12,200,46,56],window:[24,14,128,92],basket:[62,234,36,30],lamp:[152,118,30,32],clock:[311,13,23,23],notebook:[346,50,32,14],cabinet:[92,162,244,62]};
   },
   budget(c){
     t.walls(c,{paper:navy,at:5,pattern:'stripe',floor:206,trim:cream,panel:34});
@@ -141,7 +198,7 @@ export const scenes={
     t.lamp(c,142,151,{tall:44,shade:leaf});t.chair(c,206,254,dark,leaf);t.rug(c,220,240,190,24,navy,butter);t.chair(c,206,254,dark,leaf);
     c.shadow(446,250,24,4);c.panel(424,200,46,48,stone,{at:1,grain:''});c.panel(428,204,38,40,stone,{at:2,grain:''});c.oval(446,224,8,8,stone[4]);c.oval(446,224,5,5,stone[1]);c.rect(445,218,2,6,cream[5]);
     t.plant(c,22,252,'snake',1.4,brick);t.glowLamp(c,142,151,44,80);c.dim(.36);
-    return {jars:[124,22,238,64],ledger:[164,130,110,24],calculator:[290,104,46,46],receipts:[342,114,30,36],envelopes:[60,110,70,42],coins:[382,126,40,26],chart:[22,22,78,56],safe:[422,198,50,52],window:[374,14,94,88]};
+    return {jars:[124,22,238,64],ledger:[164,130,110,24],calculator:[290,104,46,46],receipts:[342,114,30,36],envelopes:[82,112,48,38],books:[60,116,21,34],drawers:[386,158,44,48],coins:[382,126,40,26],chart:[22,22,78,56],safe:[422,198,50,52],window:[374,14,94,88]};
   },
   archive(c){
     t.walls(c,{paper:cream,at:3,pattern:'sprig',floor:206,trim:wood});
@@ -281,4 +338,4 @@ export const scenes={
     return {window:[120,22,240,130],page:[194,180,92,20],coffee:[230,144,18,20],flowers:[108,134,30,30]};
   },
 };
-export function draw(name,paper,extra={}){const c=new Art(480,270,[...name].reduce((sum,letter)=>sum*31+letter.charCodeAt(0),11));c.paper=paper;Object.assign(c,extra);const spots=scenes[name](c);return {c,spots};}
+export function draw(name,paper,extra={}){const c=new Art(...(name.endsWith('Tall')?[240,420]:[480,270]),[...name].reduce((sum,letter)=>sum*31+letter.charCodeAt(0),11));c.paper=paper;Object.assign(c,extra);const spots=scenes[name](c);if(c.down){for(const box of Object.values(spots))box[1]+=c.down;if(c.outside)c.outside.box[1]+=c.down;c.down=0;}return {c,spots};}

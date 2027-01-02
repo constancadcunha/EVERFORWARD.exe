@@ -1,10 +1,11 @@
 import React,{ useMemo,useRef,useState } from 'react';
 import { ChevronLeft,ChevronRight,NotebookPen,Plus } from './glyphs.js';
-import { plural,shortDate,money } from './model';
+import { plural,shortDate } from './model';
 import { Fold,TextButton,Window } from './components';
 import { useDesk } from './desk';
 import { addDays,addMonths,daysIn,monthEnd,weekStart } from './dates';
-import { reviewFacts,weekReview } from './engine';
+import { cents,reviewFacts,weekReview } from './engine';
+import { useAmounts } from './moneykit';
 import { Scribble } from './agenda';
 import { Pixel } from './pixels';
 
@@ -36,7 +37,7 @@ function Answers({type,start,end}) {
 }
 /* In the planner the row above chooses the period, so `fixed` and `frame` come from there. Elsewhere it has its own row. */
 export function Review({fixed,frame}) {
-  const {records,today,profile,edit,open}=useDesk(),currency=profile?.currency||'EUR';
+  const {records,today,profile,edit,open}=useDesk(),currency=profile?.currency||'EUR',{cash}=useAmounts();
   const [own,setSpan]=useState('week'),span=fixed||own,[day,setDay]=useState(today);
   const [start,end]=spanAt(span,day),current=today>=start&&today<=end,[word,type]=spans[span];
   const view=useMemo(()=>{
@@ -44,7 +45,7 @@ export function Review({fixed,frame}) {
     const before=back(span,start,-1),whole=addDays(start,-1),stop=current?[addDays(before,[...daysIn(start,today)].length-1),whole].sort()[0]:whole;
     return {now:weekReview(records,start,end),facts:reviewFacts(records,[start,end],[before,stop],currency),days:new Set(records.map(entry=>entry.date).filter(date=>date&&date>=start&&date<=end&&date<=today))};
   },[records,today,start,end,span,current,currency]);
-  const show=(value,kind)=>value===null?'No data':kind==='money'?money(value,currency):kind==='hours'?(Math.round(value/6)/10)+' h':kind==='mean'?Math.round(value*10)/10:value;
+  const show=(value,kind)=>value===null?'No data':kind==='money'?cash(cents(value),currency):kind==='hours'?(Math.round(value/6)/10)+' h':kind==='mean'?Math.round(value*10)/10:value;
   const {now,facts}=view,bright=[...now.finished.filter(entry=>entry.priority),...now.milestones,...now.enjoyed,...now.finished.filter(entry=>!entry.priority)].slice(0,6);
   const recorded=facts.filter(([, a,b])=>a!==null||b!==null);
   const arrows=<div className="bar-group"><button type="button" className="square" aria-label={'Earlier '+word.toLowerCase()} onClick={()=>setDay(back(span,start,-1))}><ChevronLeft size={14}/></button><button type="button" className="square" aria-label={'Later '+word.toLowerCase()} disabled={current} onClick={()=>setDay(back(span,start,1))}><ChevronRight size={14}/></button></div>;
@@ -57,5 +58,5 @@ export function Review({fixed,frame}) {
     </section>
     <section className="review-page"><h3>In your own words</h3><Answers key={type+start} type={type} start={start} end={end}/><div className="action-list"><TextButton icon={Plus} onClick={()=>edit('task',null,{date:addDays([today,end].sort()[0],1),priority:true})}>One thing for what’s next</TextButton></div></section>
   </div>;
-  return frame?frame(inside):<Window title="looking_back.txt" icon={NotebookPen} collapsible={false}>{inside}</Window>;
+  return frame?frame(inside):<Window title="looking_back.txt" icon="notebook" collapsible={false}>{inside}</Window>;
 }

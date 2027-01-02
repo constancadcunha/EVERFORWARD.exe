@@ -11,6 +11,7 @@ import { DetailError,assetIds,catalogueKinds,cleanDetails,newsTopics,referenceFi
 import { calendarText } from './src/calendar-export.js';
 import { digests,insightTopics,noticeTopics,nudgeTypes,permitted,topics } from './src/engine.js';
 import { dateKey,regions } from './src/dates.js';
+import { parts,todayParts,usualToday,vessels,waterUnits } from './src/wellbeing.js';
 import { calmDesktop,deskKey,launchers,lights,mostDesktops,pinnedPage,places,sceneries,untouchedDesktop } from './src/desktop.js';
 import { signIds } from './src/horoscope.js';
 import { fetchCover,fetchPublic,findPlaces,lookupMedia,findTracks,findTrailer,lookups,publishers,readFeed,readPage,readRecipe,readWeather } from './server/net.mjs';
@@ -177,7 +178,7 @@ const profileSchema = z.object({
   timeZone: z.string().max(80).refine((value) => {
     try { new Intl.DateTimeFormat('en', { timeZone: value }); return true; } catch { return false; }
   }).optional(),
-  waterTarget: z.number().int().min(1).max(20).default(8),
+  waterTarget: z.number().min(0).max(40).default(8),
   motion: z.boolean().default(true),
   desktopWidgets: z.array(z.enum(widgetIds)).max(widgetIds.length).default(calmDesktop),
   widgetSizes: z.partialRecord(z.enum(widgetIds),z.enum(['small','wide','compact'])).default({}),
@@ -214,7 +215,13 @@ const profileSchema = z.object({
   workHours: z.object({from:clockSchema.default('09:00'),to:clockSchema.default('18:00')}).prefault({}),
   dayMode: z.object({date:z.string().max(10).default(''),mode:z.enum(['standard','deep','busy','low','rest','reset']).default('standard')}).prefault({}),
   waterServing: z.number().int().min(50).max(2000).default(250),
-  waterUnit: z.enum(['glasses','ml','fl oz']).default('glasses'),
+  waterUnit: z.enum(waterUnits).default('glasses'),
+  waterServings: z.array(z.object({name:z.string().trim().min(1).max(24),ml:z.number().int().min(10).max(3000)})).max(6).default([]),
+  waterVessel: z.enum(Object.keys(vessels)).default('glass'),
+  waterTint: z.string().regex(/^#[0-9a-f]{6}$/i).or(z.literal('')).default(''),
+  wellness: z.object({today:z.array(z.enum(Object.keys(todayParts))).max(20).default(usualToday),low:z.iso.date().or(z.literal('')).default(''),parts:z.array(z.enum(Object.keys(parts))).max(20).default([]),hidePeriod:z.boolean().default(false),periodLock:z.boolean().default(false),keepCalm:z.boolean().default(true),next:z.boolean().default(false),screenLimit:z.number().int().min(0).max(1440).default(0),screenWish:z.string().max(300).default('')}).prefault({}),
+  // What someone calls the things they spend on, the plans they use again, and whether payments show on the calendar. No amounts from any account are kept here.
+  money: z.object({categories:z.array(z.object({name:z.string().trim().min(1).max(80),icon:z.string().max(30).default(''),color:z.string().regex(/^#[0-9a-f]{6}$/i).or(z.literal('')).default(''),away:z.boolean().default(false)})).max(80).default([]),templates:z.array(z.object({name:z.string().trim().min(1).max(60),lines:z.array(z.object({category:z.string().trim().min(1).max(80),amount:z.number().positive().max(1e9),cost:z.enum(['Fixed','Variable']).optional(),plan:z.enum(['Spending','Income','Savings']).default('Spending')})).max(80)})).max(20).default([]),calendar:z.boolean().default(true),begun:z.boolean().default(false)}).prefault({}),
   notices: z.object({off:z.array(z.enum(Object.keys(noticeTopics))).max(20).default([]),morning:clockSchema.default('09:00'),quietStart:clockSchema.or(z.literal('')).default(''),quietEnd:clockSchema.or(z.literal('')).default(''),pausedUntil:z.iso.date().or(z.literal('')).default(''),digest:z.enum(Object.keys(digests)).default(''),nudges:z.partialRecord(z.enum(Object.keys(nudgeTypes)),clockSchema).default({})}).prefault({}),
   lockMinutes: z.number().int().min(0).max(1440).default(0),
   companion: z.object({topics:z.array(z.enum(Object.keys(topics))).max(20).default([]),history:z.boolean().default(false),retentionDays:z.number().int().min(0).max(3650).default(0),memory:z.boolean().default(true),closedNotebooks:z.array(z.string().trim().min(1).max(60)).max(100).default([])}).prefault({}),
@@ -260,7 +267,7 @@ const recordSchema = z.object({
   target: z.number().finite().min(0).max(1e9).default(0),
   rating: z.number().multipleOf(.5).min(0).max(5).default(0),
   energy: z.number().int().min(0).max(5).default(0),
-  fields: z.array(z.object({id:z.uuid(),name:z.string().trim().min(1).max(60),type:z.enum(['text','number','date','checkbox','rating','choice','tags','url','photo','attachment','progress']),choices:z.array(z.string().trim().min(1).max(60)).max(25).default([])})).max(16).optional(),
+  fields: z.array(z.object({id:z.uuid(),name:z.string().trim().min(1).max(60),type:z.enum(['text','number','date','checkbox','rating','choice','tags','url','photo','attachment','progress','counter','measurement','duration','scale']),choices:z.array(z.string().trim().min(1).max(60)).max(25).default([]),unit:z.string().trim().max(20).optional(),target:z.number().finite().min(0).max(1e6).optional(),min:z.number().int().min(0).max(100).optional(),max:z.number().int().min(1).max(100).optional()})).max(16).optional(),
   values: z.record(z.uuid(),z.union([z.string().max(1000),z.number().finite(),z.boolean()])).optional(),
   goalPeriod:z.enum(goalPeriods).optional(),
   reply:z.string().max(8000).default(''),
@@ -384,7 +391,7 @@ async function checkPassword(req) {
 }
 
 // Hosts and container tools ask this to see whether the server and its database answer.
-app.get('/api/health',(_req,res)=>res.json({ok:query('SELECT 1 AS ok').get().ok===1,handwriting:true,journal:true,colors:true}));
+app.get('/api/health',(_req,res)=>res.json({ok:query('SELECT 1 AS ok').get().ok===1,handwriting:true,journal:true,colors:true,wellness:true,money:true}));
 app.get('/api/workspace',(req,res) => res.json(req.owner ? {profile:profile(req.owner), records:records(req.owner),draftScope:req.owner,emailStatus:emailStatus(req.owner)} : {profile:null,records:[],emailStatus:emailStatus()}));
 app.post('/api/register', limitAuth, async (req,res) => {
   const {email,password} = loginSchema.parse(req.body);
@@ -470,7 +477,7 @@ function validateTrackerValues(entry,tracker) {
       text:typeof value==='string',tags:typeof value==='string',choice:typeof value==='string'&&field.choices.includes(value),
       url:typeof value==='string'&&/^https?:\/\/\S+$/.test(value),progress:typeof value==='number'&&value>=0&&value<=100,
       photo:/^file:[0-9a-f-]{36}$/.test(value),attachment:/^file:[0-9a-f-]{36}$/.test(value),
-      checkbox:typeof value==='boolean',number:typeof value==='number',rating:Number.isInteger(value)&&value>=1&&value<=5,
+      checkbox:typeof value==='boolean',number:typeof value==='number',measurement:typeof value==='number',counter:typeof value==='number'&&value>=0,duration:typeof value==='number'&&value>=0&&value<=1440,scale:typeof value==='number'&&value>=(field.min??0)&&value<=(field.max??10),rating:Number.isInteger(value)&&value>=1&&value<=5,
       date:typeof value==='string'&&z.iso.date().safeParse(value).success,
     }[field.type];
     if(!valid)throw problem(400,'Check the value for '+field.name+'.');
@@ -584,7 +591,7 @@ function write(owner, {id,version,...entry}, newId) {
   if (moneyKinds.includes(entry.kind) && !entry.currency) entry.currency = (entry.kind==='transaction'&&entry.data.account&&linkedRecord(owner,entry.data.account).currency)||profile(owner).currency;
   if(entry.kind==='transaction'&&entry.data.account&&linkedRecord(owner,entry.data.account).currency!==entry.currency)throw problem(400,'This account uses a different currency.');
   if (entry.kind === 'budgetLimit') {
-    const duplicate = query("SELECT id FROM records WHERE owner=? AND id!=? AND json_extract(payload,'$.kind')='budgetLimit' AND substr(json_extract(payload,'$.date'),1,7)=? AND lower(json_extract(payload,'$.category'))=lower(?) AND json_extract(payload,'$.currency')=?").get(owner,id||'',entry.date.slice(0,7),entry.category,entry.currency);
+    const duplicate = query("SELECT id FROM records WHERE owner=? AND id!=? AND json_extract(payload,'$.kind')='budgetLimit' AND substr(json_extract(payload,'$.date'),1,7)=? AND lower(json_extract(payload,'$.category'))=lower(?) AND json_extract(payload,'$.currency')=? AND COALESCE(json_extract(payload,'$.data.plan'),'Spending')=?").get(owner,id||'',entry.date.slice(0,7),entry.category,entry.currency,entry.data?.plan||'Spending');
     if (duplicate) throw problem(409,'A budget for this category, currency and month already exists.');
   }
   if (['habitLog','taskLog'].includes(entry.kind) && !id) {
@@ -729,6 +736,23 @@ app.get('/api/revisions/:id',needAccount,(req,res)=>{
   if(!linkedRecord(req.owner,id))throw problem(404,'That record isn’t available.');
   res.json(query('SELECT version,payload,edited FROM record_revisions WHERE owner=? AND record_id=? ORDER BY version DESC LIMIT 100').all(req.owner,id)
     .map(row=>({version:row.version,edited:row.edited,record:JSON.parse(row.payload)})));
+});
+// Files many lines under one category at once, or gives a category a new name everywhere it was used. All of it happens, or none of it.
+app.post('/api/money/file',needAccount,(req,res)=>{
+  const {ids,from,to}=z.object({ids:z.array(z.uuid()).min(1).max(2000).optional(),from:z.string().trim().min(1).max(80).optional(),to:z.string().trim().max(80)}).refine(value=>value.ids||value.from&&value.to,'Choose what to change.').parse(req.body);
+  const old=from?.toLowerCase(),wanted=ids&&new Set(ids);
+  const changed=transaction(()=>{
+    let count=0;
+    for(const entry of records(req.owner)){
+      if(!['transaction','recurring','budgetLimit'].includes(entry.kind))continue;
+      if(wanted){if(entry.kind!=='transaction'||!wanted.has(entry.id)||entry.category===to)continue;write(req.owner,recordSchema.parse({...entry,category:to}));count++;continue;}
+      const splits=entry.data?.splits?.map(part=>part.category?.toLowerCase()===old?{...part,category:to}:part),own=entry.category?.toLowerCase()===old;
+      if(!own&&!entry.data?.splits?.some(part=>part.category?.toLowerCase()===old))continue;
+      write(req.owner,recordSchema.parse({...entry,...(own?{category:to,title:entry.kind==='budgetLimit'&&entry.title.toLowerCase()===old?to:entry.title}:{}),data:{...entry.data,...(splits?{splits}:{})}}));count++;
+    }
+    return count;
+  });
+  res.json({changed});
 });
 app.post('/api/import',needAccount,(req,res) => {
   // Rows can name each other with a temporary `key`, so an imported plan keeps its structure.
@@ -1228,6 +1252,8 @@ if (process.argv.includes('--dev')) {
   app.use(vite.middlewares);
 } else {
   app.use(express.static('dist'));
+  // A missing picture or script is missing. Sending the page in its place would be kept by the browser as if it were the picture.
+  app.get(/^\/(assets|rooms|ocr|fonts)\//,(_req,res) => res.sendStatus(404));
   app.get(/.*/,(_req,res) => res.sendFile(resolve('dist/index.html')));
 }
 app.listen(port,process.env.HOST || '127.0.0.1',() => console.log(`EVERFORWARD.exe running on port ${port}`));

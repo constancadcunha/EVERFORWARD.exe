@@ -1,8 +1,8 @@
 /* The things pages are: an agenda, a folder, a stamp card, a notebook. worlds.css holds the rooms and materials. */
 .hand { font-family:var(--serif); }
 /* Writing straight onto paper */
-.scribble { display:grid; gap:1px; } :is(.window-body,.page-body,.side-sheet) .scribble:not(.inline):not(.compact) { font-size:inherit; font-weight:400; } .scribble > span { font:600 var(--t-xs) var(--mono); color:var(--muted); }
-:is(.window-body,.page-body,.side-sheet) .scribble textarea { width:100%; min-height:0; padding:0 3px; border:0; border-radius:0; resize:vertical; background:repeating-linear-gradient(transparent 0 26px,var(--rule) 26px 27px) local; color:var(--ink); font:var(--t-xl)/27px var(--serif); field-sizing:content; } :is(.window-body,.page-body,.side-sheet) .scribble textarea:focus-visible { outline-offset:2px; } .scribble textarea::placeholder { color:var(--muted); opacity:.85; }
+.scribble { display:grid; gap:1px; } :is(.window-body,.page-body,.pop-form) .scribble:not(.inline):not(.compact) { font-size:inherit; font-weight:400; } .scribble > span { font:600 var(--t-xs) var(--mono); color:var(--muted); }
+:is(.window-body,.page-body,.pop-form) .scribble textarea { width:100%; min-height:0; padding:0 3px; border:0; border-radius:0; resize:vertical; background:repeating-linear-gradient(transparent 0 26px,var(--rule) 26px 27px) local; color:var(--ink); font:var(--t-xl)/27px var(--serif); field-sizing:content; } :is(.window-body,.page-body,.pop-form) .scribble textarea:focus-visible { outline-offset:2px; } .scribble textarea::placeholder { color:var(--muted); opacity:.85; }
 .scribble.intention textarea { font-size:var(--t-3xl); line-height:27px; }
 
 /* ---------- The agenda ---------- */

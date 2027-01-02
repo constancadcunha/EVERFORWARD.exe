@@ -1,5 +1,5 @@
 import React,{ useState } from 'react';
-import { FolderClosed,Import,Plus,X } from './glyphs.js';
+import { Import,Plus,X } from './glyphs.js';
 import { plural } from './model';
 import { Drop,Fold,TaskRow,TextButton,usePhone } from './components';
 import { useDesk } from './desk';
@@ -71,7 +71,7 @@ function OneByOne({waiting,close}) {
 export function InboxPage() {
   const {records,edit,toggle,open,profile}=useDesk(),[shown,setShown]=useState(30),[one,setOne]=useState(false),phone=usePhone();
   const tasks=records.filter(entry=>entry.kind==='task'&&isOpen(entry)&&!entry.date),waiting=tasks.filter(unsorted),loose=tasks.filter(entry=>!unsorted(entry));
-  return <Page file="tasks.folder" icon={FolderClosed} className="tray-window" bar={<TaskBar view="inbox"><button type="button" className="button" aria-label={phone?'Bring in a list or a file':undefined} title="Bring in a list or a file" onClick={()=>open('import')}><Import size={14}/>{!phone&&'Import'}</button></TaskBar>}>
+  return <Page file="tasks.folder" className="tray-window" bar={<TaskBar view="inbox"><button type="button" className="button" aria-label={phone?'Bring in a list or a file':undefined} title="Bring in a list or a file" onClick={()=>open('import')}><Import size={14}/>{!phone&&'Import'}</button></TaskBar>}>
     {one?<OneByOne waiting={waiting} close={()=>setOne(false)}/>:<><BrainDump/>
     {waiting.length>0&&<div className="widget-heading"><h3>{plural(waiting.length,'thing')} to sort, whenever you like</h3><button type="button" className="help-plan small" onClick={()=>setOne(true)}><Mascot kind={profile?.mascotKind} wears={profile?.mascotWears} size={26}/><span>Sort one at a time</span></button></div>}
     {waiting.length>0&&<ul className="thoughts">{waiting.slice(0,shown).map(entry=><Thought key={entry.id} entry={entry}/>)}</ul>}

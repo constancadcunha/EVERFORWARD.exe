@@ -1,5 +1,5 @@
 /* What there is to reflect on. Plain questions, one at a time, and every one of them can be skipped. */
-export const groups={'A day':['Morning check-in','Evening reflection','Gratitude'],'A stretch of time':['Weekly review','Monthly review','Quarterly review','Annual review','Birthday reflection','Five-year reflection'],Myself:['Self-discovery','Relationships','Personal growth','A difficult time'],'Work and plans':['Career and goals','Goal completion','Project completion','Financial review','Trip reflection','Reset reflection'],Wandering:['Creative prompt','Philosophical question']};
+export const groups={'A day':['Morning check-in','Evening reflection','Gratitude'],'A stretch of time':['Weekly review','Monthly review','Quarterly review','Annual review','Birthday reflection','Five-year reflection'],Myself:['Self-discovery','Mood reflection','Relationships','Personal growth','A difficult time'],'Work and plans':['Career and goals','Goal completion','Project completion','Financial review','Trip reflection','Reset reflection'],Wandering:['Creative prompt','Philosophical question']};
 // Reviews with a page of their own, where the same answers show in the planner and the stats.
 export const reviewOf={'Weekly review':'week','Monthly review':'month','Annual review':'year'};
 const questions={
@@ -10,6 +10,7 @@ const questions={
   'Birthday reflection':['What do you know today that you didn’t a year ago?','Which day of this year would you live again?','What are you ready to leave with last year?','What do you hope the next year makes room for?'],
   'Five-year reflection':['What did you picture five years ago, and what came instead?','What has stayed true about you the whole time?','What would you like to recognize in yourself five years from now?'],
   'Self-discovery':['When do you feel most like yourself?','What do people ask you for help with?','What did you love at ten that you still love?','Which opinion of yours has softened?','What are you curious about that has no use at all?','What do you pretend not to mind?'],
+  'Mood reflection':['What helped me feel better this week?','What has been taking up my energy lately?','What would make tomorrow easier?','What am I glad happened?'],
   Relationships:['Who do you feel easy around, and why?','What have you wanted to say to someone and haven’t?','What kind of friend have you been lately?','Who would you like to know better?','What did someone teach you about care?'],
   'Personal growth':['What used to be hard and isn’t any more?','What are you practicing, whether or not it shows?','Which habit of thinking would you like to loosen?','What did a mistake teach you that nothing else could?'],
   'A difficult time':['What is the heaviest part, in plain words?','What has helped before, even a little?','What do you need that you haven’t asked for?','What would you say to a friend in the same place?','Is there one thing that can wait?'],

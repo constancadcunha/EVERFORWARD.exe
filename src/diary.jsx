@@ -10,7 +10,7 @@ import { RichEditor,VoiceRecorder } from './rich';
 import { InkLayer,useInk } from './ink';
 import { PageTools } from './tools';
 import { Friend,Pixel,nameOf,stickers } from './pixels';
-import { SideSheet } from './page';
+import { PopUp } from './page';
 import { MoodButton } from './moods';
 import { FromArchive,PieceSheet,Pieces,useStore } from './pieces';
 import { PageHelp } from './mochi.jsx';
@@ -43,7 +43,7 @@ function PageDetails({page,entry,change,close,onText}) {
   const books=[...new Set([...(profile?.notebooks||[]),...records.filter(item=>item.kind==='journal').map(item=>item.data?.notebook).filter(Boolean)])].sort();
   const choose=(label,key,kind)=>{const list=records.filter(item=>item.kind===kind);return list.length>0&&<label>{label}<select value={page[key]} onChange={event=>change({[key]:event.target.value})}><option value="">None</option>{list.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>;};
   const format=data.format||'Free writing',name=profile?.mascot||'Mochi';
-  return <SideSheet file="page_details.txt" title="About this page" close={close}><p className="muted">All of this is optional.</p>
+  return <PopUp file="page_details.txt" size="medium" title="About this page" close={close}><p className="muted">All of this is optional.</p>
     <div className="form-grid"><label>Notebook<input list="notebook-names" maxLength={60} value={data.notebook||''} placeholder="No notebook" onChange={event=>change({data:{notebook:event.target.value||undefined}})}/><datalist id="notebook-names">{books.map(book=><option key={book} value={book}/>)}</datalist></label>
       <label>Kind<select aria-label="Kind of page" value={format} onChange={event=>change({data:{format:event.target.value}})}>{[...new Set([...journalFormats,format])].map(item=><option key={item}>{item}</option>)}</select></label>
       <label>Paper<select aria-label="Paper" value={data.paper||''} onChange={event=>change({data:{paper:event.target.value||undefined}})}>{Object.entries(pagePapers).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
@@ -54,7 +54,7 @@ function PageDetails({page,entry,change,close,onText}) {
     <RecordExtras kind="journal" draft={{...page,id:entry?.id}} update={update} openByDefault onText={onText}/>
     <label className="inline"><input type="checkbox" checked={Boolean(data.private)} onChange={event=>change({data:{private:event.target.checked||undefined}})}/>Keep this page away from {name}</label>
     <label className="inline"><input type="checkbox" checked={Boolean(data.jar)} onChange={event=>change({data:{jar:event.target.checked||undefined}})}/>Put it in my memory jar too. The jar opens this same page.</label>
-    <button type="button" className="primary" onClick={close}>Done</button></SideSheet>;
+    <button type="button" className="primary" onClick={close}>Done</button></PopUp>;
 }
 /* One page of the journal, for writing, reading and changing. There is only this one: the workspace shows it beside the
    contents, and every other place opens it in a window of its own. It keeps itself a moment after you stop, and what couldn't

@@ -6,6 +6,14 @@ import { shift,today,visit } from './browser.mjs';
 const weekdayName=date=>new Date(date+'T12:00:00Z').toLocaleDateString('en',{weekday:'long',timeZone:'UTC'});
 const flat=text=>text.replace(/\s+/g,' ');
 describe('living',{concurrency:3},()=>{
+  test('an empty page holds its own button, and each page shows its own picture',async t=>{
+    const {person}=await visit(t);const {page,main,reload,add}=await person('Beginning',{motion:false});
+    const drawn=()=>main.locator('.first-picture .pixel-icon,.empty .pixel-icon').first().evaluate(item=>getComputedStyle(item).backgroundPositionX),folder=await page.locator('.folders a.active .pixel-icon,.folders a[href="#wellness"] .pixel-icon').first().evaluate(item=>getComputedStyle(item).backgroundPositionX);
+    const seen=new Map();
+    for(const path of ['habits','challenges','trackers','screens','water/history','movement/plans','meals/recipes','calm/earlier','body']){await reload('wellness/'+path);const at=await drawn();assert.ok(!seen.has(at)&&at!==folder,path+' has a picture of its own, not the one of '+(seen.get(at)||'the folder'));seen.set(at,path);}
+    for(const path of ['habits','challenges','trackers','screens']){await reload('wellness/'+path);assert.equal(await main.locator('.page-bar .primary').count(),0,path+': no button above an empty page');assert.equal(await main.locator('.page-body .primary').count(),1,path+': one inside it');}
+    await add('habit','Stretch',{});await reload('wellness/habits');assert.equal(await main.locator('.page-bar .primary').count(),1,'with a habit the button is above');
+  });
   test('journal: formatting, autosave, kinds, tags, favorites, search and calendar',async t=>{
     const {person}=await visit(t);
     const {page,add,records,reload,main,sees,dialog,go}=await person();
@@ -83,13 +91,13 @@ describe('living',{concurrency:3},()=>{
     await add('habitLog','Read pages',{parent:read.id,date:shift(-1),amount:20,done:true});await add('habitLog','Read pages',{parent:read.id,date:shift(-2),amount:5});await add('habitLog','Read pages',{parent:read.id,date:shift(-3),data:{status:'Rest day'}});
     await reload('wellness/habits');await sees('Evening routine','Read pages','Swim');
     assert.equal(await main.locator('.window-body').first().getByText('Piano').count(),0,'a habit for another day is not asked for today');
-    await main.locator('.habit-summary').getByRole('button',{name:'Read pages'}).click();
-    const marks=await main.locator('.habit-summary .day-grid').first().evaluate(grid=>[...grid.querySelectorAll('[aria-label],[title]')].map(cell=>cell.getAttribute('aria-label')||cell.title).slice(-4));
+    await go('wellness/habits/month');await main.getByRole('navigation',{name:'Choose a habit'}).getByRole('button',{name:'Read pages'}).click();await main.getByRole('button',{name:'Half a year'}).click();
+    const marks=await main.locator('.half-year .day-grid').first().evaluate(grid=>[...grid.querySelectorAll('[aria-label],[title]')].map(cell=>cell.getAttribute('aria-label')||cell.title).slice(-4));
     assert.match(marks[2],/Done/);assert.match(marks[1],/Partly done/);assert.match(marks[0],/Rest day/);assert.match(marks[3],/No record/);
     await add('sleep','Sleep log',{date:shift(0),amount:8,data:{bedtime:'23:00',wake:'07:00',quality:4,morningEnergy:3}});await add('sleep','Sleep log',{date:shift(-1),amount:6,data:{quality:2,morningEnergy:3}});await add('sleep','Sleep log',{date:shift(0),amount:1,data:{nap:true}});
-    await reload('wellness/sleep');
-    assert.match(flat(await main.locator('.number-strip').innerText()),/7 h .*3 of 5 .*3 of 5/s,'naps are left out of the average night');
-    await add('checkin','Mood check-in',{date:shift(0),rating:5,energy:4});await reload('wellness/mood');await sees('Mood and energy');
+    await reload('wellness/sleep/patterns');
+    assert.match(flat(await main.locator('.number-strip').innerText()),/7 h .*3 of 5.*3 of 5/s,'naps are left out of the average night');
+    await add('checkin','Mood check-in',{date:shift(0),rating:5,energy:4});await reload('wellness/mood');await sees('You said bright today');
     await go('wellness/cycle');await sees('Mark the day your last period started, or wait for the next one.');
     assert.equal((await records('habitLog')).length,3);assert.ok(page);
   });
@@ -108,29 +116,26 @@ describe('living',{concurrency:3},()=>{
     await main.getByRole('button',{name:'Finish and save'}).click();await page.waitForTimeout(600);
     const saved=(await records('workout')).find(entry=>entry.date===today());
     assert.deepEqual(saved.data.exercises,[{exercise:'Row',sets:2,reps:8,weight:40},{exercise:'Plank',minutes:1}]);
-    await sees('40 kg · '+(await main.locator('.mini-ledger dd').first().innerText()).split(' · ')[1]);
-    await main.getByRole('button',{name:'Recovery day'}).first().click();await page.locator('dialog,[role=dialog]').last().getByRole('checkbox',{name:'Recovery day'}).waitFor();
+    await reload('wellness/movement/progress');await sees(/40 kg/);
+    await reload('wellness/movement/start');await main.getByRole('button',{name:/recovery/i}).click();await page.locator('dialog,[role=dialog]').last().getByRole('checkbox',{name:'Recovery day'}).waitFor();
   });
-  test('meals: week grid, allergies, groceries without the pantry, preparation and budget',async t=>{
+  test('meals: week grid, allergies, groceries, preparation and budget',async t=>{
     const {person}=await visit(t);
     const {page,add,records,reload,main,sees,dialog}=await person('Meals',{allergies:'nuts'});
     const soup=await add('recipe','Walnut soup',{data:{servings:2,prep:10,cook:20,ingredients:[{item:'Walnuts',quantity:100,unit:'g'},{item:'Onion',quantity:1},{item:'Salt'}],steps:'Chop\nBoil',allergens:['nuts']}});
-    await add('pantry','Salt',{data:{quantity:1}});
     await add('meal','Walnut soup',{date:shift(0),state:'Planned',data:{type:'Dinner',recipe:soup.id,servings:4,prepDate:shift(0),cost:12}});
-    await reload('wellness/meals');
-    await sees('Mentions nuts','To prepare',/^Walnut soup cost/);
+    await reload('wellness/meals/recipes');await sees('Mentions nuts');await main.locator('.recipe-list').getByLabel('Add to favorite recipes').click();await reload('wellness/meals/week');
+    await sees('To prepare',/^Walnut soup cost/);
     const rows=await main.locator('.meal-grid tbody th').allInnerTexts();assert.deepEqual(rows,['Breakfast','Lunch','Dinner','Snack']);
-    assert.match(await main.locator('.next-action').innerText(),/walnuts \(200 g\)/i,'quantities follow the servings');
-    assert.doesNotMatch(await main.locator('.next-action').innerText(),/salt/i);
-    await main.getByRole('button',{name:'Add 2 items'}).click();await page.waitForTimeout(900);assert.equal((await records('grocery')).length,2);
-    await main.locator('.recipe-list').getByLabel('Add to favorite recipes').click();
-    await main.getByRole('button',{name:'Add it to my budget'}).click();
-    assert.equal(await dialog.getByLabel('Amount (negative for an expense)').inputValue(),'-12');await dialog.getByRole('button',{name:'Save transaction'}).click();await page.waitForTimeout(400);
+    await main.getByRole('button',{name:'Add it to my budget'}).waitFor();await reload('wellness/meals/groceries');assert.match(await main.locator('.next-action').innerText(),/walnuts \(200 g\)/i,'quantities follow the servings');
+    await main.getByRole('button',{name:'Add 3 items'}).click();await page.waitForTimeout(900);assert.equal((await records('grocery')).length,3);
+    await reload('wellness/meals/week');await main.getByRole('button',{name:'Add it to my budget'}).click();
+    assert.equal(await dialog.getByLabel('Amount',{exact:true}).inputValue(),'12');await dialog.getByRole('button',{name:'Save transaction'}).click();await page.waitForTimeout(400);
     assert.equal((await records('transaction'))[0].data.meal,(await records('meal'))[0].id);
-    assert.equal(await main.getByRole('button',{name:'Add it to my budget'}).count(),0,'it is offered only once');
+    assert.equal(await main.getByRole('button',{name:'Add it to my budget'}).count(),0,'it is offered only once');await reload('wellness/meals/groceries');
     await main.locator('.grocery-line').first().getByRole('button',{name:/^Complete/}).click();await page.waitForTimeout(400);
-    await main.locator('summary').filter({hasText:'In the basket'}).click();await main.getByRole('button',{name:'Put these in the pantry'}).click();await page.waitForTimeout(700);
-    assert.equal((await records('pantry')).length,2);
+    await sees('In the basket');await main.getByRole('button',{name:'Clear the basket'}).click();await page.waitForTimeout(700);
+    assert.equal((await records('grocery')).length,2);await reload('wellness/meals/pantry');assert.equal(await main.getByText('Pantry').count(),0,'the pantry is gone');
   });
   test('calm: a timed session is logged; challenges count from records and give a certificate',async t=>{
     const {person}=await visit(t);
@@ -142,9 +147,9 @@ describe('living',{concurrency:3},()=>{
     await page.waitForTimeout(4600);await sees('Hold');await page.waitForTimeout(8500);await main.getByRole('button',{name:'Finish here'}).click();await page.waitForTimeout(500);
     const calm=(await records('calm'))[0];assert.equal(calm.data.type,'Breathing');assert.ok(calm.data.minutes>=.2&&calm.data.minutes<=.3);
     await go('wellness/challenges');await sees('2 of 2','1 of 3');
-    await main.locator('.tracker-card').filter({hasText:'Cold swims'}).getByRole('button',{name:'Add one'}).click();await sees('2 of 3');
-    await main.locator('.tracker-card').filter({hasText:'Two books'}).locator('.primary').click();await page.waitForTimeout(500);
-    const [file]=await Promise.all([page.waitForEvent('download'),main.locator('.tracker-card').filter({hasText:'Two books'}).getByRole('button',{name:/certificate/i}).first().click()]);
+    await main.getByRole('button',{name:/Cold swims/}).first().click();await main.getByRole('button',{name:'Add one'}).click();await page.waitForTimeout(400);await go('wellness/challenges');await sees('2 of 3');
+    await main.getByRole('button',{name:/Two books/}).first().click();await main.getByRole('button',{name:'Celebrate and finish'}).click();await page.waitForTimeout(500);
+    const [file]=await Promise.all([page.waitForEvent('download'),main.getByRole('button',{name:/certificate/i}).first().click()]);
     assert.equal(file.suggestedFilename(),'certificate.png');
   });
   test('money: month, transfers, rollover, accounts, debts, bills, jars, wishes and the year',async t=>{
@@ -162,19 +167,19 @@ describe('living',{concurrency:3},()=>{
     const jar=await add('saving','Night train',{amount:0,target:200,currency:'EUR',data:{style:'Suitcase'}});await add('contribution','Night train',{date:now,amount:60,data:{jar:jar.id}});await add('contribution','Night train',{date:now,amount:-10,data:{jar:jar.id}});
     await add('wish','A lamp',{amount:45,currency:'EUR',data:{waitUntil:shift(20),priority:'Someday'}});
     await reload('budget/month');
-    const strip=flat(await main.locator('.number-strip').innerText());
-    assert.match(strip,/Income €2,000\.00 Expenses €770\.00 Net €1,230\.00/i,strip);
-    await sees(/€200\.00 moved between your accounts isn’t counted as spending/,/€10\.50 in refunds/);
-    await sees(/€130\.00 left of €200\.00/);
-    await go('budget/transactions');await main.getByLabel('Category filter').selectOption('Food');await sees('Market');assert.equal(await main.locator('.window').getByText('Rent').count(),0);
+    const strip=flat(await main.locator('.money-trio').innerText());
+    assert.match(strip,/Income €2,000\.00 .*Expenses €770\.00 .*Net cash flow \+€1,230\.00/i,strip);
+    // What was left last month is carried into this one: €200 to spend, €70 of it gone.
+    assert.match(flat(await main.locator('.plan-table').innerText()),/Food €200\.00 €70\.00 €130\.00/);
+    await go('budget/transactions');await main.getByRole('combobox',{name:'Category filter'}).selectOption('Food');await sees('Market');assert.equal(await main.locator('.ledger-book').getByText('Rent',{exact:true}).count(),0);
     await go('budget/accounts');
     const accounts=flat(await main.innerText());
-    assert.match(accounts,/Everyday Current account €1,980\.00/,accounts.slice(0,900));assert.match(accounts,/Rainy day Savings account €200\.00/);assert.match(accounts,/€250\.00 left/);assert.match(accounts,/Net worth in EUR €1,930\.00/i);
-    await main.getByRole('button',{name:'Transfer',exact:true}).click();await dialog.getByLabel('To account').waitFor();assert.equal(await dialog.getByLabel('Currency').count(),0,'the sending account decides the currency');
-    await go('budget/bills');await sees(/Subscriptions · about €10\.00 a month/i);
-    await main.locator('.slip-envelope').filter({hasText:'Phone plan'}).getByRole('button',{name:'Record'}).first().click();await dialog.getByRole('button',{name:'Save transaction'}).click();await sees('Recorded ✓');
-    await go('budget/savings');await sees('€50.00 of €200.00',/A lamp/,/thinking until/);
-    await go('budget/year');await sees('Month by month','Categories');
+    assert.match(accounts,/Everyday Current account €1,980\.00/,accounts.slice(0,900));assert.match(accounts,/Rainy day Savings account €200\.00/);assert.match(accounts,/Still owed €250\.00/);assert.match(accounts,/Together €1,930\.00/i);
+    await main.getByRole('button',{name:'Transfer',exact:true}).click();await dialog.getByRole('combobox',{name:'To',exact:true}).waitFor();assert.equal(await dialog.getByLabel('Currency').count(),0,'the sending account decides the currency');await page.keyboard.press('Escape');await go('budget/accounts/transfers');await sees('To savings');await go('budget/accounts/debts');await sees(/€250\.00 still owed/);
+    await go('budget/bills/recurring');assert.match(flat(await main.locator('.recurring-groups').innerText()),/Subscriptions €10\.00 a month/i);
+    await go('budget/bills');await main.getByRole('button',{name:'Paid: Phone plan'}).first().click();await dialog.getByRole('button',{name:'Save',exact:true}).click();await dialog.waitFor({state:'detached'});await sees('Paid already');
+    await go('budget/savings');await sees('€50.00 of €200.00');await go('budget/savings/wishlist');await sees(/A lamp/);
+    await go('budget/year/yearly');await sees('Month by month','Largest categories');
     assert.ok((await records('transaction')).length>=5);assert.ok(page);
     assert.doesNotMatch(await main.innerText(),/invest in|you should buy/i);
   });

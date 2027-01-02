@@ -15,7 +15,7 @@ describe('ending',{concurrency:2},()=>{
     const file=async(path,button,...words)=>{
       await reload(path);if(path.startsWith('library')&&await main.getByRole('button',{name:'List',exact:true}).getAttribute('aria-pressed')!=='true')await main.getByRole('button',{name:'List',exact:true}).click();const [download]=await Promise.all([page.waitForEvent('download'),button().click()]);const content=await readFile(await download.path(),'utf8');for(const word of words)assert.ok(content.includes(word),path+' '+word+' in '+content.slice(0,200));return content;
     };
-    await file('budget/transactions',()=>main.getByRole('button',{name:'CSV'}).first(),'Bread','-3.5','Food','EUR');
+    await file('budget/transactions/records',()=>main.getByRole('button',{name:'Transactions',exact:true}).last(),'Bread','-3.5','Food','EUR');
     await file('library/books',()=>main.getByRole('button',{name:'Download as CSV'}).first(),'"Middlemarch, again"','George Eliot');await file('library/screen',()=>main.getByRole('button',{name:'Download as CSV'}).first(),'Paterson');
     await file('admin/people',()=>main.getByRole('button',{name:/^Download .* as CSV$/}).first(),'Ana');
     await file('planner/calendars',()=>main.getByRole('button',{name:'Tasks as CSV'}),'Post the parcel');const calendar=await file('planner/calendars',()=>main.getByRole('button',{name:'Download .ics'}),'SUMMARY:Tea','DURATION:PT30M');assert.match(calendar,/PRODID:-\/\/EVERFORWARD\.exe/);

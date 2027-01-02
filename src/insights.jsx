@@ -1,5 +1,5 @@
 import React,{ useMemo,useState } from 'react';
-import { Lightbulb,Plus } from './glyphs.js';
+import { Plus } from './glyphs.js';
 import { kinds,shortDate } from './model';
 import { Empty,Fold,TextButton,Window,useLayout } from './components';
 import { useDesk } from './desk';
@@ -24,7 +24,7 @@ export function Insights() {
   const shown=found.filter(item=>notes.get(item.id)?.data?.response!=='Dismissed');
   const hidden=found.filter(item=>notes.get(item.id)?.data?.response==='Dismissed');
   if(!profile)return <Empty>Sign in to see patterns in your own records.</Empty>;
-  return <Window title="patterns.txt" icon={Lightbulb} collapsible={false}><div className="window-body">
+  return <Window title="patterns.txt" icon="insights" collapsible={false}><div className="window-body">
     <Fold label="Look for patterns in" note={allowed.length?allowed.length+' chosen':'Off'} open={!allowed.length}><fieldset className="choice-field"><legend className="visually-hidden">Look for patterns in</legend><p className="muted">Off until you choose. Everything is worked out on this device from your own records, and nothing is sent anywhere.</p>{Object.entries(insightTopics).map(([id,[label]])=><label className="inline" key={id}><input type="checkbox" checked={allowed.includes(id)} onChange={event=>saveSettings({insights:event.target.checked?[...allowed,id]:allowed.filter(item=>item!==id)})}/>{label}</label>)}</fieldset></Fold>
     {shown.slice(0,all?undefined:3).map(item=><Insight key={item.id} insight={item} note={notes.get(item.id)}/>)}
     {shown.length>3&&<TextButton icon={Plus} onClick={()=>setAll(!all)}>{all?'Show fewer':'View all '+shown.length}</TextButton>}

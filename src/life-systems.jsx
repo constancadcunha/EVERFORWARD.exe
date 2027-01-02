@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import { ArrowDownToLine,BookOpen,Folder,Heart,Plus,Layers } from './glyphs.js';
+import { ArrowDownToLine,Plus } from './glyphs.js';
 import { api,careerCategories,download,fullDate,identityTopics,lifeAreas,localDate,planningPeriods,plural,shortDate,taskStates } from './model';
 import { Actions,Empty,Fold,RecordList,Tabs,TaskRow,TextButton,Waiting,Window,useLayout,useTab } from './components';
 import { Insights } from './insights';
@@ -44,13 +44,13 @@ export function Identity({records,edit,open,today,...opts}) {
   const years=[...new Set(personal.map(entry=>(entry.date||entry.created||'').slice(0,4)).filter(Boolean))].sort().reverse();
   return <div className="workbench">
     {tab==='room'&&<IdentityRoom go={setTab}/>}{tab==='insights'&&<Insights/>}
-    {tab==='timeline'&&<Window title="becoming.log" icon={BookOpen} collapsible={false}><div className="window-body"><p className="muted">Everything you’ve written about yourself, newest first. Open an entry to see its earlier versions.</p>{years.map(year=><section key={year}><h3>{year}</h3>{personal.filter(entry=>(entry.date||entry.created).startsWith(year)).sort((a,b)=>(b.date||b.created).localeCompare(a.date||a.created)).map(entry=><article className="becoming-line" key={entry.id}><small>{shortDate(entry.date||entry.created.slice(0,10))} · {entry.category||'General'}</small><button className="card-title" onClick={()=>edit('identity',entry)}>{entry.title}</button>{entry.notes&&<p>{entry.notes.slice(0,240)}</p>}{entry.data?.changed&&<p className="handwritten">{entry.data.changed}</p>}{entry.version>1&&<TextButton onClick={()=>open('history',{entry})}>Compare earlier versions</TextButton>}</article>)}</section>)}{!years.length&&<Waiting as="photos">Your entries will gather here over the years.</Waiting>}</div></Window>}
-    {tab==='topics'&&<Window title="who_i_am.index" icon={BookOpen} collapsible={false}><div className="window-body">
+    {tab==='timeline'&&<Window title="becoming.log" icon="journal" collapsible={false}><div className="window-body"><p className="muted">Everything you’ve written about yourself, newest first. Open an entry to see its earlier versions.</p>{years.map(year=><section key={year}><h3>{year}</h3>{personal.filter(entry=>(entry.date||entry.created).startsWith(year)).sort((a,b)=>(b.date||b.created).localeCompare(a.date||a.created)).map(entry=><article className="becoming-line" key={entry.id}><small>{shortDate(entry.date||entry.created.slice(0,10))} · {entry.category||'General'}</small><button className="card-title" onClick={()=>edit('identity',entry)}>{entry.title}</button>{entry.notes&&<p>{entry.notes.slice(0,240)}</p>}{entry.data?.changed&&<p className="handwritten">{entry.data.changed}</p>}{entry.version>1&&<TextButton onClick={()=>open('history',{entry})}>Compare earlier versions</TextButton>}</article>)}</section>)}{!years.length&&<Waiting as="photos">Your entries will gather here over the years.</Waiting>}</div></Window>}
+    {tab==='topics'&&<Window title="who_i_am.index" icon="notebook" collapsible={false}><div className="window-body">
       <div className="topic-index volumes" role="group" aria-label="Topics">{identityTopics.map(value=>{const count=personal.filter(entry=>entry.category===value).length;return <button className="button" key={value} aria-pressed={topic===value} onClick={()=>setTopic(topic===value?'':value)}>{value}{count>0&&<small> {count}</small>}</button>;})}</div>
       <div className="widget-heading"><h3>{topic||'Everything'}</h3><TextButton icon={Plus} onClick={()=>edit('identity',null,{category:topic,date:today})}>{topic?'Add to '+topic:'Add personal entry'}</TextButton></div>
       <Pile key={topic} size={topic?48:6} entries={entries} as="lexicon">{entry=><Slip key={entry.id} entry={entry} as="definition"><Name entry={entry}/><small>{[entry.category,entry.date&&shortDate(entry.date)].filter(Boolean).join(', ')}</small><Extras entry={entry}/>{entry.data?.changed&&<p className="handwritten">{entry.data.changed}</p>}</Slip>}</Pile>{!entries.length&&<Waiting as="spread">Add something you know, wonder about, or want to remember about yourself.</Waiting>}
     </div></Window>}
-    {tab==='wheel'&&<Window title="life_wheel.dat" icon={Heart} collapsible={false}><div className="window-body">
+    {tab==='wheel'&&<Window title="life_wheel.dat" icon="insights" collapsible={false}><div className="window-body">
       <div className="widget-heading"><p className="muted">Your own ratings. Unrated areas stay blank.</p><div className="action-list"><TextButton icon={Plus} onClick={()=>edit('lifeArea',null,{date:today})}>Add a custom area</TextButton>{profile&&<TextButton onClick={()=>open('settings',{start:'you'})}>Edit my areas</TextButton>}</div></div>
       <div className="two-windows wheel-layout">
         {visible.length>0&&<svg className="life-wheel" viewBox="0 0 200 200" role="img" aria-label={'Life Wheel. '+visible.map(({name,entry})=>name+' '+entry.level+' of 10').join(', ')}>
@@ -85,7 +85,7 @@ export function CareerDesk({records,edit,today,...opts}) {
     const section=(name,list)=>list.length?name.toUpperCase()+'\n'+list.map(entry=>'• '+entry.title+(entry.data?.organization?', '+entry.data.organization:'')+(entry.date?' ('+entry.date.slice(0,7)+')':'')+(entry.data?.evidence||entry.notes?'\n  '+(entry.data?.evidence||entry.notes).replaceAll('\n','\n  '):'')).join('\n')+'\n\n':'';
     download((profile?.name||'')+'\n\n'+section('Accomplishments',items.filter(entry=>entry.category==='Accomplishment'))+section('Portfolio',items.filter(entry=>entry.category==='Portfolio'))+section('Certifications',[...items.filter(entry=>entry.category==='Certification'&&entry.done),...records.filter(entry=>entry.kind==='course'&&entry.done&&entry.data?.certificate)])+(skills.length?'SKILLS\n'+skills.filter(skill=>skill.level>0).map(skill=>'• '+skill.title).join('\n')+'\n':''),'career-notes.txt','text/plain');
   }
-  return <Window title="career_development.folder" icon={Folder} collapsible={false}><div className="window-body">
+  return <Window title="career_development.folder" icon="wallet" collapsible={false}><div className="window-body">
     <Tabs items={{skill:'Skills gap',careerRole:'Target roles',learning:'Learning roadmap',applications:'Applications',people:'Network and mentors',work:'Portfolio and CV',careerItem:'All career records'}} value={tab} onChange={setTab} label="Career sections"/>
     {tab==='skill'&&<><div className="widget-heading"><h3>Current and target skills</h3><TextButton icon={Plus} onClick={()=>edit('skill')}>Add skill</TextButton></div>
       {!skills.length&&<Waiting as="folders">Add a skill from a role you’re considering. Rate its current and target levels on a scale of 0–10.</Waiting>}
@@ -139,7 +139,7 @@ export function GoalHierarchy({goals,records,today,edit,...opts}) {
       {!!children.length&&<div className="goal-children">{children.map(child=>branch(child,visited))}</div>}
     </article>;
   }
-  return <Window title="goal_hierarchy.tree" icon={Layers} collapsible={false}><div className="window-body">
+  return <Window title="goal_hierarchy.tree" icon="goals" collapsible={false}><div className="window-body">
     <div className="toolbar-fields"><label>Planning period<select aria-label="Planning period filter" value={filter} onChange={event=>setFilter(event.target.value)}><option value="">All periods</option>{Object.entries(planningPeriods).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><button className="primary" onClick={()=>edit('goal',null,{goalPeriod:filter||'five-year'})}><Plus size={16}/>Add top-level goal</button></div>
     {!!next.length&&<aside className="next-action"><h3>Possible next actions</h3>{next.slice(0,4).map(({goal,task,action})=><TextButton key={goal.id} onClick={()=>task?edit('task',task):edit('task',null,{parent:goal.id,title:action,date:today})}>{action}</TextButton>)}</aside>}
     {roots.length?roots.map(goal=>branch(goal)):<Empty>Start with a five-year goal and break it into smaller commitments.</Empty>}

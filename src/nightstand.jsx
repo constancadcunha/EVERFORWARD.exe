@@ -12,26 +12,13 @@ const tidy=value=>Math.round(value*10)/10;
 // The moon as it really is on that date, from the length of a lunar month. 0 is new, .5 is full.
 export function moonAt(day) {const age=(Date.parse(day+'T12:00Z')-Date.UTC(2000,0,6,18,14))/86400000/29.530588853;return age-Math.floor(age);}
 const moonNames=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
+export const moonName=day=>moonNames[Math.round(moonAt(day)*8)%8];
 export function MoonPhase({day,size=74}) {
   const phase=moonAt(day),name=moonNames[Math.round(phase*8)%8],cells=[];
   // The edge of the light is half an ellipse, drawn one pixel row at a time.
   for(let y=0;y<15;y++){const half=Math.sqrt(56-(y-7)**2);for(let x=0;x<15;x++){const at=x-7;if(Math.abs(at)>half)continue;const edge=Math.cos(phase*2*Math.PI)*half,lit=phase<.5?at>edge:at<-edge;cells.push(<rect key={x+'-'+y} x={x} y={y} width="1.03" height="1.03" fill={lit?((x*7+y*5)%11===0||(x===5&&y===4)||(x===9&&y===9)?'#dccf9f':'#fbf0c9'):'#46527e'}/>);}}
   return <svg className="moon" width={size} height={size} viewBox="0 0 15 15" shapeRendering="crispEdges" role="img" aria-label={name}>{cells}</svg>;
 }
-// Evening is on the left and noon on the right, so a whole night fits on one line.
-const from=18*60,total=18*60,placeOf=time=>Math.max(0,Math.min(100,((minutesOf(time)-from+1440)%1440)/total*100));
-export function NightWindow({nights}) {
-  const {today,save,edit,profile}=useDesk(),mine=nights.find(entry=>entry.date===today);
-  const [draft,setDraft]=useState({bedtime:'23:00',wake:'07:00',quality:0,morningEnergy:0});
-  const length=(minutesOf(draft.wake||'0:0')-minutesOf(draft.bedtime||'0:0')+1440)%1440/60,days=[...daysIn(addDays(today,-13),today)].reverse();
-  const keep=async event=>{event.preventDefault();if(!profile){edit('sleep');return;}await save({kind:'sleep',title:'Sleep log',date:today,amount:Math.max(.1,tidy(length)),data:{bedtime:draft.bedtime,wake:draft.wake,quality:draft.quality||undefined,morningEnergy:draft.morningEnergy||undefined}},true);};
-  const marks=(key,label)=><div className="moon-marks" role="group" aria-label={label}><span>{label}</span>{[1,2,3,4,5].map(value=><button type="button" key={value} aria-label={value+' of 5'} aria-pressed={draft[key]===value} data-on={draft[key]>=value||undefined} onClick={()=>setDraft({...draft,[key]:draft[key]===value?0:value})}/>)}</div>;
-  return <section className="night-window"><header><MoonPhase day={today}/><div><small>{moonNames[Math.round(moonAt(today)*8)%8]} tonight</small>{mine?<h3>{tidy(mine.amount)} hours last night</h3>:<h3>How was the night?</h3>}{mine&&<p>{[mine.data?.bedtime&&mine.data?.wake&&mine.data.bedtime+' to '+mine.data.wake,mine.data?.quality&&'quality '+mine.data.quality+' of 5',mine.notes].filter(Boolean).join(' · ')||'Kept.'} <TextButton onClick={()=>edit('sleep',mine)}>Change it</TextButton></p>}</div></header>
-    {!mine&&<form className="bedside" onSubmit={keep}><label>Lights out<input type="time" required value={draft.bedtime} onChange={event=>setDraft({...draft,bedtime:event.target.value})}/></label><label>Awake<input type="time" required value={draft.wake} onChange={event=>setDraft({...draft,wake:event.target.value})}/></label><output>{tidy(length)} h</output>{marks('quality','How it was')}{marks('morningEnergy','How you woke')}<button className="primary">Keep last night</button></form>}
-    <div className="night-lines" role="table" aria-label="The last fourteen nights"><div className="night-hours" aria-hidden="true">{['18:00','21:00','00:00','03:00','06:00','09:00','12:00'].map(hour=><span key={hour}>{hour}</span>)}</div>{days.map(day=>{const entry=nights.find(item=>item.date===day),{bedtime,wake}=entry?.data||{},timed=bedtime&&wake,left=timed?placeOf(bedtime):0,said=!entry?'not logged':tidy(entry.amount)+' h'+(timed?', '+bedtime+' to '+wake:'')+(entry.data?.quality?', quality '+entry.data.quality+' of 5':'');
-      return <div role="row" key={day} className="night-line"><small role="rowheader">{fullDate(localDate(day),undefined,{weekday:'short',day:'numeric'})}</small><span role="cell" className="night-track"><span className="visually-hidden">{said}</span>{entry&&<button type="button" tabIndex={-1} aria-hidden="true" title={said} className={timed?'':'untimed'} style={timed?{left:left+'%',width:Math.max(3,Math.min(100-left,entry.amount*60/total*100))+'%'}:{left:'28%',width:Math.min(72,entry.amount*60/total*100)+'%'}} onClick={()=>edit('sleep',entry)}>{'★'.repeat(entry.data?.quality||0)}</button>}</span><small role="cell">{entry?tidy(entry.amount)+' h':'–'}</small></div>;})}</div>{nights.some(entry=>!entry.data?.bedtime)&&<p className="muted">Dashed lines are nights with a length and no times.</p>}</section>;
-}
-
 /* ---------- Faces ---------- */
 const faces=[['Heavy','#8c9bb5','..7..7..','.7....7.','........','..7777..','.7....7.'],['Low','#a9b9c6','.77..77.','........','........','..7777..','.7....7.'],['Okay','#e3d3a6','.77..77.','........','........','.777777.','........'],['Good','#f0cf7f','.77..77.','.77..77.','........','.7....7.','..7777..'],['Bright','#eeb56b','.77..77.','7..77..7','........','.777777.','..7777..']];
 export const moodName=value=>faces[Math.round(value)-1]?.[0]||'';

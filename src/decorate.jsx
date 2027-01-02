@@ -18,8 +18,8 @@ const most=24,round=value=>Math.round(value*10)/10;
 
 /* One thing on the wall. While the room is being decorated it can be carried, pulled larger from its corner and turned
    from the handle above it. The arrow keys, + and −, [ and ] and Delete do the same. */
-function Ornament({item,editing,selected,onSelect,change,remove}) {
-  const spot=useRef(),style={left:item.x+'%',top:item.y+'%',width:item.w+'%',transform:item.r?`rotate(${item.r}deg)`:undefined};
+function Ornament({item,grow=1,editing,selected,onSelect,change,remove}) {
+  const spot=useRef(),style={left:item.x+'%',top:item.y+'%',width:item.w*grow+'%',transform:item.r?`rotate(${item.r}deg)`:undefined};
   const face=item.asset?<img className="own-poster" data-frame={item.frame||undefined} src={fileUrl(item.asset)} alt="" draggable="false"/>:<Pixel name={item.sprite} size="100%"/>;
   if(!editing)return <span className="ornament" style={style} aria-hidden="true">{face}</span>;
   // Follows a finger from the moment it lands until it lets go. Everything in one movement is undone together.
@@ -34,7 +34,7 @@ function Ornament({item,editing,selected,onSelect,change,remove}) {
   return <span className={'ornament loose'+(selected?' selected':'')} style={style} ref={spot}>
     <button type="button" className="ornament-hold" aria-pressed={selected} aria-label={name+'. Drag it, or use the arrow keys.'} onClick={onSelect} onPointerDown={event=>follow(event,({next,from,room})=>({x:item.x+(next.clientX-from.x)*100/room.width,y:item.y+(next.clientY-from.y)*100/room.height}))}
       onKeyDown={event=>{const step={ArrowLeft:{x:item.x-1},ArrowRight:{x:item.x+1},ArrowUp:{y:item.y-1.5},ArrowDown:{y:item.y+1.5},'+':{w:item.w+1},'=':{w:item.w+1},'-':{w:item.w-1},'[':{r:(item.r||0)-5},']':{r:(item.r||0)+5}}[event.key];if(step){event.preventDefault();change(step);}else if(['Delete','Backspace'].includes(event.key)){event.preventDefault();remove();}}}>{face}</button>
-    {selected&&<><span className="ornament-pull" aria-hidden="true" onPointerDown={event=>follow(event,({next,from,room})=>({w:item.w+(next.clientX-from.x)*100/room.width}))}/>
+    {selected&&<><span className="ornament-pull" aria-hidden="true" onPointerDown={event=>follow(event,({next,from,room})=>({w:item.w+(next.clientX-from.x)*100/room.width/grow}))}/>
       <span className="ornament-turn" aria-hidden="true" onPointerDown={event=>follow(event,({next,box})=>{const angle=Math.round(Math.atan2(next.clientX-box.left-box.width/2,-(next.clientY-box.top-box.height/2))*180/Math.PI);return {r:Math.abs(angle)<4?0:angle};})}><RotateCw size={12}/></span></>}</span>;
 }
 const tidy=item=>({...item,x:round(between(item.x,0,98)),y:round(between(item.y,0,98)),w:round(between(item.w,2,40)),...(item.r===undefined?{}:{r:((Math.round(item.r)+180)%360+360)%360-180})});
@@ -68,7 +68,7 @@ function Toolbox({draft,change,begin,current,selected,setSelected,undo,canUndo,d
     <footer><button type="button" className="square" aria-label="Undo" title="Undo" disabled={!canUndo} onClick={undo}><RotateCcw size={14}/></button>{!small&&(draft.items.length>0||draft.light||draft.paper||draft.weather)&&<button type="button" className="button plain" aria-label={flat?'Clear the page':'Clear the walls'} title={flat?'Clear the page':'Clear the walls'} onClick={()=>change({light:'',items:[]})}>Clear</button>}<span/><button type="button" className="button" onClick={done}>Cancel</button><button data-busy={busy||undefined} type="button" className="primary" aria-label="Keep it like this" disabled={busy} onClick={async()=>{setBusy(true);await save();setBusy(false);}}>{busy?'Saving…':'Keep'}</button></footer></section>;
 }
 // What someone hung on the walls of a room, and the tools to rearrange it.
-export function useDecor(room) {
+export function useDecor(room,art=room,grow=1) {
   const {profile,saveSettings,say}=useDesk(),[draft,setDraft]=useState(null),[past,setPast]=useState([]),[selected,setSelected]=useState(''),last=useRef({stroke:'',time:0});
   const kept={light:'',items:[],...profile?.rooms?.[room]},decor=draft||kept,editing=Boolean(draft),current=decor.items.find(item=>item.id===selected);
   // A long movement with the same hand is one step back, not a hundred.
@@ -78,6 +78,6 @@ export function useDecor(room) {
   const latest=useRef();latest.current=undo;
   useEffect(()=>{if(!editing)return;const press=event=>{if((event.metaKey||event.ctrlKey)&&!event.shiftKey&&event.key.toLowerCase()==='z'&&!event.target.closest('input:not([type=range]),textarea,dialog')){event.preventDefault();latest.current();}};document.addEventListener('keydown',press);return()=>document.removeEventListener('keydown',press);},[editing]);
   return {decor,editing,begin:profile?begin:null,
-    layer:decor.items.map(item=><Ornament key={item.id} item={item} editing={editing} selected={item.id===selected} onSelect={()=>setSelected(item.id)} change={(fields,stroke)=>change({...draft,items:draft.items.map(other=>other.id===item.id?tidy({...other,...fields}):other)},stroke)} remove={()=>{change({...draft,items:draft.items.filter(other=>other.id!==item.id)});setSelected('');}}/>),
-    tools:editing&&<Toolbox {...{draft,change,current,selected,setSelected,undo}} canUndo={past.length>0} flat={room==='favorites'} colors={paints[room]||[]} done={leave} save={async()=>{if(await saveSettings({rooms:{...profile.rooms,[room]:draft}},'Your room is saved.')){setDraft(null);setSelected('');}}}/>};
+    layer:decor.items.map(item=><Ornament key={item.id} item={item} grow={grow} editing={editing} selected={item.id===selected} onSelect={()=>setSelected(item.id)} change={(fields,stroke)=>change({...draft,items:draft.items.map(other=>other.id===item.id?tidy({...other,...fields}):other)},stroke)} remove={()=>{change({...draft,items:draft.items.filter(other=>other.id!==item.id)});setSelected('');}}/>),
+    tools:editing&&<Toolbox {...{draft,change,current,selected,setSelected,undo}} canUndo={past.length>0} flat={room==='favorites'} colors={paints[art]||[]} done={leave} save={async()=>{if(await saveSettings({rooms:{...profile.rooms,[room]:draft}},'Your room is saved.')){setDraft(null);setSelected('');}}}/>};
 }

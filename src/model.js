@@ -1,65 +1,64 @@
-import { Archive,Bell,BookOpen,Brain,Camera,Coins,Dumbbell,Film,Gift,GraduationCap,Image,ListChecks,MapPin,CalendarDays,CloudSun,Folder,Heart,House,Lightbulb,Mail,Music,Newspaper,NotebookPen,Paperclip,Quote,Rss,Shirt,ShoppingBasket,Trophy,Tv,UserRound,Utensils,Wallet,SquareCheck,Timer,GlassWater,PenLine,Star } from './glyphs.js';
 import { currentRegion,dateKey,eventOnDate,localDate } from './dates.js';
 import { calendarText } from './calendar-export.js';
 export { dateKey,eventOnDate,localDate };
 
 export const spaces = [
-  ['home','Home',House,'My personal desktop.'],
-  ['planner','Planner',CalendarDays,'Make room for what matters.',['task','event','project','reminder','planNote','focus']],
-  ['future','Future',MapPin,'Give the future somewhere to begin.',['goal','milestone','vision']],
-  ['journal','Journal',NotebookPen,'A place to put the things on your mind.',['journal','reflection','intention']],
-  ['wellness','Wellness',Heart,'Notice how you feel and what helps.',['habit','water','sleep','workout','meal','challenge','checkin','collection']],
-  ['budget','Budget',Wallet,'Keep a record of what comes in and what goes out.',['transaction','budgetLimit','saving']],
-  ['library','Library',BookOpen,'Keep the books, films and interests you want to come back to.',['book','movie','favorite','hobby','media']],
-  ['archive','Archive',Archive,'Save the little things you want to remember.',['memory','trip','photostrip','attachment']],
-  ['study','Study',GraduationCap,'Learn at your own pace, one card or chapter at a time.',['subject','course','assignment','exam','studyNote','flashcard']],
-  ['admin','Life admin',ListChecks,'The practical things, kept somewhere you can find them.',['contact','importantDate','gift','chore','shopping','belonging','document','bookmark','decision','bucket','idea','resource']],
-  ['gazette','Gazette',Newspaper,'Set aside articles worth coming back to.',['article']],
-  ['identity','Who I Am',Heart,'Keep track of what matters to you and how it changes.',['identity','lifeArea']],
-  ['stats','Stats',Folder,'See what you’ve recorded over time.'],
+  ['home','Home','My personal desktop.'],
+  ['planner','Planner','Make room for what matters.',['task','event','project','reminder','planNote','focus']],
+  ['future','Future','Give the future somewhere to begin.',['goal','milestone','vision']],
+  ['journal','Journal','A place to put the things on your mind.',['journal','reflection','intention']],
+  ['wellness','Wellness','Notice how you feel and what helps.',['habit','water','sleep','workout','meal','challenge','checkin','collection']],
+  ['budget','Budget','Keep a record of what comes in and what goes out.',['transaction','budgetLimit','saving']],
+  ['library','Library','Keep the books, films and interests you want to come back to.',['book','movie','favorite','hobby','media']],
+  ['archive','Archive','Save the little things you want to remember.',['memory','trip','photostrip','attachment']],
+  ['study','Study','Learn at your own pace, one card or chapter at a time.',['subject','course','assignment','exam','studyNote','flashcard']],
+  ['admin','Life admin','The practical things, kept somewhere you can find them.',['contact','importantDate','gift','chore','shopping','belonging','document','bookmark','decision','bucket','idea','resource']],
+  ['gazette','Gazette','Set aside articles worth coming back to.',['article']],
+  ['identity','Who I Am','Keep track of what matters to you and how it changes.',['identity','lifeArea']],
+  ['stats','Stats','See what you’ve recorded over time.'],
 ];
 
 // What the Add button offers in each part of a section.
-const additions={planner:{today:'task',reviews:'',day:'event',week:'event',month:'event',year:'event',agenda:'event',tasks:'task',inbox:'task',projects:'project',ideal:'idealBlock',notes:'planNote',reminders:'reminder',calendars:'calendarFeed',focus:'',resets:''},future:{hierarchy:'goal',career:'careerItem',board:'vision',collages:'',intentions:'intention'},journal:{letters:'letter',reflections:'reflection',intentions:'intention'},wellness:{water:'water',sleep:'sleep',mood:'checkin',movement:'workout',meals:'meal',calm:'calm',challenges:'challenge',cycle:'',body:'healthNote',trackers:'collection'},budget:{accounts:'account',bills:'recurring',savings:'saving'},library:{screen:'movie',music:'album',ideas:'culture',hobbies:'hobby',favorites:'favorite'},archive:{scrapbook:'',photobooth:'',trips:'trip',yearbook:'',files:'attachment'},study:{desk:'assignment',cards:'flashcard',notes:'studyNote',subjects:'subject'},admin:{people:'contact',home:'chore',papers:'document',decisions:'decision',bucket:'bucket',links:'bookmark'},gazette:{sources:'feedSource'},identity:{wheel:'lifeArea',insights:''}};
-export const additionFor=(space,tab)=>additions[space]?.[tab]??spaces.find(([id])=>id===space)?.[4]?.[0]??'';
+const additions={planner:{today:'task',reviews:'',day:'event',week:'event',month:'event',year:'event',agenda:'event',tasks:'task',inbox:'task',projects:'project',ideal:'idealBlock',notes:'planNote',reminders:'reminder',calendars:'calendarFeed',focus:'',resets:''},future:{hierarchy:'goal',career:'careerItem',board:'vision',collages:'',intentions:'intention'},journal:{letters:'letter',reflections:'reflection',intentions:'intention'},wellness:{room:'',today:'',all:'',habits:'',water:'',sleep:'',mood:'',movement:'',meals:'',calm:'',challenges:'',cycle:'',body:'',screens:'',trackers:'',insights:''},budget:{room:'',month:'',transactions:'',accounts:'',bills:'',savings:'',year:''},library:{screen:'movie',music:'album',ideas:'culture',hobbies:'hobby',favorites:'favorite'},archive:{scrapbook:'',photobooth:'',trips:'trip',yearbook:'',files:'attachment'},study:{desk:'assignment',cards:'flashcard',notes:'studyNote',subjects:'subject'},admin:{people:'contact',home:'chore',papers:'document',decisions:'decision',bucket:'bucket',links:'bookmark'},gazette:{sources:'feedSource'},identity:{wheel:'lifeArea',insights:''}};
+export const additionFor=(space,tab)=>additions[space]?.[tab]??spaces.find(([id])=>id===space)?.[3]?.[0]??'';
 // Which painted room belongs to each part of a section.
 const pictures={'planner/focus':'focus','library/books':'library','library/screen':'cinema','library/music':'music','library/hobbies':'hobbies','library/ideas':'library','library/favorites':'identity','archive/trips':'travel'};
 export const pictureFor=(space,tab)=>pictures[space+'/'+tab]||space;
 
 export const kinds = {
-  task:['Task','planner',SquareCheck],event:['Event','planner',CalendarDays],
-  goal:['Goal','future',Trophy],milestone:['Milestone','future',Folder],
-  journal:['Journal entry','journal',NotebookPen],habit:['Habit','wellness',Heart],
-  habitLog:['Habit check-in','wellness',Heart],water:['Water log','wellness',GlassWater],
-  sleep:['Sleep log','wellness',CloudSun],transaction:['Transaction','budget',Wallet],
-  media:['Library item','library',BookOpen],memory:['Memory','archive',Archive],
-  collection:['Custom tracker','wellness',Folder],collectionEntry:['Tracker entry','wellness',Folder],
-  taskLog:['Task completion','planner',CalendarDays],
-  focus:['Focus session','planner',Timer],planNote:['Planning note','planner',NotebookPen],
-  project:['Project','planner',Folder],reminder:['Reminder','planner',Bell],
-  vision:['Vision card','future',Image],reflection:['Reflection','journal',NotebookPen],intention:['Intention','journal',PenLine],
-  workout:['Workout','wellness',Dumbbell],meal:['Meal','wellness',Heart],challenge:['Challenge','wellness',Trophy],checkin:['Mood check-in','wellness',Heart],
-  budgetLimit:['Category budget','budget',Wallet],saving:['Savings goal','budget',Wallet],
-  book:['Book','library',BookOpen],movie:['Movie','library',Film],favorite:['Favorite','library',Star],hobby:['Hobby','library',Heart],
-  trip:['Trip','archive',MapPin],photostrip:['Photo strip','archive',Camera],
-  companionMemory:['Companion memory','identity',Heart],companionChat:['Conversation turn','identity',Heart],
-  identity:['Personal entry','identity',NotebookPen],lifeArea:['Life area','identity',Heart],
-  careerRole:['Target role','future',Folder],careerItem:['Career record','future',Folder],skill:['Skill','future',GraduationCap],
-  reset:['Reset','planner',CloudSun],
-  idealBlock:['Ideal week block','planner',CalendarDays],calendarFeed:['Subscribed calendar','planner',Rss],
-  affirmation:['Intention note','future',Quote],evidence:['Evidence of progress','future',Trophy],collage:['Collage page','archive',Image],yearbook:['Yearbook','archive',BookOpen],
-  subject:['Subject','study',GraduationCap],course:['Course','study',GraduationCap],assignment:['Assignment','study',NotebookPen],exam:['Exam','study',CalendarDays],studyNote:['Study note','study',NotebookPen],flashcard:['Flashcard','study',Brain],
-  letter:['Letter','journal',Mail],
-  workoutPlan:['Workout plan','wellness',Dumbbell],exercise:['Exercise','wellness',Dumbbell],recipe:['Recipe','wellness',Utensils],pantry:['Pantry item','wellness',ShoppingBasket],grocery:['Grocery item','wellness',ShoppingBasket],cycleLog:['Period or cycle note','wellness',Heart],healthNote:['Health note','wellness',NotebookPen],screenTime:['Screen-time log','wellness',CloudSun],calm:['Calm session','wellness',CloudSun],
-  account:['Account','budget',Wallet],transfer:['Transfer','budget',Coins],recurring:['Recurring payment','budget',CalendarDays],contribution:['Savings contribution','budget',Coins],wish:['Wishlist item','budget',Gift],debt:['Debt','budget',Wallet],debtPayment:['Debt payment','budget',Coins],
-  readingSession:['Reading session','library',BookOpen],passage:['Favorite passage','library',Quote],mediaGoal:['Reading or film goal','library',Trophy],series:['TV series','library',Tv],album:['Album','library',Music],song:['Song','library',Music],artist:['Artist','library',Music],playlist:['Playlist link','library',Music],concert:['Concert','library',Music],culture:['Culture and ideas entry','library',Lightbulb],hobbyEntry:['Hobby entry','library',Heart],
-  tripItem:['Trip item','archive',MapPin],feedSource:['News feed','gazette',Rss],
-  contact:['Contact','admin',UserRound],importantDate:['Important date','admin',CalendarDays],gift:['Gift idea','admin',Gift],chore:['Home task','admin',House],shopping:['Shopping item','admin',ShoppingBasket],garment:['Garment','admin',Shirt],outfit:['Outfit','admin',Shirt],belonging:['Belonging','admin',Archive],document:['Document','admin',Paperclip],bookmark:['Bookmark','admin',Folder],decision:['Decision','admin',Lightbulb],bucket:['Bucket list item','admin',ListChecks],idea:['Idea','admin',Lightbulb],resource:['Resource','admin',Folder],
-  insightNote:['Insight response','identity',Brain],
-  article:['Saved article','gazette',Newspaper],attachment:['Attachment','archive',Paperclip],
+  task:['Task','planner'],event:['Event','planner'],
+  goal:['Goal','future'],milestone:['Milestone','future'],
+  journal:['Journal entry','journal'],habit:['Habit','wellness'],
+  habitLog:['Habit check-in','wellness'],water:['Water log','wellness'],
+  sleep:['Sleep log','wellness'],transaction:['Transaction','budget'],
+  media:['Library item','library'],memory:['Memory','archive'],
+  collection:['Custom tracker','wellness'],collectionEntry:['Tracker entry','wellness'],
+  taskLog:['Task completion','planner'],
+  focus:['Focus session','planner'],planNote:['Planning note','planner'],
+  project:['Project','planner'],reminder:['Reminder','planner'],
+  vision:['Vision card','future'],reflection:['Reflection','journal'],intention:['Intention','journal'],
+  workout:['Workout','wellness'],meal:['Meal','wellness'],challenge:['Challenge','wellness'],checkin:['Mood check-in','wellness'],
+  budgetLimit:['Category budget','budget'],saving:['Savings goal','budget'],
+  book:['Book','library'],movie:['Movie','library'],favorite:['Favorite','library'],hobby:['Hobby','library'],
+  trip:['Trip','archive'],photostrip:['Photo strip','archive'],
+  companionMemory:['Companion memory','identity'],companionChat:['Conversation turn','identity'],
+  identity:['Personal entry','identity'],lifeArea:['Life area','identity'],
+  careerRole:['Target role','future'],careerItem:['Career record','future'],skill:['Skill','future'],
+  reset:['Reset','planner'],
+  idealBlock:['Ideal week block','planner'],calendarFeed:['Subscribed calendar','planner'],
+  affirmation:['Intention note','future'],evidence:['Evidence of progress','future'],collage:['Collage page','archive'],yearbook:['Yearbook','archive'],
+  subject:['Subject','study'],course:['Course','study'],assignment:['Assignment','study'],exam:['Exam','study'],studyNote:['Study note','study'],flashcard:['Flashcard','study'],
+  letter:['Letter','journal'],
+  workoutPlan:['Workout plan','wellness'],exercise:['Exercise','wellness'],recipe:['Recipe','wellness'],pantry:['Pantry item','wellness'],grocery:['Grocery item','wellness'],cycleLog:['Period or cycle note','wellness'],healthNote:['Health note','wellness'],screenTime:['Screen-time log','wellness'],calm:['Calm session','wellness'],
+  account:['Account','budget'],transfer:['Transfer','budget'],recurring:['Recurring payment','budget'],contribution:['Savings contribution','budget'],wish:['Wishlist item','budget'],debt:['Debt','budget'],debtPayment:['Debt payment','budget'],
+  readingSession:['Reading session','library'],passage:['Favorite passage','library'],mediaGoal:['Reading or film goal','library'],series:['TV series','library'],album:['Album','library'],song:['Song','library'],artist:['Artist','library'],playlist:['Playlist link','library'],concert:['Concert','library'],culture:['Culture and ideas entry','library'],hobbyEntry:['Hobby entry','library'],
+  tripItem:['Trip item','archive'],feedSource:['News feed','gazette'],
+  contact:['Contact','admin'],importantDate:['Important date','admin'],gift:['Gift idea','admin'],chore:['Home task','admin'],shopping:['Shopping item','admin'],garment:['Garment','admin'],outfit:['Outfit','admin'],belonging:['Belonging','admin'],document:['Document','admin'],bookmark:['Bookmark','admin'],decision:['Decision','admin'],bucket:['Bucket list item','admin'],idea:['Idea','admin'],resource:['Resource','admin'],
+  insightNote:['Insight response','identity'],
+  article:['Saved article','gazette'],attachment:['Attachment','archive'],
 };
 // The wardrobe is gone. Anything saved in it still opens, exports and backs up, but there is nowhere to add more.
-export const retired=['garment','outfit'];
+export const retired=['garment','outfit','pantry'];
 export const hiddenFromSearch=['companionChat','insightNote','taskLog','habitLog'];
 // Home windows that start out wide, until someone chooses otherwise.
 const wideWidgets=['quick','favorites','morning','evening'];
@@ -76,7 +75,9 @@ export const themes = {
 export const fullDate = (date, timeZone, options = {weekday:'long',month:'long',day:'numeric',year:'numeric'}) =>
   new Intl.DateTimeFormat(currentRegion(),{...options,timeZone}).format(date);
 export const monthKey = (date) => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0')].join('-');
-export const money = (value,currency='EUR') => new Intl.NumberFormat(currentRegion(),{style:'currency',currency}).format(value);
+// Someone who is not alone can hide every amount on this device, and that holds wherever one is shown.
+const hidden=()=>{try{return localStorage.getItem('everforward-veil')==='on';}catch{return false;}};
+export const money = (value,currency='EUR') => hidden()?'•••••':new Intl.NumberFormat(currentRegion(),{style:'currency',currency}).format(value);
 export const route = () => {
   const key = location.hash.slice(1).split('/')[0];
   return spaces.some(([id]) => id === key) ? key : 'home';
@@ -88,7 +89,7 @@ const outsideExample='That needs a workspace of your own. This one is a fictiona
 let writing=null;const listeners=new Set();
 const tell=next=>{writing=next;listeners.forEach(listener=>listener());};
 export const saving={read:()=>writing,subscribe:listener=>{listeners.add(listener);return()=>listeners.delete(listener);}};
-const writes=/^(records|profile|files|assets|restore|import)/;
+const writes=/^(records|money|profile|files|assets|restore|import)/;
 export async function api(path,method='GET',body) {
   if(method==='GET'||example.on||!writes.test(path))return request(path,method,body);
   tell({busy:(writing?.busy||0)+1});

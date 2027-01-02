@@ -90,7 +90,7 @@
 .shell .scribble textarea { font-family:var(--ui); font-size:15px; }
 .shell .checkbox { border:1px solid var(--edge); border-radius:var(--r-sm); box-shadow:none; }
 
-.shell :is(.page-bar,.find-row) .find > svg ~ input[placeholder] { padding-left:34px; }
+.shell :is(.page-bar,.page-sub,.find-row) .find > svg ~ input[placeholder] { padding-left:34px; }
 @container leaf (max-width:260px) { .shell .find-row .find > svg { display:none; } .shell .find-row .find > svg ~ input[placeholder] { padding-inline:10px 4px; } }
 /* The date on a page is part of the page until it is touched. */
 .shell .page-date input:not(:hover,:focus) { background:none; border-color:transparent; }
@@ -142,7 +142,7 @@
   .shell .page-sub { flex-wrap:wrap; padding-block:8px; } .shell .page-sub .bar-end { flex-wrap:wrap; }
 }
 @media (max-width:360px) { .shell :is(.page-bar,.page-sub) .segmented button { padding:0 2px; font-size:var(--t-xs); } .shell .page-bar h3 { font-size:var(--t-lg); } }
-@media (min-width:761px) and (max-width:900px) { .shell .section-heading .section-add { width:var(--control); padding:0; gap:0; font-size:0; } .shell .section-heading.section-heading { gap:var(--s-2); } .shell .section-heading :is(.place-group button,.go-back,.place-drawer > button):not(.drop-panel *) { padding:0 8px; } }
+@media (min-width:761px) and (max-width:900px) { .shell .section-heading .section-add { width:var(--control); padding:0; gap:0; font-size:0; } .shell .section-heading.section-heading { gap:var(--s-2); } .shell .section-heading :is(.place-group button,.go-back,.place-drawer > button):not(.drop-panel *) { padding:0 6px; } .shell .section-heading.section-heading .place-group { gap:0; } }
 @media (min-width:761px) and (orientation:portrait) { .shell { --work-tall:none; } }
 /* The bar belongs to the section, so its button looks the same over the chalkboard and the night. */
 .shell .section-heading > .primary { color:var(--key-ink); background:var(--key-face); } .shell .section-heading > .primary:hover { background:color-mix(in srgb,var(--key-face),#fff 12%); }
@@ -155,18 +155,18 @@
   .shell .section-page:not(.in-room) > .world-object.world-object { box-sizing:border-box; flex:1 0 auto; width:min(var(--work-wide),calc(100% - 2*var(--work-edge))); max-width:none; min-height:calc(var(--view) - var(--place-bar) - 2*var(--work-edge)); margin:var(--work-edge) auto; }
   /* The first window of a page is as tall as the space, with room under it for the ones that are closed. So a page that has little
      on it is as large as one that has a lot, and the closed ones are always in the same spot. */
-  .shell .section-page:not(.in-room,[data-space=planner],[data-space=journal]) > .world-object :is(.space-content,.workbench) > .window:first-child:not(.folded) { min-height:calc(var(--view) - var(--place-bar) - 2*var(--work-edge) - 54px - 2*var(--rim-height,0px)); }
-  .shell .section-page:not([data-space=planner],[data-space=journal]) > .world-object { --rim-height:0px; } .shell .section-page:is([data-surface=cork],[data-surface=chalk],[data-surface=night],[data-surface=album],[data-surface=kraft],[data-surface=jars],[data-surface=fridge]) > .world-object { --rim-height:18px; }
+  .shell .section-page:not(.in-room,[data-space=planner],[data-space=journal],[data-space=wellness],[data-space=budget]) > .world-object :is(.space-content,.workbench) > .window:first-child:not(.folded) { min-height:calc(var(--view) - var(--place-bar) - 2*var(--work-edge) - 54px - 2*var(--rim-height,0px)); }
+  .shell .section-page:not([data-space=planner],[data-space=journal],[data-space=wellness],[data-space=budget]) > .world-object { --rim-height:0px; } .shell .section-page:is([data-surface=cork],[data-surface=chalk],[data-surface=night],[data-surface=album],[data-surface=kraft],[data-surface=jars],[data-surface=fridge]) > .world-object { --rim-height:18px; }
   /* A window that fills its space and scrolls inside. */
-  .shell .main:is([data-space=planner],[data-space=journal])[data-space]:not(.in-room) { display:flex; flex-direction:column; height:100%; overflow:hidden; }
-  .shell .main:is([data-space=planner],[data-space=journal])[data-space]:not(.in-room) > .world-object.world-object { display:flex; flex-direction:column; flex:1 1 0; min-height:0; max-height:var(--work-tall); }
-  .shell .main:is([data-space=planner],[data-space=journal]):not(.in-room) .workbench { flex:1 1 0; display:flex; flex-direction:column; min-height:0; }
-  .shell .main:is([data-space=planner],[data-space=journal]) .page.page:not(.maximized) { flex:1 1 0; display:flex; flex-direction:column; width:auto; min-height:0; margin:0; }
-  .shell .main:is([data-space=planner],[data-space=journal]) .page > .page-body { flex:1 1 0; min-height:0; }
-  .shell .main:is([data-space=planner],[data-space=journal]) .page:not(.fills,.diary-page) > .page-body { overflow:auto; align-content:start; scrollbar-gutter:stable; }
-  .shell .main:is([data-space=planner],[data-space=journal]) .diary-page > .spread { flex:1 1 0; min-height:0; }
+  .shell .main:is([data-space=planner],[data-space=journal],[data-space=wellness],[data-space=budget])[data-space]:not(.in-room) { display:flex; flex-direction:column; height:100%; overflow:hidden; }
+  .shell .main:is([data-space=planner],[data-space=journal],[data-space=wellness],[data-space=budget])[data-space]:not(.in-room) > .world-object.world-object { display:flex; flex-direction:column; flex:1 1 0; min-height:0; max-height:var(--work-tall); }
+  .shell .main:is([data-space=planner],[data-space=journal],[data-space=wellness],[data-space=budget]):not(.in-room) .workbench { flex:1 1 0; display:flex; flex-direction:column; min-height:0; }
+  .shell .main:is([data-space=planner],[data-space=journal],[data-space=wellness],[data-space=budget]) .page.page:not(.maximized) { flex:1 1 0; display:flex; flex-direction:column; width:auto; min-height:0; margin:0; }
+  .shell .main:is([data-space=planner],[data-space=journal],[data-space=wellness],[data-space=budget]) .page > .page-body { flex:1 1 0; min-height:0; }
+  .shell .main:is([data-space=planner],[data-space=journal],[data-space=wellness],[data-space=budget]) .page:not(.fills,.diary-page) > .page-body { overflow:auto; align-content:start; scrollbar-gutter:stable; }
+  .shell .main:is([data-space=planner],[data-space=journal],[data-space=wellness],[data-space=budget]) .diary-page > .spread { flex:1 1 0; min-height:0; }
 }
-.shell .main:is([data-space=planner],[data-space=journal]) .page.page { background:var(--paper); border:1px solid var(--bar-frame,var(--edge)); border-radius:var(--r-lg); box-shadow:0 1px 2px #2b211a33,0 10px 28px #2b211a40; }
+.shell .main:is([data-space=planner],[data-space=journal],[data-space=wellness],[data-space=budget]) .page.page { background:var(--paper); border:1px solid var(--bar-frame,var(--edge)); border-radius:var(--r-lg); box-shadow:0 1px 2px #2b211a33,0 10px 28px #2b211a40; }
 .shell .page-bar.page-bar { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s-2) var(--s-4); box-sizing:border-box; min-height:var(--tool-bar); padding:8px var(--pad,24px); background:var(--paper); border:0; border-bottom:1px solid var(--rule); box-shadow:none; }
 .shell .page-bar h3 { font:var(--w-title) var(--t-2xl)/1.2 var(--serif); } .shell .page-bar .bar-group { gap:var(--s-2); }
 .shell .page > .page-foot { background:var(--paper); }
@@ -195,7 +195,18 @@
 .shell .toolbar-fields { align-items:end; } .shell .toolbar-fields > * { margin-block:0; }
 .shell .two-windows { align-items:stretch; }
 /* Nothing here yet: the same picture and words in the same spot on every page. */
-.shell .page-body .first-step { justify-self:center; box-sizing:border-box; width:min(540px,100%); margin:clamp(8px,5vh,48px) auto 0; } .shell .agenda-list:has(> .first-step) { max-width:none; }
+.shell .first-step.first-step { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; justify-self:center; gap:16px; box-sizing:border-box; width:min(560px,100%); max-width:none; margin:0 auto; padding:clamp(16px,5vh,48px) 0; text-align:center; }
+.shell .first-step.first-step > div { display:grid; justify-items:center; gap:8px; min-width:0; } .shell .first-step .first-picture { width:auto; height:auto; } .shell .first-step :is(.button-group,.idea-list) { justify-content:center; } .shell .first-step p { max-width:46ch; } .shell .first-step > div > :is(.button,.primary,.button-group) { margin-top:8px; }
+/* What is centred is centred in the window itself: the holes at the left and the scrollbar at the right don't push it aside. */
+.shell .empty.at-rest { justify-content:center; }
+@media (min-width:761px) { .shell .main:is([data-space=planner],[data-space=journal],[data-space=wellness],[data-space=budget]) .page:not(.fills,.diary-page) > .page-body.page-body { --side:var(--pad); padding-right:max(0px,var(--side) - var(--gutter,0px)); } .shell .main:is([data-space=planner],[data-space=journal],[data-space=wellness],[data-space=budget]) .page:not(.fills,.diary-page) > .page-body.page-body:has(.first-step) { padding-left:56px!important; padding-right:calc(56px - var(--gutter,0px))!important; }
+  /* An empty page has its picture and words in the very middle of the room that is left, whatever stands above them. */
+  .shell .main .page > .page-body.page-body:has(> :is(.first-step,.at-rest):only-child,> :is(.agenda-list,.routines):only-child > .first-step) { align-content:center; }
+  .shell .main .page > .page-body.page-body:has(> .first-step:last-child:not(:only-child)) { display:flex; flex-direction:column; align-items:stretch; } .shell .page-body > .first-step.first-step:last-child:not(:only-child) { margin-block:auto; align-self:center; } }
+.shell .meals-page > .page-body.page-body.page-body:has(> .first-step:only-child) { padding-bottom:32px!important; } .shell .first-step + .records-back.records-back { margin-top:4px; }
+
+/* A menu is never see-through, whatever the page behind it is made of. */
+.shell [data-surface=night] :is(.drop-panel,.context-menu,.floating) { --paper:#25304f; } .shell .agenda-list:has(> .first-step) { max-width:none; }
 /* The companion sits on the edge of the bar at the bottom, beside the window and never on top of it. */
 @media (min-width:761px) and (min-height:501px) { .shell .corner { right:22px; bottom:2px; } .shell .corner-friend { width:44px; height:44px; } .shell .corner-friend::before { display:none; } .shell:has(.corner:not([hidden])) .statusbar { padding-right:80px; } .shell .companion-window { margin-bottom:4px; } .shell:has(.corner:not([hidden])) .scene-foot { padding-right:80px; } }
 /* The desk with everything on it stands on the left, so the clock on the right stays in sight. */
@@ -229,6 +240,8 @@
 .shell.shell .picker [role=option][aria-selected=true] { background:var(--selected); } .shell.shell .picker [role=option][aria-selected=true]::after { content:""; position:absolute; right:13px; top:50%; width:9px; height:5px; margin-top:-5px; border:solid var(--ink); border-width:0 0 2px 2px; transform:rotate(-45deg); }
 .shell.shell .picker input.picker-find { position:sticky; top:0; z-index:1; width:100%; margin-bottom:4px; }
 .shell.shell .picker-words { max-height:260px; } .shell.shell .picker-words:empty { display:none; }
+.shell.shell .picker:focus { outline:none; }
+.shell.shell.shell .picker.picker.picker.picker :is(.picker-grid,.picker-months,.picker-clock) button { justify-items:center; justify-content:center; text-align:center; }
 .shell.shell .picker-days { width:274px; max-width:100%; } .shell.shell .picker-top { display:flex; align-items:center; gap:4px; margin-bottom:6px; } .shell.shell .picker-top input { flex:1 1 60px; width:60px; min-width:0; text-align:center; } .shell.shell .picker.picker.picker .picker-top .picker-month { flex:1 1 104px; display:block; width:auto; min-height:var(--control); padding:0 8px; font:var(--w-label) var(--t-md)/1.2 var(--ui); text-align:center; border:0; }
 .shell.shell .picker-grid { display:grid; grid-template-columns:repeat(7,minmax(36px,1fr)); gap:2px; } .shell.shell .picker-grid small { padding:4px 0; text-align:center; } .shell.shell .picker-months { display:grid; grid-template-columns:repeat(3,minmax(76px,1fr)); gap:4px; }
 .shell.shell .picker.picker.picker :is(.picker-grid,.picker-months,.picker-clock) button { display:grid; place-items:center; width:auto; min-height:34px; padding:0; font:var(--w-body) var(--t-md)/1 var(--ui); text-align:center; color:var(--ink); background:none; border:1px solid transparent; border-radius:var(--r-md); } .shell.shell .picker.picker.picker :is(.picker-grid,.picker-months,.picker-clock) button:is(:hover,:focus-visible):not(:disabled) { background:var(--hover); }
@@ -238,3 +251,30 @@
 /* The browser's own arrow on a list of suggestions would open nothing. */
 .shell input::-webkit-calendar-picker-indicator { cursor:pointer; } .shell input[data-suggest]::-webkit-calendar-picker-indicator { display:none!important; }
 @media (max-width:760px),(max-height:500px) and (pointer:coarse) { .shell.shell .picker-days { width:auto; } .shell.shell .picker .picker-name { display:block; } .shell.shell .picker [role=option] { min-height:46px; } .shell.shell .picker.picker.picker :is(.picker-grid,.picker-months,.picker-clock) button { min-height:42px; } .shell.shell .picker-list { max-width:none; } .shell .picker .button { min-height:42px; } }
+
+/* A wellness window is as tall as what is in it, up to the height there is. It hangs from the same place on every page, so its tools never move. */
+@media (min-width:761px) {
+  .shell .main:is([data-space=wellness],[data-space=budget])[data-space]:not(.in-room) > .world-object.world-object { flex:0 1 auto; max-height:min(var(--work-tall),100%); } .shell .main:is([data-space=wellness],[data-space=budget]):not(.in-room) .workbench { flex:0 1 auto; }
+  .shell .main:is([data-space=wellness],[data-space=budget]) .page.page:not(.maximized) { flex:0 1 auto; } .shell .main:is([data-space=wellness],[data-space=budget]) .page > .page-body { flex:0 1 auto; min-height:200px; } .shell .main:is([data-space=wellness],[data-space=budget]) .page.maximized > .page-body { flex:1 1 0; }
+}
+/* The night keeps its own colors, whatever the theme is. */
+.shell .main[data-space=wellness] .sleep-page.sleep-page { --paper:#1b2843; --ink:#f4ead0; --muted:#b6c0d4; --line:#566a8f; --rule:#33456a; --wash:#25355a; --cream:#2f426b; --chrome:#25355a; --field:#16213a; --link:#f2d98e; --edge:#33456a; --navy:#f2dfb2; --on-accent:#26304f; --brick:#ffc4b3; --focus:#ffe08f; --ring:#ffe08f; --series-1:#8fb6ea; --selected:#3a4c7a; --hover:#2c3d66; color-scheme:dark; color:var(--ink); background:#1b2843 radial-gradient(#f4ead0 1px,transparent 1.5px) 0 0/97px 83px; }
+.shell .sleep-page .page-body { background:#1b2843e0; } .shell .sleep-page :is(.word-scale button,.word)[aria-pressed=true] { background:#f2d98e; color:#26314a; border-color:#f2d98e; }
+
+/* ---------- Each wellness page is made of something of its own ---------- */
+/* Only what is a real notebook keeps its punched holes: the habit checklist, the training notebook and the health notebook. */
+@media (min-width:761px) { .shell .main[data-space=wellness] .page:not(.habits-page,.movement-page,.session,.health-page,.meals-page) > .page-body { padding-left:var(--pad); background-image:none; } }
+/* The paper: fresh water, a recipe book with its gingham edge, a manila file, the casing of a monitor, a grid to train on. Mixed into the theme's own paper, so it works in the dark too. */
+.shell .main[data-space=wellness] .page:is(.water-window,.meals-page,.health-page,.cycle-page,.screens-page,.challenge-page,.calm-page) { background:var(--sheet); } .shell .main[data-space=wellness] .page > .page-bar { background:var(--paper); }
+.shell .water-window { --sheet:color-mix(in srgb,var(--paper),#7fbde0 11%); } .shell .meals-page { --sheet:color-mix(in srgb,var(--paper),#e2b077 9%); } .shell .meals-page > .page-bar { border-bottom:0; } .shell .main[data-space=wellness].main[data-space] .meals-page > .page-body.page-body { padding-left:24px; background-image:repeating-conic-gradient(#b5574c55 0 25%,#b5574c22 0 50%); background-size:12px 12px; background-repeat:repeat-x; padding-top:32px; }
+.shell :is(.health-page,.cycle-page) { --sheet:color-mix(in srgb,var(--paper),#d6b67e 13%); } .shell .screens-page { --sheet:color-mix(in srgb,var(--paper),#9aa79a 14%); } .shell .challenge-page { --sheet:color-mix(in srgb,var(--paper),#e8c35a 8%); } .shell .calm-page { --sheet:color-mix(in srgb,var(--paper),#9db58c 11%); }
+.shell .low-note.low-note { display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; margin:0 0 8px; padding:12px 16px; font:var(--w-body) var(--t-md)/1.5 var(--ui); background:var(--wash); border:1px solid var(--line); border-radius:var(--r-lg); } .low-note p { flex:1 1 260px; margin:0; }
+.shell .records-back { display:grid; gap:8px; margin-top:16px; padding-top:20px; border-top:1px solid var(--rule); } .records-back h3 { margin:0; }
+.move-card > .pixel-icon { flex:none; }
+@media (max-width:760px) { .shell .main[data-space=wellness].main[data-space] .meals-page > .page-body.page-body { padding-left:14px; } }
+.calm-candle { position:absolute; left:35%; bottom:25%; }
+@media (max-width:760px) { .shell .main .page > .page-body.page-body:has(> :is(.first-step,.at-rest):only-child,> :is(.agenda-list,.routines):only-child > .first-step) { padding-bottom:16px!important; } .shell .main .meals-page.meals-page > .page-body.page-body.page-body.page-body:has(> .first-step:only-child) { padding-bottom:32px!important; } }
+@media (min-width:761px) { .shell .main[data-space=planner][data-space] .page > .page-body.page-body.page-body:has(> .first-step:last-child:not(:only-child)) { padding-left:var(--pad)!important; padding-right:max(0px,var(--pad) - var(--gutter,0px))!important; } }
+
+/* A currency sign stands inside the box, so the number starts after it. */
+.shell .amount-box.amount-box.amount-box > input,.amount-box.amount-box.amount-box.amount-box > input { padding-left:42px; }

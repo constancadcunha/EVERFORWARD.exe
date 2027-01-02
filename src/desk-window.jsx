@@ -3,6 +3,7 @@ import { swinging } from './motion';
 import { Maximize2,Minimize2,Minus,Plus,X } from './glyphs.js';
 import { Drop } from './components';
 import { arrangeIcons,arrangeWindows,cell,narrowest,shortest,sizeOf,snapTo,spotOf,widthOf,windowSizes } from './desktop.js';
+import { PixelIcon } from './pixels';
 
 /* The windows on Home. On a wide screen they stand on the desktop: dragged by the title bar, resized from the corner,
    minimized to their title or made as large as the desktop. While the desktop is being edited they also have a size
@@ -13,7 +14,7 @@ const sizeNames=Object.keys(windowSizes);
 export function Window({title,icon:Icon,children}) {
   const {name,min,full,peek,size='standard',editing,setMin,setFull,setSize,away,grab,corner,nudge,stretch}=useContext(Frame),still=full||peek;
   return <section className={'window'+(min?' shaded':'')} aria-label={name}>
-    <header className="window-title" {...grab}>{grab?<button type="button" className="window-grip" aria-label={'Move '+name+' with the arrow keys'} title="Drag to move" onKeyDown={nudge}><Icon size={14}/></button>:Icon&&<Icon size={15}/>}<h2>{title}</h2><span className="window-lines" aria-hidden="true"/>
+    <header className="window-title" {...grab}>{grab?<button type="button" className="window-grip" aria-label={'Move '+name+' with the arrow keys'} title="Drag to move" onKeyDown={nudge}><PixelIcon name={Icon} size={24}/></button>:Icon&&<PixelIcon name={Icon} size={24}/>}<h2>{title}</h2><span className="window-lines" aria-hidden="true"/>
       <div className="window-controls">{editing&&setSize&&!still&&<button className="window-button size" type="button" aria-label={'Size of '+name+': '+size+'. Change'} title={'Size: '+size} onClick={()=>setSize(sizeNames[(sizeNames.indexOf(size)+1)%3])}>{{compact:'S',standard:'M',expanded:'L'}[size]}</button>}
         {!still&&<button className="window-button" type="button" aria-label={(min?'Restore ':'Minimize ')+title} title={min?'Restore':'Minimize'} aria-expanded={!min} onClick={()=>setMin(!min)}>{min?<Plus size={12}/>:<Minus size={12}/>}</button>}
         {setFull&&!min&&!peek&&<button className="window-button grow" type="button" aria-label={(full?'Restore ':'Maximize ')+title} title={full?'Restore':'Maximize'} aria-pressed={full} onClick={()=>setFull(!full)}>{full?<Minimize2 size={11}/>:<Maximize2 size={11}/>}</button>}

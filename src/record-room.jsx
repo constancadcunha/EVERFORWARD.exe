@@ -121,6 +121,6 @@ export function RecordRoom({lookup}) {
       {!list.length&&emptyShelf}
     </Scene>
     {!albums.length&&lookup}
-    <div ref={drawerBox}>{drawer&&<Window title={drawers[drawer][0]} icon={Disc3} collapsible={false} tools={<button className="window-button" onClick={()=>setDrawer('')} aria-label="Close this drawer">×</button>}><div className="window-body"><p className="muted">{drawers[drawer][2]}</p><RecordList entries={of(records,...drawers[drawer][1]).sort((a,b)=>(b.date||'').localeCompare(a.date||''))} empty="Empty for now."/><div className="action-list">{drawers[drawer][1].map(kind=><TextButton key={kind} icon={Plus} onClick={()=>edit(kind)}>{kinds[kind][0]}</TextButton>)}</div></div></Window>}</div>
+    <div ref={drawerBox}>{drawer&&<Window title={drawers[drawer][0]} icon={drawer==='concerts'?'ticket':'music'} collapsible={false} tools={<button className="window-button" onClick={()=>setDrawer('')} aria-label="Close this drawer">×</button>}><div className="window-body"><p className="muted">{drawers[drawer][2]}</p><RecordList entries={of(records,...drawers[drawer][1]).sort((a,b)=>(b.date||'').localeCompare(a.date||''))} empty="Empty for now."/><div className="action-list">{drawers[drawer][1].map(kind=><TextButton key={kind} icon={Plus} onClick={()=>edit(kind)}>{kinds[kind][0]}</TextButton>)}</div></div></Window>}</div>
   </>;
 }

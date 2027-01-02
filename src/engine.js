@@ -46,7 +46,7 @@ export const digests={'':'No summary',daily:'Every morning',weekly:'Monday morni
 // Optional nudges. Each one has a suggested time, speaks only while the thing is still open, and stays quiet on rest days.
 export const nudgeTypes={
   priorities:['Choose today’s priorities','09:00'],meals:['Plan or log a meal','11:30'],water:['Drink some water','15:00'],workout:['Planned movement','17:00'],companion:['A check-in from my companion','18:00'],
-  habits:['Habits still open today','19:30'],sleep:['Wind down for bed','22:30'],week:['Weekly review, on Sundays','17:00'],month:['Monthly reset, on the 1st','10:00'],savings:['Savings goals, on the 1st','10:00'],
+  habits:['Habits still open today','19:30'],challenges:['Challenges you’re taking part in','19:00'],sleep:['Wind down for bed','22:30'],week:['Weekly review, on Sundays','17:00'],month:['Monthly reset, on the 1st','10:00'],savings:['Savings goals, on the 1st','10:00'],
 };
 function nudgesFor(records,today,clock,profile) {
   const times=profile?.notices?.nudges||{};
@@ -67,12 +67,15 @@ function nudgesFor(records,today,clock,profile) {
     if(due('habits')&&rest.length)add('habits',rest.length===1?rest[0].title:rest.length+' habits are still open',rest.length===1?'Still open today, if you’d like to':rest.slice(0,3).map(habit=>habit.title).join(', '),{go:'wellness/habits'});
     for(const habit of open)if(data(habit).remindAt&&clock>=habit.data.remindAt)found.push({key:habit.id+':habit'+today,title:habit.title,detail:'You asked for this at '+habit.data.remindAt,action:{go:'wellness/habits'}});
   }
-  for(const tracker of of(records,'collection'))if(data(tracker).remindAt&&clock>=tracker.data.remindAt&&!of(records,'collectionEntry').some(entry=>entry.parent===tracker.id&&entry.date===today))found.push({key:tracker.id+':tracker'+today,title:tracker.title,detail:'Nothing logged today yet',action:{go:'wellness/trackers'}});
-  const glasses=sum(on('water'),entry=>entry.amount),target=profile?.waterTarget||8;
-  if(due('water')&&glasses<target)add('water','Time for some water',(Math.round(glasses*10)/10)+' of '+target+' glasses so far',{go:'wellness/water'});
+  for(const tracker of of(records,'collection'))if(tracker.state!=='archived'&&habitPlanned(tracker,today)&&data(tracker).remindAt&&clock>=tracker.data.remindAt&&!of(records,'collectionEntry').some(entry=>entry.parent===tracker.id&&entry.date===today))found.push({key:tracker.id+':tracker'+today,title:data(tracker).private?'A reminder you asked for':tracker.title,detail:data(tracker).private?'Open your trackers':'Nothing logged today yet',action:{go:'wellness/trackers'}});
+  const glasses=sum(on('water'),entry=>entry.amount),target=profile?.waterTarget??8;
+  if(due('water')&&(!target||glasses<target))add('water','Time for some water',target?(Math.round(glasses*10)/10)+' of '+Math.round(target*10)/10+' glasses so far':'A few sips are enough',{go:'wellness/water'});
   if(due('meals')&&!on('meal').length)add('meals','Something to eat?','No meal is planned or logged for today',{go:'wellness/meals'});
   // Bedtime only makes sense near the time itself, including just after midnight.
   if(times.sleep&&(minutesOf(clock)-minutesOf(times.sleep)+1440)%1440<120)add('sleep','Time to wind down','Tomorrow can wait until tomorrow',{go:'wellness/sleep'},clock<times.sleep?addDays(today,-1):today);
+  // Something to take part in, and never a word about days without it.
+  const joined=of(records,'challenge').filter(entry=>isOpen(entry)&&entry.state!=='Paused'&&data(entry).measure==='checkins'&&!data(entry).checkins?.some(item=>item.when===today));
+  if(due('challenges')&&joined.length&&!resting)add('challenges',joined[0].title,'A check-in is one press, if today had some of it',{go:'wellness/challenges'});
   if(due('companion')&&!on('checkin').length)add('companion',(profile?.mascot||'Mochi')+' is wondering how you are','A few words are enough',{edit:'checkin'});
   const reviewed=(type,from)=>of(records,'reflection').some(entry=>data(entry).type===type&&entry.date>=from&&entry.date<=today);
   if(due('week')&&weekday(today)===6&&!reviewed('Weekly review',weekStart(today)))add('week','Look back on your week','Ten minutes is plenty',{edit:'reflection',defaults:{title:'Weekly review',date:today,data:{type:'Weekly review'}}});
@@ -146,7 +149,7 @@ export function dueNotices(records,today,clock,profile) {
     if(entry.kind==='decision'&&details.reviewOn&&details.reviewOn<=today&&!details.result)add('reviews',details.reviewOn,entry,'Look back on: '+entry.title,'You asked to revisit this');
     if(entry.kind==='document'&&details.expires&&details.expires>=today&&daysBetween(today,details.expires)<=30)add('dates',details.expires,entry,entry.title+' expires','On '+shortDate(details.expires));
   }
-  for(const item of upcomingBills(records,today,60))if(!item.recorded&&item.entry.data?.type!=='Income'&&daysBetween(today,item.date)<=(item.entry.data?.remindDays??3))add('money',item.date,item.entry,item.entry.title,'Due '+shortDate(item.date));
+  for(const item of upcomingBills(records,today,60))if(!item.recorded&&item.entry.data?.type!=='Income'&&!item.entry.data?.silent&&daysBetween(today,item.date)<=(item.entry.data?.remindDays??3))add('money',item.date,item.entry,item.entry.title,'Due '+shortDate(item.date));
   for(const item of occasions(records,today,7))if([0,1,7].includes(daysBetween(today,item.date)))add('dates',item.date+daysBetween(today,item.date),item.entry,item.title,item.date===today?'Today':'On '+shortDate(item.date));
   return notices;
 }
@@ -154,7 +157,10 @@ export const choreDue=(chore,today)=>data(chore).last?addDays(chore.data.last,ch
 
 /* ---------- Habits ---------- */
 export function habitPlanned(habit,day) {
-  const {frequency,days}=data(habit);
+  const {frequency,days,every,pausedUntil}=data(habit);
+  // A paused habit asks for nothing until the day it was set to come back.
+  if(habit.state==='paused'&&!(pausedUntil&&day>=pausedUntil))return false;
+  if(frequency==='Every few days')return Math.max(0,daysBetween(habit.date||habit.created?.slice(0,10)||day,day))%(every||2)===0;
   return frequency!=='Chosen days'||!days?.length||days.includes(weekday(day));
 }
 export function habitMet(habit,log) {
@@ -178,7 +184,7 @@ export function habitSummary(habit,records,today,span=28) {
   }
   const monday=weekStart(today);
   const week=logs.filter(entry=>entry.date>=monday&&entry.date<=today&&habitMet(habit,entry)).length;
-  const perWeek=data(habit).frequency==='Times per week'?data(habit).times||1:data(habit).frequency==='Chosen days'&&data(habit).days?.length?data(habit).days.length:7;
+  const perWeek=data(habit).frequency==='Times per week'?data(habit).times||1:data(habit).frequency==='Chosen days'&&data(habit).days?.length?data(habit).days.length:data(habit).frequency==='Every few days'?Math.max(1,Math.round(7/(data(habit).every||2))):7;
   if(data(habit).frequency==='Times per week')planned=Math.max(done,Math.round(Math.max(1,daysBetween(start,today)+1-rest)*perWeek/7));
   return {done,planned,rest,rate:planned?Math.min(1,done/planned):null,week,perWeek,total:logs.filter(entry=>habitMet(habit,entry)).length,logged};
 }
@@ -186,76 +192,133 @@ export function habitSummary(habit,records,today,span=28) {
 /* ---------- Money. Amounts are added as whole cents. ---------- */
 export const cents=(value)=>Math.round((value||0)*100);
 const inCurrency=(currency,fallback)=>entry=>(entry.currency||fallback)===currency;
+// Money that comes back for something already paid, from a shop or from a friend. It lowers spending and is never income.
+export const comesBack=entry=>entry.amount>0&&Boolean(data(entry).refund||data(entry).repaid);
+export const isSpending=entry=>entry.amount<0||comesBack(entry);
+/* What one line is made of. Most have one category. A split one names amounts for a few, and whatever they leave stays with its own.
+   Amounts are cents spent, so money that came back is below zero. */
+export function spendingParts(entry) {
+  if(!isSpending(entry))return [];
+  const whole=-cents(entry.amount),own=entry.category||'Uncategorized',parts=[];
+  let left=Math.abs(whole);
+  for(const part of data(entry).splits||[]){const value=Math.min(left,Math.abs(cents(part.amount)));if(value&&part.category){parts.push({name:part.category,cents:Math.sign(whole)*value});left-=value;}}
+  if(left||!parts.length)parts.push({name:own,cents:Math.sign(whole)*left});
+  return parts;
+}
 export function monthSummary(records,month,currency,fallback=currency) {
   const rows=of(records,'transaction').filter(entry=>entry.date.startsWith(month)).filter(inCurrency(currency,fallback));
-  const categories=new Map();
+  const categories=new Map(),sources=new Map();
+  const put=(map,name,value)=>{const key=name.toLowerCase();map.set(key,{name:map.get(key)?.name||name,cents:(map.get(key)?.cents||0)+value});};
   let income=0,expenses=0,refunds=0,fixed=0;
   for(const row of rows){
     const value=cents(row.amount);
-    if(value>0&&!data(row).refund){income+=value;continue;}
-    // A refund returns money you already spent, so it lowers spending rather than raising income.
+    if(!isSpending(row)){income+=value;put(sources,row.category||'Uncategorized',value);continue;}
     if(value>0)refunds+=value;
     expenses-=value;
     if(data(row).cost==='Fixed')fixed-=value;
-    const name=row.category||'Uncategorized';
-    const key=name.toLowerCase();
-    categories.set(key,{name:categories.get(key)?.name||name,cents:(categories.get(key)?.cents||0)-value});
+    for(const part of spendingParts(row))put(categories,part.name,part.cents);
   }
-  const moved=sum(of(records,'transfer').filter(entry=>entry.date.startsWith(month)).filter(inCurrency(currency,fallback)),entry=>cents(entry.amount));
-  return {rows,income,expenses,refunds,fixed,variable:expenses-fixed,net:income-expenses,moved,categories:[...categories.values()].sort((a,b)=>b.cents-a.cents)};
+  const during=kind=>of(records,kind).filter(entry=>entry.date.startsWith(month));
+  const moved=sum(during('transfer').filter(inCurrency(currency,fallback)),entry=>cents(entry.amount));
+  const byLink=(field)=>{const owners=new Map(records.map(entry=>[entry.id,entry]));return entry=>{const owner=owners.get(data(entry)[field]);return owner&&(owner.currency||fallback)===currency;};};
+  const saved=sum(during('contribution').filter(byLink('jar')),entry=>cents(entry.amount)),repaid=sum(during('debtPayment').filter(byLink('debt')),entry=>cents(entry.amount));
+  const sorted=map=>[...map.values()].sort((a,b)=>b.cents-a.cents);
+  return {rows,income,expenses,refunds,fixed,variable:expenses-fixed,net:income-expenses,moved,saved,repaid,categories:sorted(categories),sources:sorted(sources)};
 }
+// A budget line is a limit for spending, unless it says it is money expected in or money to put aside.
+export const planOf=entry=>data(entry).plan||'Spending';
+export const limitsFor=(records,month,currency,fallback=currency,plan='Spending')=>of(records,'budgetLimit').filter(entry=>entry.date.startsWith(month)&&(entry.currency||fallback)===currency&&planOf(entry)===plan);
 export function limitState(limit,records,fallback,depth=0) {
   const currency=limit.currency||fallback;
-  const month=limit.date.slice(0,7);
-  const same=entry=>entry.category.toLowerCase()===limit.category.toLowerCase()&&(entry.currency||fallback)===currency;
-  const spent=0-sum(of(records,'transaction').filter(entry=>entry.date.startsWith(month)&&(entry.amount<0||data(entry).refund)&&same(entry)),entry=>cents(entry.amount));
-  const previous=depth<24&&of(records,'budgetLimit').find(entry=>entry.date.startsWith(addMonths(month+'-01',-1).slice(0,7))&&same(entry)&&data(entry).rollover);
+  const month=limit.date.slice(0,7),name=limit.category.toLowerCase();
+  const spent=sum(of(records,'transaction').filter(entry=>entry.date.startsWith(month)&&isSpending(entry)&&(entry.currency||fallback)===currency).flatMap(spendingParts).filter(part=>part.name.toLowerCase()===name),part=>part.cents);
+  const previous=depth<24&&limitsFor(records,addMonths(month+'-01',-1).slice(0,7),currency,fallback).find(entry=>entry.category.toLowerCase()===name&&data(entry).rollover);
   const carried=previous?Math.max(0,limitState(previous,records,fallback,depth+1).remaining):0;
   const available=cents(limit.amount)+carried;
   return {spent,carried,available,remaining:available-spent};
 }
+/* A month as it was meant to go, beside how it went. `free` is what the expected income leaves after the limits and the savings, and is null
+   when no income is expected, because then there is nothing to take it from. */
+export function monthPlan(records,month,currency,fallback=currency) {
+  const went=monthSummary(records,month,currency,fallback),expected=limitsFor(records,month,currency,fallback,'Income'),aside=limitsFor(records,month,currency,fallback,'Savings');
+  const lines=limitsFor(records,month,currency,fallback).map(limit=>({limit,...limitState(limit,records,fallback)})),named=new Set(lines.map(line=>line.limit.category.toLowerCase()));
+  const planned=sum(lines,line=>cents(line.limit.amount)),available=sum(lines,line=>line.available),spent=sum(lines,line=>line.spent),income=sum(expected,entry=>cents(entry.amount)),savings=sum(aside,entry=>cents(entry.amount));
+  const fixed=sum(lines.filter(line=>data(line.limit).cost==='Fixed'),line=>cents(line.limit.amount));
+  return {went,lines,expected,aside,planned,available,spent,remaining:available-spent,fixed,flexible:planned-fixed,income,savings,outside:went.categories.filter(item=>!named.has(item.name.toLowerCase())&&item.cents!==0),free:expected.length?income-planned-savings:null};
+}
 export function accountBalance(account,records,until='9999-12-31') {
-  const from=data(account).opened||'';
-  const within=entry=>entry.date>=from&&entry.date<=until;
   let balance=cents(account.amount);
-  for(const entry of records){
-    if(entry.kind==='transaction'&&data(entry).account===account.id&&within(entry)&&(!entry.currency||entry.currency===account.currency))balance+=cents(entry.amount);
-    if(entry.kind==='transfer'&&within(entry)){
-      if(data(entry).from===account.id)balance-=cents(entry.amount);
-      if(data(entry).to===account.id)balance+=cents(data(entry).received??entry.amount);
-    }
-    if(entry.kind==='debtPayment'&&data(entry).account===account.id&&within(entry))balance-=cents(entry.amount);
-  }
+  for(const move of accountMoves(account,records,until))balance+=move.cents;
   return balance;
+}
+// Every line that changed an account since its starting balance, newest first. A transfer is one line in each of the two.
+export function accountMoves(account,records,until='9999-12-31') {
+  const from=data(account).opened||'',found=[];
+  const within=entry=>entry.date>=from&&entry.date<=until;
+  for(const entry of records){
+    if(!['transaction','transfer','debtPayment'].includes(entry.kind)||!within(entry))continue;
+    if(entry.kind==='transaction'&&data(entry).account===account.id&&(!entry.currency||entry.currency===account.currency))found.push({entry,cents:cents(entry.amount)});
+    if(entry.kind==='transfer'){
+      if(data(entry).from===account.id)found.push({entry,cents:-cents(entry.amount)});
+      if(data(entry).to===account.id)found.push({entry,cents:cents(data(entry).received??entry.amount)});
+    }
+    if(entry.kind==='debtPayment'&&data(entry).account===account.id)found.push({entry,cents:-cents(entry.amount)});
+  }
+  return found.sort((a,b)=>b.entry.date.localeCompare(a.entry.date)||(b.entry.created||'').localeCompare(a.entry.created||''));
 }
 export function debtRemaining(debt,records) {
   return Math.max(0,cents(debt.amount)-sum(of(records,'debtPayment').filter(entry=>data(entry).debt===debt.id),entry=>cents(entry.amount)-cents(data(entry).interest)));
 }
+/* How long a debt would take at one payment a month and one yearly rate. It is arithmetic on the numbers someone gave, and nothing more.
+   It answers null when the payment never gets ahead of the interest. */
+export function payoff(left,monthly,rate=0) {
+  if(left<=0)return {months:0,interest:0};
+  if(!(monthly>0))return null;
+  let rest=left,interest=0,months=0;
+  while(rest>0){const added=Math.round(rest*rate/1200);if(monthly<=added||months>=1200)return null;interest+=added;rest+=added-monthly;months++;}
+  return {months,interest};
+}
 export function netWorth(records,currency,fallback=currency) {
-  const accounts=of(records,'account').filter(inCurrency(currency,fallback));
-  const debts=of(records,'debt').filter(inCurrency(currency,fallback));
+  const accounts=of(records,'account').filter(entry=>!entry.done).filter(inCurrency(currency,fallback));
+  const debts=of(records,'debt').filter(entry=>!entry.done).filter(inCurrency(currency,fallback));
   const held=sum(accounts,entry=>accountBalance(entry,records));
   const owed=sum(debts,entry=>debtRemaining(entry,records));
   return accounts.length||debts.length?{held,owed,total:held-owed}:null;
 }
 export const jarTotal=(jar,records)=>cents(jar.amount)+sum(of(records,'contribution').filter(entry=>data(entry).jar===jar.id),entry=>cents(entry.amount));
-const halfCycle={daily:0,weekly:3,monthly:14,yearly:60};
-export function upcomingBills(records,today,within=30) {
+// What is left for a jar, and what a week or a month would have to add to fill it by the date someone chose.
+export function jarPace(jar,records,today) {
+  const saved=jarTotal(jar,records),left=Math.max(0,cents(jar.target)-saved),until=data(jar).until,days=until&&until>today?daysBetween(today,until):0;
+  return {saved,left,share:jar.target?saved/cents(jar.target):0,weekly:left&&days?Math.ceil(left/Math.max(1,days/7)):null,monthly:left&&days?Math.ceil(left/Math.max(1,days/30.44)):null};
+}
+export const wishState=entry=>entry.done?'bought':data(entry).letGo?'changed':data(entry).jar?'saving':'considering';
+const cycleDays={daily:1,weekly:7,monthly:30,yearly:365};
+// How far from its due date a payment may be and still belong to it: about half way to the next one.
+const reach=entry=>Math.max(0,Math.floor(((cycleDays[entry.recurrence]||60)*(data(entry).every||1)-1)/2));
+/* The payments that are due, a little before today and some time ahead. One is settled when a transaction belongs to it, or when
+   someone said it was paid. A date on its own never counts as money spent. */
+export function upcomingBills(records,today,within=30,back=7) {
   const payments=of(records,'transaction').filter(entry=>data(entry).bill);
   const found=[];
   for(const entry of of(records,'recurring')){
     if(entry.done)continue;
-    // Look back a little so a payment that has just come due is still shown until it is recorded.
-    const start=[entry.date,addDays(today,-7)].sort()[1];
+    const start=[entry.date,addDays(today,-back)].sort()[1],paid=payments.filter(payment=>payment.data.bill===entry.id),settled=new Set(data(entry).settled?.map(item=>item.when));
     let day=repeatsOn(entry,start)?start:nextRepeat(entry,start);
     for(let i=0;day&&day<=addDays(today,within)&&i<120;i++,day=nextRepeat(entry,day)){
-      const due=day;
-      found.push({entry,date:due,recorded:payments.some(payment=>payment.data.bill===entry.id&&Math.abs(daysBetween(due,payment.date))<=(halfCycle[entry.recurrence]??30))});
+      const due=day,payment=paid.find(item=>Math.abs(daysBetween(due,item.date))<=Math.min(60,reach(entry)));
+      found.push({entry,date:due,payment,recorded:Boolean(payment)||settled.has(due),overdue:due<today&&!payment&&!settled.has(due)});
     }
   }
   return found.sort((a,b)=>a.date.localeCompare(b.date));
 }
-export const monthlyCost=(entry)=>Math.round(cents(entry.amount)*({daily:365/12,weekly:52/12,monthly:1,yearly:1/12}[entry.recurrence]||0));
+// Transactions that could be this payment already: near the date, the same direction, about the same amount, and not taken by another.
+export function billMatches(item,records) {
+  const due=Math.abs(cents(item.entry.amount)),income=data(item.entry).type==='Income';
+  return of(records,'transaction').filter(entry=>!data(entry).bill&&(entry.currency||'')===(item.entry.currency||'')&&(entry.amount>0)===income&&Math.abs(daysBetween(item.date,entry.date))<=12&&Math.abs(Math.abs(cents(entry.amount))-due)<=Math.max(100,due*.15))
+    .sort((a,b)=>Math.abs(Math.abs(cents(a.amount))-due)-Math.abs(Math.abs(cents(b.amount))-due)).slice(0,4);
+}
+export const monthlyCost=(entry)=>Math.round(cents(entry.amount)*({daily:365/12,weekly:52/12,monthly:1,yearly:1/12}[entry.recurrence]||0)/(data(entry).every||1));
+export const yearlyCost=(entry)=>Math.round(cents(entry.amount)*({daily:365,weekly:52,monthly:12,yearly:1}[entry.recurrence]||0)/(data(entry).every||1));
 
 /* ---------- Goals, tasks and planning ---------- */
 /* Periods, counted only from the days someone wrote down. A period begins at its first marked day after ten days without one.
@@ -427,7 +490,7 @@ export function reviewFacts(records,now,before,currency) {
   const measures=entries=>{
     const total=(items,pick)=>items.length?sum(items,pick):null,number=items=>items.length||null;
     const tasks=entries.filter(entry=>entry.kind==='task'&&entry.done&&!entry.recurrence).length+of(entries,'taskLog').length;
-    const spending=of(entries,'transaction').filter(entry=>(entry.currency||currency)===currency&&(entry.amount<0||data(entry).refund));
+    const spending=of(entries,'transaction').filter(entry=>(entry.currency||currency)===currency&&isSpending(entry));
     const nights=new Map();for(const entry of of(entries,'sleep').filter(entry=>!data(entry).nap))nights.set(entry.date,(nights.get(entry.date)||0)+entry.amount);
     const pages=of(entries,'readingSession').filter(entry=>data(entry).toPage);
     return [tasks||null,total(of(entries,'focus'),entry=>entry.amount),number(of(entries,'habitLog').filter(entry=>!['Rest day','Skipped'].includes(data(entry).status))),number(of(entries,'workout').filter(entry=>entry.done)),
@@ -441,9 +504,10 @@ export function challengeProgress(challenge,records,today) {
   const start=challenge.date||challenge.created?.slice(0,10)||'';
   const end=until||today;
   const inside=entry=>dayOf(entry)>=start&&dayOf(entry)<=end;
+  if(measure==='checkins'){const kept=(data(challenge).checkins||[]).filter(item=>item.when>=start&&item.when<=end);return {value:kept.length,target,complete:target>0&&kept.length>=target,evidence:[]};}
   const items=measure==='habitLog'?records.filter(entry=>entry.kind==='habitLog'&&entry.parent===habit&&!['Rest day','Skipped'].includes(data(entry).status)):
     measure==='saving'?of(records,'contribution'):of(records,measure);
-  const chosen=items.filter(inside).filter(entry=>!['book','movie','workout'].includes(measure)||entry.done);
+  const chosen=items.filter(inside).filter(entry=>!['book','movie','workout','task'].includes(measure)||entry.done);
   const value=measure==='manual'?current:['focus','saving','water'].includes(measure)?Math.round(sum(chosen,entry=>entry.amount)*100)/100:chosen.length;
   return {value,target,complete:target>0&&value>=target,evidence:chosen};
 }
@@ -474,13 +538,6 @@ export function groceryNeeds(records,start,end) {
       if(!row.meals.includes(meal.title))row.meals.push(meal.title);
       need.set(id,row);
     }
-  }
-  for(const have of of(records,'pantry')){
-    const row=need.get(key(have.title,data(have).unit))||(!data(have).unit&&[...need.values()].find(item=>item.title.toLowerCase()===have.title.trim().toLowerCase()));
-    if(!row||data(have).low)continue;
-    row.have=data(have).quantity;
-    if(data(have).quantity===undefined||!row.quantity)row.covered=true;
-    else{row.quantity-=have.data.quantity;if(row.quantity<=0)row.covered=true;}
   }
   return [...need.values()].map(row=>({...row,quantity:row.quantity?Math.round(row.quantity*100)/100:undefined}));
 }

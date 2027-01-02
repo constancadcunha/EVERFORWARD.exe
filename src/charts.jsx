@@ -5,6 +5,7 @@ import { usePhone } from './components';
 
 const compact=(value)=>Math.abs(value)>=10000?new Intl.NumberFormat(currentRegion(),{notation:'compact',maximumFractionDigits:1}).format(value):new Intl.NumberFormat(currentRegion(),{maximumFractionDigits:1}).format(value);
 function ticksFor(top,whole) {
+  if(whole)top=Math.max(1,top);
   const rough=top/4||1;
   const power=10**Math.floor(Math.log10(rough));
   const found=[1,2,2.5,5,10].map(size=>size*power).find(size=>size>=rough);
@@ -14,21 +15,21 @@ function ticksFor(top,whole) {
   return ticks;
 }
 // Columns or lines over time. `series` values are null where nothing was recorded, which is drawn as a gap, never as zero.
-export function TimeChart({title,note,labels,series,type='bar',format=compact,target,max}) {
+export function TimeChart({title,note,labels,series,type='bar',format=compact,target,max,wide,low}) {
   const [active,setActive]=useState(null);
   const area=useRef();
   const id=useId();
   const recorded=series.flatMap(item=>item.values).filter(value=>value!==null);
   if(!recorded.length)return null;
-  const width=560,height=190,right=10,top=10,bottom=24;
-  const ticks=ticksFor(max||Math.max(...recorded,target?.value||0,.0001),recorded.every(Number.isInteger));
+  const width=wide?1040:low?640:560,height=low?126:190,right=10,top=10,bottom=24;
+  const ticks=ticksFor(max||Math.max(...recorded,(target?.value||0)*1.05,.0001),recorded.every(Number.isInteger));
   const ceiling=ticks.at(-1);
   const left=Math.max(46,Math.max(...ticks.map(tick=>format(tick).length))*9+8);
   const x=index=>left+(index+.5)*(width-left-right)/labels.length;
   const y=value=>top+(1-value/ceiling)*(height-top-bottom);
   const band=(width-left-right)/labels.length;
   const bar=Math.min(24,Math.max(2,(band-4)/series.length-2));
-  const every=Math.ceil(labels.length/7);
+  const every=Math.ceil(labels.length/(wide?14:low?11:7));
   const pick=event=>{
     const box=area.current.getBoundingClientRect();
     const at=((event.clientX-box.left)*width/box.width-left)/band;

@@ -47,6 +47,8 @@
 .section-page > .section-heading { position:relative; z-index:6; display:flex; align-items:flex-end; gap:12px; margin:0; }
 h1.nameplate { flex:none; margin:0; font-size:var(--t-3xl); line-height:1.1; }
 .section-heading .places { flex:1 1 0; min-width:0; } .section-heading .section-add { flex:none; min-height:33px; }
+/* An empty shelf holds its own button, so there isn't a second one above it. */
+.shell:has(.main .shelf-note .primary) .section-heading .section-add { display:none; }
 .in-world > .section-heading { padding:12px clamp(14px,3vw,44px) 0; } .in-world h1.nameplate { padding:8px 16px 8px; margin-bottom:8px; } .in-world .section-add { margin-bottom:8px; box-shadow:2px 2px 0 #0004; }
 .in-world .places { padding:0; margin-bottom:-1px; } .places .go-back { min-width:36px; justify-content:center; padding-inline:8px; }
 .in-room > .section-heading { align-items:center; padding:8px clamp(12px,2vw,24px); }

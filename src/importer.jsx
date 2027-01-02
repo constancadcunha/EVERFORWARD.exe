@@ -8,6 +8,9 @@ import { parseCalendar } from './calendar-import';
 import { readHealth } from './health';
 import { Failure } from './forms';
 import { useDesk } from './desk';
+import { Belongs,daysUnsure,isBankFile,looksPasted,MoneyRows,prepare,ready,unfit,withHeader } from './importmoney';
+import { fromOfx,fromQif,fromReceipt,fromStatementText } from './statements';
+import { numeric,servingOf,sleepHours } from './wellbeing';
 
 const isPicture=file=>/^image\/(?!gif|svg)/.test(file.type)||/\.(png|jpe?g|webp|hei[cf])$/i.test(file.name);
 // The scan beside the text that was read from it, so the two can be compared.
@@ -17,9 +20,9 @@ function ScanPages({pages}) {
   return <div className="scan-pages" tabIndex={0} role="group" aria-label="The scan">{urls.map((url,index)=><img key={url} src={url} alt={'Scanned page '+(index+1)}/>)}</div>;
 }
 
-const textFormats={plan:'A plan with goals and milestones',tasks:'A task list',journal:'Journal entries by date',recipe:'One recipe',meals:'A weekly meal plan',workout:'A workout plan',itinerary:'A travel itinerary',flashcards:'Flashcards (word – meaning)',course:'A course outline',project:'A project with its tasks',ideas:'Ideas, one per line',books:'Books, one per line',movies:'Films, one per line',grocery:'A shopping list',links:'Links, one per line',note:'One journal entry with the whole text'};
-const spaceDefaults={planner:'tasks',journal:'journal',wellness:'recipe',library:'books',study:'course',archive:'itinerary',admin:'ideas'};
-const tableKinds=['task','event','goal','journal','transaction','habit','water','sleep','workout','meal','checkin','book','movie','series','album','song','favorite','hobby','memory','trip','contact','importantDate','gift','shopping','grocery','pantry','belonging','document','bookmark','idea','resource','bucket','recurring','account','assignment','exam','flashcard','skill','project','reminder','article','affirmation'];
+const textFormats={plan:'A plan with goals and milestones',tasks:'A task list',journal:'Journal entries by date',recipe:'One recipe',meals:'A weekly meal plan',workout:'A workout plan',itinerary:'A travel itinerary',flashcards:'Flashcards (word – meaning)',course:'A course outline',project:'A project with its tasks',ideas:'Ideas, one per line',books:'Books, one per line',movies:'Films, one per line',grocery:'A shopping list',habits:'Habits, one per line',recipes:'Recipe names, one per line',links:'Links, one per line',note:'One journal entry with the whole text',statement:'A bank statement',receipt:'A receipt'},moneyFormats=['statement','receipt'];
+const spaceDefaults={planner:'tasks',journal:'journal',wellness:'recipe',library:'books',study:'course',archive:'itinerary',admin:'ideas',budget:'statement'};
+const tableKinds=['task','event','goal','journal','transaction','habit','water','sleep','workout','meal','checkin','book','movie','series','album','song','favorite','hobby','memory','trip','contact','importantDate','gift','shopping','grocery','belonging','document','bookmark','idea','resource','bucket','recurring','account','assignment','exam','flashcard','skill','project','reminder','article','affirmation','recipe','exercise','challenge','calm','screenTime','healthNote'];
 const commonFields={title:'Title',date:'Date',time:'Time',notes:'Notes',amount:'Amount',category:'Category',creator:'Author or maker',url:'Link',rating:'Rating',state:'Status',done:'Completed',tags:'Tags',estimate:'Estimated minutes',energy:'Energy',currency:'Currency',level:'Current level',target:'Target'};
 const guesses={title:/^(title|name|task|event|description|item|book|film|movie|word|question|t[ií]tulo|nome|tarefa)$/i,date:/date|when|data|day|due/i,time:/^(time|start time|hora)/i,notes:/note|comment|detail|review|notas/i,amount:/amount|price|cost|value|valor|hours|glasses|total/i,category:/categor|genre|type|tipo/i,creator:/author|artist|director|autor/i,url:/url|link|website/i,rating:/rating|stars|score|mood/i,state:/status|state|shelf|estado/i,done:/done|complete|finished|conclu/i,tags:/tag|label/i,estimate:/estimate|minutes|duration/i,energy:/energy/i,currency:/currency|moeda/i,level:/^(level|current level)$/i,target:/target/i};
 const isYes=value=>/^(yes|true|1|x|done|complete|completed|sim|✓|✔)$/i.test(String(value).trim());
@@ -35,12 +38,12 @@ function detailValue(field,text,order) {
   return text;
 }
 const simple=kind=>(details[kind]||[]).filter(field=>!field.hidden&&!['rows','ref','refs','weekdays','elements','html'].includes(field.type));
-function mapRows(rows,kind,map,category) {
+function mapRows(rows,kind,map,category,profile) {
   const {order}=dateOrder(rows.map(row=>row[map.date]));
   const skipped=[];
   const records=rows.flatMap((row,index)=>{
     const read=id=>map[id]?String(row[map[id]]??'').trim():'';
-    const record={kind,title:read('title')||(['water','sleep','checkin'].includes(kind)?kinds[kind][0]:'')};
+    const record={kind,title:read('title')||(['water','sleep','checkin','screenTime','calm'].includes(kind)?kinds[kind][0]:'')};
     if(!record.title){skipped.push(index+2);return [];}
     const date=readDate(read('date'),order);
     if(read('date')&&!date){skipped.push(index+2);return [];}
@@ -56,6 +59,9 @@ function mapRows(rows,kind,map,category) {
     if(kind==='task'){const states=['inbox','planned','in progress','waiting','done','archived'];record.state=record.done?'done':states.find(state=>state===record.state?.toLowerCase())||'planned';}
     if(kind==='careerItem'&&!record.category)record.category=category;
     const data=Object.fromEntries(simple(kind).flatMap(field=>{const text=read('data.'+field.id);const value=text&&detailValue(field,text,order);return value===undefined||value===''?[]:[[field.id,value]];}));
+    // A table may give millilitres, or the two ends of a night, and not the sum that goes with them.
+    if(kind==='water'&&!record.amount&&data.ml)record.amount=Math.max(.01,Math.round(data.ml/servingOf(profile)*1000)/1000);
+    if(kind==='sleep'&&!record.amount&&record.date)record.amount=sleepHours(record.date,data.bedtime,data.wake)||undefined;
     return [{...record,...(Object.keys(data).length?{data}:{})}];
   });
   return {records,skipped,order};
@@ -71,9 +77,9 @@ function guessMap(columns,kind) {
 const sampleRows={task:'title,date,estimate,notes\nReview portfolio,2026-11-03,45,\n',transaction:'title,date,amount,category\nGroceries,2026-11-03,-24.50,Food\n',book:'title,creator,date,rating,state\nMiddlemarch,George Eliot,2026-10-12,5,Read\n'};
 
 // The page someone was on says what they are probably bringing.
-const pageFormats={'study/cards':'flashcards','wellness/movement':'workout','wellness/meals':'meals','planner/projects':'project','admin/links':'links','admin/home':'grocery','library/screen':'movies','future/roadmap':'plan','future/hierarchy':'plan'},pageKinds={'library/screen':'movie','library/music':'album','planner/projects':'project','archive/memories':'memory','admin/people':'contact','future/roadmap':'goal','future/hierarchy':'goal','journal/entries':'journal'};
-const herePage=()=>location.hash.slice(1);
-export function ImportForm({space,complete,timeZone,history,seed}) {
+const pageFormats={'budget/savings':'statement','wellness/habits':'habits','study/cards':'flashcards','wellness/movement':'workout','wellness/meals':'meals','planner/projects':'project','admin/links':'links','admin/home':'grocery','library/screen':'movies','future/roadmap':'plan','future/hierarchy':'plan'},pageKinds={'budget/transactions':'transaction','wellness/habits':'habit','wellness/water':'water','wellness/sleep':'sleep','wellness/mood':'checkin','wellness/movement':'workout','wellness/meals':'meal','wellness/body':'healthNote','wellness/screens':'screenTime','wellness/calm':'calm','wellness/challenges':'challenge','library/screen':'movie','library/music':'album','planner/projects':'project','archive/memories':'memory','admin/people':'contact','future/roadmap':'goal','future/hierarchy':'goal','journal/entries':'journal'};
+const herePage=()=>location.hash.slice(1).split('/').slice(0,2).join('/');
+export function ImportForm({space,complete,timeZone,history,seed,close}) {
   const {records:existing,today,edit,profile}=useDesk();
   const [source,setSource]=useState(null);
   const [mode,setMode]=useState('read');
@@ -82,7 +88,8 @@ export function ImportForm({space,complete,timeZone,history,seed}) {
   const [format,setFormat]=useState(seed?.format||pageFormats[herePage()]||spaceDefaults[space]||'tasks');
   const [kind,setKind]=useState('task');
   const [map,setMap]=useState({});
-  const [statement,setStatement]=useState({account:'',currency:'',flip:false});
+  const [statement,setStatement]=useState({account:seed?.account||'',currency:seed?.currency||'',flip:false,order:''});
+  const [paper,setPaper]=useState(true);
   const [target,setTarget]=useState({trip:seed?.trip||'',category:'Learning resource',deck:'My deck',monday:weekStart(today)});
   const [preview,setPreview]=useState(null);
   const [problems,setProblems]=useState([]);
@@ -95,17 +102,18 @@ export function ImportForm({space,complete,timeZone,history,seed}) {
   const [result,setResult]=useState(null);
   const table=useMemo(()=>source?.sheets?tableFrom(source.sheets[sheet]?.rows||[[]]):[],[source,sheet]);
   const columns=Object.keys(table[0]||{});
-  const known=recognize(columns);
+  const known=recognize(columns),main=profile?.currency||'EUR',asMoney=Boolean(source?.bank||source?.sheets&&mode==='statement'||source?.text!==undefined&&moneyFormats.includes(format)),checking=asMoney&&Boolean(preview),step=!source?0:preview?2:1;
   const accounts=existing.filter(entry=>entry.kind==='account');
   const trackers=existing.filter(entry=>entry.kind==='collection');
   const tracker=trackers.find(entry=>'tracker:'+entry.id===kind);
   const run=async action=>{setBusy(true);setError('');try{await action();}catch(failure){setError(failure.message);}finally{setBusy(false);setProgress('');}};
   const checkAi=()=>{if(ai.enabled===null)api('services').then(value=>setAi(current=>({...current,enabled:value.ai}))).catch(()=>setAi(current=>({...current,enabled:false})));};
   function begin(next,index=0){
-    setSource(next);setSheet(index);setPreview(null);setProblems([]);setResult(null);
+    if(next.sheets&&(seed?.money||space==='budget'))next={...next,sheets:next.sheets.map(item=>({...item,rows:withHeader(item.rows)}))};
+    setSource(next);setSheet(index);setPreview(null);setProblems([]);setResult(null);setStatement(now=>({...now,order:''}));
     if(!next.sheets)return;
     const names=Object.keys(tableFrom(next.sheets[index].rows)[0]||{});
-    const type=recognize(names);
+    const type=seed?.money?'statement':recognize(names);
     if(type==='statement'){setMap(statementColumns(names));setMode('statement');}
     else{setMode(type||'table');const first=pageKinds[herePage()]||(space==='budget'?'transaction':space==='library'?'book':space==='planner'||space==='home'?'task':kind);setKind(first);setMap(guessMap(names,first));}
   }
@@ -114,6 +122,11 @@ export function ImportForm({space,complete,timeZone,history,seed}) {
     if(name.endsWith('.ics')||file.type==='text/calendar'){
       const found=parseCalendar(await file.text(),timeZone);
       setSource({name:file.name,done:true});setPreview(found.records);setProblems(found.omitted);return;
+    }
+    if(isBankFile(name)){
+      const text=await file.text(),found=name.endsWith('.qif')?fromQif(text):fromOfx(text);
+      if(!found.records.length)throw new Error('No transactions could be read in this file.');
+      begin({name:file.name,bank:found});return;
     }
     if(/\.(zip|xml)$/.test(name)){
       const found=await readHealth(file,profile?.waterServing);
@@ -137,10 +150,12 @@ export function ImportForm({space,complete,timeZone,history,seed}) {
       setProgress('Getting the text reader ready…');
       const scan=await (await import('./ocr')).readScan(file,setProgress);
       setPictureAgreed(false);checkAi();
-      begin({name:file.name,text:scan.text,scan});return;
+      // A photo taken for the ledger is most often a receipt. A PDF is most often a statement.
+      if(seed?.money||space==='budget')setFormat(isPicture(file)?'receipt':'statement');
+      begin({name:file.name,text:scan.text,scan,file});return;
     }
     if(document.bookmarks){setSource({name:file.name,done:true});setPreview(document.bookmarks);return;}
-    begin({name:file.name,...document});
+    begin({name:file.name,...document,file});
   });
   const keepFiles=files=>run(async()=>{
     const saved=[];
@@ -159,18 +174,26 @@ export function ImportForm({space,complete,timeZone,history,seed}) {
     setError('');
     let found={records:[],skipped:[]};
     const text=source.text;
+    if(asMoney){
+      try{
+        const given=source.bank||(source.sheets?fromStatement(table,map,{flip:statement.flip,order:statement.order,currency:''}):format==='receipt'?{records:[fromReceipt(text,today)]}:fromStatementText(text,{year:Number(today.slice(0,4))}));
+        if(!given.records.length){setError(source.sheets?'No line has a day, a name and an amount in these columns. Check which column is which.':'No lines with a day and an amount could be found. Look at the text above, or choose another format.');return;}
+        setPreview(prepare(given.records,{account:accounts.find(entry=>entry.id===statement.account),currency:statement.currency,records:existing,main}));
+        setProblems(given.skipped?.length?[plural(given.skipped.length,'row')+' had no readable day or amount and '+(given.skipped.length===1?'was':'were')+' left out: '+given.skipped.slice(0,12).join(', ')+'.']:[]);
+      }catch(failure){setError(failure.message);}
+      return;
+    }
     if(mode==='goodreads')found.records=fromGoodreads(table);
     else if(mode==='letterboxd')found.records=fromLetterboxd(table,source.name);
-    else if(mode==='statement'){found=fromStatement(table,map,statement);if(!found.sure)setError('These dates could be read as day/month or month/day. They were read as day/month, so check a few below.');}
-    else if(source.sheets&&tracker)found.records=table.map(row=>({kind:'collectionEntry',parent:tracker.id,title:String(row[map.title]||tracker.title),date:readDate(row[map.date])||today,values:Object.fromEntries(tracker.fields.flatMap(field=>{const value=map[field.id]&&row[map[field.id]];if(!value)return [];const next=['number','progress','rating'].includes(field.type)?readAmount(value):field.type==='checkbox'?isYes(value):field.type==='date'?readDate(value):value;return next===null||next===''?[]:[[field.id,next]];}))}));
-    else if(source.sheets)found=mapRows(table,kind,map,target.category);
+    else if(source.sheets&&tracker)found.records=table.map(row=>({kind:'collectionEntry',parent:tracker.id,title:String(row[map.title]||tracker.title),date:readDate(row[map.date])||today,values:Object.fromEntries(tracker.fields.flatMap(field=>{const value=map[field.id]&&row[map[field.id]];if(!value)return [];const next=numeric.includes(field.type)?readAmount(value):field.type==='checkbox'?isYes(value):field.type==='date'?readDate(value):value;return next===null||next===''?[]:[[field.id,next]];}))}));
+    else if(source.sheets)found=mapRows(table,kind,map,target.category,profile);
     else found.records={
       plan:()=>planFromText(text,{title:source.name?.replace(/\.[^.]+$/,'')}),tasks:()=>tasksFromText(text),journal:()=>journalFromText(text,today),
       note:()=>[{kind:'journal',title:(source.name||text.split('\n')[0]).replace(/\.[^.]+$/,'').slice(0,100),date:today,notes:text.slice(0,30000)}],
       recipe:()=>recipeFromText(text),meals:()=>mealsFromText(text,target.monday,addDays),workout:()=>workoutFromText(text,source.name?.replace(/\.[^.]+$/,'')),
       itinerary:()=>itineraryFromText(text,{year:Number(today.slice(0,4))}).map(row=>({...row,trip:target.trip})),
       flashcards:()=>flashcardsFromText(text,target.deck||'My deck'),course:()=>courseFromText(text),ideas:()=>linesAs(text,'idea'),books:()=>linesAs(text,'book',{state:'To read'}).map(row=>{const [title,...by]=row.title.split(/\s+(?:by|–|—)\s+/);return {...row,title,creator:by.join(' '),state:row.done?'Read':'To read'};}),
-      movies:()=>linesAs(text,'movie',{state:'Watchlist'}).map(row=>({...row,state:row.done?'Watched':'Watchlist'})),grocery:()=>linesAs(text,'grocery'),links:()=>linksFromText(text),
+      movies:()=>linesAs(text,'movie',{state:'Watchlist'}).map(row=>({...row,state:row.done?'Watched':'Watchlist'})),grocery:()=>linesAs(text,'grocery'),habits:()=>linesAs(text,'habit',{done:undefined,data:{frequency:'Every day',measure:'Done or not'}}),recipes:()=>linesAs(text,'recipe',{done:undefined}),links:()=>linksFromText(text),
       project:()=>{const [first,...rest]=text.split(/\r?\n/).filter(line=>line.trim());return [{kind:'project',title:first.replace(/^#+\s*/,'').slice(0,300),state:'Planned',key:'project'},...tasksFromText(rest.join('\n')).map(row=>({...row,refs:{project:'project'}}))];},
     }[format]();
     if(format==='itinerary'&&source.text&&!target.trip){setError('Choose the trip this itinerary belongs to.');return;}
@@ -192,26 +215,32 @@ export function ImportForm({space,complete,timeZone,history,seed}) {
   const change=(index,values)=>setPreview(rows=>rows.map((row,i)=>i===index?{...row,...values}:row));
   const drop=index=>setPreview(rows=>{const key=rows[index].key;return rows.filter((_,i)=>i!==index).map(row=>key&&Object.values(row.refs||{}).includes(key)?{...row,refs:rows[index].refs||{}}:row);});
   const confirm=()=>run(async()=>{
-    const saved=await api('import','POST',preview.map(row=>Object.fromEntries(Object.entries(row).filter(([,value])=>value!==undefined&&value!==''&&!(typeof value==='object'&&!Array.isArray(value)&&!Object.keys(value).length)))));
+    const rows=checking?ready(preview):preview;let statementFile='';
+    if(checking&&paper&&source.file&&rows.length&&(format==='receipt'||source.scan||/\.pdf$/i.test(source.name))&&!source.sheets){const stored=await uploadFile(isPicture(source.file)?await preparePhoto(source.file):source.file,isPicture(source.file));if(format==='receipt')rows[0]={...rows[0],assets:[stored.id]};else statementFile=stored.id;}
+    const saved=await api('import','POST',rows.map(row=>Object.fromEntries(Object.entries(row).filter(([,value])=>value!==undefined&&value!==''&&!(typeof value==='object'&&!Array.isArray(value)&&!Object.keys(value).length)))));
+    if(statementFile)await api('records','POST',{kind:'attachment',title:source.name.slice(0,300),asset:statementFile,date:today,category:'Statements'});
     await complete();setResult(saved);setPreview(null);
   });
   // Rows that say exactly the same thing are saved once, so that is said before saving and not only after.
-  const twins=useMemo(()=>{const first=new Map(),found=[];(preview||[]).forEach((row,index)=>{const {key:_key,...rest}=row,print=JSON.stringify({...rest,title:row.title.trim().toLowerCase()});if(first.has(print))found.push([first.get(print),index]);else first.set(print,index);});return found;},[preview]);
+  const twins=useMemo(()=>{if(checking)return [];const first=new Map(),found=[];(preview||[]).forEach((row,index)=>{const {key:_key,...rest}=row,print=JSON.stringify({...rest,title:row.title.trim().toLowerCase()});if(first.has(print))found.push([first.get(print),index]);else first.set(print,index);});return found;},[preview,checking]);
   const restart=()=>{setSource(null);setPreview(null);setResult(null);setProblems([]);setError('');setPasted('');setMode('read');};
 
+  if(result&&asMoney)return <div className="form"><h2>{result.added.length?'It’s in the ledger.':'Nothing new.'}</h2><p>{plural(result.added.length,'transaction')} added{result.skipped?', '+result.skipped+' already here and skipped':''}.</p><p className="muted">You can undo this import from the history as long as its records haven’t changed.</p><div className="form-actions"><button type="button" className="primary" onClick={()=>{location.hash='budget/transactions';close?.();}}>See the ledger</button><button type="button" className="button" onClick={restart}>Import another</button><button type="button" className="button plain" onClick={history}>Import history</button></div></div>;
   if(result)return <div className="form"><h2>Everything is in.</h2><p>{plural(result.added.length,'record')} added{result.skipped?', '+result.skipped+' already here and skipped':''}.</p>{result.files?<p className="muted">Photos are in the Archive as memories. Other files are under Files.</p>:<p className="muted">You can undo this import from the history as long as its records haven’t changed.</p>}<div className="form-actions"><button className="primary" onClick={restart}>Import something else</button>{!result.files&&<button className="button" onClick={history}>Import history</button>}</div></div>;
   const pickColumn=(id,label)=><label key={id}>{label}<select value={map[id]||''} onChange={event=>setMap({...map,[id]:event.target.value})}><option value="">Don’t import</option>{columns.map(column=><option key={column}>{column}</option>)}</select></label>;
-  return <div className="form importer"><h2>Bring something in</h2>
+  const wantsMoney=seed?.money;
+  return <div className="form importer"><h2>{wantsMoney?'Bring in transactions':'Bring something in'}</h2>
+    {(wantsMoney||asMoney)&&<ol className="import-steps" aria-label="Steps">{['Choose','Match','Check'].map((name,index)=><li key={name} aria-current={index===step?'step':undefined} data-past={index<step||undefined}>{name}</li>)}</ol>}
     {!source&&<>
-      <p>Spreadsheets, PDFs, Word documents, text, calendars, Goodreads, Letterboxd, bank statements, Apple Health exports, bookmarks, screenshots and scans. You’ll see everything before it’s saved.</p>
-      <label className={'drop-zone '+(dragging?'dragging':'')} onDragOver={event=>{event.preventDefault();setDragging(true);}} onDragLeave={()=>setDragging(false)} onDrop={event=>{event.preventDefault();setDragging(false);const file=event.dataTransfer.files[0];if(file)open(file);}}>Drop a file here, or choose one<input type="file" aria-label="Choose a file to read" disabled={busy} accept=".xlsx,.xlsm,.csv,.tsv,.pdf,.docx,.txt,.md,.json,.ics,.html,.htm,.zip,.xml,.png,.jpg,.jpeg,.webp,.heic,.heif" onChange={event=>{const file=event.target.files[0];event.target.value='';if(file)open(file);}}/></label>
-      <label>Or paste text, or a screenshot<textarea rows={4} value={pasted} maxLength={400000} placeholder="A plan, a recipe, a packing list…" onPaste={event=>{const file=event.clipboardData.files[0];if(file){event.preventDefault();open(file);}}} onChange={event=>setPasted(event.target.value)}/></label>
-      <div className="form-actions"><button className="primary" disabled={!pasted.trim()||busy} onClick={()=>begin({name:'',text:pasted})}>Continue with this text</button></div>
-      <label className="file-picker">Keep photos or files as they are<input type="file" multiple disabled={busy} onChange={event=>{const files=[...event.target.files];event.target.value='';if(files.length)keepFiles(files);}}/></label>
-      <div className="form-actions"><button className="button" onClick={history}>Import history</button><details><summary>Example files</summary><div className="form-actions">{Object.entries(sampleRows).map(([id,text])=><button type="button" className="text-button" key={id} onClick={()=>download(text,'everforward-'+id+'s.csv','text/csv')}>{kinds[id][0]}s<ArrowDownToLine size={13}/></button>)}</div></details></div>
+      <p>{wantsMoney?'A file your bank lets you download (CSV, Excel, OFX, QFX or QIF), a PDF statement, or a photo of a receipt. It is read on this device, and you check every line before it is kept.':'Spreadsheets, PDFs, Word documents, text, calendars, Goodreads, Letterboxd, bank statements, Apple Health exports, bookmarks, screenshots and scans. You’ll see everything before it’s saved.'}</p>
+      <label className={'drop-zone '+(dragging?'dragging':'')} onDragOver={event=>{event.preventDefault();setDragging(true);}} onDragLeave={()=>setDragging(false)} onDrop={event=>{event.preventDefault();setDragging(false);const file=event.dataTransfer.files[0];if(file)open(file);}}>Drop a file here, or choose one<input type="file" aria-label="Choose a file to read" disabled={busy} accept=".ofx,.qfx,.qif,.xlsx,.xlsm,.csv,.tsv,.pdf,.docx,.txt,.md,.json,.ics,.html,.htm,.zip,.xml,.png,.jpg,.jpeg,.webp,.heic,.heif" onChange={event=>{const file=event.target.files[0];event.target.value='';if(file)open(file);}}/></label>
+      <label>{wantsMoney?'Or paste cells from a spreadsheet':'Or paste text, or a screenshot'}<textarea rows={4} value={pasted} maxLength={400000} placeholder={wantsMoney?'Date, what it was, amount':'A plan, a recipe, a packing list…'} onPaste={event=>{const file=event.clipboardData.files[0];if(file){event.preventDefault();open(file);}}} onChange={event=>setPasted(event.target.value)}/></label>
+      <div className="form-actions"><button className="primary" disabled={!pasted.trim()||busy} onClick={()=>run(async()=>begin(looksPasted(pasted)?{name:'',...await openDocument(new File([pasted],'pasted.tsv'))}:{name:'',text:pasted}))}>Continue with this text</button></div>
+      {wantsMoney?<p className="muted">No bank sign-in is ever needed, and there is no connection to your bank.</p>:<><label className="file-picker">Keep photos or files as they are<input type="file" multiple disabled={busy} onChange={event=>{const files=[...event.target.files];event.target.value='';if(files.length)keepFiles(files);}}/></label>
+      <div className="form-actions"><button className="button" onClick={history}>Import history</button><details><summary>Example files</summary><div className="form-actions">{Object.entries(sampleRows).map(([id,text])=><button type="button" className="text-button" key={id} onClick={()=>download(text,'everforward-'+id+'s.csv','text/csv')}>{kinds[id][0]}s<ArrowDownToLine size={13}/></button>)}</div></details></div></>}
     </>}
     {source&&!preview&&!source.done&&<>
-      <p><strong>{source.name||'Pasted text'}</strong>{source.sheets?' · '+plural(table.length,'row'):' · '+source.text.length.toLocaleString('en')+' characters'}</p>
+      <p><strong>{source.name||'Pasted text'}</strong>{source.bank?' · '+plural(source.bank.records.length,'transaction'):source.sheets?' · '+plural(table.length,'row'):' · '+source.text.length.toLocaleString('en')+' characters'}</p>
       {source.sheets?.length>1&&<label>Sheet<select value={sheet} onChange={event=>begin(source,Number(event.target.value))}>{source.sheets.map((item,index)=><option key={index} value={index}>{item.name}</option>)}</select></label>}
       {source.text!==undefined&&<>
         <label>What is this?<select aria-label="Text format" value={format} onChange={event=>setFormat(event.target.value)}>{Object.entries(textFormats).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
@@ -227,18 +256,20 @@ export function ImportForm({space,complete,timeZone,history,seed}) {
         </div></div>:<details><summary>Show the text</summary><textarea rows={8} aria-label="Document text" value={source.text} onChange={event=>setSource({...source,text:event.target.value})}/></details>}
       </>}
       {source.sheets&&<>
-        <label>Read this as<select value={mode} onChange={event=>{const next=event.target.value;setMode(next);if(next==='statement')setMap(statementColumns(columns));if(next==='table')setMap(guessMap(columns,kind));}}><option value="table">A table I’ll match to fields</option>{['goodreads','letterboxd'].filter(id=>known===id).map(id=><option key={id} value={id}>{knownFormats[id]}</option>)}<option value="statement">Bank statement</option></select></label>
+        {!wantsMoney&&<label>Read this as<select value={mode} onChange={event=>{const next=event.target.value;setMode(next);if(next==='statement')setMap(statementColumns(columns));if(next==='table')setMap(guessMap(columns,kind));}}><option value="table">A table I’ll match to fields</option>{['goodreads','letterboxd'].filter(id=>known===id).map(id=><option key={id} value={id}>{knownFormats[id]}</option>)}<option value="statement">Bank statement</option></select></label>}
         {mode==='table'&&<><label>Save each row as<select value={kind} onChange={event=>{setKind(event.target.value);setMap(guessMap(columns,event.target.value));}}>{[...tableKinds,'careerItem'].map(id=><option key={id} value={id}>{kinds[id][0]}</option>)}{!!trackers.length&&<optgroup label="My trackers">{trackers.map(entry=><option key={entry.id} value={'tracker:'+entry.id}>{entry.title}</option>)}</optgroup>}</select></label>
           {kind==='careerItem'&&<label>Career category<select value={target.category} onChange={event=>setTarget({...target,category:event.target.value})}>{careerCategories.map(name=><option key={name}>{name}</option>)}</select></label>}
           <div className="form-grid">{tracker?[['title','Entry name'],['date','Date'],...tracker.fields.filter(field=>!['photo','attachment'].includes(field.type)).map(field=>[field.id,field.name])].map(([id,label])=>pickColumn(id,label)):[...Object.entries(commonFields).filter(([id])=>map[id]||['title','date','notes'].includes(id)||!forms[kind]),...simple(kind).map(field=>['data.'+field.id,field.label])].map(([id,label])=>pickColumn(id,label))}</div></>}
-        {mode==='statement'&&<><p className="muted">The file stays yours: it’s read in this browser, and only the rows you confirm are saved. No bank sign-in is ever needed.</p><div className="form-grid">{[['date','Date'],['title','Description'],['amount','Amount'],['debit','Money out'],['credit','Money in'],['category','Category'],['currency','Currency']].map(([id,label])=>pickColumn(id,label))}
-          <label>Account<select value={statement.account} onChange={event=>setStatement({...statement,account:event.target.value,currency:accounts.find(entry=>entry.id===event.target.value)?.currency||''})}><option value="">Not linked</option>{accounts.map(entry=><option key={entry.id} value={entry.id}>{entry.title}</option>)}</select></label></div>
-          <label className="inline"><input type="checkbox" checked={statement.flip} onChange={event=>setStatement({...statement,flip:event.target.checked})}/>Spending is shown as positive numbers in this file</label></>}
+        {mode==='statement'&&<fieldset className="belongs"><legend>Which column is which</legend><div className="form-grid">{[['date','Date'],['title','Description'],['amount','Amount'],['debit','Money out'],['credit','Money in'],['category','Category'],['currency','Currency column']].map(([id,label])=>pickColumn(id,label))}{map.date&&daysUnsure(table,map.date)&&<label>Days are written<select aria-label="Days are written" value={statement.order||'dmy'} onChange={event=>setStatement({...statement,order:event.target.value})}><option value="dmy">Day first, 3/12 is 3 December</option><option value="mdy">Month first, 3/12 is 12 March</option></select></label>}</div>
+          <div className="sample-rows" role="region" aria-label="The first rows" tabIndex={0}><table className="simple-table"><thead><tr>{columns.map(name=><th scope="col" key={name}>{name}</th>)}</tr></thead><tbody>{table.slice(0,3).map((row,index)=><tr key={index}>{columns.map(name=><td key={name}>{String(row[name]).slice(0,60)}</td>)}</tr>)}</tbody></table></div>
+          <label className="inline"><input type="checkbox" checked={statement.flip} onChange={event=>setStatement({...statement,flip:event.target.checked})}/>Spending is shown as positive numbers in this file</label></fieldset>}
       </>}
-      <div className="form-actions"><button className="primary" disabled={busy||source.text!==undefined&&!source.text.trim()} onClick={read}>Preview<ArrowRight size={15}/></button><button className="button" onClick={restart}>Start again</button></div>
-      {source.text!==undefined&&<details onToggle={event=>event.currentTarget.open&&checkAi()}><summary>Have AI read it instead</summary>{ai.enabled?<><label className="inline"><input type="checkbox" checked={ai.approved} onChange={event=>setAi({...ai,approved:event.target.checked})}/>Send this document’s text to OpenAI to suggest records</label><button data-busy={busy||undefined} className="button" disabled={!ai.approved||busy} onClick={extract}>{busy?'Reading…':'Suggest records'}</button></>:<p className="muted">{ai.enabled===false?'AI reading isn’t set up on this server. The formats above work without it.':'Checking…'}</p>}</details>}
+      {asMoney&&<Belongs {...{statement,setStatement}} currencyFixed={source.bank?.records[0]?.currency}/>}
+      <div className="form-actions"><button className="primary" disabled={busy||source.text!==undefined&&!source.text.trim()} onClick={read}>{asMoney?'Check the lines':'Preview'}<ArrowRight size={15}/></button><button className="button" onClick={restart}>Start again</button></div>
+      {source.text!==undefined&&!asMoney&&<details onToggle={event=>event.currentTarget.open&&checkAi()}><summary>Have AI read it instead</summary>{ai.enabled?<><label className="inline"><input type="checkbox" checked={ai.approved} onChange={event=>setAi({...ai,approved:event.target.checked})}/>Send this document’s text to OpenAI to suggest records</label><button data-busy={busy||undefined} className="button" disabled={!ai.approved||busy} onClick={extract}>{busy?'Reading…':'Suggest records'}</button></>:<p className="muted">{ai.enabled===false?'AI reading isn’t set up on this server. The formats above work without it.':'Checking…'}</p>}</details>}
     </>}
-    {preview&&<>
+    {checking&&<><MoneyRows rows={preview} setRows={setPreview} problems={problems}/>{source.file&&!source.sheets&&(format==='receipt'||/\.pdf$/i.test(source.name))&&<label className="inline"><input type="checkbox" checked={paper} onChange={event=>setPaper(event.target.checked)}/>{format==='receipt'?'Keep the receipt with it':'Keep the statement in your records'}</label>}{unfit(preview)&&<p role="status">{unfit(preview)}</p>}<div className="form-actions"><button type="button" data-busy={busy||undefined} className="primary" disabled={busy||Boolean(unfit(preview))||!preview.some(row=>!row.skip)||preview.length>2000} onClick={confirm}>{busy?'Saving…':'Save '+plural(preview.filter(row=>!row.skip).length,'transaction')}</button><button type="button" className="button" disabled={busy} onClick={()=>{setPreview(null);setProblems([]);}}>Back</button></div>{preview.length>2000&&<p role="alert" className="failure">Imports hold up to 2,000 lines at a time. Split this file into smaller parts.</p>}</>}
+    {preview&&!checking&&<>
       <p>{plural(preview.length,'record')} ready. Edit or remove anything before saving.</p>
       {twins.length>0&&<p role="status" className="twin-rows">{twins.slice(0,3).map(([one,two])=>'Row '+(two+1)+' is the same as row '+(one+1)).join('. ')+(twins.length>3?', and '+(twins.length-3)+' more like that':'')}. Only one of each is kept. If both are real, change a title, such as “{preview[twins[0][1]].title} 2”.</p>}
       {problems.map(text=><p key={text} role="status" className="muted">{text}</p>)}

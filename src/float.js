@@ -25,7 +25,9 @@ export function useFloat({open,close,anchor,panel,sheet=true,match=false,arrows=
   const shut=useRef(close),again=useRef(),leave=useRef();shut.current=close;leave.current=home;
   useLayoutEffect(()=>{
     if(!open||!panel.current||!anchor.current)return;
-    const box=panel.current,from=anchor.current;
+    const box=panel.current,from=anchor.current,low=sheet&&sheetLike();
+    // Behind a sheet on a phone the page is out of reach, so a press beside the sheet closes it and presses nothing else.
+    const shade=low&&document.createElement('div');if(shade){shade.className='sheet-guard';shade.popover='manual';shade.addEventListener('click',()=>shut.current());(box.closest('dialog')||document.querySelector('.shell')||document.body).append(shade);try{shade.showPopover();}catch{/* It is shown in place. */}}
     try{box.showPopover?.();}catch{/* An older browser shows it where it stands, on top of the page. */}
     const place=()=>{
       if(!from.isConnected)return;
@@ -39,14 +41,15 @@ export function useFloat({open,close,anchor,panel,sheet=true,match=false,arrows=
     const soon=()=>{cancelAnimationFrame(waiting);waiting=requestAnimationFrame(place);},scrolled=event=>{if(!box.contains(event.target))soon();};
     const size=new ResizeObserver(soon),words=new MutationObserver(soon);size.observe(from);size.observe(document.documentElement);words.observe(box,{childList:true,subtree:true,characterData:true});
     addEventListener('scroll',scrolled,true);addEventListener('resize',soon);visualViewport?.addEventListener('resize',soon);
-    return()=>{again.current=null;cancelAnimationFrame(waiting);size.disconnect();words.disconnect();removeEventListener('scroll',scrolled,true);removeEventListener('resize',soon);visualViewport?.removeEventListener('resize',soon);};
+    const moved=()=>shut.current();addEventListener('hashchange',moved);
+    return()=>{shade?.remove?.();removeEventListener('hashchange',moved);again.current=null;cancelAnimationFrame(waiting);size.disconnect();words.disconnect();removeEventListener('scroll',scrolled,true);removeEventListener('resize',soon);visualViewport?.removeEventListener('resize',soon);};
   },[open]);
   // What it belongs to may have moved since the last time it was drawn.
   useLayoutEffect(()=>{again.current?.();});
   useEffect(()=>{
     if(!open)return;
     const box=panel.current;stack.push(box);
-    const inside=target=>panel.current?.contains(target)||anchor.current?.contains(target);
+    const inside=target=>panel.current?.contains(target)||anchor.current?.contains(target)||target?.matches?.('.sheet-guard');
     // Safari doesn't focus a box or a button that is clicked. It focuses the page behind it, which isn't the same as leaving.
     let pressed=-1000;
     const away=event=>{if(inside(event.target))pressed=event.timeStamp;else shut.current();};
@@ -64,3 +67,7 @@ export function useFloat({open,close,anchor,panel,sheet=true,match=false,arrows=
   },[open]);
 }
 export const focusOn=item=>(item?.matches?.('button,a,input,[tabindex]')?item:item?.querySelector('button,a,input'))?.focus({preventScroll:true});
+
+// How wide a scrollbar is on this computer, so what is centred can be centred in spite of it. A bar that floats over the page is none.
+const measure=()=>{const box=document.createElement('div');box.style.cssText='position:absolute;visibility:hidden;width:60px;height:60px;overflow:auto;scrollbar-gutter:stable;scrollbar-color:#888 #eee';document.body.append(box);document.documentElement.style.setProperty('--gutter',box.offsetWidth-box.clientWidth+'px');box.remove();};
+if(typeof document!=='undefined'){if(document.body)measure();else addEventListener('DOMContentLoaded',measure);}
