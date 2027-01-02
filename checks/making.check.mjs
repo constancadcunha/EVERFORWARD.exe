@@ -101,11 +101,11 @@ describe('making',{concurrency:3},()=>{
   test('a tracker with every kind of field, all its views, sorting, CSV, and keeping entries when it changes',async t=>{
     const {person}=await visit(t);
     const {page,main,reload,dialog,records,sees}=await person();
-    await reload('wellness/trackers');await main.locator('.section-add').click();
+    await reload('wellness/trackers');await main.getByRole('button',{name:'New tracker'}).first().click();
     await dialog.getByRole('textbox',{name:'Name'}).first().fill('Houseplants');const types=['text','number','date','checkbox','rating','choice','tags','url','photo','attachment','progress'];
-    for(const [index,type] of types.entries()){await dialog.getByRole('button',{name:'Add field'}).click();const field=dialog.locator('.tracker-field').nth(index);await field.getByRole('textbox',{name:'Name'}).fill('My '+type);await field.getByLabel('Type for field '+(index+1)).selectOption(type);if(type==='choice')await field.getByLabel(/^Options/).fill('Window, Shelf, Window');}
+    await dialog.locator('summary',{hasText:'Description and more answers'}).click();for(const [index,type] of types.entries()){await dialog.getByRole('button',{name:'Add field'}).click();const field=dialog.locator('.tracker-field').nth(index);await field.getByRole('textbox',{name:'Name'}).fill('My '+type);await field.getByLabel('Type for field '+(index+2)).selectOption(type);if(type==='choice')await field.getByLabel(/^Options/).fill('Window, Shelf, Window');}
     await dialog.getByRole('button',{name:'Save tracker'}).click();await dialog.waitFor({state:'detached'});
-    const [tracker]=await records('collection');assert.deepEqual(tracker.fields.map(field=>field.type),types);assert.deepEqual(tracker.fields[5].choices,['Window','Shelf']);
+    const [tracker]=await records('collection');assert.equal(tracker.fields[0].type,'checkbox');const more=tracker.fields.slice(1);assert.deepEqual(more.map(field=>field.type),types);await main.locator('.tracker-open').click();assert.deepEqual(more[5].choices,['Window','Shelf']);
     for(const [name,date,choice,number] of [['Fern',shift(-2),'Window','3.5'],['Aloe',shift(-1),'Shelf','12']]){
       await main.getByRole('button',{name:'Log entry'}).click();await dialog.getByLabel('Entry name').fill(name);await dialog.getByLabel('Date',{exact:true}).fill(date);
       await dialog.getByLabel('My text').fill('Leafy, quiet');await dialog.getByLabel('My number').fill(number);await dialog.getByLabel('My date').fill('2026-03-04');await dialog.getByLabel('My checkbox').check();await dialog.getByLabel('My rating').selectOption('4');await dialog.getByLabel('My choice').selectOption(choice);await dialog.getByLabel('My tags').fill('green, small');await dialog.getByLabel('My url').fill('https://example.com/plants');
@@ -113,13 +113,13 @@ describe('making',{concurrency:3},()=>{
       await dialog.locator('.field-block').nth(1).locator('input[type=file]').setInputFiles(text('care.txt','Water weekly'));await page.waitForFunction(()=>!document.querySelector('dialog .field-block input[type=file],[role=dialog] .field-block input[type=file]'));
       await dialog.locator('input[type=range]').fill('65');await dialog.getByRole('button',{name:'Save entry'}).click();await dialog.waitFor({state:'detached'});
     }
-    const entry=(await records('collectionEntry')).find(item=>item.title==='Aloe');const value=type=>entry.values[tracker.fields.find(field=>field.type===type).id];
+    const entry=(await records('collectionEntry')).find(item=>item.title==='Aloe');const value=type=>entry.values[more.find(field=>field.type===type).id];
     assert.equal(value('number'),12);assert.equal(value('rating'),4);assert.equal(value('progress'),65);assert.equal(value('checkbox'),true);assert.match(value('photo'),/^file:/);assert.match(value('attachment'),/^file:/);assert.equal(value('date'),'2026-03-04');
     await sees('Fern','Aloe','65%','example.com/plants');const rows=()=>main.locator('.tracker-table tbody th').allInnerTexts();
-    await main.getByRole('combobox',{name:/^Sort by/}).selectOption('title');assert.deepEqual(await rows(),['Aloe','Fern']);await main.getByRole('combobox',{name:/^Sort by/}).selectOption(tracker.fields[1].id);assert.deepEqual(await rows(),['Aloe','Fern']);await main.getByRole('combobox',{name:/^Sort by/}).selectOption('date');assert.deepEqual(await rows(),['Aloe','Fern']);
+    await main.getByRole('combobox',{name:/^Sort by/}).selectOption('title');assert.deepEqual(await rows(),['Aloe','Fern']);await main.getByRole('combobox',{name:/^Sort by/}).selectOption(more[1].id);assert.deepEqual(await rows(),['Aloe','Fern']);await main.getByRole('combobox',{name:/^Sort by/}).selectOption('date');assert.deepEqual(await rows(),['Aloe','Fern']);
     const views=main.locator('.tracker-card .tabs');const show=name=>views.getByRole('button',{name}).or(views.getByRole('tab',{name})).first().click();
     await show('Cards');assert.equal(await main.locator('.tracker-cards .tracker-entry').count(),2);await show('Board');assert.equal(await main.getByRole('region',{name:'Shelf'}).locator('.tracker-entry').count(),1);await show('Calendar');await main.locator('.day-grid').waitFor();await show('Chart');assert.ok(await main.locator('.tracker-card svg').count()>=3);
-    const csv=await saved(page,()=>main.getByRole('button',{name:'CSV'}).click());assert.match(csv.bytes.toString(),/Houseplants|Fern/);assert.match(csv.bytes.toString(),/"?Leafy, quiet/);
+    const csv=await saved(page,()=>main.getByRole('button',{name:'Download as CSV'}).click());assert.match(csv.bytes.toString(),/Houseplants|Fern/);assert.match(csv.bytes.toString(),/"?Leafy, quiet/);
     await main.getByRole('button',{name:'Edit tracker'}).click();await dialog.getByRole('button',{name:'Delete tracker'}).click();await dialog.getByRole('button',{name:'Hold to delete'}).click({delay:750});await dialog.waitFor({state:'detached'});
     assert.equal((await records('collection')).length,0);assert.equal((await records('collectionEntry')).length,2,'the entries are still there');
   });

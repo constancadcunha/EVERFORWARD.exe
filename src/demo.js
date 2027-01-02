@@ -87,8 +87,8 @@ export function demoWorkspace(today,timeZone) {
 
   /* Budget */
   for(const [title,amount,category,ago] of [['Studio wages',1840,'Salary',2],['Rent',-690,'Home',2],['Market',-38.4,'Food',1],['Paper and ink',-64,'Studio',3],['Coffee with Inês',-7.8,'Food',4]])add('transaction',title,{date:day(-Math.min(ago,Number(today.slice(8))-1)),amount,category,currency:'EUR'});
-  add('budgetLimit','Food',{date:today.slice(0,8)+'01',amount:240,category:'Food',currency:'EUR'});
-  add('saving','A press of my own',{amount:1150,target:2400,currency:'EUR',data:{style:'Jar'}});
+  for(const [category,amount,data] of [['Salary',1840,{plan:'Income'}],['Home',720,{cost:'Fixed'}],['Food',240],['Studio',90]])add('budgetLimit',category,{date:today.slice(0,8)+'01',amount,category,currency:'EUR',data:data||{}});
+  const press=add('saving','A press of my own',{amount:1000,target:2400,currency:'EUR',data:{style:'Jam jar'}});for(const ago of [64,33])add('contribution','A press of my own',{date:day(-ago),amount:75,data:{jar:press}});
   add('saving','Train to the coast',{amount:140,target:300,currency:'EUR',data:{style:'Suitcase'}});
   add('recurring','Studio share',{date:day(9),amount:120,currency:'EUR',recurrence:'monthly',data:{type:'Bill'}});
 
@@ -113,8 +113,9 @@ export function demoWorkspace(today,timeZone) {
   add('planNote','Weekly plan',{category:'Weekly',date:day(-2),data:{intention:'One plate, done properly.',priorities:'Proof the third plate\nAnswer the gallery\nRest on Sunday'}});add('planNote','Things in my head',{category:'Daily',date:today,data:{brainDump:'frames, bread, call Dulce'},notes:'Frames. Bread. Call Dulce. Is the blue too green?'});
   add('task','Look up the old harbour map',{state:'inbox'});add('task','Ask about the Saturday market',{state:'inbox'});add('task','New apron?',{state:'inbox'});
   add('reset','A gentler Monday',{date:day(-16),notes:'Too much on the list. I kept three things.',resetChanges:[{id:newId(),title:'Sort every drawer',date:day(-25),state:'planned'}]});
-  const everyday=add('account','Everyday',{amount:900,currency:'EUR',data:{type:'Current account',opened:day(-90)}});add('account','For the press',{amount:1150,currency:'EUR',data:{type:'Savings account',opened:day(-90)}});add('account','Tin on the shelf',{amount:46,currency:'EUR',data:{type:'Cash',opened:day(-30)}});
+  const everyday=add('account','Everyday',{amount:900,currency:'EUR',data:{type:'Current account',opened:day(-90)}});const kept=add('account','For the press',{amount:1000,currency:'EUR',data:{type:'Savings account',opened:day(-90)}});add('account','Tin on the shelf',{amount:46,currency:'EUR',data:{type:'Cash',opened:day(-30)}});
   add('transaction','Lemon prints, two',{date:today,amount:70,category:'Studio',currency:'EUR',data:{account:everyday}});add('transaction','Stamps',{date:today,amount:-12.6,category:'Studio',currency:'EUR',data:{account:everyday}});
+  for(const ago of [64,33])add('transfer','For the press',{date:day(-ago),amount:75,currency:'EUR',data:{from:everyday,to:kept}});
   add('wish','A lamp with a green shade',{amount:58,currency:'EUR',data:{waitUntil:day(20),priority:'Someday'}});add('wish','New walking shoes',{amount:95,currency:'EUR',data:{priority:'Soon'}});
   add('calm','Breathing',{date:day(-1),data:{type:'Breathing',minutes:5}});add('calm','A bath with the radio on',{date:day(-4),data:{type:'Self-care',minutes:40}});add('intention','Go slowly with the good paper',{date:today});
   const loan=add('debt','Press, from Rui',{amount:400,currency:'EUR',date:day(-200),data:{lender:'Rui',minimum:50}});add('debtPayment','Press, from Rui',{date:day(-30),amount:150,data:{debt:loan}});

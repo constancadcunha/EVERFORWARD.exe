@@ -15,7 +15,8 @@ const fieldOf=target=>{
   return field&&!field.disabled&&!field.readOnly?field:null;
 };
 const suggests=target=>target.matches?.('input[list],input[data-suggest]')&&!target.disabled;
-const kindOf=field=>field.tagName==='SELECT'?'list':field.dataset.suggest?'words':field.type;
+// Safari on a computer has no month field and calls it text, so the kind is read from the page itself.
+const kindOf=field=>field.tagName==='SELECT'?'list':field.dataset.suggest?'words':field.getAttribute('type')||'text';
 function write(field,value) {
   const own=field.tagName==='SELECT'?HTMLSelectElement:HTMLInputElement;
   Object.getOwnPropertyDescriptor(own.prototype,'value').set.call(field,value);
@@ -70,6 +71,7 @@ function Words({field,choose}) {
   const needle=field.value.trim().toLowerCase(),all=[...new Set([...document.getElementById(field.dataset.suggest)?.options||[]].map(item=>item.value))],list=all.filter(word=>word.toLowerCase().includes(needle)&&word.toLowerCase()!==needle).slice(0,40);
   return list.length?<div role="listbox" aria-label={'Suggestions for '+nameOf(field)}>{list.map(word=><button type="button" role="option" aria-selected={false} key={word} onMouseDown={event=>event.preventDefault()} onClick={()=>choose(word)}>{word}</button>)}</div>:null;
 }
+// Safari doesn't focus a button that is pressed, but whatever can be focused around it. So the panel can be, or the press would count as leaving it.
 function Panel({at,close}) {
   const {field,keyboard,touch}=at,kind=kindOf(field),panel=useRef(null),anchor=useRef(field),words=kind==='words',[,again]=useState(0);anchor.current=field;
   useFloat({open:true,close,anchor,panel,sheet:!words,match:words||kind==='list',arrows:kind==='list'||words});
@@ -78,7 +80,7 @@ function Panel({at,close}) {
   useEffect(()=>{if(kind==='date'||kind==='month'||kind==='time'||words)return;if(kind==='color')focusOn(panel.current);},[]);
   useEffect(()=>{const redraw=()=>again(count=>count+1);field.addEventListener('input',redraw);return()=>field.removeEventListener('input',redraw);},[field]);
   const shared={field,choose,panel,keyboard};
-  return <span className={(words?'floating':'drop-panel')+' picker picker-'+kind} popover="manual" ref={panel} role={kind==='list'||words?undefined:'group'} aria-label={kind==='list'||words?undefined:nameOf(field)}>{!words&&<span className="sheet-title picker-name">{nameOf(field)}</span>}
+  return <span className={(words?'floating':'drop-panel')+' picker picker-'+kind} popover="manual" tabIndex={-1} ref={panel} role={kind==='list'||words?undefined:'group'} aria-label={kind==='list'||words?undefined:nameOf(field)}>{!words&&<span className="sheet-title picker-name">{nameOf(field)}</span>}
     {kind==='list'?<Options {...shared}/>:kind==='date'?<Days {...shared}/>:kind==='month'?<MonthOnly {...shared}/>:kind==='time'?<Clock {...shared} put={value=>write(field,value)}/>:words?<Words {...shared}/>:<ColorMaker value={field.value} onChange={value=>write(field,value)}><button type="button" className="button" onClick={()=>choose(null)}>Done</button></ColorMaker>}</span>;
 }
 export function Pickers() {

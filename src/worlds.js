@@ -1,4 +1,5 @@
-import { route } from './model';
+import { pageIcon } from './icons.js';
+import { route } from './model.js';
 
 // The folders on the left. Everyday ones stay open, and the others open when they are wanted.
 export const shelves={'Every day':['planner','journal','wellness','budget'],'Looking ahead':['future','study','admin'],'Things I love':['library','archive','gazette'],'About me':['identity','stats']};
@@ -20,12 +21,15 @@ export const worlds={
     room:['Writing desk'],entries:['Entries','notebook','diary','Your own pages'],calendar:['Calendar & Pixels','notebook','window','A year of days'],letters:['Letters','notebook','letters','To someone, or to a later you'],reflections:['Reflections','notebook','drawers','Looking back, on purpose'],intentions:['Intentions','notebook','candle','Words to keep near the candle']},
     main:{Entries:['entries'],'Calendar & Pixels':['calendar'],Letters:['letters'],Reflections:['reflections'],Intentions:['intentions']}},
   wellness:{room:'the wellness room',pages:{
-    room:['The room'],today:['Today','clipboard','habits','How today is going'],habits:['Habits','stamps','habits','A stamp for each time'],water:['Water','water','glass','One glass at a time'],sleep:['Sleep','night','bed','Nights, as they were'],mood:['Mood','mirror','mirror','A look in the mirror'],movement:['Movement','clipboard','mat','What your body did'],
-    meals:['Meals','recipe','meals','The recipe book on the counter'],calm:['Calm','calm','plant','A minute by the plants'],challenges:['Challenges','cards','weights','Cards to collect'],cycle:['Period','wall','window','A calendar only you see'],body:['Body and screens','notebook','basket','Private notes'],trackers:['My trackers','jars','jars','Anything else you keep an eye on']},
-    groups:{Daily:['today','habits','water','sleep','mood'],Body:['movement','meals','cycle','body'],More:['calm','challenges','trackers']}},
+    room:['The room'],today:['Today','notebook','habits','One calm look at the day'],all:['Trackers','notebook','cabinet','Everything you can keep an eye on'],habits:['Habits','notebook','habits','A stamp for each time'],water:['Water','notebook','glass','One glass at a time'],sleep:['Sleep','notebook','bed','Nights, as they were'],mood:['Mood','notebook','notebook','The notebook on the shelf'],movement:['Movement','notebook','mat','What your body did'],
+    meals:['Meals','notebook','meals','The recipe book on the counter'],cycle:['Period','notebook','window','A calendar only you see'],body:['Health notebook','notebook','basket','Private notes'],screens:['Screen time','notebook','jars','The hours you choose to write down'],calm:['Calm Corner','notebook','lamp','A seat by the window'],challenges:['Challenges','notebook','plant','Cards to collect'],trackers:['My trackers','notebook','cabinet','Anything else you keep an eye on'],insights:['Insights','notebook','mirror','What your own records show']},
+    main:{Today:['today'],Trackers:['all','water','sleep','mood','habits','movement','challenges','meals','cycle','body','calm','screens','trackers'],Insights:['insights']},
+    // What is in the tracker folder, in the groups it is filed in. A part of a page can stand there by itself.
+    apps:{'Daily care':['water','sleep','mood','habits'],'Physical wellbeing':['movement','movement/plans','challenges'],Nourishment:['meals','meals/recipes','meals/groceries'],'Personal health':['cycle','body'],'Rest and balance':['calm','screens'],'Made by you':['trackers']},
+    parts:{'movement/plans':'Workout plans','meals/recipes':'Recipes','meals/groceries':'Groceries'}},
   budget:{room:'the counting house',pages:{
-    room:['The room'],month:['This month','ledger','ledger','The ledger, open at this month'],transactions:['Transactions','ledger','ledger','Every line in the ledger'],accounts:['Accounts','ledger','safe','What’s in the safe'],bills:['Bills and subscriptions','envelope','envelopes','Envelopes, by date'],savings:['Savings and wishes','jars','jars','The savings shelf'],year:['Yearly summary','printout','chart','The year, printed out']},
-    groups:{Money:['month','transactions','accounts'],Plans:['bills','savings','year']}},
+    room:['Counting House'],month:['Overview','counting','ledger','Where the money stands, and the plan for the month'],transactions:['Transactions','counting','receipts','Every line in the ledger'],accounts:['Accounts','counting','safe','Account books, transfers and debts'],bills:['Bills','counting','envelopes','Envelopes, by date'],savings:['Savings','counting','jars','Jars, and a list of wishes'],year:['Reports','counting','chart','Months and years, added up']},
+    main:{Overview:['month'],Transactions:['transactions'],Accounts:['accounts'],Bills:['bills'],Savings:['savings'],Reports:['year']}},
   library:{room:'the shelves',pages:{
     books:['Books','catalogue','shelf1','The card catalogue'],screen:['Films and TV','catalogue','shelf1','The card catalogue'],music:['Music','catalogue','shelf1','The card catalogue'],hobbies:['Hobbies','folder','books','Projects and sessions'],ideas:['Culture and ideas','notebook','table','A commonplace book'],favorites:['My favorites right now','web','computer','A page of your own']},
     groups:{Shelves:['books','screen','music'],More:['hobbies','ideas','favorites']}},
@@ -52,7 +56,7 @@ export const keep=(key,value)=>{try{localStorage.setItem(key,value);}catch{/* St
    mode: 'room' is the painted rooms, 'plain' is the practical app, 'focus' is one activity and nothing else.
    rail: the folders on the left, folded to icons. panels: 'open' starts with every window open. status: the bar at the bottom. */
 export const modes={room:['Room','Every section opens on its folder.'],plain:['Practical','Plain pages, closer together.'],focus:['Focus','Only the page you’re on.']};
-let layout={mode:modes[kept('everforward-mode')]?kept('everforward-mode'):(kept('everforward-compact')==='on'?'plain':'room'),rail:kept('everforward-rail'),panels:kept('everforward-panels','calm'),status:kept('everforward-status','on'),start:kept('everforward-start','room'),planner:kept('everforward-planner')};
+let layout={mode:modes[kept('everforward-mode')]?kept('everforward-mode'):(kept('everforward-compact')==='on'?'plain':'room'),rail:kept('everforward-rail'),panels:kept('everforward-panels','calm'),status:kept('everforward-status','on'),veil:kept('everforward-veil'),start:kept('everforward-start','room'),planner:kept('everforward-planner')};
 const readers=new Set();
 /* look: 'os' is the old computer, with windows, folders and flat icons. 'painted' is the drawn rooms and materials it had before. */
 export const looks={painted:['Painted rooms','Drawn rooms, wood and paper.'],os:['Old computer','Grey windows, folders and flat icons.']};
@@ -76,10 +80,18 @@ export const isCompact=()=>layout.mode==='plain';
 // Windows that were opened or folded by hand stay that way on this device.
 export const panelKept=title=>kept('everforward-panel:'+title);
 export const keepPanel=(title,open)=>keep('everforward-panel:'+title,open?'open':'folded');
+// A page someone would rather not see leaves every menu. Its records stay, and its address still opens it.
+let hiddenPages=[];
+export const hidePages=list=>{hiddenPages=list;};
 export function tabsOf(space,clock='') {
-  const names=Object.entries(worlds[space]?.pages||{}).map(([id,[name]])=>[id,name]);
+  const names=Object.entries(worlds[space]?.pages||{}).filter(([id])=>!hiddenPages.includes(space+'/'+id)).map(([id,[name]])=>[id,name]);
   if(space==='gazette'&&clock>='17:00'){const [room,morning,evening,...rest]=names;return Object.fromEntries([room,evening,morning,...rest]);}
   return Object.fromEntries(names);
+}
+/* The trackers of a section, in their groups, without the pages someone has put away. */
+export function appsOf(space) {
+  const {apps,parts={}}=worlds[space]||{},names=tabsOf(space);
+  return apps?Object.entries(apps).map(([group,ids])=>[group,ids.filter(id=>names[id.split('/')[0]]).map(id=>({id,name:parts[id]||names[id],href:'#'+space+'/'+id,icon:pageIcon(space+'/'+id)}))]).filter(([,list])=>list.length):[];
 }
 // The page a section opens on: its room, or the page that was open last when someone would rather skip the room.
 export function currentTab(space=route()) {

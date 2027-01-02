@@ -30,8 +30,12 @@ export function* daysIn(start,end) { for (let day=start; day<=end; day=addDays(d
 
 export function repeatsOn(entry,day) {
   if(!entry.date||day<entry.date||entry.recurrenceEnd&&day>entry.recurrenceEnd)return false;
-  if(day===entry.date||entry.recurrence==='daily')return true;
-  if(entry.recurrence==='weekly')return daysBetween(entry.date,day)%7===0;
+  if(day===entry.date)return true;
+  // A payment can come every two weeks, every three months, every two years. Everything else repeats each time.
+  const every=entry.kind==='recurring'&&entry.data?.every>1?entry.data.every:1;
+  if(every>1&&['monthly','yearly'].includes(entry.recurrence)&&monthsBetween(entry.date,day)%(entry.recurrence==='yearly'?every*12:every))return false;
+  if(entry.recurrence==='daily')return daysBetween(entry.date,day)%every===0;
+  if(entry.recurrence==='weekly')return daysBetween(entry.date,day)%(7*every)===0;
   // Months without this date use their last day, so a rent payment on the 31st is never skipped.
   if(entry.recurrence==='monthly')return day===addMonths(entry.date,monthsBetween(entry.date,day));
   if(entry.recurrence==='yearly')return day.slice(5)===entry.date.slice(5);
@@ -41,7 +45,7 @@ export const monthsBetween = (from,to) => (Number(to.slice(0,4))-Number(from.sli
 export function nextRepeat(entry,after) {
   if(!entry.recurrence)return entry.date>after?entry.date:null;
   let day=entry.date>after?entry.date:addDays(after,1);
-  for(let i=0;i<370*8;i++,day=addDays(day,1)){
+  for(let i=0;i<370*(entry.kind==='recurring'?Math.max(8,(entry.data?.every||1)+1):8);i++,day=addDays(day,1)){
     if(entry.recurrenceEnd&&day>entry.recurrenceEnd)return null;
     if(repeatsOn(entry,day))return day;
   }

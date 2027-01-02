@@ -34,7 +34,7 @@ function png(data,w,h,scale){
 export class Art {
   constructor(width,height,seed=7){this.w=width;this.h=height;this.data=new Uint8ClampedArray(width*height*4);this.random=seeded(seed);this.clip=null;}
   set(x,y,color,alpha=1){
-    x|=0;y|=0;if(x<0||y<0||x>=this.w||y>=this.h||this.clip&&!this.clip(x,y))return;
+    x|=0;y=(y|0)+(this.down||0);if(x<0||y<0||x>=this.w||y>=this.h||this.clip&&!this.clip(x,y))return;
     const at=(y*this.w+x)*4,[r,g,b]=rgb(color),d=this.data;
     if(alpha>=1){d[at]=r;d[at+1]=g;d[at+2]=b;d[at+3]=255;return;}
     const under=d[at+3]/255,out=alpha+under*(1-alpha);if(!out)return;
@@ -69,7 +69,7 @@ export class Art {
   }
   shadow(cx,cy,rx,ry,alpha=.28){for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++){const d=(x/rx)**2+(y/ry)**2;if(d<1&&(d<.62||threshold(cx+x,cy+y)>.5))this.set(cx+x,cy+y,'#1d1830',alpha);}return this;}
   // Light and shade are laid over a finished drawing in a few flat steps, the way a painter would block them in.
-  glow(cx,cy,rx,ry,color='#ffd68a',power=.34,steps=4){const [lr,lg,lb]=rgb(color);for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++){const px=cx+x,py=cy+y;if(px<0||py<0||px>=this.w||py>=this.h)continue;const d=Math.sqrt((x/rx)**2+(y/ry)**2);if(d>=1)continue;const step=Math.floor((1-d)*steps+threshold(px,py)*.8)/steps*power;const at=(py*this.w+px)*4,p=this.data;if(!p[at+3])continue;p[at]+=(255-p[at])*step*lr/255;p[at+1]+=(255-p[at+1])*step*lg/255*.9;p[at+2]+=(255-p[at+2])*step*lb/255*.62;}return this;}
+  glow(cx,cy,rx,ry,color='#ffd68a',power=.34,steps=4){const [lr,lg,lb]=rgb(color);for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++){const px=cx+x,py=cy+y+(this.down||0);if(px<0||py<0||px>=this.w||py>=this.h)continue;const d=Math.sqrt((x/rx)**2+(y/ry)**2);if(d>=1)continue;const step=Math.floor((1-d)*steps+threshold(px,py)*.8)/steps*power;const at=(py*this.w+px)*4,p=this.data;if(!p[at+3])continue;p[at]+=(255-p[at])*step*lr/255;p[at+1]+=(255-p[at+1])*step*lg/255*.9;p[at+2]+=(255-p[at+2])*step*lb/255*.62;}return this;}
   veil(test,color,alpha){const [r,g,b]=rgb(color);for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const power=test(x,y);if(!power)continue;const at=(y*this.w+x)*4,p=this.data;if(!p[at+3])continue;const a=alpha*Math.floor(power*4+threshold(x,y))/4;p[at]*=1-a*(1-r/255);p[at+1]*=1-a*(1-g/255);p[at+2]*=1-a*(1-b/255);}return this;}
   dim(alpha=.42,color='#4a4468'){const {w,h}=this;return this.veil((x,y)=>Math.max(0,Math.hypot((x-w/2)/(w*.62),(y-h*.46)/(h*.72))-.55)*1.5,color,alpha);}
   beam(points,color='#fff1c4',alpha=.16){return this.poly(points,color,alpha);}

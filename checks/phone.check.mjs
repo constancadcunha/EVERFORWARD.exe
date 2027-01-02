@@ -14,7 +14,7 @@ const phone=(width,height)=>({width,height,open:false,list:false,...(fox?{}:{has
 const faults=()=>{
   const found=new Set(),pen=document.createElement('canvas').getContext('2d');
   const name=item=>item.tagName.toLowerCase()+'.'+[...item.classList].join('.');
-  const drawn='.scene,.marquee,.pile-rail,.pile-shelf,.board-window,svg,[aria-hidden=true],.visually-hidden,.skip-link';
+  const drawn='.scene,.calm-room,.marquee,.pile-rail,.pile-shelf,.board-window,svg,[aria-hidden=true],.visually-hidden,.skip-link';
   for(const item of document.querySelectorAll('.shell *,dialog *')){
     if(!item.checkVisibility())continue;
     const style=getComputedStyle(item),box=item.getBoundingClientRect();if(!box.width)continue;
@@ -53,7 +53,7 @@ describe('phone',{concurrency:1},()=>{
     const {page,go}=await example(t,phone(390,844),()=>localStorage.setItem('everforward-panels','open'));assert.deepEqual(await look(page,go),[]);
   });
   for(const mode of ['Practical','Focus'])test('every page fits in the '+mode+' way of working',async t=>{
-    const {page,go}=await example(t,phone(390,844));await page.locator('.mode-menu > button').click();await page.locator('.mode-menu').getByRole('button',{name:new RegExp('^'+mode)}).click();await page.keyboard.press('Escape');
+    const {page,go}=await example(t,phone(390,844));await page.locator('.bar-more > button').click();await page.locator('.mode-keys').getByRole('button',{name:mode}).click();await page.keyboard.press('Escape');
     assert.deepEqual(await look(page,go),[]);
   });
   for(const full of [false,true])test(full?'long titles and large amounts fit':'an empty workspace fits',async t=>{
@@ -78,7 +78,7 @@ describe('phone',{concurrency:1},()=>{
   test('the windows that open over a page fit',async t=>{
     const {page,go}=await example(t,phone(375,667)),wrong=[],dialog=page.getByRole('dialog').last();
     for(const words of ['New task','New event','New transaction','New recipe','New workout plan','New journal entry','Plan my day','the photobooth','Help me get started','Back up my workspace']){
-      await go('home');await page.locator('.toolbar').getByRole('button',{name:/^Search/}).click();await dialog.getByLabel('Search your workspace').fill(words);await dialog.locator('.search-result').first().click();await page.waitForTimeout(500);
+      await go('home');await page.locator('.phone-bar').getByRole('button',{name:/^Search/}).first().click();await dialog.getByLabel('Search your workspace').fill(words);await dialog.locator('.search-result').first().click();await page.waitForTimeout(500);
       wrong.push(...(await page.evaluate(faults)).map(fault=>words+': '+fault));for(let index=0;index<3&&await page.locator('dialog').count();index++){await page.keyboard.press('Escape');await page.waitForTimeout(100);}
     }
     assert.deepEqual(wrong,[]);
@@ -91,5 +91,22 @@ describe('phone',{concurrency:1},()=>{
     const heading=main.locator('.month-turn h3'),before=await heading.innerText();await main.getByRole('button',{name:'Previous year'}).click();assert.equal(Number(await heading.innerText()),Number(before)-1);
     await go('library/books');await main.locator('.cover-shelf button').first().click();const close=main.getByRole('button',{name:'Put it back'});await close.waitFor();await page.waitForTimeout(400);
     assert.ok(await close.evaluate(item=>{const box=item.getBoundingClientRect();return item.contains(document.elementFromPoint(box.left+box.width/2,box.top+3));}),'nothing covers the way back');
+  });
+  test('the bar and the keys reach everything, the same way back works, and a sheet closes three ways',async t=>{
+    const {page,go}=await example(t,phone(390,844)),main=page.locator('main'),tabs=page.locator('.mobile-tabs'),sheet=page.locator('.drop-panel').last();
+    assert.deepEqual((await tabs.locator(':scope > a,:scope > .drop > button').allInnerTexts()).map(text=>text.trim()),['Home','Planner','New','Journal','Rooms']);
+    await tabs.getByRole('button',{name:'New'}).click();assert.equal(await sheet.locator('.quick-keys button').count(),8);await sheet.getByRole('button',{name:'Close'}).click();await sheet.waitFor({state:'detached'});
+    await tabs.getByRole('button',{name:'Rooms'}).click();assert.equal(await sheet.locator('.room-cards a').count(),12,'every section but Home has a door');await page.mouse.click(190,20);await sheet.waitFor({state:'detached'});
+    await tabs.getByRole('button',{name:'Rooms'}).click();await sheet.locator('.room-cards a',{hasText:'Wellness'}).click();await main.locator('.scene-size[data-tall]').waitFor();assert.equal(await page.locator('.drop-panel').count(),0);
+    await main.locator('.spot').filter({hasText:'Water'}).first().click();await page.waitForURL(/wellness\/water/);await page.locator('.phone-bar .page-drop > button').click();await sheet.getByRole('link',{name:'Sleep',exact:true}).click();await page.waitForURL(/wellness\/sleep/);
+    await page.goBack();await page.waitForURL(/wellness\/water/);
+    await go('wellness/room');await main.getByRole('button',{name:'As a list'}).click();assert.ok(await main.locator('.scene-list li').count()>=12,'the room can be read as a list');
+    await go('home');const before=await main.evaluate(item=>item.getBoundingClientRect().width);await tabs.getByRole('button',{name:'New'}).click();assert.equal(await main.evaluate(item=>item.getBoundingClientRect().width),before,'a sheet does not move the page');
+  });
+  test('the keys never cover the end of a page, and a calm session has the screen to itself',async t=>{
+    const {page,go}=await example(t,phone(375,667)),main=page.locator('main'),wrong=[];
+    for(const path of ['home','planner/today','planner/tasks','journal/entries','wellness/today','wellness/habits','budget/month']){await go(path);const under=await page.evaluate(()=>{const main=document.querySelector('main');main.scrollTop=1e6;return main.getBoundingClientRect().bottom-document.querySelector('.mobile-tabs').getBoundingClientRect().top;});if(under>1)wrong.push(path+' '+under);}
+    assert.deepEqual(wrong,[]);
+    await go('wellness/calm');await main.getByRole('button',{name:'Begin'}).click();await main.getByText('Breathe in').waitFor();assert.equal(await page.locator('.mobile-tabs').isVisible(),false);await main.getByRole('button',{name:'Finish here'}).click();await page.locator('.mobile-tabs').waitFor();
   });
 });

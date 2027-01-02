@@ -191,7 +191,7 @@ export function CollageEditor({record,close}) {
     }catch(failure){setError(failure.message);}
     finally{setBusy(false);}
   }
-  return <Window title={(record.data.surface==='scrapbook'?'scrapbook':'collage')+'.canvas'} icon={Image} collapsible={false}><div className="window-body collage-editor">
+  return <Window title={(record.data.surface==='scrapbook'?'scrapbook':'collage')+'.canvas'} icon="photos" collapsible={false}><div className="window-body collage-editor">
     <div className="widget-heading"><button className="button" onClick={async()=>{if(pending.current)await store(newest.current);close();}}><ArrowLeft size={14}/>All pages</button><input className="page-title" aria-label="Page title" value={page.title} maxLength={200} onChange={event=>change({title:event.target.value},false)}/><small role="status" className="muted">{status}</small></div>
     <div className="collage-tools" role="toolbar" aria-label="Add to the page">
       <button className="button" aria-expanded={panel==='photos'} onClick={()=>setPanel(panel==='photos'?'':'photos')}><Image size={14}/>Photos</button>
@@ -246,7 +246,7 @@ export function CollageShelf({surface,today,intro}) {
     const saved=await save({kind:'collage',title:template==='blank'?(surface==='scrapbook'?'New scrapbook page':'New collage'):templates[template][0],data:{surface,paper:surface==='scrapbook'?'kraft':'cream',ratio:surface==='scrapbook'?'page':'wide',elements:starterElements(template,year)}},true,true);
     if(saved)setOpen(saved.id);else setError('The page could not be created. Check your connection and try again.');
   }
-  return <Window title={surface==='scrapbook'?'scrapbook.folder':'collages.folder'} icon={Image} collapsible={false}><div className="window-body">
+  return <Window title={surface==='scrapbook'?'scrapbook.folder':'collages.folder'} icon="photos" collapsible={false}><div className="window-body">
     <p className="muted">{intro}</p><Failure text={error}/>
     <div className="action-list">{choices.map(id=><button className="button" key={id} onClick={()=>create(id)}><Plus size={14}/>{templates[id][0]}</button>)}</div>
     {pages.length?<div className="page-shelf">{pages.map(entry=><button key={entry.id} onClick={()=>setOpen(entry.id)}><CollageThumb record={entry}/><strong>{entry.title}</strong></button>)}</div>:<Empty>Your pages will appear here.</Empty>}

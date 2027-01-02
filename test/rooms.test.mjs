@@ -12,7 +12,7 @@ const picture=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQ
 test('every room and object the interface names has been painted',()=>{
   for(const name of [...Object.keys(places),...Object.keys(sizes)])assert.ok(existsSync(new URL('../public/rooms/'+name+'.png',import.meta.url)),name);
   for(const [room,colors] of Object.entries(paints)){assert.ok(colors.length>=5,room);for(const color of colors)assert.ok(existsSync(new URL('../public/rooms/walls/'+room+'-'+color+'.png',import.meta.url)),room+' in '+color);}
-  for(const [name,spots] of Object.entries(places))for(const [spot,[x,y,w,h]] of Object.entries(spots))assert.ok(x>=0&&y>=0&&x+w<=480&&y+h<=270,name+' '+spot+' stands inside the room');
+  for(const [name,spots] of Object.entries(places))for(const [spot,[x,y,w,h]] of Object.entries(spots))assert.ok(x>=0&&y>=0&&x+w<=(name.endsWith('Tall')?240:480)&&y+h<=(name.endsWith('Tall')?420:270),name+' '+spot+' stands inside the room');
   assert.ok(readdirSync(new URL('../public/rooms/',import.meta.url)).length>50);
 });
 

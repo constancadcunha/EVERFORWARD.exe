@@ -29,7 +29,7 @@ describe('immersive',{concurrency:2},()=>{
     await main.locator('.filter-drop > button').click();await main.getByRole('combobox',{name:/^Month/}).selectOption(shift(-40).slice(0,7));assert.equal(await main.locator('.journal-entry').count(),1);
     await reload('journal/entries');await main.locator('.journal-entry').filter({hasText:'Harbour'}).getByRole('button').first().click();await sees('Harbour');assert.equal(await main.locator('.note-page .page-stickers > *').count(),1);
     // Leaving straight after a word still keeps it, and a torn-out page needs a second yes.
-    await main.locator('.note-page [contenteditable=true]').click();await page.keyboard.press('End');await page.keyboard.type(' Last word.');await page.evaluate(()=>{location.hash='home';});await page.waitForTimeout(900);
+    await main.locator('.note-page [contenteditable=true]').click();await page.keyboard.press('End');await page.keyboard.type(' Last word.');await page.evaluate(()=>{location.hash='home';});for(let wait=0;wait<40&&!/Last word/.test((await records('journal')).find(entry=>entry.title==='Harbour').notes);wait++)await page.waitForTimeout(200);
     assert.match((await records('journal')).find(entry=>entry.title==='Harbour').notes,/Last word/);
     await reload('journal/entries');await main.locator('.journal-entry').filter({hasText:'Harbour'}).getByRole('button').first().click();await main.getByRole('button',{name:'More for this page'}).click();await main.getByRole('button',{name:'Tear out this page'}).click();assert.equal((await records('journal')).length,2);await main.getByRole('button',{name:'Tear it out'}).click();await page.waitForTimeout(500);assert.equal((await records('journal')).length,1);
   });
@@ -50,16 +50,16 @@ describe('immersive',{concurrency:2},()=>{
     const {person}=await visit(t);const {page,main,add,records,reload,sees}=await person('Rested',{motion:false});
     await reload('wellness/sleep');await main.getByLabel('Lights out').fill('23:15');await main.getByLabel('Awake').fill('06:45');await main.getByRole('group',{name:'How it was'}).getByRole('button').nth(3).click();await main.getByRole('button',{name:'Keep last night'}).click();await sees('7.5 hours last night');
     const [night]=await records('sleep');assert.equal(night.amount,7.5);assert.equal(night.data.quality,4);assert.equal(night.data.morningEnergy,undefined,'an answer nobody gave is not invented');
-    await reload('wellness/mood');await main.locator('.face-row').getByRole('button',{name:'Good'}).click();assert.equal((await records('checkin')).length,0);await main.getByRole('group',{name:'Your energy'}).getByRole('button',{name:'Some'}).click();await sees('You said good today');await main.locator('.face-row').getByRole('button',{name:'Bright'}).click();await page.waitForTimeout(400);
+    await reload('wellness/mood');await main.locator('.face-row').getByRole('button',{name:'Good'}).click();assert.equal((await records('checkin')).length,0);await main.getByRole('group',{name:'Your energy'}).getByRole('button',{name:'Some'}).click();await main.locator('.face-row').getByRole('button',{name:'Bright'}).click();await main.getByRole('button',{name:'Save',exact:true}).click();await sees('You said bright today');
     const moods=await records('checkin');assert.equal(moods.length,1,'changing your mind changes the same check-in');assert.equal(moods[0].rating,5);assert.equal(moods[0].energy,3);
-    await add('recipe','Lentil soup',{data:{servings:2,ingredients:[{item:'lentils',quantity:150,unit:'g'}],steps:'Rinse\nSimmer'}});await reload('wellness/meals');await main.locator('.recipe-list').getByRole('button',{name:'Lentil soup'}).click();await main.getByRole('button',{name:'More servings'}).click();await main.getByRole('button',{name:'More servings'}).click();await sees('300 g','Simmer');
+    await add('recipe','Lentil soup',{data:{servings:2,ingredients:[{item:'lentils',quantity:150,unit:'g'}],steps:'Rinse\nSimmer'}});await reload('wellness/meals/recipes');await main.locator('.recipe-list').getByRole('button',{name:'Lentil soup',exact:true}).click();await main.getByRole('button',{name:'More servings'}).click();await main.getByRole('button',{name:'More servings'}).click();await sees('300 g','Simmer');
   });
   test('the ledger reads as paper or as a sheet whose cells can be written in',async t=>{
     const {person}=await visit(t);const {page,main,add,records,reload,sees}=await person('Counter',{currency:'EUR',motion:false});
     await add('transaction','Tea',{date:today(),amount:-4.5,currency:'EUR'});await reload('budget/transactions');await sees('€4.50');
     await main.getByRole('button',{name:'Spreadsheet'}).click();const cell=main.getByLabel('Amount, row 1');await cell.fill('-6,25');await cell.press('Enter');await page.waitForTimeout(500);assert.equal((await records('transaction'))[0].amount,-6.25);
     await cell.fill('plenty');await cell.press('Enter');await page.waitForTimeout(300);assert.equal((await records('transaction'))[0].amount,-6.25,'words are not an amount');
-    await main.getByLabel('New row: what for').fill('Paper');await main.getByLabel('New row: amount').fill('1,200');await page.keyboard.press('Enter');await page.waitForTimeout(500);assert.equal((await records('transaction')).find(entry=>entry.title==='Paper').amount,1200);
+    await main.getByLabel('New row: description').fill('Paper');await main.getByLabel('New row: type').selectOption('Income');await main.getByLabel('New row: amount').fill('1,200');await page.keyboard.press('Enter');await page.waitForTimeout(500);assert.equal((await records('transaction')).find(entry=>entry.title==='Paper').amount,1200);
     await main.getByRole('button',{name:'Paper',exact:true}).click();await sees('€1,200.00');
   });
   test('albums turn, home has four views that leave the desktop alone, and the companion and context menu work anywhere',async t=>{
@@ -97,9 +97,9 @@ describe('looking back',{concurrency:2},()=>{
   });
   test('a blank account shows blank objects, not thin messages',async t=>{
     const {person}=await visit(t);const {main,go}=await person('Newcomer',{motion:false});
-    for(const [path,shape] of [['wellness/habits','stamps'],['budget/savings','jars'],['archive/memories','photos'],['archive/photobooth','strips'],['study/cards','cards'],['admin/people','index']]){await go(path);await main.locator('.waiting-'+shape).waitFor();}
+    for(const [path,shape] of [['archive/memories','photos'],['archive/photobooth','strips'],['study/cards','cards'],['admin/people','index']]){await go(path);await main.locator('.waiting-'+shape).waitFor();}
     // The Planner says what a page is for and offers one thing to do instead.
-    for(const [path,action] of [['journal/letters','Write a letter'],['journal/intentions','Write the first one'],['planner/projects','Create your first project'],['planner/tasks','Get everything out of my head']]){await go(path);await main.locator('.first-step').getByRole('button',{name:action}).waitFor();}
+    for(const [path,action] of [['budget/savings','Start the first jar'],['journal/letters','Write a letter'],['journal/intentions','Write the first one'],['planner/projects','Create your first project'],['planner/tasks','Get everything out of my head']]){await go(path);await main.locator('.first-step,.money-start').getByRole('button',{name:action}).waitFor();}
   });
   test('pictures can be dropped on the board and pasted into the album, and a reached milestone can be kept',async t=>{
     const {person}=await visit(t);const {page,main,records,reload,add,dialog}=await person('Gatherer',{motion:false});
@@ -112,7 +112,7 @@ describe('looking back',{concurrency:2},()=>{
   test('a page that cannot be loaded says so, and the rest of the desk stays',async t=>{
     const {person}=await visit(t,{serviceWorkers:'block'});const {page,go,main}=await person('Offline');
     await page.route(/assets\/study-.*\.js/,route=>route.abort());await go('study/desk');await main.getByText(/^This page couldn’t be opened/).waitFor();await main.getByRole('button',{name:'Try again'}).waitFor();
-    await go('budget/month');await main.getByText('Budgets',{exact:true}).waitFor();
+    await go('budget/month');await main.getByText('Start with one number.').waitFor();
     await page.unroute(/assets\/study-.*\.js/);await go('study/desk');await main.getByRole('button',{name:'Try again'}).click();await main.getByText('Courses and certificates').waitFor();
   });
 });

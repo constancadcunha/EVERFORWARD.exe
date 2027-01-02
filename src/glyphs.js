@@ -4,11 +4,14 @@ import { shapes } from './glyph-shapes.js';
 // A heart, a star or a ribbon that is switched on is filled in.
 const full={heart:'M4 4h6v2h4V4h6v2h2v8h-2v2h-2v2h-2v2h-2v2h-4v-2H8v-2H6v-2H4v-2H2V6h2z',star:'M11 2h2v3h1v3h1v1h7v3h-2v2h-2v2h-1v3h1v3h-3v-2h-2v-1h-2v1H9v2H6v-3h1v-3H6v-2H4v-2H2V9h7V8h1V5h1z',bookmark:'M6 3h12v18h-2v-2h-2v-2h-4v2H8v2H6z'};
 // Shapes the set doesn't have.
-const own={letters:'M6 5h4v2h1v4h1v4h1v4h-2v-3H5v3H3v-4h1v-4h1V7h1zM7 8v3H6v3h4v-3H9V8zM16 10h4v2h1v7h-5v-1h-1v-3h1v-1h3v-2h-3zM17 16v1h2v-1z',type:'M4 4h16v5h-2V6h-5v12h3v2H8v-2h3V6H6v3H4z',drop:'M11 2h2v3h2v3h2v3h2v7h-2v2h-2v2H9v-2H7v-2H5v-7h2V8h2V5h2z',glass:'M5 3h14v2h-1v14h-1v2H7v-2H6V5H5zM8 5h8v5H8z',italic:'M10 4h8v2h-3v2h-1v4h-1v4h-1v2h3v2H6v-2h3v-2h1v-4h1V8h1V6h-2z',underline:'M6 3h2v11h2v2h4v-2h2V3h2v11h-1v2h-1v2H8v-2H7v-2H6zM5 20h14v2H5z',strike:'M8 4h8v2H8zM6 6h2v4H6zM16 6h2v2h-2zM4 11h16v2H4zM16 14h2v4h-2zM8 18h8v2H8zM6 16h2v2H6z',full:'M3 3h18v18H3zM5 8h14v11H5z',less:'M8 3h13v13h-5v5H3V8h5zM10 7v1h6v6h3V7zM5 12h9v7H5z',numbered:'M4 3h2v6H4zM3 4h1v1H3zM3 14h4v2H5v2h2v2H3v-2h2v-1H3zM10 5h11v2H10zM10 11h11v2H10zM10 17h11v2H10z',panel:'M3 4h18v16H3zM9 6h10v12H9zM5 7h2v1H5zM5 10h2v1H5zM5 13h2v1H5z',meal:'M5 3h2v6h1V3h2v6h1V3h2v8h-2v2h-1v8H8v-8H7v-2H5zM16 3h3v18h-2v-7h-2V5h1z',highlighter:'M15 2h3v2h2v2h2v3h-2v2h-2v2h-2v2h-2v2H9v-2H7v-4h2v-2h2V7h2V4h2zM9 11v3h1v1h3v-2h-2v-2zM5 16h2v2h2v2H3v-2h2zM3 21h18v1H3z',lift:'M2 10h2v4H2zM4 7h4v10H4zM8 11h8v2H8zM16 7h4v10h-4zM20 10h2v4h-2z',bulb:'M8 2h8v2h2v2h1v6h-2v2h-2v3H9v-3H7v-2H5V6h1V4h2zM9 18h6v2H9zM10 21h4v1h-4z',skipback:'M4 5h2v14H4zM18 5h2v14h-2v-2h-2v-2h-3v-2h-3v-2h3V9h3V7h2z',skipon:'M18 5h2v14h-2zM4 5h2v2h2v2h3v2h3v2h-3v2H8v2H6v2H4z',sofa:'M5 5h14v5h-2v3H7v-3H5zM2 10h3v5h14v-5h3v8h-2v2h-2v-2H6v2H4v-2H2z'};
+const own={sliders:'M3 5h9v2H3zM18 5h3v2h-3zM12 3h6v2h-6zM12 7h6v2h-6zM12 5h2v2h-2zM16 5h2v2h-2zM3 11h3v2H3zM12 11h9v2h-9zM6 9h6v2H6zM6 13h6v2H6zM6 11h2v2H6zM10 11h2v2h-2zM3 17h10v2H3zM19 17h2v2h-2zM13 15h6v2h-6zM13 19h6v2h-6zM13 17h2v2h-2zM17 17h2v2h-2z',smile:'M7 3h10v2H7zM5 5h2v2H5zM17 5h2v2h-2zM3 7h2v10H3zM19 7h2v10h-2zM5 17h2v2H5zM17 17h2v2h-2zM7 19h10v2H7zM8 8h2v3H8zM14 8h2v3h-2zM7 13h2v2H7zM15 13h2v2h-2zM9 15h6v2H9z',leaf:'M13 3h8v8h-2v4h-2v2h-7v-2h1v-2h2v-2h2V9h2V7h-2v2h-2v2h-2v2H9v1H7V9h2V7h2V5h2zM7 15h2v2H7zM5 17h2v2H5zM3 19h2v2H3z',pot:'M7 3h10v3H7zM6 7h12v2h1v12H5V9h1zM7 10v9h10v-9zM9 13h6v3H9z',letters:'M6 5h4v2h1v4h1v4h1v4h-2v-3H5v3H3v-4h1v-4h1V7h1zM7 8v3H6v3h4v-3H9V8zM16 10h4v2h1v7h-5v-1h-1v-3h1v-1h3v-2h-3zM17 16v1h2v-1z',type:'M4 4h16v5h-2V6h-5v12h3v2H8v-2h3V6H6v3H4z',drop:'M11 2h2v3h2v3h2v3h2v7h-2v2h-2v2H9v-2H7v-2H5v-7h2V8h2V5h2z',glass:'M5 3h14v2h-1v14h-1v2H7v-2H6V5H5zM8 5h8v5H8z',italic:'M10 4h8v2h-3v2h-1v4h-1v4h-1v2h3v2H6v-2h3v-2h1v-4h1V8h1V6h-2z',underline:'M6 3h2v11h2v2h4v-2h2V3h2v11h-1v2h-1v2H8v-2H7v-2H6zM5 20h14v2H5z',strike:'M8 4h8v2H8zM6 6h2v4H6zM16 6h2v2h-2zM4 11h16v2H4zM16 14h2v4h-2zM8 18h8v2H8zM6 16h2v2H6z',full:'M3 3h18v18H3zM5 8h14v11H5z',less:'M8 3h13v13h-5v5H3V8h5zM10 7v1h6v6h3V7zM5 12h9v7H5z',numbered:'M4 3h2v6H4zM3 4h1v1H3zM3 14h4v2H5v2h2v2H3v-2h2v-1H3zM10 5h11v2H10zM10 11h11v2H10zM10 17h11v2H10z',panel:'M3 4h18v16H3zM9 6h10v12H9zM5 7h2v1H5zM5 10h2v1H5zM5 13h2v1H5z',meal:'M5 3h2v6h1V3h2v6h1V3h2v8h-2v2h-1v8H8v-8H7v-2H5zM16 3h3v18h-2v-7h-2V5h1z',highlighter:'M15 2h3v2h2v2h2v3h-2v2h-2v2h-2v2h-2v2H9v-2H7v-4h2v-2h2V7h2V4h2zM9 11v3h1v1h3v-2h-2v-2zM5 16h2v2h2v2H3v-2h2zM3 21h18v1H3z',lift:'M2 10h2v4H2zM4 7h4v10H4zM8 11h8v2H8zM16 7h4v10h-4zM20 10h2v4h-2z',bulb:'M8 2h8v2h2v2h1v6h-2v2h-2v3H9v-3H7v-2H5V6h1V4h2zM9 18h6v2H9zM10 21h4v1h-4z',skipback:'M4 5h2v14H4zM18 5h2v14h-2v-2h-2v-2h-3v-2h-3v-2h3V9h3V7h2z',skipon:'M18 5h2v14h-2zM4 5h2v2h2v2h3v2h3v2h-3v2H8v2H6v2H4z',sofa:'M5 5h14v5h-2v3H7v-3H5zM2 10h3v5h14v-5h3v8h-2v2h-2v-2H6v2H4v-2H2z'};
 const drawn=(shape)=>function Glyph({size=16,className='',fill,...props}) {
   return createElement('svg',{viewBox:'0 0 24 24',width:size,height:size,fill:'currentColor',className:'glyph '+className,'aria-hidden':props['aria-label']?undefined:true,shapeRendering:'crispEdges',...props},createElement('path',{d:fill&&fill!=='none'&&full[shape]||own[shape]||shapes[shape],fillRule:own[shape]?'evenodd':undefined}));
 };
 export const Archive=drawn('archive');
+export const Smile=drawn('smile');
+export const Leaf=drawn('leaf');
+export const Jar=drawn('pot');
 export const ArrowDown=drawn('arrow-down');
 export const ArrowDownToLine=drawn('download');
 export const ArrowLeft=drawn('arrow-left');
@@ -101,7 +104,7 @@ export const Rows3=drawn('text-align-justify');
 export const Rss=drawn('rss');
 export const Search=drawn('search');
 export const Send=drawn('send');
-export const Settings=drawn('gear');
+export const Settings=drawn('sliders');
 export const Share2=drawn('share');
 export const Shirt=drawn('shirt');
 export const ShoppingBasket=drawn('shopping-bag');

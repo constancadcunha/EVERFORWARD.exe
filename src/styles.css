@@ -16,5 +16,9 @@
 @import './planner.css' layer(pages);
 @import './cycle.css' layer(pages);
 @import './journal.css' layer(pages);
+@import './wellness.css' layer(pages);
+@import './counting.css' layer(pages);
 @import './motion.css' layer(pages);
 @import './system.css' layer(system);
+@import './handheld.css' layer(system);
+@import './dialogs.css' layer(system);

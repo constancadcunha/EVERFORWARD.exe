@@ -43,6 +43,9 @@ describe('the planner',{concurrency:3},()=>{
     for(const size of [{width:1280,height:720},{width:390,height:844}]){
       const {person}=await visit(t,size);const {page,main,go,reload}=await person('Nav'+size.width),nav=main.getByRole('navigation',{name:'Pages in this section'});await reload('planner');
       for(const tab of ['today','day','week','month','year','agenda','calendars','reminders','tasks','inbox','projects','focus','reviews','ideal','notes','resets','room']){await go('planner/'+tab);await page.waitForTimeout(150);
+        if(size.width<760){ // On a phone the same places are behind the title of the page.
+          const list=page.locator('.page-drop .drop-panel');await page.locator('.phone-bar .page-drop > button').click();assert.deepEqual((await list.locator('.page-keys a').allInnerTexts()).map(text=>text.trim()),places,tab);assert.ok(await list.locator('.room-door').isVisible(),tab);if(tab!=='room')assert.equal(await list.locator('.page-keys [aria-current]').count(),1,tab);await page.keyboard.press('Escape');
+          assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&document.querySelector('main').scrollWidth<=document.querySelector('main').clientWidth+1),tab+' scrolls sideways');continue;}
         assert.deepEqual((await nav.locator('.place-group button').allInnerTexts()).map(text=>text.trim()),size.width>760?['The Desk',...places]:places,tab);
         assert.equal(await nav.locator('button[aria-pressed=true]').count(),1,tab);const desk=nav.getByRole('button',{name:'The Desk'});assert.ok(await desk.isVisible(),tab);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&document.querySelector('main').scrollWidth<=document.querySelector('main').clientWidth+1),tab+' scrolls sideways');
@@ -119,17 +122,17 @@ describe('the planner',{concurrency:3},()=>{
     for(let i=0;i<9;i++)calls.push(['project','Folder '+i,{}],['habit','Small habit '+i,{data:{frequency:'Every day',routine:i%2?'Morning':'Evening'}}],['planNote','Note '+i,{category:'Note',date:shift(-i)}],['idealBlock','Block '+i,{data:{day:weekday(i%7),start:'0'+(1+i%9)+':00',minutes:60}}]);
     while(calls.length)await Promise.all(calls.splice(0,10).map(([kind,title,rest])=>add(kind,title,rest)));await reload('planner/today');await look('full');
   });
-  test('details open beside the page, and everything that moved is one button away',async t=>{
+  test('details open in the middle of the page, and everything that moved is one button away',async t=>{
     const {person}=await visit(t,{width:1366,height:768,open:false,list:false});const {page,main,dialog,add,records,go,reload,sees}=await person('Side');
     await add('event','Dentist',{date:shift(0),time:'10:00',duration:60});await add('event','Same hour',{date:shift(0),time:'10:15',duration:30});await add('task','Parcel',{date:shift(0),state:'planned'});await reload('planner/today');
     const more=async name=>{await main.getByRole('button',{name:/^More for this day/}).click();await main.locator('.drop-panel').getByRole('button',{name}).click();await dialog.waitFor();};
-    for(const [name,inside] of [[/^What today is for/,'Today is for'],[/^Clear my head/,'What’s on your mind?'],[/^Look back on the day/,'How it went']]){await more(name);await dialog.getByLabel(inside).first().waitFor();assert.ok(await page.locator('dialog.side').evaluate(box=>innerWidth-box.getBoundingClientRect().right<2));await page.keyboard.press('Escape');}
+    for(const [name,inside] of [[/^What today is for/,'Today is for'],[/^Clear my head/,'What’s on your mind?'],[/^Look back on the day/,'How it went']]){await more(name);await dialog.getByLabel(inside).first().waitFor();assert.ok(await page.locator('dialog.pop-up').evaluate(box=>{const {left,right}=box.getBoundingClientRect();return Math.abs(left-(innerWidth-right))<3;}));await page.keyboard.press('Escape');}
     await more(/^How’s my energy/);await dialog.getByRole('heading',{name:/check-in/i}).waitFor();await page.keyboard.press('Escape');
     await main.getByRole('button',{name:'Have a look'}).click();await dialog.getByText(/Dentist and Same hour/).waitFor();await page.keyboard.press('Escape');
     await go('planner/month');await main.getByRole('button',{name:/^Open .*/}).filter({hasText:new RegExp('^'+Number(shift(0).slice(8))+'$')}).first().click();await dialog.getByText('Parcel').first().waitFor();await dialog.getByRole('button',{name:'Add an event'}).click();await dialog.getByLabel('Title').fill('Added from the month');await dialog.getByRole('button',{name:/^Save/}).click();await page.waitForTimeout(500);assert.equal((await records('event')).find(entry=>entry.title==='Added from the month').date,shift(0));await page.keyboard.press('Escape');
     for(const [view,path] of [['Day','day'],['Week','week'],['Year','year'],['Agenda','agenda'],['Month','month']]){await main.getByRole('group',{name:'Calendar view'}).getByRole('button',{name:view,exact:true}).click();await page.waitForURL(new RegExp('planner/'+path+'$'));await main.getByRole('group',{name:'Calendar view'}).locator('[aria-pressed=true]').filter({hasText:view}).waitFor();}
     await main.getByRole('button',{name:/Calendar options/}).click();await main.getByRole('button',{name:'Reminders'}).click();await sees('No reminders are waiting');
-    await go('planner/tasks');await main.getByRole('button',{name:'Parcel',exact:true}).click();await page.locator('dialog.side').getByRole('button',{name:'Save task'}).waitFor();
+    await go('planner/tasks');await main.getByRole('button',{name:'Parcel',exact:true}).click();await page.locator('dialog.pop-up').getByRole('button',{name:'Save task'}).waitFor();
   });
   test('thoughts are sorted one at a time, and only what is pressed happens',async t=>{
     const {person}=await visit(t,{width:390,height:844,open:false,list:false});const {page,main,add,records,reload,sees}=await person('Sort');

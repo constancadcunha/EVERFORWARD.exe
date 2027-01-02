@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { HoldButton } from './motion';
-import { ArrowDownToLine, ArrowRight, Droplets, Link2, Plus, Timer, Trash2 } from './glyphs.js';
+import { ArrowDownToLine,ArrowRight,Link2,Plus,Trash2 } from './glyphs.js';
 import { api,careerCategories,eventOnDate,identityTopics,kinds,planningPeriods,retired,taskStates } from './model';
 import { handwritten,assetIds,details,forms,mealTypes } from './catalogue';
 import { InkPad } from './ink';
 import { minutesOf } from './dates';
 import { PageDetails } from './connections';
 import { DetailFields,RecordExtras,isFirstDetail } from './fields';
-import { Fold,useLayout } from './components';
+import { Fold,useLayout,FormEnd } from './components';
 import { Dictate } from './rich';
+import { PixelIcon } from './pixels';
+import { kindIcon } from './icons';
 
 export function Failure({text}) { return text ? <p role="alert" className="failure">{text}</p> : null; }
 
@@ -171,7 +173,7 @@ export function EntryForm({kind,entry,defaults,records,onSave,onDelete,draftScop
     {entry&&onHistory&&['goal','task','identity','lifeArea'].includes(kind)&&<button type="button" className="button" onClick={()=>onHistory(entry)}>View revision history</button>}
     {entry&&onShare&&kind==='recipe'&&!entry.data?.private&&<button type="button" className="button" onClick={()=>onShare(entry)}><Link2 size={14}/>Share a link</button>}
     <Failure text={error}/>
-    {confirm?<div className="form-actions"><span>{assetIds(entry).length?'Delete this record and its files? Files kept only here can’t be brought back.':'Delete this record?'}</span><button type="button" className="button" onClick={()=>setConfirm(false)} disabled={busy}>Cancel</button><HoldButton onConfirm={()=>run(async()=>{await onDelete(entry);clearDraft();})} disabled={busy}>Hold to delete</HoldButton></div>:<div className="form-actions"><button data-busy={busy||undefined} className="primary" disabled={busy}>{busy?'Saving…':'Save '+label.toLowerCase()}</button>{entry&&<button type="button" className="button plain danger-text" onClick={()=>setConfirm(true)}><Trash2 size={15}/>Delete</button>}</div>}
+    {confirm?<div className="form-actions"><span>{assetIds(entry).length?'Delete this record and its files? Files kept only here can’t be brought back.':'Delete this record?'}</span><button type="button" className="button" onClick={()=>setConfirm(false)} disabled={busy}>Cancel</button><HoldButton onConfirm={()=>run(async()=>{await onDelete(entry);clearDraft();})} disabled={busy}>Hold to delete</HoldButton></div>:<FormEnd kept><button data-busy={busy||undefined} className="primary" disabled={busy}>{busy?'Saving…':'Save '+label.toLowerCase()}</button>{entry&&<button type="button" className="button plain danger-text" onClick={()=>setConfirm(true)}><Trash2 size={15}/>Delete</button>}</FormEnd>}
   </form>;
 }
 
@@ -181,11 +183,11 @@ export function NewMenu({open,space,water,timer}) {
   const entries=Object.keys(kinds).filter(key=>!['habitLog','attachment','photostrip','collectionEntry','reset','taskLog','companionChat','collage','yearbook','insightNote','debtPayment',...retired].includes(key));
   const [needle,setNeedle]=useState(''),whole=useLayout().panels==='open';
   const look=needle.trim().toLowerCase(),here=entries.filter(key=>kinds[key][1]===space&&!everyday.includes(key));
-  const choice=key=>{const [label,,Icon]=kinds[key];return <button key={key} className="button" onClick={()=>open(key)}><Icon size={16}/>{label}<Plus size={14}/></button>;};
+  const choice=key=>{const [label]=kinds[key];return <button key={key} className="button" onClick={()=>open(key)}><PixelIcon name={kindIcon(key)}/>{label}<Plus size={14}/></button>;};
   const others=entries.filter(key=>!everyday.includes(key)&&!here.includes(key));
   return <div className="quick-menu"><label className="search-field"><input autoFocus aria-label="Find a record type" placeholder="What would you like to capture?" value={needle} onChange={event=>setNeedle(event.target.value)}/></label>
     {look?<div>{entries.filter(key=>kinds[key][0].toLowerCase().includes(look)).map(choice)}{!entries.some(key=>kinds[key][0].toLowerCase().includes(look))&&<p className="muted">Nothing by that name. Try “note”, “trip” or “idea”.</p>}</div>:<>
-      <div><button className="button" onClick={water}><Droplets size={16}/>A glass of water<small>Adds it now</small></button><button className="button" onClick={timer}><Timer size={16}/>Focus timer</button>{everyday.map(choice)}</div>
+      <div><button className="button" onClick={water}><PixelIcon name="water"/>A glass of water<small>Adds it now</small></button><button className="button" onClick={timer}><PixelIcon name="focus"/>Focus timer</button>{everyday.map(choice)}</div>
       {!!here.length&&<Fold label="More for this section" note={here.length} open><div>{here.map(choice)}</div></Fold>}
       <Fold label="Everything else" note={others.length} open={whole}><div>{others.map(choice)}</div></Fold></>}</div>;
 }

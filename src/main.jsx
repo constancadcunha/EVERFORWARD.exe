@@ -1,10 +1,12 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Pickers } from './pickers';
-import { Lock, ArrowDownToLine, ArrowLeft, ArrowRight, Bell, House, Import, Menu, Monitor, PanelLeft, Plus, Search, UserRound, X } from './glyphs.js';
+import { Lock,ArrowDownToLine,ArrowLeft,ArrowRight,Bell,House,Import,Monitor,PanelLeft,Plus,Search,UserRound,X } from './glyphs.js';
 import { additionFor,api,calendarEntries,dateKey,datedTasks,example,fileUrl,fullDate,hiddenFromSearch,kinds,pictureFor,retired,route,spaces } from './model';
 import { Dialog, Empty, Places, useLayout, usePhone, useUpright } from './components';
-import { arrange,currentTab,modes,roomStore,sheets,tabsOf,worlds } from './worlds';
+import { PhoneBar,PhoneTabs,useKeyboard } from './handheld';
+import { arrange,currentTab,hidePages,modes,roomStore,sheets,tabsOf,worlds } from './worlds';
+import { servingOf,waterEntry } from './wellbeing';
 import { ContextMenu,FocusBar,Folders,stayOn,ModeMenu,SaveLight,StartMenu,WorldView,setMode } from './shell';
 import { CallBack,CompanionCorner } from './corner';
 import { SearchBox } from './search';
@@ -23,6 +25,7 @@ import { Pixel,PixelIcon } from './pixels';
 import './styles.css';
 import { Motion,Skeleton } from './motion';
 import { allowDrafts,clearDrafts } from './pages';
+import { dialogIcons,kindIcon } from './icons';
 
 // Safari doesn't focus a button that is clicked, so a dialog wouldn't know where to send the keyboard when it closes.
 document.addEventListener('click',event=>{
@@ -46,6 +49,7 @@ const PlanDay=room(()=>import('./guided'),'PlanDay'),GetStarted=room(()=>import(
 const RevisionHistory=room(()=>import('./life-systems'),'RevisionHistory'),ResetPanel=room(()=>import('./life-systems'),'ResetPanel');
 const VisionPhoto=room(()=>import('./future'),'VisionPhoto'),CareerRoadmap=room(()=>import('./future'),'CareerRoadmap');
 const Companion=room(()=>import('./companion'),'Companion'),Photobooth=room(()=>import('./photobooth'),'Photobooth');
+const MoneyForm=room(()=>import('./moneyforms'),'MoneyForm'),moneyKinds=['transaction','transfer','contribution','debtPayment','recurring','account','saving','wish','debt','budgetLimit'];
 const TrackerForm=room(()=>import('./trackers'),'TrackerForm'),TrackerEntryForm=room(()=>import('./trackers'),'TrackerEntryForm');
 const PageWindow=room(()=>import('./diary'),'PageWindow'),LetterWindow=room(()=>import('./letters'),'LetterWindow'),ReflectionWindow=room(()=>import('./reflections'),'ReflectionWindow');
 const ShareForm=room(()=>import('./share'),'ShareForm');
@@ -62,7 +66,11 @@ function readableOn(color) {
 }
 // Parts of a page or a letter that a server started before they existed would drop without a word.
 const later={journal:['notebook','media','layout','archived','jar','private'],letter:['draft','sealed','html','to','stamp','color'],reflection:['answers','private']};
-const newer=entry=>later[entry.kind]?.some(field=>Array.isArray(entry.data?.[field])?entry.data[field].length:entry.data?.[field]);
+// The same for the wellness pages: what an older server would drop.
+const recent={habit:['icon','color','every','pausedUntil'],collection:['icon','color','shape','frequency','onToday','onHome','private'],challenge:['per','milestones','checkins','icon'],healthNote:['at','where','questions','event'],workout:['distance'],water:['at'],checkin:['at'],sleep:['zone']},money={recurring:['every','standing','settled','silent'],transaction:['repaid','splits','jar'],budgetLimit:['plan'],saving:['label','goal','icon'],contribution:['transfer'],wish:['why','bought','letGo'],account:['color','place'],debt:['dueDay'],vision:['cost','jar']},recentFields=['counter','measurement','duration','scale'];
+const newerWellness=entry=>recent[entry.kind]?.some(field=>Array.isArray(entry.data?.[field])?entry.data[field].length:entry.data?.[field])||entry.fields?.some(field=>recentFields.includes(field.type));
+const newerMoney=entry=>money[entry.kind]?.some(field=>Array.isArray(entry.data?.[field])?entry.data[field].length:entry.data?.[field]);
+const newer=entry=>newerMoney(entry)||later[entry.kind]?.some(field=>Array.isArray(entry.data?.[field])?entry.data[field].length:entry.data?.[field]);
 // These have a window for writing in, instead of a form.
 const written=['journal','letter','reflection'];
 const withoutUndo=['workout','meal','course','careerItem','collection','calendarFeed','milestone'];
@@ -73,11 +81,12 @@ function App() {
   const [tab,setTab]=useState(()=>currentTab());
   const {mode,status,panels,look,backdrop,...layout}=useLayout(),os=look==='os',upright=useUpright(),rail=layout.rail||(upright?'icons':''),compact=mode==='plain',focused=mode==='focus',phone=usePhone();
   // On a phone the companion sits at the foot of the page, so it never covers what is being read.
-  const [spot,setSpot]=useState(null);
+  const [spot,setSpot]=useState(null),[menuSpot,setMenuSpot]=useState(null);useKeyboard();
   const inRoom=useSyncExternalStore(roomStore.subscribe,roomStore.read);
   const [workspace,setWorkspace]=useState(guest);
   const [ready,setReady]=useState(false);
   const pendingAction=useRef(null);
+  const choices=useRef({line:Promise.resolve(),waiting:[]});
   const [screen,setScreen]=useState(route);
   const [historyIndex,setHistoryIndex]=useState(()=>history.state?.everforwardIndex||0);
   const [historyMax,setHistoryMax]=useState(historyIndex);
@@ -246,9 +255,11 @@ function App() {
     if(writes.current)return;
     let health;try{health=await api('health');}catch{return;}
     if(entry.data.ink&&!health.handwriting)throw Object.assign(new Error('Your handwriting isn’t saved yet. Keep this open, restart EVERFORWARD.exe on your computer, then save again.'),{old:true});
-    if(!health.journal&&newer(entry))throw Object.assign(new Error('This needs the newer version. Keep this open, restart EVERFORWARD.exe on your computer, then save again.'),{old:true});
+    if(!health.journal&&!newerMoney(entry)&&newer(entry))throw Object.assign(new Error('This needs the newer version. Keep this open, restart EVERFORWARD.exe on your computer, then save again.'),{old:true});
     if(!health.colors&&entry.data.ink?.strokes?.some(line=>line[2]==='#'))throw Object.assign(new Error('Your own pen colours need the newer version. Keep this open, restart EVERFORWARD.exe on your computer, then save again.'),{old:true});
-    writes.current=Boolean(health.journal&&health.colors);
+    if(!health.wellness&&newerWellness(entry))throw Object.assign(new Error('This needs the newer version. Keep this open, restart EVERFORWARD.exe on your computer, then save again.'),{old:true});
+    if(!health.money&&newerMoney(entry))throw Object.assign(new Error('This needs the newer version. Keep this open, restart EVERFORWARD.exe on your computer, then save again.'),{old:true});
+    writes.current=Boolean(health.journal&&health.colors&&health.wellness&&health.money);
   }
   async function save(entry,keepOpen=false,quiet=false){
     const previous=entry.id&&records.find(record=>record.id===entry.id);
@@ -325,20 +336,23 @@ function App() {
   }
   const refresh=async()=>{if(demo)return workspace;const state=await refreshWorkspace();setWorkspace(state);return state;};
   // Small preferences are saved as you change them, without closing anything.
+  // Choices are sent one after another. An answer to the first never takes back the ones still on their way.
   async function saveSettings(values,note){
     if(!profile){setModal({type:'auth'});return null;}
     setWorkspace(current=>({...current,profile:{...current.profile,...values}}));
     if(demo){if(note)say(note);return {...profile,...values};}
+    const queue=choices.current,ahead=()=>Object.assign({},...queue.waiting);queue.waiting.push(values);
+    const done=()=>{queue.waiting=queue.waiting.filter(item=>item!==values);},sent=queue.line.then(()=>api('profile','PUT',values));queue.line=sent.catch(()=>{});
     try{
-      const settings=await api('profile','PUT',values);
-      setWorkspace(current=>({...current,profile:settings}));
+      const settings=await sent;done();
+      setWorkspace(current=>({...current,profile:{...settings,...ahead()}}));
       if(note)say(note);
       return settings;
-    }catch(error){setWorkspace(current=>({...current,profile}));say(error.message);return null;}
+    }catch(error){done();setWorkspace(current=>({...current,profile:{...profile,...ahead()}}));say(error.message);return null;}
   }
   function quickWater(){
     if(!profile){edit('water');return;}
-    save({kind:'water',title:'Water log',date:today,amount:1},true);
+    save(waterEntry(servingOf(profile),today,profile,clock),true);
   }
   const progress=id=>{const goal=records.find(entry=>entry.id===id);return goal?goalProgress(goal,records):{done:0,total:0,unit:''};};
   // The example is made in this tab and thrown away. Real sign-ins always start from an empty slate.
@@ -407,6 +421,7 @@ function App() {
     save(entry,true);
   }
   const currentLabel=titleFor(profile,screen);
+  hidePages(profile?.wellness?.hidePeriod?['wellness/cycle']:[]);
   const addition=additionFor(screen,tab),page=worlds[screen]?.pages[tab],inWorld=mode==='room'&&!inRoom&&Boolean(page);
   // Each page keeps its place, so Back returns to the line someone was on, and a new page starts from its top.
   const places=useRef(new Map()),ground=useRef();
@@ -436,13 +451,15 @@ function App() {
     ...(profile?[{label:'Back up my workspace',run:()=>open('settings',{start:'data'})},{label:'Lock this workspace',run:()=>{close();lockNow(draftScope);}}]:[]),
   ];
   const accent=profile?.accent;
+  // The strip above the app on a phone takes the color of the bar under it.
+  useEffect(()=>{const shell=document.querySelector('.shell'),color=shell&&getComputedStyle(shell).getPropertyValue('--chrome').trim();if(/^#|^rgb/.test(color))document.querySelector('meta[name=theme-color]')?.setAttribute('content',color);},[profile?.theme,look,phone,ready]);
   if(locked&&profile)return <div className="shell" data-theme={profile.theme}><LockScreen name={profile.name} unlock={unlock} signOut={()=>signOut()}/></div>;
-  const add=addition&&!(worlds[screen]?.main&&(mode!=='room'||tab!=='room'))&&<button className="primary section-add" onClick={()=>edit(addition,null,screen==='planner'&&['task','event'].includes(addition)?tab==='inbox'?{state:'inbox'}:tab==='tasks'?{}:{date:tab==='today'?today:selected}:{})}><Plus size={16}/>{kinds[addition][0]}</button>;
+  const addHere=()=>edit(addition,null,screen==='planner'&&['task','event'].includes(addition)?tab==='inbox'?{state:'inbox'}:tab==='tasks'?{}:{date:tab==='today'?today:selected}:{}),add=addition&&!(worlds[screen]?.main&&(mode!=='room'||tab!=='room'))&&<button className="primary section-add" onClick={addHere}><Plus size={16}/>{kinds[addition][0]}</button>;
   const pageName=tabsOf(screen,clock)[tab],find=()=>{setQuery('');setModal({type:'search'});};
   const account=<button className="account-button" title={profile&&!demo?profile.name:own?'Back to my own':'Sign in'} onClick={()=>demo?leaveExample({type:'auth',initial:'login'}):profile?setModal({type:'settings'}):setModal({type:'auth',initial:'login'})}>{profile?.avatar?<img className="avatar" src={fileUrl(profile.avatar)} alt=""/>:<UserRound size={16}/>}<span>{profile&&!demo?profile.name:own?'Back to my own':'Sign in'}</span></button>;
   return <Desk.Provider value={desk}><div className="shell" data-theme={profile?.theme||'dear'} data-motion={profile?.motion??true} data-mode={mode} data-look={look} data-backdrop={os?backdrop:undefined} data-rail={rail||undefined} data-panels={panels} data-status={status} data-example={demo||undefined} data-compact={compact||undefined} style={accent?{'--navy':accent,'--on-accent':readableOn(accent)}:undefined}>
     <a className="skip-link" href="#page" onClick={event=>{event.preventDefault();document.getElementById('page')?.focus();}}>Skip to the page</a>
-    {focused?<FocusBar place={pageName?currentLabel+' · '+pageName:currentLabel}>{add}<button className="square" aria-label="Search" title="Search" onClick={find}><Search size={16}/></button></FocusBar>:<header className="toolbar" aria-label="Toolbar">
+    {focused?<FocusBar place={pageName?currentLabel+' · '+pageName:currentLabel}>{add}<button className="square" aria-label="Search" title="Search" onClick={find}><Search size={16}/></button></FocusBar>:phone?<PhoneBar {...{screen,tab,label:currentLabel,clock,historyIndex,find,notices,gated,setSpot,setMenuSpot,account}}/>:<header className="toolbar" aria-label="Toolbar">
       <button className="square rail-toggle" aria-label="Folders" title="Folders" aria-expanded={rail!=='icons'} onClick={()=>arrange({rail:rail==='icons'?'open':'icons'})}><PanelLeft size={17}/></button>
       <a className="wordmark" href="#home" aria-label="EVERFORWARD.exe, home"><span className="app-icon">{profile?.iconImage?<img src={fileUrl(profile.iconImage)} alt=""/>:profile?.icon?<Pixel name={profile.icon} size={20}/>:<><Monitor size={17}/><i/></>}</span><strong>EVERFORWARD<span>.exe</span></strong></a>
       <div className="history-buttons"><button className="square" title="Go back" aria-label="Go back" disabled={historyIndex===0} onClick={()=>history.back()}><ArrowLeft size={17}/></button><button className="square go-forward" title="Go forward" aria-label="Go forward" disabled={historyIndex>=historyMax} onClick={()=>history.forward()}><ArrowRight size={17}/></button><a className="square go-home" aria-label="Go home" title="Home" href="#home" onClick={stayOn(screen==='home')}><House size={16}/></a></div>
@@ -453,37 +470,35 @@ function App() {
       <button className="primary toolbar-new" aria-label="New" onClick={()=>setModal({type:'new'})}><Plus size={17}/><span>New</span></button>
       {account}
     </header>}
-    {demo&&<section className="example-bar" aria-label="Fictional example"><p><strong>This is a fictional example.</strong> <span>{own?'Your own workspace is untouched, and nothing here is saved.':'Nothing here is real or saved, so try anything.'}</span></p>{own?<button className="primary" onClick={()=>leaveExample()}>Back to my own</button>:<><button className="primary" onClick={()=>leaveExample({type:'auth',initial:'signup'})}>Make my own</button><button className="button" onClick={()=>leaveExample()}>Leave</button></>}</section>}
+    {demo&&<section className="example-bar" aria-label="Fictional example"><p><strong>{phone?'A fictional example':'This is a fictional example.'}</strong> <span>{own?'Your own workspace is untouched, and nothing here is saved.':'Nothing here is real or saved, so try anything.'}</span></p>{own?<button className="primary" onClick={()=>leaveExample()}>Back to my own</button>:<><button className="primary" onClick={()=>leaveExample({type:'auth',initial:'signup'})}>Make my own</button><button className="button" onClick={()=>leaveExample()}>Leave</button></>}</section>}
 
+    {phone&&!demo&&(!online||pending.length>0||conflict)&&<button type="button" className="phone-sync" role="status" onClick={()=>profile&&open('sync')}>{conflict?'Something changed in two places. Choose what to keep':!online?'Offline. '+(pending.length?pending.length+(pending.length===1?' edit waits':' edits wait')+' on this device':'You can keep reading'):pending.length+(pending.length===1?' edit is':' edits are')+' on the way'}</button>}
     <div className="layout">
-      {!focused&&<>{menu&&<div className="sheet-shade" onClick={()=>setMenu(false)}/>}<aside className={'sidebar '+(menu?'mobile-open':'')} aria-label="Workspace folders">
+      {!focused&&!phone&&<>{menu&&<div className="sheet-shade" onClick={()=>setMenu(false)}/>}<aside className={'sidebar '+(menu?'mobile-open':'')} aria-label="Workspace folders">
         <nav className="folders" aria-label="Folders"><Folders {...{order,pins,screen,tab,clock}}/></nav>
         <div className="sidebar-lower">
           <button title="Settings" onClick={()=>gated({type:'settings'})}><PixelIcon name="settings"/><span>Settings</span></button>
           <button title="Falling Forward" onClick={()=>open('reset')}><PixelIcon name="reset"/><span>Falling Forward</span></button>
           <button title="Install app" onClick={()=>setModal({type:'install'})}><PixelIcon name="install"/><span>Install app</span></button>
-          {phone&&<button onClick={()=>{setMenu(false);gated({type:'import'});}}><Import size={20}/><span>Import</span></button>}
-          {phone&&account}
-          {(phone||status==='off')&&<CallBack/>}
+          {status==='off'&&<CallBack/>}
         </div>
       </aside></>}
 
       {screen==='home'?<main id="page" ref={ground} onScroll={event=>places.current.set(historyIndex+screen+tab,event.currentTarget.scrollTop)} tabIndex={-1} className={'main home'+(ownPicture?' has-wallpaper':'')} style={ownPicture?{backgroundImage:`url("${fileUrl(profile.wallpaper)}")`}:undefined}>
-        <Dashboard ownPicture={ownPicture} date={fullDate(now,zone,{weekday:'long',day:'numeric',month:'long'})} time={fullDate(now,zone,{hour:'2-digit',minute:'2-digit'})} away={away} guest={!profile&&ready} setSpot={setSpot} start={()=>setModal({type:'auth'})} enter={()=>setModal({type:'auth',initial:'login'})} example={()=>enterExample().catch(error=>say(error.message))}/>
+        <Dashboard ownPicture={ownPicture} date={fullDate(now,zone,{weekday:'long',day:'numeric',month:'long'})} time={fullDate(now,zone,{hour:'2-digit',minute:'2-digit'})} away={away} guest={!profile&&ready} setSpot={setSpot} start={()=>setModal({type:'auth'})} enter={()=>setModal({type:'auth',initial:'login'})} example={()=>enterExample().catch(error=>say(error.message))} menuSpot={menuSpot}/>
       </main>:<main id="page" ref={ground} onScroll={event=>{if(event.target===event.currentTarget)places.current.set(historyIndex+screen+tab,event.currentTarget.scrollTop);}} tabIndex={-1} className={'main section-page'+(focused?' focus-page':compact?' plain-page':inWorld?' in-world':' in-room')+(inRoom?' has-room':'')} data-space={screen} data-surface={!os&&mode!=='plain'&&!inRoom&&page?page[1]:undefined}>
         {inWorld&&!os&&<WorldView picture={pictureFor(screen,['planner','journal'].includes(screen)?'':tab)}/>}
-        {!focused&&<header className="section-heading"><h1 className="nameplate">{os&&<PixelIcon name={screen} size={phone?16:20}/>}{currentLabel}</h1><Places {...{space:screen,tab,inRoom,clock}}/>{add}</header>}
+        {!focused&&!phone&&<header className="section-heading"><h1 className="nameplate">{os&&<PixelIcon name={screen} size={20}/>}{currentLabel}</h1><Places {...{space:screen,tab,inRoom,clock}}/>{add}</header>}
         <div className="world-object"><Suspense fallback={<div className="opening"><Skeleton/></div>}>{shut&&screen==='journal'?<JournalGate open={openJournal}/>:<Section key={screen} {...desk}/>}</Suspense></div>
-        {phone&&!focused&&<div className="friend-spot" ref={setSpot}/>}
       </main>}
     </div>
-    {!focused&&<nav className="mobile-tabs" aria-label="Quick navigation">{['home',...new Set([...pins,'planner','journal','wellness'])].slice(0,4).map(id=>spaces.find(space=>space[0]===id)).map(([id,label])=><a key={id} href={'#'+id} onClick={stayOn(screen===id)} aria-current={screen===id?'page':undefined} className={screen===id?'active':''}><PixelIcon name={id}/>{profile?.labels[id]||label}</a>)}<button aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X size={19}/>:<Menu size={19}/>}More</button></nav>}
+    {phone&&!focused&&<PhoneTabs here={screen!=='home'&&addition?{icon:kindIcon(addition),name:kinds[addition][0],add:addHere}:null} {...{screen,order,pins,profile,edit,open,water:quickWater,all:()=>setModal({type:'new'}),gated,install:()=>setModal({type:'install'})}}/>}
     {(status!=='off'&&!focused||focus.started)&&<footer className="statusbar">{os&&<StartMenu order={order} profile={profile} add={()=>setModal({type:'new'})} settings={()=>gated({type:'settings'})}/>}<span><Lock size={12} className="status-lock"/>{!ready?'Opening workspace':!online?'Offline':demo?'Fictional example':profile?'Private workspace':'Guest preview'}{profile&&!demo&&<button onClick={()=>open('sync')}>{pending.length?pending.length+' pending · Sync status':'Sync settings'}</button>}<SaveLight/><CallBack/></span>{focus.started?<FocusStatus session={focus} setSession={setFocus} pause={minutes=>{chime(profile?.sounds);say('You’ve been at it for '+minutes+' minutes. Stand up, drink something, rest your eyes.');}} finished={()=>{chime(profile?.sounds);say(focus.rest?'Rest is over. Come back when you’re ready.':'Time’s up. Save your session, then take a few minutes away from it.');}}/>:<button onClick={()=>setModal({type:'about'})}>EVERFORWARD.exe · Constança Cunha</button>}{os&&<time className="tray-clock">{clock}</time>}</footer>}
     <Tips/><Motion/>
     <ContextMenu startNew={()=>setModal({type:'new'})} find={find}/>
     {ready&&!focused&&<CompanionCorner resting={Boolean(modal)} spot={phone?spot:null}/>}
     {message&&!modal&&<div className="toast" role="status">{message.text}{message.undo&&<button className="undo" onClick={undo}>Undo</button>}<button aria-label="Dismiss message" onClick={()=>say('')}><X size={15}/></button></div>}
-    {modal&&<Dialog key={modal.type+(modal.entry?.id||modal.kind||'')} title={dialogTitle[modal.type]} close={close} className={modal.type==='entry'&&written.includes(modal.kind)?'writing-window':screen==='planner'&&modal.type==='entry'?'side':undefined} sheet={!os&&mode==='room'&&modal.type==='entry'&&!written.includes(modal.kind)?sheets[modal.kind]:undefined}><Suspense fallback={<Skeleton lines={3}>One moment…</Skeleton>}>
+    {modal&&<Dialog key={modal.type+(modal.entry?.id||modal.kind||'')} title={dialogTitle[modal.type]} icon={modal.type==='entry'?kindIcon(modal.kind):dialogIcons[modal.type]} size={['entry','new','importHistory','history','search'].includes(modal.type)?'medium':['settings','onboarding','import','companion','tracker','career','planDay','reset','focus'].includes(modal.type)?'large':'small'} close={close} className={modal.type==='entry'&&written.includes(modal.kind)?'writing-window':undefined} sheet={!os&&mode==='room'&&modal.type==='entry'&&!written.includes(modal.kind)?sheets[modal.kind]:undefined}><Suspense fallback={<Skeleton lines={3}>One moment…</Skeleton>}>
       {modal.type==='auth'&&<AuthForm initial={modal.initial||(modal.after?'login':'signup')} complete={setAuth} onForgot={emailStatus?.enabled?()=>setModal({type:'accountRecovery',mode:'request'}):undefined}/>}
       {modal.type==='accountRecovery'&&<AccountRecovery {...modal} close={()=>setModal({type:'auth',initial:'login'})} complete={async mode=>{
         const state=await refreshWorkspace();
@@ -494,7 +509,8 @@ function App() {
       {modal.type==='entry'&&modal.kind==='journal'&&<PageWindow entry={modal.entry} defaults={modal.defaults} close={close}/>}
       {modal.type==='entry'&&modal.kind==='letter'&&<LetterWindow entry={modal.entry} defaults={modal.defaults} close={close}/>}
       {modal.type==='entry'&&modal.kind==='reflection'&&<ReflectionWindow entry={modal.entry} defaults={modal.defaults} close={close}/>}
-      {modal.type==='entry'&&!written.includes(modal.kind)&&<EntryForm {...modal} records={shown} draftScope={draftScope} onSave={save} onDelete={remove} onHistory={entry=>open('history',{entry})} onShare={entry=>open('share',{title:entry.title,items:[entry]})}/>}
+      {modal.type==='entry'&&moneyKinds.includes(modal.kind)&&<MoneyForm key={modal.kind+(modal.entry?.id||'')} {...modal} draftScope={draftScope} onSave={save} onDelete={remove}/>}
+      {modal.type==='entry'&&!written.includes(modal.kind)&&!moneyKinds.includes(modal.kind)&&<EntryForm {...modal} records={shown} draftScope={draftScope} onSave={save} onDelete={remove} onHistory={entry=>open('history',{entry})} onShare={entry=>open('share',{title:entry.title,items:[entry]})}/>}
       {modal.type==='history'&&<RevisionHistory entry={modal.entry} edit={edit}/>}
       {modal.type==='reset'&&<ResetPanel {...{records,today}} complete={async()=>{setWorkspace(await refreshWorkspace());close();say('Your fresh start is saved.');}}/>}
       {modal.type==='share'&&<ShareForm {...{title:modal.title,items:modal.items,picture:modal.picture}}/>}
@@ -507,7 +523,7 @@ function App() {
       {modal.type==='trackerEntry'&&<TrackerEntryForm {...modal} today={today} onSave={save} onDelete={remove}/>}
       {modal.type==='sync'&&profile&&<SyncPanel {...{supportsOffline:supportsOffline(),offlineEnabled,pending,conflict,online}} enable={async()=>setWorkspace(await enableOffline(draftScope))} disable={async()=>{if(pending.length)throw new Error('Resolve queued edits before removing local storage.');await deactivateOffline(draftScope,{clear:true});setWorkspace(await refreshWorkspace());}} retry={async()=>setWorkspace(await refreshWorkspace())} discard={async operation=>setWorkspace(await cancelQueued(draftScope,operation))}/>}
       {modal.type==='restore'&&<RestoreForm complete={async({added,skipped})=>{setWorkspace(await refreshWorkspace());say(added+' restored · '+skipped+' already in this workspace.');close();}}/>}
-      {modal.type==='import'&&<ImportForm space={screen} timeZone={zone} seed={modal.seed} history={()=>open('importHistory')} complete={async()=>setWorkspace(await refreshWorkspace())}/>}
+      {modal.type==='import'&&<ImportForm space={screen} timeZone={zone} close={close} seed={modal.money?{money:true}:modal.seed} history={()=>open('importHistory')} complete={async()=>setWorkspace(await refreshWorkspace())}/>}
       {modal.type==='importHistory'&&<ImportHistory changed={async()=>setWorkspace(await refreshWorkspace())}/>}
       {modal.type==='about'&&<div className="form"><h2>EVERFORWARD.exe</h2><p>My life, my archive and my becoming.</p><p>A personal life operating system by <strong>Constança Cunha</strong>.</p><blockquote>No falling behind. Only falling forward.</blockquote></div>}
       {modal.type==='companion'&&<Companion/>}

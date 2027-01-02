@@ -99,9 +99,9 @@ describe('collecting',{concurrency:3},()=>{
     await sees('Funicular','€35.00',/of a €400\.00 budget/,'€180.00 expected from your lists.','First evening');assert.equal(await main.locator('.trip-day').count(),3);
     const tab=name=>main.getByLabel('Trip lists').getByRole('button',{name}).or(main.getByLabel('Trip lists').getByRole('tab',{name})).first().click();
     await tab('Reservation (1)');await sees(/Ref QX12 · €180\.00/);await tab('Packing (1)');await main.getByLabel('Complete Raincoat').click();await page.waitForTimeout(300);assert.equal((await records('tripItem')).find(entry=>entry.title==='Raincoat').done,true);
-    await main.getByRole('button',{name:'Add an expense'}).click();await dialog.getByLabel('Description').fill('Coffee');await dialog.getByLabel('Amount (negative for an expense)').fill('-5');await dialog.getByRole('button',{name:'Save transaction'}).click();await sees('€40.00');
+    await main.getByRole('button',{name:'Add an expense'}).click();await dialog.getByLabel('What for').fill('Coffee');await dialog.getByLabel('Amount',{exact:true}).fill('5');await dialog.getByRole('button',{name:'Save transaction'}).click();await sees('€40.00');
     await main.getByRole('button',{name:'Mark as visited'}).click();await page.waitForTimeout(400);await main.getByRole('button',{name:'All trips'}).click();await sees('1 country and 1 city so far');
-    await go('budget/month');await sees('Coffee','Ferry');
+    await go('budget/transactions');await sees('Coffee','Ferry');
   });
   test('study: deadlines, course units, flashcards with recall, notes and languages',async t=>{
     const {person}=await visit(t);
@@ -152,7 +152,7 @@ describe('collecting',{concurrency:3},()=>{
     await reload('admin/bucket');await sees('with Ana');await main.getByRole('button',{name:'Check off Sleep in a lighthouse'}).click();await sees('1 of 1 done');await main.getByRole('button',{name:'Save the memory'}).click();assert.equal(await dialog.getByLabel('Title').inputValue(),'Sleep in a lighthouse');
     await go('admin/links');assert.equal(await main.getByRole('link',{name:'Tide tables'}).getAttribute('href'),'https://example.com/tides');await main.getByRole('button',{name:'Edit Tide tables'}).click();await dialog.getByLabel('Title').waitFor();
     await go('planner/reminders');await main.getByRole('button',{name:'Done with Water the fern'}).click();await page.waitForTimeout(400);const [reminder]=await records('reminder');assert.equal(reminder.done,false);assert.equal(reminder.date,shift(2),'a repeating reminder moves to its next day');
-    await go('budget/bills');await main.locator('.slip-envelope').filter({hasText:'Rent'}).first().getByRole('button',{name:'Record'}).click();await dialog.getByRole('button',{name:'Save transaction'}).click();await sees('Recorded ✓');
+    await go('budget/bills');await main.getByRole('button',{name:'Paid: Rent'}).first().click();await dialog.getByRole('button',{name:'Save',exact:true}).click();await dialog.waitFor({state:'detached'});await sees('Paid already');
     await go('planner/ideal');const early=await main.getByRole('button',{name:/^Early shift/}).boundingBox(),choir=await main.getByRole('button',{name:/^Choir/}).boundingBox();assert.ok(choir.y>early.y&&choir.x>early.x&&Math.abs(early.height/choir.height-4)<.7,'blocks sit at their hour, as long as they last, and never hide each other');
   });
   test('gazette: sections, grouping, muting, clippings, notes, history, both editions',async t=>{

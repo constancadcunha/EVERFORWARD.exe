@@ -13,7 +13,7 @@ async function answers(form) {
     const put=(name,value)=>{let key=name,count=2;while(key in found)key=name+' #'+count++;found[key]=value;};
     for(const item of form.querySelectorAll(control)){
       const label=(item.getAttribute('aria-label')||[...item.closest('label')?.childNodes||[]].filter(node=>node.nodeType===3||node.tagName==='SMALL').map(node=>node.textContent).join(' ')).trim();
-      if(/^Connect to another record/.test(label)||item.closest('.tag-field'))continue;
+      if(/^Connect to another record/.test(label)||item.closest('.tag-field')||item.type==='radio'||item.closest('.word-own'))continue;
       put(label,item.type==='checkbox'?item.checked:item.value);
     }
     for(const field of form.querySelectorAll('.tag-field'))put('tags: '+field.querySelector('label').firstChild.textContent,[...field.querySelectorAll('.tag')].map(tag=>tag.textContent));
@@ -27,13 +27,16 @@ async function fill(page,form,kind,round) {
   for(let pass=0;pass<4;pass++){
     await form.evaluate(form=>{for(const item of form.querySelectorAll('details'))item.open=true;});
     for(const add of await form.getByRole('button',{name:'Add a row'}).all())if(!pass)await add.click();
+    // A category is a word to press, and an amount is a number in a box that also takes a comma.
+    for(const group of await form.locator('.category-pick').all())if(!await group.locator('.word[aria-pressed=true]').count())await group.locator('.word').first().click();
     let fresh=0;
     for(const item of await form.locator(control).elementHandles()){
       if(!await item.evaluate(node=>node.isConnected))continue;
-      const about=await item.evaluate(node=>{node.dataset.seen??=String(Math.random());return {key:node.dataset.seen,tag:node.tagName,type:node.type,label:(node.getAttribute('aria-label')||node.closest('label')?.textContent||'').trim(),disabled:node.disabled,min:node.min,max:node.max,step:node.step,tags:Boolean(node.closest('.tag-field')),options:node.options&&[...node.options].map(option=>option.value)};});
+      const about=await item.evaluate(node=>{node.dataset.seen??=String(Math.random());return {key:node.dataset.seen,tag:node.tagName,type:node.type,money:Boolean(node.closest('.amount-box'))||node.inputMode==='decimal',label:(node.getAttribute('aria-label')||node.closest('label')?.textContent||'').trim(),disabled:node.disabled,min:node.min,max:node.max,step:node.step,tags:Boolean(node.closest('.tag-field')),options:node.options&&[...node.options].map(option=>option.value)};});
       if(done.has(about.key)||about.disabled||/^Connect to another record/.test(about.label))continue;
       done.add(about.key);fresh++;
       if(about.tags){await item.fill('one tag');await item.press('Enter');continue;}
+      if(about.type==='radio')continue;if(about.money){await item.fill('7');continue;}
       if(about.type==='checkbox'){if(!/Completed\s*$|This was a nap|Recovery day/.test(about.label))await item.check();continue;}
       if(about.tag==='SELECT'){const values=about.options.filter(Boolean);if(values.length)await item.selectOption(about.label==='To account'?values.at(round?0:-1):about.label==='Currency'?'EUR':about.label==='Planning period'?values.at(round?-1:1):values.at(round?-1:0));continue;}
       const past=/Watched again|Listened|Date$/.test(about.label);
@@ -89,7 +92,7 @@ describe('the record editor',{concurrency:3},()=>{for(const [round,label] of [[0
       const form=dialog.locator('form.form').first();
       await form.waitFor({timeout:2500});
       const now=await answers(form);
-      const lost=Object.entries(given).filter(([name,value])=>name!=='Completed'&&JSON.stringify(now[name])!==JSON.stringify(value)).map(([name,value])=>`${name}: gave ${JSON.stringify(value)}, found ${JSON.stringify(now[name])}`);
+      const lost=Object.entries(given).filter(([name,value])=>name!=='Completed'&&JSON.stringify(now[name])!==JSON.stringify(value)&&!(value&&now[name]&&Number(now[name])===Number(value))).map(([name,value])=>`${name}: gave ${JSON.stringify(value)}, found ${JSON.stringify(now[name])}`);
       if(lost.length)failures.push(kind+' lost '+lost.join(' | '));
     }catch(error){failures.push(kind+' reopening: '+error.message.split('\n')[0]);}
     for(let i=0;i<3&&await page.locator('[role=dialog],dialog').count();i++)await page.keyboard.press('Escape');

@@ -1,6 +1,6 @@
 import React,{ useEffect,useMemo,useState } from 'react';
 import { LiquidHeart } from './motion';
-import { ExternalLink,Heart,Pencil,Plus,Timer } from './glyphs.js';
+import { ExternalLink,Pencil,Plus,Timer } from './glyphs.js';
 import { plural,shortDate } from './model';
 import { TextButton,pinnedFirst } from './components';
 import { useDesk } from './desk';

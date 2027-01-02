@@ -15,7 +15,7 @@ describe('decorating',{concurrency:2},()=>{
       await reload(room);await main.locator('.scene').first().waitFor();await page.waitForTimeout(250);
       const tall=()=>page.evaluate(()=>{const main=document.querySelector('.main');return Math.max(main.scrollHeight-main.clientHeight,document.documentElement.scrollHeight-innerHeight);});
       const box=await begin(main);await page.waitForTimeout(200);assert.ok(await tall()<=1,room+' does not scroll while decorating');
-      const wall=await main.locator('.scene-room').first().boundingBox(),tools=await box.boundingBox();assert.ok(wall.width>=300&&wall.height>=150&&wall.y+wall.height<=size.height,room+' stays in sight: '+JSON.stringify(wall));
+      const wall=await main.locator('.scene-room').first().boundingBox(),tools=await box.boundingBox();assert.ok((wall.width>=300&&wall.height>=150||wall.width>=230&&wall.height>=400)&&wall.y+wall.height<=size.height,room+' stays in sight: '+JSON.stringify(wall));
       assert.ok(wall.x+wall.width<=tools.x+2||wall.y+wall.height<=tools.y+2,room+' is not under the toolbox '+JSON.stringify([wall,tools]));
       await box.getByRole('button',{name:'Stickers',exact:true}).click();await box.locator('.sticker-shelf button').first().click();
       for(const key of ['Undo','Cancel','Keep it like this'])assert.equal(await reached(box.getByRole('button',{name:key,exact:true})),'',room+': '+key);

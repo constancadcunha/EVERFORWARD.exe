@@ -48,12 +48,12 @@ export async function visit(t,{env,width=1360,height=900,list=true,open=true,loo
       await page.evaluate(path=>{location.hash=path;},path);
       await page.waitForTimeout(250);
     };
-    const reload=async path=>{if(path)await page.evaluate(path=>{location.hash=path;},path);await page.reload();await page.locator('.folders').first().waitFor({state:'attached'});await page.waitForTimeout(250);};
+    const reload=async path=>{if(path)await page.evaluate(path=>{location.hash=path;},path);await page.reload();await page.locator('.folders,.mobile-tabs').first().waitFor({state:'attached'});await page.waitForTimeout(250);};
     const dialog=page.locator('[role=dialog],dialog').last(),main=page.locator('main');
     const sees=(...texts)=>Promise.all(texts.map(text=>main.getByText(text).filter({visible:true}).first().waitFor().catch(()=>{throw new Error('Not on the page: '+text);})));
     // A drop-down found by the words in front of it.
     const choose=(label,value)=>main.locator('label:has(select)').filter({hasText:new RegExp('^'+label)}).first().locator('select').selectOption(value);
-    await page.reload();await page.locator('.folders').first().waitFor({state:'attached'});
+    await page.reload();await page.locator('.folders,.mobile-tabs').first().waitFor({state:'attached'});
     const view=async name=>{await page.getByRole('button',{name:/\. View$/}).click();await page.locator('.mode-menu').getByRole('button',{name:new RegExp('^'+name)}).click();};
     return {view,choose,page,api,add,records,go,reload,dialog,main,sees,origin:app.origin,context};
   }

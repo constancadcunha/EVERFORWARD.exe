@@ -1,4 +1,5 @@
 // Transparent pieces that move, fill or open on top of the rooms.
+import { more } from './icons.mjs';
 import { Art,ramp } from './kit.mjs';
 import * as t from './things.mjs';
 const {wood,dark,pale,cream,blue,navy,sage,leaf,brick,butter,pink,stone,plum,black}=ramp;
@@ -118,7 +119,7 @@ export const icons={
   planner:c=>{c.panel(2,3,20,19,cream,{at:4,grain:''});c.rect(3,4,18,5,brick[3]);c.rect(6,1,2,5,stone[1]);c.rect(16,1,2,5,stone[1]);for(let j=0;j<3;j++)for(let i=0;i<4;i++)c.rect(5+i*4,11+j*3,2,2,j===1&&i===2?brick[3]:blue[2]);},
   future:c=>{c.rect(3,5,9,4,butter[2]);c.panel(2,7,20,14,butter,{at:3,grain:''});c.rect(3,10,18,1,butter[4]);c.oval(12,15,1,4,cream[5]);c.oval(12,15,4,1,cream[5]);c.set(18,4,brick[3]);c.rect(19,1,1,5,brick[3]);c.rect(17,3,5,1,brick[3]);},
   journal:c=>{c.panel(4,2,16,20,brick,{at:3,grain:''});c.rect(4,2,3,20,brick[1]);c.rect(9,6,8,6,cream[4]);c.rect(10,8,6,1,brick[1]);c.rect(20,5,2,4,blue[3]);c.rect(20,11,2,4,butter[3]);c.line(17,21,22,12,cream[3]);},
-  wellness:c=>{c.poly([[5,4],[19,4],[17,22],[7,22]],blue[5]);c.poly([[6,11],[18,11],[17,21],[7,21]],blue[2]);c.rect(6,11,12,1,blue[4]);c.line(5,4,7,22,blue[1]);c.line(18,4,16,22,blue[1]);c.rect(8,6,1,13,'#ffffff');c.line(14,12,19,0,brick[3]);},
+  wellness:c=>{const rows=['..xxxx....xxxx..','.xxxxxx..xxxxxx.','xxxxxxxxxxxxxxxx','xxxxxxxxxxxxxxxx','xxxxxxxxxxxxxxxx','xxxxxxxxxxxxxxxx','.xxxxxxxxxxxxxx.','..xxxxxxxxxxxx..','...xxxxxxxxxx...','....xxxxxxxx....','.....xxxxxx.....','......xxxx......','.......xx.......'];rows.forEach((row,y)=>[...row].forEach((dot,x)=>dot==='x'&&c.rect(4+x,5+y,1,1,x+y>19||y>10?brick[2]:brick[3])));c.rect(6,7,3,1,brick[5]);c.rect(5,8,2,3,brick[5]);},
   budget:c=>{c.rect(6,2,12,4,wood[3]);c.soft(4,6,16,16,4,blue,.3);c.rect(6,14,12,6,butter[3]);for(let i=0;i<5;i++)c.oval(7+i*2.3,14+(i%2)*3,1.5,1,butter[i%2?1:4]);c.rect(6,8,1,9,'#ffffff');},
   library:c=>{for(const [x,h,s] of [[2,17,navy],[7,20,brick],[12,15,butter]]){c.panel(x,22-h,5,h,s,{at:3,grain:''});c.rect(x+1,22-h+3,3,1,s[5]);}c.poly([[17,7],[21,5],[24,21],[20,22]],sage[2]);c.line(18,8,21,21,sage[4]);c.rect(1,21,22,2,wood[2]);},
   archive:c=>{c.panel(2,5,20,16,wood,{at:3});c.rect(2,5,20,5,wood[4]);c.rect(2,10,20,1,wood[1]);c.rect(5,5,2,16,butter[2]);c.rect(17,5,2,16,butter[2]);c.rect(10,9,4,4,butter[3]);c.rect(8,2,8,3,cream[5]);c.rect(9,3,6,2,blue[3]);},
@@ -127,8 +128,9 @@ export const icons={
   gazette:c=>{c.rect(4,4,18,18,cream[1]);c.rect(2,2,18,18,cream[5]);c.rect(4,4,14,3,navy[2]);c.rect(4,9,6,6,blue[3]);for(let i=0;i<4;i++)c.rect(12,9+i*2,6,1,stone[1]);c.rect(4,17,14,1,stone[1]);},
   identity:c=>{c.oval(12,11,9,10,butter[1]);c.oval(12,11,8,9,butter[3]);c.oval(12,11,6,7,blue[4]);c.ball(12,9,3,3,['#8d5a47','#b37c60','#d6a181','#ecc4a3']);c.poly([[7,17],[9,13],[15,13],[17,17]],brick[3]);c.rect(9,21,7,2,butter[1]);},
   stats:c=>{c.oval(12,11,10,10,navy[2]);c.set(5,8,cream[5]);c.set(9,4,cream[5]);c.set(17,6,cream[5]);c.set(15,3,butter[4]);c.line(4,16,9,11,butter[3]);c.line(9,11,13,14,butter[3]);c.line(13,14,19,7,butter[3]);for(const [x,y] of [[4,16],[9,11],[13,14],[19,7]])c.rect(x-1,y-1,3,3,cream[5]);c.rect(8,21,9,2,wood[2]);},
-  settings:c=>{c.panel(3,3,18,18,stone,{at:3,grain:''});for(let i=0;i<3;i++){c.rect(6,7+i*5,12,1,stone[0]);c.rect([8,13,10][i],5+i*5,3,5,[brick,blue,sage][i][3]);}},
+  settings:c=>{const teeth=[[12,1],[20,4],[23,12],[20,20],[12,23],[4,20],[1,12],[4,4]];for(const [x,y] of teeth)c.rect(Math.min(20,Math.max(1,x-2)),Math.min(20,Math.max(1,y-2)),4,4,stone[1]);c.oval(12,12,9,9,stone[1]);c.oval(12,12,8,8,stone[3]);c.oval(12,12,3,3,stone[0]);c.oval(12,12,2,2,cream[4]);c.rect(8,6,3,1,stone[5]);c.rect(6,8,1,3,stone[5]);},
   reset:c=>{c.oval(12,13,6,6,butter[3]);c.rect(1,14,22,9,sage[2]);c.rect(1,14,22,1,sage[4]);for(const [x,y] of [[12,3],[4,6],[20,6],[2,11],[22,11]])c.rect(x-1,y,2,2,butter[2]);},
   install:c=>{c.panel(2,3,20,14,cream,{at:3,grain:''});c.rect(4,5,16,9,navy[2]);c.rect(9,17,6,3,cream[1]);c.rect(6,20,12,2,cream[2]);c.rect(11,6,2,5,butter[3]);c.poly([[8,9],[16,9],[12,13]],butter[3]);},
+  ...more,
 };
 export function iconSheet(){const names=Object.keys(icons),c=new Art(names.length*24,24);names.forEach((name,i)=>{const one=new Art(24,24,i+3);icons[name](one);c.paste(one,i*24,0);});return c;}

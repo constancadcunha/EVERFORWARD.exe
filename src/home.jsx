@@ -1,7 +1,8 @@
 import React,{ useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Skeleton } from './motion';
-import { Trophy, ArrowDown,ArrowRight,ArrowUp,CalendarDays,Check,ClipboardList,Clock3,Droplets,CloudSun,FileText,FolderClosed,Heart,Inbox,LayoutDashboard,Moon,Music,Newspaper,Pin,Plus,Quote,Settings,Star,Timer,Wallet,X,Archive,BookOpen,ShoppingBasket } from './glyphs.js';
-import { api,calendarEntries,datedTasks,fileUrl,fullDate,isWide,kinds,localDate,money,plural,shortDate } from './model';
+import { ArrowRight,Check,ClipboardList,Droplets,Heart,Inbox,LayoutDashboard,Moon,Pin,Plus,Settings,Star,Timer,X,Archive } from './glyphs.js';
+import { api,calendarEntries,datedTasks,fileUrl,fullDate,isWide,kinds,localDate,plural,shortDate } from './model';
 import { Calendar,Dialog,Drop,Empty,Fold,Photo,TaskRow,TextButton,useLayout,usePhone } from './components';
 import { Panels,Surface,Window,useFrame } from './desk-window';
 import { Customize,QuickLaunch,Shortcut } from './desktop-tools';
@@ -11,16 +12,20 @@ import { countdownText,elapsedOf,isRunning,remainingOf } from './focus';
 import { skyAt } from './daylight';
 import { addDays,daysBetween } from './dates';
 import { horoscopeFor,signOf,signShapes,signs } from './horoscope.js';
-import { dayModes,habitPlanned,monthSummary,occasions,onThisDay,planDay,stepsTowardGoals } from './engine';
-import { Room,moods } from './pixels';
+import { dayModes,habitPlanned,monthSummary,occasions,onThisDay,planDay,stepsTowardGoals,upcomingBills } from './engine';
+import { useAmounts } from './moneykit';
+import { Room,moods,PixelIcon } from './pixels';
 import { fewerQuick,quickChoices,quickDefaults,widgets as widgetNames } from './settings';
 import { keepPanel,panelKept,worlds } from './worlds';
 import { mayNote,quietNotes } from './corner';
 import { Scribble,usePlanNote } from './agenda';
 import { MoodFace } from './nightstand';
 import { Pixel } from './pixels';
-import { HabitRow,waterText } from './wellness';
+import { HabitRow } from './habits';
+import { HomeTrackers } from './trackers';
+import { waterOn } from './wellbeing';
 import { MemoryJar } from './archive';
+import { kindIcon } from './icons';
 
 const go=space=>{location.hash=space;};
 export function roomMood(profile,clock,focus) {
@@ -39,7 +44,7 @@ const short={water:'Water',journal:'Journal',focus:'Focus',transaction:'Expense'
 const someOf=(size,count)=>size==='compact'?Math.ceil(count/2):size==='expanded'?count*2:count;
 export function QuickAdd() {
   const {profile,edit,open,quickWater}=useDesk(),chosen=fewerQuick(profile).filter(action=>quickChoices[action]);
-  return <section className={'quick-add'+(chosen.length>6?' many':'')} aria-label="Quick add"><span className="quick-word" aria-hidden="true">Add</span>{chosen.map(action=>{const Icon=action==='focus'?Timer:kinds[action]?.[2]||Clock3,full=quickChoices[action],brief=short[action]||full;return <button type="button" key={action} aria-label={full.toLowerCase().includes(brief.toLowerCase())?full:brief} title={quickChoices[action]} onClick={()=>action==='water'?quickWater():['focus','photobooth'].includes(action)?open(action):edit(action)}><Icon size={16}/><span>{short[action]||quickChoices[action]}</span></button>;})}</section>;
+  return <section className={'quick-add'+(chosen.length>6?' many':'')} aria-label="Quick add"><span className="quick-word" aria-hidden="true">Add</span>{chosen.map(action=>{const full=quickChoices[action],brief=short[action]||full;return <button type="button" key={action} aria-label={full.toLowerCase().includes(brief.toLowerCase())?full:brief} title={quickChoices[action]} onClick={()=>action==='water'?quickWater():['focus','photobooth'].includes(action)?open(action):edit(action)}><PixelIcon name={action==='photobooth'?'photobooth':kindIcon(action)}/><span>{short[action]||quickChoices[action]}</span></button>;})}</section>;
 }
 function MoodWidget({plain}) {
   const {save,today,records,edit}=useDesk();
@@ -83,12 +88,13 @@ function PlanWidget() {
 function Rituals() {
   const {size}=useFrame(),some=someOf(size,3);
   const {records,profile,today,edit,quickWater}=useDesk();
-  const glasses=records.filter(entry=>entry.kind==='water'&&entry.date===today).reduce((sum,entry)=>sum+entry.amount,0),target=profile?.waterTarget||8,drops=Math.min(target,size==='expanded'?10:8);
+  const water=waterOn(records,today,profile),drops=Math.max(1,Math.min(Math.ceil(profile?.waterTarget||8),size==='expanded'?10:8));
   const sleep=records.find(entry=>entry.kind==='sleep'&&entry.date===today&&!entry.data?.nap),all=records.filter(entry=>entry.kind==='habit'&&entry.state!=='archived'),habits=all.filter(entry=>habitPlanned(entry,today));
-  return <div className="rituals"><div className="ritual on-water"><button type="button" className="water-drops" aria-label="Log a glass" title="Log a glass of water" onClick={quickWater}>{Array.from({length:drops},(_,index)=><Droplets key={index} size={17} className={index<Math.ceil(glasses*drops/target)?'filled':''}/>)}<span className="drop-add"><Plus size={11}/>Glass</span></button><span className="stat-label">{waterText(glasses,profile).split(' ')[0]} / {waterText(target,profile).split(' ')[0]}<span className="unit"> {waterText(target,profile).split(' ').slice(1).join(' ')}</span></span></div>
+  return <div className="rituals"><div className="ritual on-water"><button type="button" className="water-drops" aria-label="Log a glass" title="Log a glass of water" onClick={quickWater}>{Array.from({length:drops},(_,index)=><Droplets key={index} size={17} className={index<Math.ceil(water.share*drops)?'filled':''}/>)}<span className="drop-add"><Plus size={11}/>Glass</span></button><span className="stat-label">{water.goal?<>{water.text.split(' ')[0]} / {water.goalText.split(' ')[0]}<span className="unit"> {water.goalText.split(' ').slice(1).join(' ')}</span></>:water.text}</span></div>
     {habits.slice(0,some).map(entry=><HabitRow key={entry.id} entry={entry} day={today}/>)}
     {habits.length>some&&<TextButton onClick={()=>go('wellness/habits')}>{plural(habits.length-some,'more habit')}</TextButton>}
     {!habits.length&&<div className="ritual"><span className="muted">{all.length?'No habits planned today.':'One small habit'}</span>{!all.length&&<TextButton icon={Plus} onClick={()=>edit('habit')}>Add a habit</TextButton>}</div>}
+    <HomeTrackers/>
     <div className="ritual on-sleep"><Moon size={16}/><span>{sleep?`${sleep.amount} h sleep`:'Sleep'}</span><TextButton onClick={()=>edit('sleep',sleep)}>{sleep?'Edit':'Log sleep'}</TextButton></div></div>;
 }
 function FocusWidget() {
@@ -179,13 +185,13 @@ function VisionWidget() {
   return <>{cards.length>0&&<div className="vision-strip">{cards.map(entry=><button type="button" key={entry.id} onClick={()=>edit('vision',entry)}><Photo entry={entry}/><span>{entry.title}</span></button>)}</div>}{!cards.length&&<Empty>Pin something you’re growing toward.</Empty>}<TextButton onClick={()=>go('future/board')}>Open the board</TextButton></>;
 }
 function Welcome({start,enter,example}) {
-  return <Window title="welcome.txt" icon={Heart}><div className="window-body"><p>Plans, memories, and the person you’re becoming, on a little computer of your own.</p><div className="hello-keys"><button type="button" className="primary" onClick={start}>Make it yours <ArrowRight size={14}/></button><button type="button" className="button" onClick={enter}>Sign in</button></div><button type="button" className="text-button" onClick={example}>Look around a fictional example</button></div></Window>;
+  return <Window title="welcome.txt" icon="home"><div className="window-body"><p>Plans, memories, and the person you’re becoming, on a little computer of your own.</p><div className="hello-keys"><button type="button" className="primary" onClick={start}>Make it yours <ArrowRight size={14}/></button><button type="button" className="button" onClick={enter}>Sign in</button></div><button type="button" className="text-button" onClick={example}>Look around a fictional example</button></div></Window>;
 }
 
 function Widget({id}) {
-  const desk=useDesk();
+  const desk=useDesk(),{cash}=useAmounts();
   const {records,profile,progress,today,selected,setPicked,upcoming,edit,toggle,open,save,clock,focus,quickWater}=desk,phone=usePhone(),{size,full,lead,ample,desk:on}=useFrame(),some=count=>someOf(size,count);
-  const icon={today:ClipboardList,wellness:Droplets,future:FolderClosed,journal:FileText,calendar:CalendarDays,companion:Heart,habits:Check,inbox:Inbox,plan:Clock3,mood:Heart,reading:BookOpen,memory:Archive,jar:Archive,news:Newspaper,countdown:CalendarDays,quick:Plus,money:Wallet,goalsteps:Trophy,quote:Quote,favorites:Star,grocery:ShoppingBasket,pinned:Pin,projects:FolderClosed,listening:Music,reflection:FileText,random:Archive,rituals:Droplets,horoscope:Moon,focus:Timer,weather:CloudSun,vision:Star,morning:ClipboardList,schedule:CalendarDays,evening:Moon,daymemory:Archive,shelf:BookOpen,ahead:Star}[id];
+  const icon={today:'tasks',wellness:'wellness',future:'future',journal:'journal',calendar:'calendar',companion:'wellness',habits:'habits',inbox:'tray',plan:'calendar',mood:'mood',reading:'library',memory:'photos',jar:'jar',news:'gazette',countdown:'calendar',quick:'directory',money:'wallet',goalsteps:'goals',quote:'quote',favorites:'goals',grocery:'groceries',pinned:'corkboard',projects:'projects',listening:'music',reflection:'notebook',random:'archive',rituals:'habits',horoscope:'evening',focus:'focus',weather:'weather',vision:'corkboard',morning:'morning',schedule:'calendar',evening:'evening',daymemory:'photos',shelf:'library',ahead:'goals'}[id];
   const title={today:'today.txt',wellness:'wellness.log',future:'future.folder',journal:'journal.txt',calendar:'calendar.exe',companion:'companion.room',habits:'little_habits.txt',inbox:'inbox.tmp',plan:'plan_my_day.exe',mood:'mood.log',reading:'on_the_nightstand.txt',memory:'on_this_day.jpg',jar:'memory_jar.exe',news:'morning_edition.press',countdown:'looking_forward.dat',quick:'shortcuts.lnk',money:'this_month.xls',goalsteps:'next_steps.txt',quote:'kept_words.txt',favorites:'right_now.html',grocery:'groceries.txt',pinned:'pinboard.lnk',projects:'projects.folder',listening:'turntable.exe',reflection:'dear_today.txt',random:'found_in_a_drawer.jpg',rituals:'little_rituals.log',horoscope:'stars_today.txt',focus:'focus.exe',weather:'outside.exe',vision:'someday.canvas',morning:'good_morning.txt',schedule:'today.cal',evening:'tonight.notebook',daymemory:'today.jpg',shelf:'on_repeat.html',ahead:'looking_forward.url'}[id];
   const body=content=><Window title={title} icon={icon}><div className="window-body">{content}</div></Window>;
   if(id==='today'){
@@ -207,10 +213,9 @@ function Widget({id}) {
   if(id==='weather')return body(<WeatherWidget/>);
   if(id==='vision')return body(<VisionWidget/>);
   if(id==='wellness'){
-    const glasses=records.filter(entry=>entry.kind==='water'&&entry.date===today).reduce((sum,entry)=>sum+entry.amount,0);
-    const target=profile?.waterTarget||8;
+    const water=waterOn(records,today,profile),drops=Math.max(1,Math.min(Math.ceil(profile?.waterTarget||8),10));
     const sleep=records.find(entry=>entry.kind==='sleep'&&entry.date===today&&!entry.data?.nap);
-    return body(<><div className="widget-heading"><h3>Water</h3><span className="stat-label">{waterText(glasses,profile)} / {waterText(target,profile)}</span></div><div className="water-drops" aria-hidden="true">{Array.from({length:Math.min(target,10)},(_,index)=><Droplets key={index} size={19} className={index<Math.ceil(glasses*Math.min(target,10)/target)?'filled':''}/>)}</div><TextButton icon={Plus} onClick={quickWater}>Log a glass</TextButton><div className="sleep-row"><Moon size={16}/><span>{sleep?`${sleep.amount} h sleep`:'Sleep'}</span><TextButton onClick={()=>edit('sleep',sleep)}> {sleep?'Edit':'Log sleep'}</TextButton></div></>);
+    return body(<><div className="widget-heading"><h3>Water</h3><span className="stat-label">{water.goal?water.text+' / '+water.goalText:water.text}</span></div><div className="water-drops" aria-hidden="true">{Array.from({length:drops},(_,index)=><Droplets key={index} size={19} className={index<Math.ceil(water.share*drops)?'filled':''}/>)}</div><TextButton icon={Plus} onClick={quickWater}>Log a glass</TextButton><div className="sleep-row"><Moon size={16}/><span>{sleep?`${sleep.amount} h sleep`:'Sleep'}</span><TextButton onClick={()=>edit('sleep',sleep)}> {sleep?'Edit':'Log sleep'}</TextButton></div></>);
   }
   if(id==='future'){
     const goal=farGoal(records);
@@ -236,7 +241,7 @@ function Widget({id}) {
   if(id==='habits'){
     const all=records.filter(entry=>entry.kind==='habit'&&entry.state!=='archived');
     const habits=all.filter(entry=>habitPlanned(entry,today)).slice(0,some(5));
-    return body(<>{habits.map(entry=><HabitRow key={entry.id} entry={entry} day={today}/>)}{!habits.length&&<Empty>{all.length?'Nothing planned today. Enjoy the space.':'Pick one habit to make time for.'}</Empty>}<TextButton icon={Plus} onClick={()=>edit('habit')}>Add a habit</TextButton></>);
+    return body(<>{habits.map(entry=><HabitRow key={entry.id} entry={entry} day={today}/>)}{!habits.length&&<Empty>{all.length?'Nothing planned today. Enjoy the space.':'Pick one habit to make time for.'}</Empty>}<HomeTrackers/><TextButton icon={Plus} onClick={()=>edit('habit')}>Add a habit</TextButton></>);
   }
   if(id==='inbox')return body(<QuickInbox/>);
   if(id==='plan')return body(<PlanWidget/>);
@@ -267,8 +272,8 @@ function Widget({id}) {
   }
   if(id==='money'){
     const currency=profile?.currency||'EUR';
-    const month=monthSummary(records,today.slice(0,7),currency);
-    return body(<>{month.rows.length?<dl className="mini-ledger"><dt>In</dt><dd>{money(month.income/100,currency)}</dd><dt>Out</dt><dd>{money(month.expenses/100,currency)}</dd></dl>:<Empty>No transactions this month.</Empty>}<TextButton onClick={()=>go('budget')}>Open Budget</TextButton></>);
+    const month=monthSummary(records,today.slice(0,7),currency),soon=upcomingBills(records,today,7).filter(item=>!item.recorded&&item.entry.data?.type!=='Income');
+    return body(<>{month.rows.length?<dl className="mini-ledger"><dt>In</dt><dd>{cash(month.income,currency)}</dd><dt>Out</dt><dd>{cash(month.expenses,currency)}</dd></dl>:<Empty>No transactions this month.</Empty>}{soon.length>0&&<p className="muted">{plural(soon.length,'payment')} in the next week</p>}<TextButton onClick={()=>go('budget')}>Open Budget</TextButton></>);
   }
   if(id==='goalsteps'){
     const steps=stepsTowardGoals(records,today).slice(0,some(3));
@@ -281,7 +286,7 @@ function Widget({id}) {
   }
   if(id==='pinned'){
     const pinned=records.filter(entry=>entry.pinned&&!entry.done&&entry.state!=='archived').slice(0,some(5));
-    return body(<>{pinned.map(entry=>{const Icon=kinds[entry.kind][2];return <button className="agenda-event" key={entry.id} onClick={()=>edit(entry.kind,entry)}><span><Icon size={14}/> {entry.title}</span><small>{kinds[entry.kind][0]}</small></button>;})}{!pinned.length&&<Empty>Pin any record from its “Files, tags and connections” section to keep it here.</Empty>}</>);
+    return body(<>{pinned.map(entry=><button className="agenda-event" key={entry.id} onClick={()=>edit(entry.kind,entry)}><span><PixelIcon name={kindIcon(entry.kind)} size={20}/> {entry.title}</span><small>{kinds[entry.kind][0]}</small></button>)}{!pinned.length&&<Empty>Pin any record from its “Files, tags and connections” section to keep it here.</Empty>}</>);
   }
   if(id==='favorites'){
     const current=records.filter(entry=>entry.kind==='favorite'&&!entry.data?.until).slice(0,full?12:size==='compact'?2:4),add=<button type="button" className={current.length?'text-button':'button'} onClick={()=>edit('favorite',null,{date:today})}><Plus size={13}/>Add a favorite</button>;
@@ -299,7 +304,9 @@ function Note({phone}) {
   return line?<p className={'friend-note'+(phone?' on-phone':'')} role="status"><span>{line}</span><button type="button" aria-label="Thanks. Put the note away" onClick={()=>setLine('')}><X size={12}/></button></p>:null;
 }
 const device=(key,value)=>{try{if(value===undefined)return localStorage.getItem(key)||'';if(value)localStorage.setItem(key,value);else localStorage.removeItem(key);}catch{/* Storage may be turned off. */}return '';};
-export function Dashboard({date,time,away,guest,start,enter,example,setSpot,ownPicture}) {
+// On a phone the desktops open from the title at the top, like the pages of every other section.
+const Pocketed=({into,children})=>into?createPortal(children,into):into===null?null:<div className="desktop-tools">{children}</div>;
+export function Dashboard({date,time,away,guest,start,enter,example,setSpot,menuSpot,ownPicture}) {
   const {profile,saveSettings,open,clock,today,say}=useDesk(),{mode,look}=useLayout(),phone=usePhone();
   const [picked,setPicked]=useState(()=>device('everforward-home')||'mine'),[auto,setAutoState]=useState(()=>device('everforward-home-auto')==='on'),[hand,setHand]=useState(()=>device('everforward-home-hand'));
   const [custom,setCustom]=useState(''),[editing,setEditing]=useState(false),[tidied,setTidied]=useState(0),[folds,setFolds]=useState({}),[loose,setLoose]=useState({}),[width,setWidth]=useState(phone?0:1000),box=useRef();
@@ -345,11 +352,12 @@ export function Dashboard({date,time,away,guest,start,enter,example,setSpot,ownP
       {phone&&bar}
       {editing&&roomy?<div className="edit-keys" role="toolbar" aria-label={'Editing '+desk.name}><strong>Editing {desk.name}</strong><button type="button" className="button" onClick={()=>setCustom('widgets')}><Plus size={14}/>Widget library</button><button type="button" className="button" onClick={tidy}><LayoutDashboard size={14}/>Tidy up</button><button type="button" className="button" onClick={reset}>Reset</button><button type="button" className="primary" onClick={()=>setEditing(false)}><Check size={14}/>Done</button></div>
       :<>{tabs&&<div className="desk-tabs" role="group" aria-label="Desktops">{desktops.map(pick)}</div>}
-      {!guest&&<div className="desktop-tools"><Drop className="desktop-menu" name={tabs?'Customize this desktop':'Choose a desktop'} icon={LayoutDashboard} label={tabs?'Customize':desk.name}>{!tabs&&<><span className="sheet-title">Desktops</span><span className="view-keys" role="group" aria-label="Desktops">{desktops.map(pick)}</span><span className="menu-rule"/></>}
-        {roomy&&<button type="button" onClick={()=>setEditing(true)}><Settings size={14}/>Edit this desktop</button>}<button type="button" onClick={()=>setCustom('widgets')}><Plus size={14}/>Widget library</button><button type="button" onClick={()=>setCustom('shortcuts')}><Pin size={14}/>Shortcuts</button><button type="button" onClick={()=>setCustom('wallpaper')}><Star size={14}/>Wallpaper</button><button type="button" onClick={()=>setCustom('desktops')}><LayoutDashboard size={14}/>Desktops and names</button></Drop></div>}</>}</header>
-    {(launch||!phone&&bar)&&<div className="desk-bar">{launch}{!phone&&bar}</div>}
+      {!guest&&<Pocketed into={phone&&menuSpot}><Drop className="desktop-menu" bare={phone} name={tabs?'Customize this desktop':'Choose a desktop'} icon={phone?undefined:LayoutDashboard} label={phone?<span><small>EVERFORWARD.exe</small><strong>{desk.name}</strong></span>:tabs?'Customize':desk.name}>{!tabs&&<><span className="sheet-title">Desktops</span><span className="view-keys" role="group" aria-label="Desktops">{desktops.map(pick)}</span><span className="menu-rule"/></>}
+        {roomy&&<button type="button" onClick={()=>setEditing(true)}><Settings size={14}/>Edit this desktop</button>}<button type="button" onClick={()=>setCustom('widgets')}><Plus size={14}/>Widget library</button><button type="button" onClick={()=>setCustom('shortcuts')}><Pin size={14}/>Shortcuts</button><button type="button" onClick={()=>setCustom('wallpaper')}><Star size={14}/>Wallpaper</button><button type="button" onClick={()=>setCustom('desktops')}><LayoutDashboard size={14}/>Desktops and names</button></Drop></Pocketed>}</>}</header>
+    {!phone&&(launch||bar)&&<div className="desk-bar">{launch}{bar}</div>}
     {phone&&<Note phone/>}
     <div className={'desk-space'+(alone?' with-company':'')} ref={box}>{roomy?<Surface key={key+guest} {...{desk:key,lead:leadOf(key,windows,wide),ids:windows,names:nameFor,render,sizes,saved:spots,keep,away:putAway,tidied,editing:editing&&!guest,icons:icons?shortcutsOf(profile,worlds):[],drawIcon:item=><Shortcut item={item}/>,keepIcons:shortcuts=>{saveSettings({shortcuts});restart();},note:<Note/>}}/>:<Panels {...{desk:key,lead:leadOf(key,windows,wide),ids:windows,names:nameFor,render,folded,fold,wide}}/>}</div>
+    {phone&&launch&&<div className="desk-bar">{launch}</div>}
     {custom&&<Customize {...{start:custom,close:()=>setCustom(''),desk,desktops,ids,sizes:sizeIn,change,render,show,reset,tidy,auto,setAuto,make,drop,wear}}/>}
   </>;
 }

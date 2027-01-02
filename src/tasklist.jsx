@@ -1,5 +1,5 @@
 import React,{ useEffect,useState } from 'react';
-import { Search, FolderClosed,Plus,Rows3,Timer } from './glyphs.js';
+import { Search,Plus,Rows3,Timer } from './glyphs.js';
 import { datedTasks,plural,shortDate } from './model';
 import { Actions,Drop,TaskRow,TextButton,usePhone } from './components';
 import { useDesk } from './desk';
@@ -72,7 +72,7 @@ export function TaskPage() {
   const wide=['matrix','board'].includes(view);
   // Every list says what belongs on it, and what to press. The field for a new task is above it on every list that is still open.
   const shelf={all:every,today:[0],upcoming:[0],done:[0],matrix:[0],board:[0],tree:live,batch:live.filter(entry=>entry.data?.context),audit:list.filter(entry=>entry.estimate||entry.actual),archive:list.filter(entry=>entry.state==='archived')}[view]||[0],bare=!shelf.length&&!asked,hint=hints[view];
-  return <Page file="tasks.folder" icon={FolderClosed} fill={wide} bar={<TaskBar view={view}>{every.length>0&&<><label className="find"><span className="visually-hidden">Find</span><Search size={15}/><input placeholder="Find" value={needle} onChange={event=>setNeedle(event.target.value)}/></label>
+  return <Page file="tasks.folder" fill={wide} bar={<TaskBar view={view}>{every.length>0&&<><label className="find"><span className="visually-hidden">Find</span><Search size={15}/><input placeholder="Find" value={needle} onChange={event=>setNeedle(event.target.value)}/></label>
       <Drop stay className="filter-drop" label={'Filter'+(using?' ('+using+')':'')} name="Filter and sort"><label>Sort<select value={sort} onChange={event=>setSort(event.target.value)}>{Object.entries(sorts).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label><label>Dates<select value={when} onChange={event=>setWhen(event.target.value)}><option value="all">All dates</option><option value="day">Today</option><option value="week">This week</option><option value="month">This month</option></select></label>{!!projects.length&&<label>Project<select value={project} onChange={event=>setProject(event.target.value)}><option value="">All projects</option>{projects.map(entry=><option key={entry.id} value={entry.id}>{entry.title}</option>)}</select></label>}<label className="inline"><input type="checkbox" checked={only} onChange={event=>setOnly(event.target.checked)}/>Only priorities</label>{using>0&&<button type="button" onClick={()=>{setSort('day');setWhen('all');setProject('');setOnly(false);}}>Clear</button>}</Drop></>}</TaskBar>}>
     {!['done','archive'].includes(view)&&<Add key={view} date={view==='today'?today:''}/>}
     {bare&&hint?<FirstStep icon="blankSheet" title={hint[0]}><p>{hint[1]}</p>{view==='all'&&<div className="action-list"><TextButton onClick={()=>{location.hash='planner/inbox';}}>Get everything out of my head</TextButton><TextButton onClick={()=>open('import')}>Bring in a list</TextButton></div>}</FirstStep>:null}{(!bare||view==='batch'&&live.length>0)&&body}

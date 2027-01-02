@@ -22,7 +22,7 @@ async function everyMenu(page,main,path,size) {
     const name=await button.getAttribute('aria-label')||await button.innerText();
     await button.scrollIntoViewIfNeeded();await button.click();await settled(page);
     const seen=await look(page);found.push(name);
-    if(size==='a phone')assert.ok((await page.locator('.drop-panel').boundingBox()).width>=389,path+' · '+name+' fills the width of a phone');
+    if(size==='a phone'){const {x,width}=await page.locator('.drop-panel').boundingBox();assert.ok(width>=360&&Math.abs(x-(390-x-width))<2,path+' · '+name+' is wide and in the middle of a phone');}
     await page.keyboard.press('Escape');await page.locator('.drop-panel').waitFor({state:'detached'});
     // The page is as long with the menu open as without it. Compared with afterwards, because news can arrive in between.
     const after=await main.evaluate(main=>main.scrollHeight);

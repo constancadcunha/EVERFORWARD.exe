@@ -2,12 +2,12 @@ import React,{ useEffect,useRef,useState } from 'react';
 import { BellRing,Maximize2,Plus,X } from './glyphs.js';
 import { Drop,Empty,Fold,RecordList,TextButton,useLayout } from './components';
 import { BarList,TimeChart } from './charts';
-import { SideSheet } from './page';
+import { PopUp } from './page';
 import { shortDate } from './model';
 import { Failure } from './forms';
 import { useDesk } from './desk';
 import { Friend } from './pixels';
-import { Scene,WallClock } from './scene';
+import { Scene,WallClock,useArt } from './scene';
 import { ambiences,nowPlaying,playAmbience,stopAmbience } from './ambience';
 import { isOpen,series } from './engine';
 import { clockKey,timeOf,minutesOf,addDays,daysIn } from './dates';
@@ -71,7 +71,7 @@ function pressTimer(session,zone) {
 function Sessions({close}) {
   const {records,today}=useDesk(),sessions=records.filter(entry=>entry.kind==='focus'),buckets=[...daysIn(addDays(today,-13),today)].map(day=>({start:day,end:day,label:shortDate(day).slice(0,-5)}));
   const pulls=sessions.flatMap(entry=>(entry.data?.distractions||[]).map(item=>item.text?.trim().toLowerCase())).filter(Boolean),counts=[...new Set(pulls)].map(name=>({name,value:pulls.filter(item=>item===name).length})).sort((a,b)=>b.value-a.value),planned=sessions.filter(entry=>entry.data?.planned);
-  return <SideSheet file="focus.log" title="Earlier sessions" close={close}>{!sessions.length?<p className="muted">Your sessions gather here after the first one.</p>:<><RecordList entries={sessions} limit={8}/><Fold label="The last two weeks"><TimeChart title="Focus minutes" note="Last two weeks" labels={buckets.map(item=>item.label)} series={[{name:'Minutes',values:series(sessions,buckets,entry=>entry.amount)}]}/>{planned.length>2&&<p className="muted">Across {planned.length} sessions you planned {Math.round(planned.reduce((sum,entry)=>sum+entry.data.planned,0))} minutes and focused for {Math.round(planned.reduce((sum,entry)=>sum+entry.amount,0))}.</p>}{!!counts.length&&<BarList title="What pulls you away" items={counts} limit={6}/>}</Fold></>}</SideSheet>;
+  return <PopUp file="focus.log" icon="focus" size="medium" title="Earlier sessions" close={close}>{!sessions.length?<p className="muted">Your sessions gather here after the first one.</p>:<><RecordList entries={sessions} limit={8}/><Fold label="The last two weeks"><TimeChart title="Focus minutes" note="Last two weeks" labels={buckets.map(item=>item.label)} series={[{name:'Minutes',values:series(sessions,buckets,entry=>entry.amount)}]}/>{planned.length>2&&<p className="muted">Across {planned.length} sessions you planned {Math.round(planned.reduce((sum,entry)=>sum+entry.data.planned,0))} minutes and focused for {Math.round(planned.reduce((sum,entry)=>sum+entry.amount,0))}.</p>}{!!counts.length&&<BarList title="What pulls you away" items={counts} limit={6}/>}</Fold></>}</PopUp>;
 }
 /* The Focus page is the focus room: what you are on, the timer, and the button that starts it. How long, the sounds,
    the desk with everything on it and the earlier sessions are behind one button. */
@@ -91,7 +91,8 @@ export function FocusHall() {
     <Drop stay className="up hall-options" label="Options" name="Timer, sound and earlier sessions">{close=><>{!focus.started&&<><span className="sheet-title">How long</span><span className="segmented" role="group" aria-label="How long">{[15,25,45].map(value=><button type="button" key={value} aria-pressed={!focus.up&&focus.minutes===value} onClick={()=>setFocus(current=>({...current,up:false,minutes:value,remaining:value*60}))}>{value} min</button>)}<button type="button" aria-pressed={focus.up} onClick={()=>setFocus(current=>({...current,up:true}))}>Open</button></span></>}
       <label>Sound<select aria-label="Background sound" value={sound} onChange={event=>{setSound(event.target.value);playAmbience(event.target.value);}}><option value="">No sound</option>{Object.entries(ambiences).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>{focus.started&&!focus.rest&&<button type="button" onClick={()=>{close();clear();}}>Put the timer back</button>}<button type="button" onClick={()=>{close();setSetup(true);}}>More choices</button><button type="button" onClick={()=>{close();setLog(true);}}>Earlier sessions</button></>}</Drop></div>;
   const timer=<div className="hall-timer"><TimerDial session={focus} setSession={setFocus}/><strong role="timer" aria-label={focus.up?'Time focused':'Remaining focus time'}>{countdownText(focus.up?elapsedOf(focus):remainingOf(focus))}</strong></div>;
-  return <div className="hall"><Scene room="focus" face={timer} label="Focus room" below={below} friend={{place:[104,200,44,44],mood}} className={running?'is-working':''}><WallClock room="focus" place="clock" clock={clock}/>{timer}</Scene>
+  const art=useArt('focus'),tall=art!=='focus';
+  return <div className="hall"><Scene room="focus" face={timer} label="Focus room" below={below} friend={{place:tall?[6,194,46,46]:[104,200,44,44],mood}} className={running?'is-working':''}>{!tall&&<WallClock room="focus" place="clock" clock={clock}/>}{timer}</Scene>
     {desk&&<section className={'window hall-desk beside'+(whole?' always':'')} aria-label="At the desk"><div className="window-body">{!whole&&!over&&<button type="button" className="square close-desk" aria-label="Put this away" onClick={()=>{setSetup(false);setFinishing(false);}}><X size={14}/></button>}<FocusRoom session={focus} setSession={setFocus} here/>{whole&&<TextButton onClick={()=>setLog(true)}>Earlier sessions</TextButton>}</div></section>}{log&&<Sessions close={()=>setLog(false)}/>}</div>;
 }
 export function FocusRoom({session,setSession,here}) {

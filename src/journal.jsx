@@ -1,5 +1,5 @@
 import React,{ useEffect,useMemo,useRef,useState } from 'react';
-import { CalendarDays,ChevronLeft,ChevronRight,Plus } from './glyphs.js';
+import { ChevronLeft,ChevronRight,Plus } from './glyphs.js';
 import { fullDate,kinds,localDate,plural } from './model';
 import { usePhone,useTab } from './components';
 import { JournalRoom } from './rooms';
@@ -66,7 +66,7 @@ function CalendarView() {
   const setDay=(next,byKey)=>{follow.current=Boolean(byKey);put(next);};
   useEffect(()=>{if(!follow.current)return;follow.current=false;grid.current?.querySelector(`[data-key="${day}"]`)?.focus();},[day]);
   const title=pixels?day.slice(0,4):fullDate(localDate(day),undefined,{month:'long',year:'numeric'}),here=pixels?day.slice(0,4)===today.slice(0,4):day.slice(0,7)===today.slice(0,7);
-  return <Page fill file="calendar.exe" icon={CalendarDays} className="days-page" bar={<><Segments label="View" items={{'':'Calendar',pixels:'Year in Pixels'}} value={pixels?'pixels':''} onChange={go}/><span className="bar-group month-turn"><button type="button" className="square" aria-label={'Previous '+word} onClick={()=>setDay(addMonths(day,-step))}><ChevronLeft size={14}/></button><h3 aria-live="polite">{title}</h3><button type="button" className="square" aria-label={'Next '+word} onClick={()=>setDay(addMonths(day,step))}><ChevronRight size={14}/></button></span><span className="bar-group bar-end"><button type="button" className="button" disabled={here&&day===today} onClick={()=>setDay(today)}>Today</button></span></>}>
+  return <Page fill file="calendar.exe" className="days-page" bar={<><Segments label="View" items={{'':'Calendar',pixels:'Year in Pixels'}} value={pixels?'pixels':''} onChange={go}/><span className="bar-group month-turn"><button type="button" className="square" aria-label={'Previous '+word} onClick={()=>setDay(addMonths(day,-step))}><ChevronLeft size={14}/></button><h3 aria-live="polite">{title}</h3><button type="button" className="square" aria-label={'Next '+word} onClick={()=>setDay(addMonths(day,step))}><ChevronRight size={14}/></button></span><span className="bar-group bar-end"><button type="button" className="button" disabled={here&&day===today} onClick={()=>setDay(today)}>Today</button></span></>}>
     <div className="days-spread" data-view={pixels?'pixels':'month'}><div className="days-main">{pixels?<><YearPixels {...{day,setDay,grid}} numbers={kept==='on'}/><MoodKey numbers={kept==='on'} setNumbers={on=>keep(on?'on':'off')}/><p className="muted pixel-words">An empty square is only a day without a check-in, and a heavy one isn’t a failure. Moods come from your check-ins, the same ones as in Wellness. Several in one day show as their average.</p></>:<><MonthGrid {...{day,setDay,grid}}/><ul className="day-key" aria-hidden="true"><li><i className="wrote"/>A page</li><li><i className="other"/>Something else</li><li><i className="photo"/>Pictures</li></ul></>}</div><DayPanel day={day}/></div></Page>;
 }
 export function Journal() {

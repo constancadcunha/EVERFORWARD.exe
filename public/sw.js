@@ -1,4 +1,4 @@
-const cacheName = 'everforward-shell-v3';
+const cacheName = 'everforward-shell-v6';
 const shell = ['/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/countryside.jpg'];
 
 self.addEventListener('install', event => {
@@ -10,7 +10,9 @@ self.addEventListener('install', event => {
     const bundled = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(match=>match[1]);
     // Rooms load on demand, so keep every one of them for offline use.
     const rooms = await fetch('/rooms.json',{cache:'reload'}).then(response=>response.ok?response.json():[]).catch(()=>[]);
-    await cache.addAll([...new Set([...shell,...bundled,...rooms])]);
+    // The small icons and the typeface are named inside the style sheets.
+    const inside = (await Promise.all(bundled.filter(name=>name.endsWith('.css')).map(name=>fetch(name).then(response=>response.text())))).flatMap(text=>[...text.matchAll(/url\(["']?(\/assets\/[^"')]+)/g)].map(match=>match[1]));
+    await cache.addAll([...new Set([...shell,...bundled,...inside,...rooms])]);
     await cache.put('/',page);
     await self.skipWaiting();
   })());
@@ -42,9 +44,15 @@ self.addEventListener('fetch', event => {
   } else if (shell.includes(url.pathname)||url.pathname.startsWith('/assets/')||url.pathname.startsWith('/rooms/')||url.pathname.startsWith('/ocr/')) {
     event.respondWith((async()=>{
       const cached=await caches.match(request,{cacheName});
-      if(cached)return cached;
-      const response=await fetch(request);
-      if(response.ok) {
+      // A file in /assets/ has a new name whenever it changes, so the kept one is always right. A painting keeps its name,
+      // so the server is asked first, and the kept one is for when there is no connection.
+      const named=url.pathname.startsWith('/assets/')||url.pathname.startsWith('/ocr/');
+      if(cached&&named)return cached;
+      let response;
+      try { response=await fetch(request); } catch(error) { if(cached)return cached; throw error; }
+      if(!response.ok&&cached)return cached;
+      // A page sent in place of a missing picture is never kept.
+      if(response.ok&&!response.headers.get('content-type')?.includes('text/html')) {
         const cache=await caches.open(cacheName);
         await cache.put(request,response.clone());
       }

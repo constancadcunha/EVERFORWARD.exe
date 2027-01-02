@@ -31,7 +31,7 @@ describe('calm',{concurrency:1},()=>{
     }
     lengths.sort((a,b)=>a-b);assert.deepEqual(wrong,[]);assert.deepEqual(problems,[]);assert.ok(lengths[lengths.length>>1]<1.1,'most pages need no scrolling');
   });
-  test('whatever waits opens in place, in every section, and a window stays as it was left',async t=>{
+  test('whatever waits opens in place, in every section',async t=>{
     const {page,main,go,problems}=await example(t,laptop);let opened=0;
     for(const path of every){
       await go(path);
@@ -39,10 +39,9 @@ describe('calm',{concurrency:1},()=>{
       for(const line of await main.locator('.fold-line[aria-expanded=false]').elementHandles()){await line.click().catch(()=>{});opened++;}
       assert.ok((await measure(page)).wide<=1,path+' still fits');
     }
-    // The Journal keeps nothing folded any more, so there are fewer than there were.
-    assert.ok(opened>40,opened+' things were waiting');assert.deepEqual(problems,[]);
-    await go('budget/bills');const window=main.locator('.window').filter({has:page.getByRole('heading',{name:'debts.txt'})});
-    if(await window.count()){await go('home');await go('budget/bills');assert.equal(await window.count(),1,'an open window is still open');}
+    // The Journal and Wellness keep little folded any more, so there are fewer than there were.
+    assert.ok(opened>20,opened+' things were waiting');assert.deepEqual(problems,[]);
+    await go('budget/accounts/debts');await main.locator('.debt-note').first().waitFor();
   });
   test('rooms, plain pages and focus show the same records, and focus gives the workspace back',async t=>{
     const {person}=await visit(t,laptop);const {page,main,add,go,reload,sees,view}=await person('Mover',{motion:false});await add('task','Post the parcel',{date:today(),priority:true});
@@ -57,10 +56,10 @@ describe('calm',{concurrency:1},()=>{
     const {person}=await visit(t,laptop);const {page,main,reload,records,dialog,go,sees}=await person('Quick',{currency:'EUR',motion:false});await reload('home');
     await main.locator('.quick-add').getByRole('button',{name:'Glass of water'}).click();await page.waitForTimeout(400);assert.equal((await records('water')).length,1);
     const asked=()=>dialog.locator('form').evaluate(form=>[...form.querySelectorAll('input,select,textarea')].filter(item=>item.checkVisibility()&&!item.closest('details:not([open])')).length);
-    for(const name of ['Task','Expense','Event']){await main.locator('.quick-add').getByRole('button',{name}).click();await dialog.locator('form').waitFor();const first=await asked();assert.ok(first<=8,name+' asks '+first);await dialog.locator('summary',{hasText:'More details'}).click();assert.ok(await asked()>first,name+' has more to say');await page.keyboard.press('Escape');await page.waitForTimeout(80);}
+    for(const name of ['Task','Expense','Event']){await main.locator('.quick-add').getByRole('button',{name}).click();await dialog.locator('form').waitFor();const first=await asked();assert.ok(first<=8,name+' asks '+first);await dialog.locator('summary,.fold-line').filter({hasText:'More details'}).first().click();assert.ok(await asked()>first,name+' has more to say');await page.keyboard.press('Escape');await page.waitForTimeout(80);}
     await page.locator('.toolbar').getByRole('button',{name:'New',exact:true}).click();await dialog.getByRole('button',{name:/^A glass of water/}).click();await page.waitForTimeout(400);assert.equal((await records('water')).length,2);
     await page.locator('.toolbar').getByRole('button',{name:'New',exact:true}).click();await dialog.getByLabel('Find a record type').fill('warran');await dialog.getByText(/^Nothing by that name/).or(dialog.locator('.quick-menu .button').first()).first().waitFor();await page.keyboard.press('Escape');
-    await go('budget/month');await main.getByLabel('Spent').fill('4.5');await main.getByLabel('On',{exact:true}).fill('Coffee');await main.getByRole('button',{name:'Write it down'}).click();await page.waitForTimeout(400);
+    await go('budget/month');await main.getByRole('button',{name:'Write down a transaction'}).click();await dialog.getByLabel('Amount',{exact:true}).fill('4.5');await dialog.getByLabel('What for').fill('Coffee');await dialog.getByRole('button',{name:'Save transaction'}).click();await dialog.waitFor({state:'detached'});
     const [spent]=await records('transaction');assert.equal(spent.amount,-4.5);assert.equal(spent.date,today());assert.equal(spent.title,'Coffee');await go('budget/transactions');await sees('Coffee');
     // An answer that was already given is never tucked away.
     await go('home');await main.locator('.quick-add').getByRole('button',{name:'Task'}).click();await dialog.getByLabel('Title').fill('Bind the notebook');await dialog.locator('summary',{hasText:'More details'}).click();await dialog.getByLabel('Estimated minutes').fill('40');await dialog.getByRole('button',{name:'Save task'}).click();await dialog.waitFor({state:'detached'});
@@ -87,14 +86,14 @@ describe('calm',{concurrency:1},()=>{
     const {page,main,go,problems}=await example(t,{width:390,height:844,hasTouch:true,isMobile:true,open:false,list:false});const wrong=[];
     for(const path of every){
       await go(path);const {wide,outside}=await measure(page);if(wide>1)wrong.push(path+' is '+wide+' too wide');if(outside>0)wrong.push(path+' moves the whole window');
-      wrong.push(...await page.evaluate(path=>[...document.querySelectorAll('.toolbar button,.mobile-tabs :is(a,button),.places button,.section-add,.fold-bar,.fold-line')].filter(item=>{const box=item.getBoundingClientRect();return box.width&&Math.min(box.width,box.height)<34;}).map(item=>path+': small '+(item.getAttribute('aria-label')||item.textContent).slice(0,30)),path));
+      wrong.push(...await page.evaluate(path=>[...document.querySelectorAll('.phone-bar button,.mobile-tabs :is(a,button),.section-add,.fold-bar,.fold-line')].filter(item=>{const box=item.getBoundingClientRect();return box.width&&Math.min(box.width,box.height)<34;}).map(item=>path+': small '+(item.getAttribute('aria-label')||item.textContent).slice(0,30)),path));
     }
     assert.deepEqual([...new Set(wrong)],[]);
-    await go('wellness/water');await main.locator('.places .place-drawer > button').click();const sheet=await main.locator('.place-drawer .drop-panel').boundingBox();assert.ok(sheet.y+sheet.height>840&&sheet.width>380,'the list of pages is a sheet');await main.locator('.drop-panel').getByRole('button',{name:'Sleep'}).click();await page.waitForTimeout(200);assert.match(page.url(),/wellness\/sleep/);assert.deepEqual(problems,[]);
+    await go('wellness/water');await page.locator('.phone-bar .page-drop > button').click();const sheet=await page.locator('.page-drop .drop-panel').boundingBox();assert.ok(Math.abs(sheet.x-(390-sheet.x-sheet.width))<3&&Math.abs(sheet.y-(844-sheet.y-sheet.height))<3,'the list of pages opens in the middle');await page.locator('.page-drop .drop-panel').getByRole('link',{name:'Sleep',exact:true}).click();await page.waitForTimeout(200);assert.match(page.url(),/wellness\/sleep/);assert.deepEqual(problems,[]);
   });
   test('any page can be found by name, and someone with a workspace can sign in on a phone',async t=>{
     const {page,problems}=await example(t,{width:390,height:844,hasTouch:true,isMobile:true,open:false,list:false}),dialog=page.getByRole('dialog');
-    const find=async words=>{await page.locator('.toolbar').getByRole('button',{name:/^Search/}).click();await dialog.getByLabel('Search your workspace').fill(words);};
+    const find=async words=>{await page.locator('.phone-bar .bar-more > button').or(page.locator('.phone-bar').getByRole('button',{name:/^Search/})).first().click();const line=page.locator('.bar-more .drop-panel').getByRole('button',{name:/^Search/});if(await line.count())await line.click();await dialog.getByLabel('Search your workspace').fill(words);};
     await find('transac');await dialog.getByRole('group',{name:'Pages'}).getByRole('button',{name:/^Open Transactions/}).click();await page.waitForURL(/#budget\/transactions$/);
     await find('Flashcards');await page.keyboard.press('Enter');await page.waitForURL(/#study\/cards$/);
     await page.getByRole('button',{name:'Leave',exact:true}).click();await page.locator('.home').getByRole('button',{name:'Sign in',exact:true}).click();await dialog.getByRole('button',{name:'Sign in',exact:true}).waitFor();

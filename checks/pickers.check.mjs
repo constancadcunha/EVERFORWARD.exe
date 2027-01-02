@@ -33,11 +33,13 @@ describe('fields',{concurrency:2},()=>{
     const time=dialog.getByLabel('Local time').and(page.locator('input'));await time.waitFor();await time.click();await picker.waitFor();assert.ok(await inView(page));await picker.getByRole('group',{name:'Hour'}).getByRole('button',{name:'17'}).click();await picker.getByRole('group',{name:'Minutes'}).getByRole('button',{name:'42'}).click();assert.equal(await time.inputValue(),'17:42');
     await picker.getByRole('button',{name:'Done'}).click();await dialog.getByRole('button',{name:/^Save/}).first().click();await page.waitForTimeout(500);assert.equal((await records('reminder'))[0].time,'17:42');
   });
-  test('a finger on a phone gets a sheet along the bottom, and a scroll opens nothing',{skip:fox&&'Firefox has no touch here'},async t=>{
+  test('a finger on a phone gets a window in the middle, and a scroll opens nothing',{skip:fox&&'Firefox has no touch here'},async t=>{
     const {person}=await visit(t,{width:390,height:844,hasTouch:true,isMobile:true});const {page,main,go,dialog}=await person('Finger',{motion:false});const picker=page.locator('.picker');
     await go('journal/entries/new');const day=main.getByLabel('Date of this page');await day.tap();await picker.waitFor();assert.ok(await inView(page));
-    const at=await picker.boundingBox();assert.ok(Math.abs(at.y+at.height-844)<2&&at.width>=388,'it stands on the bottom edge');await picker.getByRole('button',{name:'Today'}).tap();await picker.waitFor({state:'detached'});
+    await page.waitForTimeout(350);const at=await picker.boundingBox();assert.ok(Math.abs(at.y+at.height/2-422)<4&&Math.abs(at.x+at.width/2-195)<2,'it stands in the middle');const two=await picker.locator('button[aria-current=date],button[aria-pressed=true]').first().evaluate(item=>{const range=document.createRange();range.selectNodeContents(item);const word=range.getBoundingClientRect(),box=item.getBoundingClientRect();return Math.abs(word.x+word.width/2-box.x-box.width/2);});assert.ok(two<2,'a day stands in the middle of its square');await picker.getByRole('button',{name:'Today'}).tap();await picker.waitFor({state:'detached'});
     await main.getByRole('button',{name:'Page details'}).tap();const paper=dialog.getByLabel('Paper');await paper.tap();await picker.waitFor();assert.ok(await inView(page));await picker.getByRole('option',{name:'Dotted'}).tap();assert.equal(await paper.inputValue(),'dotted');
+    // Only Chrome lets a page make up a touch of its own.
+    if(!await page.evaluate(()=>{try{return Boolean(new Touch({identifier:1,target:document.body}));}catch{return false;}}))return;
     await paper.evaluate(item=>{const box=item.getBoundingClientRect(),touch=y=>new Touch({identifier:1,target:item,clientX:box.x+20,clientY:y});item.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[touch(box.y+10)],changedTouches:[touch(box.y+10)]}));item.dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:[touch(box.y-90)]}));});
     await page.waitForTimeout(100);assert.equal(await picker.count(),0);
   });

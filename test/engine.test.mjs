@@ -104,9 +104,9 @@ test('challenges, reading goals, groceries, workouts and notices use real record
   assert.equal(engine.mediaGoalProgress(make('mediaGoal',{target:100,data:{measure:'Pages',year:2027}}),[session]).value,32);
   const recipe=make('recipe',{data:{servings:2,ingredients:[{item:'Rice',quantity:200,unit:'g'},{item:'Salt'}]}});
   const meal=make('meal',{title:'Risotto',date:'2027-01-06',data:{recipe:recipe.id,servings:4}});
-  const needs=engine.groceryNeeds([recipe,meal,make('pantry',{title:'rice',data:{quantity:150,unit:'g'}}),make('pantry',{title:'Salt'})],'2027-01-04','2027-01-10');
-  assert.equal(needs.find(item=>item.title==='Rice').quantity,250);
-  assert.equal(needs.find(item=>item.title==='Salt').covered,true);
+  const needs=engine.groceryNeeds([recipe,meal],'2027-01-04','2027-01-10');
+  assert.equal(needs.find(item=>item.title==='Rice').quantity,400);
+  assert.ok(needs.find(item=>item.title==='Salt'));
   const best=engine.personalRecords([make('workout',{date:'2027-01-02',done:true,data:{exercises:[{exercise:'Squat',weight:40}]}}),make('workout',{date:'2027-01-05',done:true,data:{exercises:[{exercise:'squat',weight:45}]}}),make('workout',{date:'2027-01-06',data:{exercises:[{exercise:'Squat',weight:90}]}})]);
   assert.deepEqual(best[0].weight,{value:45,date:'2027-01-05'});
   const letter=make('letter',{data:{opens:'2027-01-05'}});

@@ -37,7 +37,7 @@ export function CalendarPartner() {
   if(!state)return null;
   const removed=state.waiting?.filter(item=>item.why==='removed')||[];
   const decide=(ids,keep)=>run(async()=>{setState(await api('calendar-account/decide','POST',{ids,keep}));await refresh();});
-  return <Window title="two_way.sync" icon={CalendarSync} collapsible={false}><div className="window-body calendar-partner">
+  return <Window title="two_way.sync" icon="calendar" collapsible={false}><div className="window-body calendar-partner">
     <h3>A calendar that stays in step</h3>
     {state.connected?<>
       <p><strong>{state.name}</strong> · {plural(state.shared,'event')} in step · {state.synced?'checked '+time(state.synced):'not checked yet'}</p>
