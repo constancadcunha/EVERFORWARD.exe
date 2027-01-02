@@ -1,5 +1,6 @@
 import React,{ Suspense,lazy,useEffect,useMemo,useRef,useState } from 'react';
-import { ArrowDownToLine,ArrowLeft,ArrowRight,BookOpen,Camera,Folder,Image,Link2,MapPin,Plus,Printer,Shuffle,Sparkles } from './glyphs.js';
+import { Skeleton } from './motion';
+import { ArrowDownToLine,ArrowLeft,ArrowRight,BookOpen,Camera,Folder,Image,Link2,MapPin,Plus,Printer,Shuffle,CalendarDays,Heart } from './glyphs.js';
 import { api,download,fileUrl,kinds,money,plural,shortDate } from './model';
 import { Actions,Filters,Empty,Fold,Photo,RecordList,Tabs,TextButton,Waiting,Window,describe,useLayout,useTab } from './components';
 import { ArchiveHall,TravelRoom } from './rooms';
@@ -31,7 +32,7 @@ export function MemoryJar({small}) {
   };
   if(profile?.resurfacing===false)return <Empty>Old memories stay in the Archive until you turn them back on in Settings.</Empty>;
   return <div className={'memory-jar'+(small?' small':'')}><button className={'jar-button'+(shaking?' shaking':'')} onClick={draw} aria-label="Draw a memory from the jar" disabled={!kept.length}><NoteJar count={kept.length} unit={small?.9:2.2} className={shaking?'stirred':''}/></button>
-    <div aria-live="polite">{drawn?<article className="jar-note"><Photo entry={drawn}/><button className="card-title" onClick={()=>edit(drawn.kind,drawn)}>{drawn.title}</button><small>{[kinds[drawn.kind][0],shortDate(drawn.date)].filter(Boolean).join(' · ')}</small>{drawn.notes&&<p>{drawn.notes.slice(0,small?120:400)}</p>}</article>:<p className="muted">{kept.length?(shaking?'Shaking the jar…':plural(kept.length,'memory','memories')+' inside. Draw one.'):'Memories you save will fill this jar.'}</p>}{!kept.length&&!small&&<button className="primary" onClick={()=>edit('memory')}>Add your first memory</button>}</div></div>;
+    <div aria-live="polite">{drawn?<article className="jar-note"><Photo entry={drawn}/><button className="card-title" onClick={()=>edit(drawn.kind,drawn)}>{drawn.title}</button><small>{[kinds[drawn.kind][0],shortDate(drawn.date)].filter(Boolean).join(' · ')}</small>{drawn.notes&&<p>{drawn.notes.slice(0,small?120:400)}</p>}</article>:<p className="muted">{kept.length?(shaking?'Shaking the jar…':plural(kept.length,'memory','memories')+' inside. You can draw one.'):'Memories you save will fill this jar.'}</p>}{!kept.length&&!small&&<button className="primary" onClick={()=>edit('memory')}>Add your first memory</button>}</div></div>;
 }
 
 const photosOf=entry=>[...(['vision','photostrip'].includes(entry.kind)&&entry.asset?[entry.asset]:[]),...entry.assets||[]];
@@ -47,7 +48,7 @@ function Memories() {
   const shown=all.filter(entry=>Object.entries(test).every(([id,check])=>!filter[id]||check(entry,filter[id]))&&(!filter.favorite||entry.favorite)&&(!filter.text.trim()||(entry.title+' '+entry.notes).toLowerCase().includes(filter.text.trim().toLowerCase())));
   const past=profile?.resurfacing===false?[]:onThisDay(records,today);
   const [limit,setLimit]=useState(24),using=Object.values(filter).filter(value=>value&&value!==filter.text).length;
-  return <>{!!past.length&&<Window title="on_this_day.jpg" icon={Sparkles} fold="On this day"><div className="window-body"><h3>On this day</h3><div className="memory-grid">{past.slice(0,6).map(entry=><MemoryCard key={entry.id} entry={entry} note={plural(Number(today.slice(0,4))-Number(entry.date.slice(0,4)),'year')+' ago'}/>)}</div></div></Window>}
+  return <>{!!past.length&&<Window title="on_this_day.jpg" icon={CalendarDays} fold="On this day"><div className="window-body"><h3>On this day</h3><div className="memory-grid">{past.slice(0,6).map(entry=><MemoryCard key={entry.id} entry={entry} note={plural(Number(today.slice(0,4))-Number(entry.date.slice(0,4)),'year')+' ago'}/>)}</div></div></Window>}
     <Window title="memories.folder" icon={Folder} collapsible={false}><div className="window-body"><div className="toolbar-fields"><label>Find<input value={filter.text} onChange={event=>setFilter({...filter,text:event.target.value})}/></label><Filters using={using}>{Object.entries(choices).filter(([,[,list]])=>list.length).map(([id,[label,list]])=><label key={id}>{label}<select value={filter[id]} onChange={event=>setFilter({...filter,[id]:event.target.value})}><option value="">All</option>{list.map(value=><option key={value}>{value}</option>)}</select></label>)}<label className="inline"><input type="checkbox" checked={filter.favorite} onChange={event=>setFilter({...filter,favorite:event.target.checked})}/>Favorites</label></Filters><button className="button" disabled={!shown.length} onClick={()=>{const entry=shown[Math.floor(Math.random()*shown.length)];edit(entry.kind,entry);}}><Shuffle size={14}/>Random</button><Tabs items={{album:'Album',gallery:'Gallery',list:'List'}} value={view} onChange={pick} label="View"/><FilePicker photosOnly label="Add photos" onAdd={(id,file)=>save({kind:'memory',title:file.name.replace(/\.[^.]+$/,'').slice(0,200)||'Photo',date:today,assets:[id]},true,true).then(saved=>saved&&say('Photo added to the Archive.'))}/></div>
       <PictureDrop hint="Put it in the album" onAdd={async(id,file)=>{if(await save({kind:'memory',title:(file.name||'').replace(/\.[^.]+$/,'').slice(0,200)||'Photo',date:today,assets:[id]},true,true))say('Photo added to the Archive.');}}>{!shown.length&&(all.length?<Empty>Nothing matches these filters.</Empty>:<Waiting as="photos">Keep a photo, a sentence, a ticket, a sound.</Waiting>)}
       {view==='list'?<RecordList entries={shown}/>:view==='album'?!!shown.length&&<AlbumBook key={JSON.stringify(filter)} entries={shown}/>:<div className="memory-grid">{shown.slice(0,limit).map(entry=><MemoryCard key={entry.id} entry={entry}/>)}</div>}{view==='gallery'&&shown.length>limit&&<TextButton icon={Plus} onClick={()=>setLimit(limit+24)}>Show more</TextButton>}
@@ -88,7 +89,7 @@ function FindPlace({trip,place}) {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   if(placed(trip)||!place)return null;
-  return <div className="find-place"><button className="button" disabled={busy} onClick={async()=>{setBusy(true);setError('');try{setFound((await api('place?'+new URLSearchParams({q:place}))).places);}catch(failure){setError(failure.message);}finally{setBusy(false);}}}><MapPin size={14}/>{busy?'Looking…':'Put it on my map'}</button>
+  return <div className="find-place"><button data-busy={busy||undefined} className="button" disabled={busy} onClick={async()=>{setBusy(true);setError('');try{setFound((await api('place?'+new URLSearchParams({q:place}))).places);}catch(failure){setError(failure.message);}finally{setBusy(false);}}}><MapPin size={14}/>{busy?'Looking…':'Put it on my map'}</button>
     {found?.map(spot=><button className="button" key={spot.lat+','+spot.lon} onClick={()=>save({...trip,data:{...trip.data,lat:spot.lat,lon:spot.lon}},true)}>{spot.name}</button>)}
     {found&&!found.length&&<p className="muted">No match. You can write the latitude and longitude in the trip’s details.</p>}<Failure text={error}/><small className="muted">Only “{place}” is sent to Open-Meteo to find it.</small></div>;
 }
@@ -144,7 +145,7 @@ function Trips() {
   if(view==='room')return <><div className="room-switch"><ViewSwitch {...{view,setView}}/></div><TravelRoom onPick={id=>id?setChosen(id):glance('list')}/></>;
   return <><div className="room-switch"><ViewSwitch {...{view,setView}}/></div><Window title="travel_journal.folder" icon={MapPin} collapsible={false}><div className="window-body">    {groups.map(([label,list])=>!!list.length&&<section key={label}><h4>{label}</h4><div className="postcards">{list.map(entry=><button key={entry.id} onClick={()=>setChosen(entry.id)}><Photo entry={entry}/>{!entry.assets?.length&&<Pixel name="suitcase" size={54}/>}<strong>{entry.title}</strong><small>{[entry.data?.city||entry.category,entry.data?.country,shortDate(entry.date)].filter(Boolean).join(' · ')}</small></button>)}</div></section>)}
     <Fold label="Passport" note={visited.length?plural(visited.length,'trip'):''}><Passport visited={visited}/></Fold>
-    {!!mapped.length&&<Fold label="The map" note={plural(mapped.length,'place')}><Suspense fallback={<Empty>Unfolding the map…</Empty>}><WorldMap places={mapped} onPick={setChosen}/></Suspense></Fold>}
+    {!!mapped.length&&<Fold label="The map" note={plural(mapped.length,'place')}><Suspense fallback={<Skeleton>Unfolding the map…</Skeleton>}><WorldMap places={mapped} onPick={setChosen}/></Suspense></Fold>}
     {missing>0&&<p className="muted">{plural(missing,'visited place')} {missing===1?'isn’t':'aren’t'} on the map yet. Open the trip and choose “Put it on my map”.</p>}
     {!trips.length&&<Empty>Where would you go next? A wish without a date counts too.</Empty>}</div></Window></>;
 }
@@ -191,7 +192,7 @@ function Yearbook() {
   // Saved choices are laid over the records themselves, so deleted records disappear and new ones can join.
   const sections=found.map(([id,label,items])=>{const kept=base.pages.find(page=>page.id===id);const hidden=new Set(kept?.ids||[]);return {id,title:kept?.title||label,text:kept?.text||'',hide:Boolean(kept?.hide),items,off:hidden,ids:items.filter(entry=>!hidden.has(entry.id)).map(entry=>entry.id)};});
   const change=(section,values)=>{const next={id:section.id,type:'section',x:0,y:0,w:1,title:section.title,text:section.text,hide:section.hide,ids:[...section.off],...values};setDraft({...base,pages:[...base.pages.filter(page=>page.id!==section.id),next]});};
-  const store=async()=>{setBusy(true);setError('');try{const saved=await save({...book,kind:'yearbook',title:base.title.trim()||'My '+year,data:{year,letter:base.letter,pages:base.pages}},true,true);if(!saved)throw new Error('The yearbook could not be saved.');setDraft(null);say('Yearbook saved.');}catch(failure){setError(failure.message);}finally{setBusy(false);}};
+  const store=async()=>{setBusy(true);setError('');try{const saved=await save({...book,kind:'yearbook',title:base.title.trim()||'My '+year,data:{year,letter:base.letter,pages:base.pages}},true,true);if(!saved)throw new Error('The yearbook could not be saved.');setDraft(null);say('Your yearbook is saved.');}catch(failure){setError(failure.message);}finally{setBusy(false);}};
   const exportPages=async make=>{setBusy(true);setError('');try{await make(await yearbookPages({title:base.title,data:{year,letter:base.letter}},visible,records,profile?.name||''));}catch(failure){setError(failure.message);}finally{setBusy(false);}};
   const [chapter,setChapter]=useState(''),[every,setEveryChapter]=useState(false),whole=useLayout().panels==='open',everyChapter=every||whole;
   const at=Math.max(0,sections.findIndex(section=>section.id===chapter)),current=sections[at]?.id;
@@ -222,7 +223,7 @@ export function ArchiveRoom() {
   const {today}=useDesk();
   const [tab,setTab]=useTab('archive');
   return <div className="workbench">
-    {tab==='room'&&<ArchiveHall go={setTab}/>}{tab==='memories'&&<Memories/>}{tab==='jar'&&<Window title="memory_jar.exe" icon={Sparkles} collapsible={false}><div className="window-body"><MemoryJar/></div></Window>}
+    {tab==='room'&&<ArchiveHall go={setTab}/>}{tab==='memories'&&<Memories/>}{tab==='jar'&&<Window title="memory_jar.exe" icon={Heart} collapsible={false}><div className="window-body"><MemoryJar/></div></Window>}
     {tab==='scrapbook'&&<CollageShelf surface="scrapbook" today={today} intro="Paste in photos, tickets, notes and little decorations. Pages save as you work."/>}
     {tab==='photobooth'&&<Strips/>}{tab==='trips'&&<Trips/>}{tab==='yearbook'&&<Yearbook/>}{tab==='files'&&<Files/>}</div>;
 }

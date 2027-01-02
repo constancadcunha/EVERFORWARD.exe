@@ -60,7 +60,7 @@ export function TimeChart({title,note,labels,series,type='bar',format=compact,ta
       </svg>
       {active!==null&&<div className="chart-tip" role="status" style={{left:Math.min(78,Math.max(4,x(active)/width*100))+'%'}}><small>{labels[active]}</small>{series.map((item,index)=><span key={item.name}><i data-series={index+1}/><strong>{item.values[active]===null?'Not recorded':format(item.values[active])}</strong> {series.length>1?item.name:''}</span>)}</div>}
     </div>
-    <details className="chart-table"><summary>View as table</summary><div className="tracker-table"><table><thead><tr><th scope="col">Period</th>{series.map(item=><th scope="col" key={item.name}>{item.name}</th>)}</tr></thead><tbody>{labels.map((label,index)=><tr key={index}><th scope="row">{label}</th>{series.map(item=><td key={item.name}>{item.values[index]===null?'—':format(item.values[index])}</td>)}</tr>)}</tbody></table></div></details>
+    <details className="chart-table"><summary>View as table</summary><div className="tracker-table"><table><thead><tr><th scope="col">Period</th>{series.map(item=><th scope="col" key={item.name}>{item.name}</th>)}</tr></thead><tbody>{labels.map((label,index)=><tr key={index}><th scope="row">{label}</th>{series.map(item=><td key={item.name}>{item.values[index]===null?'No data':format(item.values[index])}</td>)}</tr>)}</tbody></table></div></details>
   </figure>;
 }
 // Ranked amounts by name. Values sit beside each bar, so no separate table is needed.

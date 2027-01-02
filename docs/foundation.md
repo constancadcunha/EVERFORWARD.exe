@@ -99,7 +99,7 @@ A Mac with Xcode is needed for step 2. Apart from the small app, none of this ha
 
 ## Design system
 
-Dear Internet, the default theme, uses powder blue, cream paper, ink navy, sage, butter yellow and muted brick. File labels are monospaced, everyday text is a clean sans serif, and headings are serif. Windows have thin borders and a small offset shadow, and a window control is shown only when it does something. Narrow screens stack the windows. Animation and sound can be turned off, and the device’s reduced-motion setting is respected.
+Dear Internet, the default theme, uses powder blue, warm ivory paper, ink navy, sage, butter yellow and muted brick. File labels are monospaced, everyday text is a clean sans serif, and headings are serif. Windows have thin borders and a small offset shadow, and a window control is shown only when it does something. Narrow screens stack the windows. Animation and sound can be turned off, and the device’s reduced-motion setting is respected.
 
 Of the references, the Stan and Yanny pages could be opened. The Pinterest pins, the Instagram reel and the Klaudia site could not.
 

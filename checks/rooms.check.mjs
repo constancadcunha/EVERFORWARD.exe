@@ -60,12 +60,12 @@ describe('rooms',{concurrency:2},()=>{
       const room=document.querySelector('.scene-room'),paint=room.querySelector('.scene-paint');const load=url=>new Promise((done,fail)=>{const image=new Image();image.onload=()=>done(image);image.onerror=fail;image.src=url;});const canvas=new OffscreenCanvas(1920,1080),context=canvas.getContext('2d');
       for(const element of [room,paint].filter(Boolean))context.drawImage(await load(getComputedStyle(element).backgroundImage.slice(5,-2)),0,0);
       return [[40,200],[900,705],[1000,850]].map(([x,y])=>context.getImageData(x,y,1,1).data.join());});
-    const before=await shades();await main.getByRole('button',{name:'Decorate'}).click();const colors=main.getByRole('combobox',{name:/^Walls/});const seen=new Set();
-    for(const id of (await colors.locator('option').evaluateAll(options=>options.map(option=>option.value))).filter(Boolean)){await colors.selectOption(id);const now=await shades();seen.add(now[0]);assert.notEqual(now[0],before[0],id);assert.equal(now[1],before[1],id+' leaves the desk alone');}
-    assert.ok(seen.size>=5);await colors.selectOption('sage');await main.getByRole('combobox',{name:/^Light/}).selectOption('evening');
+    const before=await shades();await main.getByRole('button',{name:'Decorate'}).click();const box=main.locator('.decorating'),part=name=>box.getByRole('button',{name,exact:true}).click();await part('Walls');const colors=box.getByRole('group',{name:'Walls'}).getByRole('button');const seen=new Set();
+    for(let at=1;at<await colors.count();at++){await colors.nth(at).click();const id=await colors.nth(at).innerText(),now=await shades();seen.add(now[0]);assert.notEqual(now[0],before[0],id);assert.equal(now[1],before[1],id+' leaves the desk alone');}
+    assert.ok(seen.size>=5);await colors.filter({hasText:'Sage'}).click();await part('Light');await box.getByRole('group',{name:'Light'}).getByRole('button',{name:'Evening'}).click();await part('Photos');
     await main.locator('.decorating label.file-picker input').setInputFiles(picture('poster.png'));const poster=main.locator('.scene-room .ornament');await poster.waitFor();const from=await poster.boundingBox();
     await page.mouse.move(from.x+5,from.y+5);await page.mouse.down();await page.mouse.move(from.x-95,from.y+35,{steps:5});await page.mouse.up();assert.ok(Math.abs((await poster.boundingBox()).x-from.x+100)<8);
-    await main.locator('.decorating .sticker-shelf button').first().click();assert.equal(await poster.count(),2);await main.getByRole('button',{name:'Keep it like this'}).click();await page.waitForTimeout(500);
+    await part('Stickers');await main.locator('.decorating .sticker-shelf button').first().click();assert.equal(await poster.count(),2);await main.getByRole('button',{name:'Keep it like this'}).click();await page.waitForTimeout(500);
     const {profile}=await api('workspace');assert.equal(profile.rooms.journal.paper,'sage');assert.equal(profile.rooms.journal.light,'evening');assert.equal(profile.rooms.journal.items.length,2);
     await reload('journal');assert.notEqual((await shades())[0],before[0]);assert.equal(await poster.count(),2);assert.ok(pixel&&text);
   });

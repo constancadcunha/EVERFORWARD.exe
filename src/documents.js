@@ -2,7 +2,7 @@
 import { unzipSync,strFromU8 } from 'fflate';
 import { XMLParser } from 'fast-xml-parser';
 import Papa from 'papaparse';
-import { weekdays } from './catalogue.js';
+import { journalFormats,weekdays } from './catalogue.js';
 
 const list=value=>Array.isArray(value)?value:value===undefined||value===''?[]:[value];
 const xml=options=>new XMLParser({ignoreAttributes:false,attributeNamePrefix:'@',parseTagValue:false,trimValues:false,processEntities:true,...options});
@@ -374,7 +374,44 @@ export function itineraryFromText(text,{year}={}) {
   }
   return records;
 }
+/* The Markdown this journal writes, read back with its dates, notebooks, tags and formatting. */
+const pageStart=/# [^\n]+\n\n\d{4}-\d{2}-\d{2}(?: · [^\n]*)?(?:\n|$)/;
+const inText=text=>text.replace(/\\([\\`*_[\]])/g,(_,mark)=>'\u0001'+mark.charCodeAt(0)+'\u0002').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/&lt;(\/?)u&gt;/g,'<$1u>').replace(/\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:)[^)\s]+)\)/g,(_,words,href)=>`<a href="${href.replace(/"/g,'%22')}">${words}</a>`)
+  .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/~~(.+?)~~/g,'<s>$1</s>').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/\u0001(\d+)\u0002/g,(_,code)=>String.fromCharCode(code));
+export function htmlFromMarkdown(text) {
+  const out=[],lists=[];
+  const shut=(to=0)=>{while(lists.length>to)out.push('</li></'+lists.pop()+'>');};
+  for(const line of text.split(/\r?\n/)){
+    const item=line.match(/^(\s*)(?:([-*])|(\d+)\.)\s+(?:\[([ xX])\]\s+)?(.*)$/);
+    if(item&&!/^\s*-{3,}\s*$/.test(line)){
+      const depth=Math.min(6,Math.floor(item[1].length/2)+1),tag=item[3]?'ol':'ul',done=item[4]?.trim()?' data-done="1"':'';
+      if(lists.length>=depth){shut(depth);if(lists[depth-1]===tag)out.push('</li>');else shut(depth-1);}
+      while(lists.length<depth){out.push('<'+tag+(item[4]!==undefined?' data-list="check"':'')+'>');lists.push(tag);if(lists.length<depth)out.push('<li>');}
+      out.push('<li'+done+'>'+inText(item[5]));continue;
+    }
+    if(!line.trim()){shut();continue;}
+    shut();
+    const heading=line.match(/^(#{1,3})\s+(.*)$/),quote=line.match(/^>\s?(.*)$/);
+    if(heading)out.push(heading[1].length===3?'<h3>'+inText(heading[2])+'</h3>':'<h2>'+inText(heading[2])+'</h2>');
+    else if(quote)out.push('<blockquote>'+inText(quote[1])+'</blockquote>');
+    else if(/^-{3,}$/.test(line.trim()))out.push('<hr>');
+    else out.push('<p>'+inText(line)+'</p>');
+  }
+  shut();return out.join('');
+}
+const plainFrom=html=>html.replace(/<\/(p|h2|h3|blockquote|li)>|<hr>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\n{3,}/g,'\n\n').trim();
+function pagesFromMarkdown(text) {
+  return text.replace(/\r\n/g,'\n').split(new RegExp('\\n---\\n+(?='+pageStart.source+')')).flatMap(part=>{
+    const found=part.trim().match(/^# ([^\n]+)\n\n(\d{4}-\d{2}-\d{2})([^\n]*)\n*([\s\S]*)$/);
+    if(!found)return [];
+    const facts=found[3].split(' · ').map(item=>item.trim()).filter(Boolean),tags=facts.find(item=>/^#\S/.test(item)),notebook=facts.find(item=>item.startsWith('Notebook: ')),format=facts.find(item=>journalFormats.includes(item));
+    const html=htmlFromMarkdown(found[4].replace(/\n*\(This page also has [^\n]*full backup\.\)\s*$/,'').trim());
+    return [{kind:'journal',title:found[1].trim().slice(0,300),date:found[2],notes:plainFrom(html).slice(0,30000),...(tags?{tags:tags.split(/\s+/).map(tag=>tag.replace(/^#/,'')).filter(Boolean).slice(0,30)}:{}),data:{html,...(format?{format}:{}),...(notebook?{notebook:notebook.slice(10).slice(0,60)}:{})}}];
+  });
+}
 export function journalFromText(text,fallback) {
+  if(new RegExp('^'+pageStart.source).test(text.replace(/\r\n/g,'\n').trimStart()))return pagesFromMarkdown(text);
   const records=[];
   for(const line of text.split(/\r?\n/)){
     const date=line.length<60?readDate(bare(line).replace(/^(?:mon|tues?|wed(?:nes)?|thur?s?|fri|sat(?:ur)?|sun)(?:day)?,?\s+/i,'')):'';

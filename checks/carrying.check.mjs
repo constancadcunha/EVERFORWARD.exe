@@ -14,7 +14,7 @@ describe('carrying',{concurrency:3},()=>{
     const choose=async file=>{await open();await dialog.getByLabel('Choose a file to read').setInputFiles(file);};
     const paste=async(words,format)=>{await open();await dialog.getByLabel('Or paste text').fill(words);await dialog.getByRole('button',{name:'Continue with this text'}).click();await dialog.getByLabel('Text format').selectOption(format);};
     const preview=()=>dialog.getByRole('button',{name:'Preview'}).click();
-    const keep=async()=>{await dialog.getByRole('button',{name:/^Save \d+ record/}).click();await dialog.getByText('All in.').waitFor();};
+    const keep=async()=>{await dialog.getByRole('button',{name:/^Save \d+ record/}).click();await dialog.getByText('Everything is in.').waitFor();};
     return {open,choose,paste,preview,keep};
   };
   test('pasted text becomes the right kind of record, shown first and saved after a yes',async t=>{
@@ -70,7 +70,7 @@ describe('carrying',{concurrency:3},()=>{
   test('a full backup and a JSON export hold everything, and another account can restore it with files and links',async t=>{
     const {person}=await visit(t);const first=await person('Keeper');const {page,dialog,add,reload,records}=first;
     const book=await add('book','Middlemarch',{creator:'George Eliot'});await add('journal','A page',{date:today(),notes:'Kept',links:[book.id]});
-    const {open}=await importer(first);await open();await dialog.locator('label.file-picker input').setInputFiles([picture('lamp.png'),text('letter.txt','Dear you')]);await dialog.getByText('All in.').waitFor();assert.deepEqual((await records()).map(row=>row.kind).sort(),['attachment','book','journal','memory']);
+    const {open}=await importer(first);await open();await dialog.locator('label.file-picker input').setInputFiles([picture('lamp.png'),text('letter.txt','Dear you')]);await dialog.getByText('Everything is in.').waitFor();assert.deepEqual((await records()).map(row=>row.kind).sort(),['attachment','book','journal','memory']);
     await reload('home');await page.locator('.sidebar').getByRole('button',{name:'Settings'}).click();await dialog.locator('.tabs').getByRole('button',{name:'Privacy and data'}).click();
     const save=async name=>{const [file]=await Promise.all([page.waitForEvent('download'),dialog.getByRole('link',{name}).click()]);return {name:file.suggestedFilename(),bytes:await readFile(await file.path())};};
     const whole=await save('Full backup');const json=JSON.parse((await save('JSON export')).bytes);assert.equal(json.records.length,4);
@@ -84,13 +84,13 @@ describe('carrying',{concurrency:3},()=>{
   test('records connect to one another, carry photos, sound, video and files, and can be found by any of their words',async t=>{
     const {person}=await visit(t);const {page,dialog,add,records,reload,main,sees}=await person();
     await add('trip','Porto in the rain',{date:shift(-40),data:{country:'Portugal'}});await add('book','Middlemarch',{creator:'George Eliot'});await add('idea','A map of smells',{tags:['senses'],notes:'Start with the bakery'});
-    await reload('journal/entries');await main.getByRole('button',{name:'Free writing',exact:true}).click();const leaf=main.locator('.note-page');await leaf.locator('[contenteditable=true]').click();await page.keyboard.type('We read on the train');
-    await leaf.locator('.page-pocket > summary').click();const extras=leaf.locator('.page-pocket details',{has:page.getByText(/^Files, tags and connections/)});if(!await extras.evaluate(element=>element.open))await extras.locator('summary').first().click();
+    await reload('journal/entries');await main.getByRole('button',{name:'New entry'}).click();const leaf=main.locator('.note-page');await leaf.locator('[contenteditable=true]').click();await page.keyboard.type('We read on the train');
+    await leaf.getByRole('button',{name:'Page details'}).click();const extras=dialog.locator('details',{has:page.getByText(/^Files, tags and connections/)}).last();if(!await extras.evaluate(element=>element.open))await extras.locator('summary').first().click();
     for(const name of ['Porto in the rain','Middlemarch']){await extras.getByLabel(/^Connect to another record/).fill(name.slice(0,6));await extras.locator('.connection-results button').first().click();}
     await extras.locator('input[type=file]').first().setInputFiles([picture('window.png'),{name:'rain.wav',mimeType:'audio/wav',buffer:tone(1)},text('ticket.txt','Seat 21')]);await extras.locator('figure').nth(2).waitFor();
     // The WebKit used here has no pretend microphone.
     if(!safari){await extras.getByRole('button',{name:/voice|record/i}).first().click();await page.waitForTimeout(1300);await extras.getByRole('button',{name:/stop/i}).click();await extras.locator('figure').nth(3).waitFor();}
-    assert.ok(await extras.locator('audio').count()>=1);await leaf.getByText(/^Kept/).waitFor();await page.waitForTimeout(2300);
+    assert.ok(await extras.locator('audio').count()>=1);await dialog.getByRole('button',{name:'Done'}).click();await leaf.getByText(/^Saved \d/).waitFor();await page.waitForTimeout(2300);
     const [entry]=await records('journal');assert.equal(entry.links.length,2);assert.equal(entry.assets.length,safari?3:4);
     const audio=await page.evaluate(async ids=>Promise.all(ids.map(async id=>(await fetch('/api/assets/'+id+'?view=1',{method:'HEAD'})).headers.get('content-type'))),entry.assets);assert.ok(audio.some(type=>/^audio\//.test(type)),audio.join());assert.ok(audio.some(type=>/^image\//.test(type)));
     // Any word finds it: a tag, a note, a country, an author.

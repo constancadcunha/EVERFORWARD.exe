@@ -3,28 +3,15 @@ import { Check,ChevronDown,ChevronRight,Copy,DoorOpen,Focus,FolderOpen,PanelBott
 import { api,fullDate,kinds,saving,spaces } from './model';
 import { useDesk } from './desk';
 import { Friend,PixelIcon } from './pixels';
-import { places } from './scenes';
 import { arrange,layoutStore,leaveFocus,modes,shelves,tabsOf,worlds } from './worlds';
 import { Drop,useLayout,usePhone,useUpright } from './components';
 import { quietly } from './scene';
 import { Daylight } from './daylight';
 
-/* The room behind whatever is open. It leans in towards the thing you picked up, and stays there while you use it. */
-export function WorldView({picture,spot}) {
-  const [x,y,w,h]=places[picture]?.[spot]||[200,90,80,60];
-  return <div className="world-view" aria-hidden="true"><div className="world-picture" key={picture+spot} style={{'--cx':(x+w/2)/480,'--cy':(y+h/2)/270,backgroundImage:`url(/rooms/${picture}.png)`}}><Daylight room={picture}/></div></div>;
-}
-// Lifts the page out of the room it was in, once, when it is opened.
-// The page someone lands on is already open, so it doesn't move (their animation setting may not have arrived yet either).
-export function Lifted({watch,off,children}) {
-  const box=useRef(),opened=useRef(false),{profile}=useDesk();
-  useLayoutEffect(()=>{
-    const landing=!opened.current;opened.current=true;
-    if(landing||off||quietly(profile)||!box.current?.animate)return;
-    box.current.animate([{transform:'translateY(46px) scale(.93)',opacity:.2},{transform:'none',opacity:1}],{duration:340,easing:'steps(9)'});
-  },[watch,off]);
-  return <div className="world-object" ref={box}>{children}</div>;
-}
+/* The room behind whatever is open. It is one still picture for a whole section, so it never moves between pages. */
+export const WorldView=({picture})=><div className="world-view" aria-hidden="true"><div className="world-picture" key={picture} style={{backgroundImage:`url(/rooms/${picture}.png)`}}><Daylight room={picture}/></div></div>;
+// A link to the place someone is already in does nothing: the page, its part and what was typed in it stay as they are.
+export const stayOn=here=>here?event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey)event.preventDefault();}:undefined;
 /* The folders on the left: the pinned ones, then a few shelves. The everyday shelf is open, and so is the one you are in. */
 export function Folders({order,pins,screen,tab,clock}) {
   const {profile}=useDesk(),layout=useLayout(),upright=useUpright(),rail=layout.rail||(upright?'icons':''),phone=usePhone(),icons=rail==='icons'&&!phone;
@@ -33,7 +20,7 @@ export function Folders({order,pins,screen,tab,clock}) {
   const flip=(name,shown)=>{const next={...shut,[name]:shown};setShut(next);try{localStorage.setItem('everforward-shelves',JSON.stringify(next));}catch{/* Storage may be turned off. */}};
   const folder=([id,label])=>{
     const name=profile?.labels[id]||label,inside=worlds[id]?.main?Object.entries(worlds[id].main).map(([title,pages])=>[pages[0],title,pages]):Object.entries(tabsOf(id,clock)),shown=open===id&&!icons;
-    return <div className={'folder'+(shown?' open':'')} key={id}><a href={'#'+id} title={icons?name:undefined} className={screen===id?'active':''} aria-current={screen===id?'page':undefined}><PixelIcon name={id}/><span>{name}</span>{pins.includes(id)&&screen!==id&&<Pin size={12} className="folder-arrow" aria-label="Pinned"/>}</a>
+    return <div className={'folder'+(shown?' open':'')} key={id}><a href={'#'+id} onClick={stayOn(screen===id)} title={icons?name:undefined} className={screen===id?'active':''} aria-current={screen===id?'page':undefined}><PixelIcon name={id}/><span>{name}</span>{pins.includes(id)&&screen!==id&&<Pin size={12} className="folder-arrow" aria-label="Pinned"/>}</a>
       {inside.length>1&&!icons&&!phone&&<button type="button" className="folder-toggle" aria-expanded={shown} aria-label={(shown?'Close ':'Look inside ')+name} onClick={()=>setOpen(shown?'':id)}>{shown?<ChevronDown size={13}/>:<ChevronRight size={13}/>}</button>}
       {shown&&<ul>{inside.map(([page,title,pages=[page]])=><li key={page}><a href={'#'+id+'/'+page} aria-current={screen===id&&pages.includes(tab)?'page':undefined}>{title}</a></li>)}</ul>}</div>;
   };
@@ -85,7 +72,8 @@ export function ContextMenu({startNew,find}) {
   },[]);
   useLayoutEffect(()=>{
     if(!at)return;
-    const menu=box.current,{width,height}=menu.getBoundingClientRect();
+    const menu=box.current;try{menu.showPopover?.();}catch{/* An older browser shows it in place. */}
+    const {width,height}=menu.getBoundingClientRect();
     menu.style.left=Math.max(4,Math.min(at.x,innerWidth-width-6))+'px';menu.style.top=Math.max(4,Math.min(at.y,innerHeight-height-6))+'px';
     menu.querySelector('button')?.focus({preventScroll:true});
     const away=event=>{if(!menu.contains(event.target))setAt(null);};
@@ -112,5 +100,5 @@ export function ContextMenu({startNew,find}) {
     if(next!==undefined){event.preventDefault();rows[(next+rows.length)%rows.length].focus();}
     if(event.key==='Escape'||event.key==='Tab'){event.preventDefault();shut();}
   };
-  return <div className="context-menu" role="menu" aria-label={entry?entry.title:'Desktop'} ref={box} onKeyDown={press} onContextMenu={event=>event.preventDefault()}>{entry&&<p aria-hidden="true">{kinds[entry.kind][0]}</p>}{items.filter(Boolean).filter(item=>profile||!entry).map(([Icon,name,act])=><button type="button" role="menuitem" key={name} onClick={()=>{setAt(null);act();}}><Icon size={14}/>{name}</button>)}</div>;
+  return <div className="context-menu" popover="manual" role="menu" aria-label={entry?entry.title:'Desktop'} ref={box} onKeyDown={press} onContextMenu={event=>event.preventDefault()}>{entry&&<p aria-hidden="true">{kinds[entry.kind][0]}</p>}{items.filter(Boolean).filter(item=>profile||!entry).map(([Icon,name,act])=><button type="button" role="menuitem" key={name} onClick={()=>{setAt(null);act();}}><Icon size={14}/>{name}</button>)}</div>;
 }

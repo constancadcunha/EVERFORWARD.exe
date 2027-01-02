@@ -209,7 +209,7 @@ const profileSchema = z.object({
   mascotKind: z.enum(['cat','owl','fox','ghost','moth','turtle','computer','plant']).default('cat'),
   personality: z.enum(['gentle','witty','scholarly','direct','encouraging','quiet']).default('gentle'),
   room: z.object({wall:z.string().max(20).default('cream'),floor:z.string().max(20).default('wood'),items:z.array(z.object({id:z.string().max(40),sprite:z.string().max(30),x:z.number().min(0).max(100),y:z.number().min(0).max(100)})).max(40).default([])}).default({wall:'cream',floor:'wood',items:[]}),
-  rooms: z.partialRecord(z.enum(roomNames),z.object({light:z.enum(['','painted','morning','golden','evening','night']).default(''),weather:z.enum(['','rain','snow','clear']).optional(),paper:z.string().max(20).optional(),items:z.array(z.object({id:z.string().max(40),sprite:z.string().max(30).optional(),asset:z.uuid().optional(),x:z.number().min(0).max(100),y:z.number().min(0).max(100),w:z.number().min(2).max(40)})).max(24).default([])})).default({}),
+  rooms: z.partialRecord(z.enum(roomNames),z.object({light:z.enum(['','painted','morning','golden','evening','night']).default(''),weather:z.enum(['','rain','snow','clear']).optional(),paper:z.string().max(20).optional(),items:z.array(z.object({id:z.string().max(40),sprite:z.string().max(30).optional(),asset:z.uuid().optional(),x:z.number().min(0).max(100),y:z.number().min(0).max(100),w:z.number().min(2).max(40),r:z.number().min(-180).max(180).optional(),frame:z.enum(['white','print','none']).optional()})).max(24).default([])})).default({}),
   about: z.object({birthday:z.iso.date().or(z.literal('')).default(''),occupation:z.string().max(200).default(''),interests:z.string().max(500).default(''),difficulties:z.string().max(1000).default(''),routines:z.string().max(1000).default(''),motivation:z.string().max(500).default(''),accountability:z.enum(['','gentle','direct']).default('')}).prefault({}),
   workHours: z.object({from:clockSchema.default('09:00'),to:clockSchema.default('18:00')}).prefault({}),
   dayMode: z.object({date:z.string().max(10).default(''),mode:z.enum(['standard','deep','busy','low','rest','reset']).default('standard')}).prefault({}),
@@ -217,7 +217,10 @@ const profileSchema = z.object({
   waterUnit: z.enum(['glasses','ml','fl oz']).default('glasses'),
   notices: z.object({off:z.array(z.enum(Object.keys(noticeTopics))).max(20).default([]),morning:clockSchema.default('09:00'),quietStart:clockSchema.or(z.literal('')).default(''),quietEnd:clockSchema.or(z.literal('')).default(''),pausedUntil:z.iso.date().or(z.literal('')).default(''),digest:z.enum(Object.keys(digests)).default(''),nudges:z.partialRecord(z.enum(Object.keys(nudgeTypes)),clockSchema).default({})}).prefault({}),
   lockMinutes: z.number().int().min(0).max(1440).default(0),
-  companion: z.object({topics:z.array(z.enum(Object.keys(topics))).max(20).default([]),history:z.boolean().default(false),retentionDays:z.number().int().min(0).max(3650).default(0),memory:z.boolean().default(true)}).prefault({}),
+  companion: z.object({topics:z.array(z.enum(Object.keys(topics))).max(20).default([]),history:z.boolean().default(false),retentionDays:z.number().int().min(0).max(3650).default(0),memory:z.boolean().default(true),closedNotebooks:z.array(z.string().trim().min(1).max(60)).max(100).default([])}).prefault({}),
+  journalLock: z.boolean().default(false),
+  inks: z.array(z.string().regex(/^#[0-9a-f]{6}$/)).max(24).default([]),
+  notebooks: z.array(z.string().trim().min(1).max(60)).max(100).default([]),
   insights: z.array(z.enum(Object.keys(insightTopics))).max(10).default([]),
   resurfacing: z.boolean().default(true),
   news: z.object({sources:z.array(z.string().max(40)).max(24).default(['bbc-world','new-yorker']),topics:z.array(z.enum(newsTopics)).max(20).default([]),muted:z.array(z.string().trim().min(1).max(40)).max(40).default([]),weatherPlace:z.string().max(80).default('')}).prefault({}),
@@ -381,7 +384,7 @@ async function checkPassword(req) {
 }
 
 // Hosts and container tools ask this to see whether the server and its database answer.
-app.get('/api/health',(_req,res)=>res.json({ok:query('SELECT 1 AS ok').get().ok===1,handwriting:true}));
+app.get('/api/health',(_req,res)=>res.json({ok:query('SELECT 1 AS ok').get().ok===1,handwriting:true,journal:true,colors:true}));
 app.get('/api/workspace',(req,res) => res.json(req.owner ? {profile:profile(req.owner), records:records(req.owner),draftScope:req.owner,emailStatus:emailStatus(req.owner)} : {profile:null,records:[],emailStatus:emailStatus()}));
 app.post('/api/register', limitAuth, async (req,res) => {
   const {email,password} = loginSchema.parse(req.body);
@@ -563,7 +566,7 @@ function write(owner, {id,version,...entry}, newId) {
       if(linkedRecord(owner,dependency)?.kind!==entry.kind||cycles(owner,self,dependency,record=>record.dependencies||[]))throw problem(400,'Choose dependencies that do not create a cycle in this workspace.');
     }
   }
-  for(const asset of assetIds(entry))if(!query('SELECT 1 FROM assets WHERE owner=? AND id=?').get(owner,asset))throw problem(400,'Attachment unavailable.');
+  for(const asset of assetIds(entry))if(!query('SELECT 1 FROM assets WHERE owner=? AND id=?').get(owner,asset))throw problem(400,'That attachment isn’t available.');
   if (entry.parent) {
     const parent = query('SELECT payload FROM records WHERE owner=? AND id=?').get(owner,entry.parent);
     const linked=parent&&JSON.parse(parent.payload);
@@ -592,7 +595,7 @@ function write(owner, {id,version,...entry}, newId) {
   const timestamp = new Date().toISOString();
   if (id) {
     const current = query('SELECT * FROM records WHERE owner=? AND id=?').get(owner,id);
-    if (!current) throw problem(404,'Record unavailable.');
+    if (!current) throw problem(404,'That record isn’t available.');
     if (JSON.parse(current.payload).kind !== entry.kind) throw problem(400,'Record type cannot be changed.');
     const result = query('UPDATE records SET payload=?, updated=?, version=version+1 WHERE owner=? AND id=? AND version=?').run(JSON.stringify(entry),timestamp,owner,id,version ?? 0);
     if (!result.changes) throw problem(409,'This record changed on another device. Refresh before editing it again.');
@@ -684,7 +687,7 @@ function removeRecord(owner,id) {
 }
 app.delete('/api/records/:id',needAccount,(req,res) => {
   const entry = query('SELECT * FROM records WHERE owner=? AND id=?').get(req.owner,req.params.id);
-  if (!entry) throw problem(404,'Record unavailable.');
+  if (!entry) throw problem(404,'That record isn’t available.');
   if (Number(req.query.version) !== entry.version) throw problem(409,'This record changed on another device. Refresh and try again.');
   transaction(()=>removeRecord(req.owner,req.params.id));
   res.json({});
@@ -723,7 +726,7 @@ app.post('/api/reset',needAccount,(req,res)=>{
 });
 app.get('/api/revisions/:id',needAccount,(req,res)=>{
   const id=z.uuid().parse(req.params.id);
-  if(!linkedRecord(req.owner,id))throw problem(404,'Record unavailable.');
+  if(!linkedRecord(req.owner,id))throw problem(404,'That record isn’t available.');
   res.json(query('SELECT version,payload,edited FROM record_revisions WHERE owner=? AND record_id=? ORDER BY version DESC LIMIT 100').all(req.owner,id)
     .map(row=>({version:row.version,edited:row.edited,record:JSON.parse(row.payload)})));
 });
@@ -734,7 +737,7 @@ app.post('/api/import',needAccount,(req,res) => {
     const {key,refs}=linkSchema.parse(row);
     const needsParent=refs.parent&&!row.parent;
     const parsed=recordSchema.safeParse(needsParent?{...row,parent:randomUUID()}:row);
-    if(!parsed.success)throw problem(400,`Row ${index+1}${row.title?' (“'+String(row.title).slice(0,60)+'”)':''}: ${parsed.error.issues[0].path.join('.')} — ${parsed.error.issues[0].message}`);
+    if(!parsed.success)throw problem(400,`Row ${index+1}${row.title?' (“'+String(row.title).slice(0,60)+'”)':''}: ${parsed.error.issues[0].path.join('.')}: ${parsed.error.issues[0].message}`);
     const {id,version,...entry}=parsed.data;
     if(needsParent)entry.parent='';
     return {entry,key,refs};
@@ -775,7 +778,7 @@ app.post('/api/import-history/:id/undo',needAccount,(req,res)=>{
   const id=z.uuid().parse(req.params.id);
   const count=transaction(()=>{
     const batch=query('SELECT * FROM import_batches WHERE owner=? AND id=?').get(req.owner,id);
-    if(!batch)throw problem(404,'Import unavailable.');
+    if(!batch)throw problem(404,'That import isn’t available.');
     if(batch.undone)throw problem(409,'This import has already been undone.');
     const rows=JSON.parse(batch.rows);
     const current=records(req.owner);
@@ -817,7 +820,7 @@ app.post('/api/assets',needAccount,async(req,res) => {
 });
 app.get('/api/assets/:id',needAccount,(req,res) => {
   const asset = files.find(req.owner,req.params.id);
-  if (!asset) throw problem(404,'Attachment unavailable.');
+  if (!asset) throw problem(404,'That attachment isn’t available.');
   files.send(req.owner,asset,req,res,req.query.preview==='1');
 });
 app.get('/api/assets-list',needAccount,(req,res)=>res.json(query('SELECT id,name,type FROM assets WHERE owner=?').all(req.owner)));
@@ -1008,7 +1011,7 @@ app.get('/api/recipe',needAccount,limitCalls,async(req,res)=>{
 });
 function sourceRecord(req,kind,address) {
   const record=linkedRecord(req.owner,z.uuid().parse(req.params.id));
-  if(record?.kind!==kind||!address(record))throw problem(404,'Source unavailable.');
+  if(record?.kind!==kind||!address(record))throw problem(404,'That source isn’t available.');
   return address(record);
 }
 app.get('/api/calendar-feeds/:id',needAccount,limitCalls,async(req,res)=>{
@@ -1040,7 +1043,7 @@ app.delete('/api/calendar-link',needAccount,(req,res)=>{query('DELETE FROM calen
 app.get('/calendar/:file',(req,res)=>{
   const token=req.params.file.match(/^([a-f0-9]{64})\.ics$/)?.[1];
   const owner=token&&query('SELECT owner FROM calendar_links WHERE digest=?').get(hash(token))?.owner;
-  if(!owner)return res.status(404).type('text/plain').send('Calendar unavailable.');
+  if(!owner)return res.status(404).type('text/plain').send('That calendar isn’t available.');
   res.set('Cache-Control','private, no-store').type('text/calendar').send(calendarText(records(owner),{timeZone:profile(owner).timeZone||'UTC',notes:false}));
 });
 
@@ -1142,14 +1145,14 @@ app.post('/api/companion',needAccount,async(req,res)=>{
   spendCall(req.owner);
   const allowed=new Set(['goal','milestone','task','event','habit','project','skill','companionMemory']);
   const sensitive=new Set(['journal','reflection','checkin','water','sleep','workout','meal']);
+  const settings=profile(req.owner),closed=settings.companion.closedNotebooks||[];
   const selected=context.map(id=>linkedRecord(req.owner,id)).map(record=>{
-    if(!record||!allowed.has(record.kind)&&!(allowSensitive&&sensitive.has(record.kind)))throw problem(400,'Selected companion context is unavailable.');
+    if(!record||record.data?.private||closed.includes(record.data?.notebook)||!allowed.has(record.kind)&&!(allowSensitive&&sensitive.has(record.kind)))throw problem(400,'Selected companion context is unavailable.');
     return {type:record.kind,title:record.title,date:record.date,nextAction:record.nextAction,notes:record.notes?.slice(0,600),done:record.done};
   });
-  const settings=profile(req.owner);
   // Standing permissions come from Settings. Newest and unfinished records are the most useful, so they go first.
   const shared=settings.companion.topics.length||settings.companion.memory?records(req.owner):[];
-  const open=permitted(shared,settings.companion.topics).filter(entry=>!context.includes(entry.id)).sort((a,b)=>Number(a.done)-Number(b.done)||b.updated.localeCompare(a.updated)).slice(0,70)
+  const open=permitted(shared,settings.companion.topics,settings.companion.closedNotebooks).filter(entry=>!context.includes(entry.id)).sort((a,b)=>Number(a.done)-Number(b.done)||b.updated.localeCompare(a.updated)).slice(0,70)
     .map(entry=>JSON.parse(JSON.stringify({type:entry.kind,title:entry.title.slice(0,160),date:entry.date||undefined,time:entry.time||undefined,done:entry.done||undefined,state:entry.state||undefined,period:entry.goalPeriod,next:entry.nextAction||undefined,amount:entry.amount||undefined,mood:entry.rating||undefined,energy:entry.energy||undefined,notes:entry.notes?.slice(0,160)||undefined})));
   const memories=settings.companion.memory?shared.filter(entry=>entry.kind==='companionMemory').slice(0,40).map(entry=>({title:entry.title,notes:entry.notes.slice(0,300)})):[];
   const voices={gentle:'warm and unhurried',witty:'light, dry and kind',scholarly:'thoughtful and curious, with the occasional literary reference',direct:'brief and plain-spoken',encouraging:'upbeat and specific',quiet:'very brief and calm'};
@@ -1186,9 +1189,9 @@ app.delete('/api/companion/history',needAccount,(req,res)=>{
   query("DELETE FROM records WHERE owner=? AND json_extract(payload,'$.kind')='companionChat'").run(req.owner);
   res.json({});
 });
-app.use('/api',(_req,res) => res.status(404).json({error:'Route unavailable.'}));
+app.use('/api',(_req,res) => res.status(404).json({error:'That address isn’t available.'}));
 app.use((error,_req,res,_next) => {
-  if (error instanceof z.ZodError) return res.status(400).json({error:error.issues.map(issue => [issue.path.join('.'),issue.message].filter(Boolean).join(' — ')).join(' · ')});
+  if (error instanceof z.ZodError) return res.status(400).json({error:error.issues.map(issue => [issue.path.join('.'),issue.message].filter(Boolean).join(': ')).join(' · ')});
   if (error.known || error.status && error.status < 500) return res.status(error.status).json({error:error.type === 'entity.too.large' ? 'This file is too large.' : error.message});
   console.error(error);
   res.status(500).json({error:'The workspace could not save this request. Please try again.'});

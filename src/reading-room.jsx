@@ -1,4 +1,5 @@
 import React,{ useEffect,useMemo,useState } from 'react';
+import { LiquidHeart } from './motion';
 import { ExternalLink,Heart,Pencil,Plus,Timer } from './glyphs.js';
 import { plural,shortDate } from './model';
 import { TextButton,pinnedFirst } from './components';
@@ -33,7 +34,7 @@ function BookStage({book,close}) {
       {book.data?.summary&&<p>{book.data.summary}</p>}
       <label>My notes<textarea rows={4} maxLength={20000} value={notes} onChange={event=>setNotes(event.target.value)}/></label>{notes!==(book.notes||'')&&<button className="button" onClick={()=>save({...book,notes},true)}>Save my notes</button>}
       {passages.length>0&&<><h3>Lines I kept</h3>{passages.slice(0,4).map(entry=><button className="quote-button" key={entry.id} onClick={()=>edit('passage',entry)}><blockquote>{(entry.notes||entry.title).slice(0,220)}</blockquote><small>{entry.data?.page&&'p. '+entry.data.page}</small></button>)}</>}<TextButton icon={Plus} onClick={()=>edit('passage',null,{data:{book:book.id}})}>Keep a passage</TextButton></div>
-    <div className="book-page right form"><div className="ribbon-row"><label>Shelf<select value={book.state||'To read'} onChange={event=>state(event.target.value)}>{states.map(name=><option key={name}>{name}</option>)}</select></label><button className="square" aria-label={book.favorite?'Remove from favorites':'Add to favorites'} aria-pressed={Boolean(book.favorite)} onClick={()=>save({...book,favorite:!book.favorite},true)}><Heart size={14} fill={book.favorite?'currentColor':'none'}/></button></div>
+    <div className="book-page right form"><div className="ribbon-row"><label>Shelf<select value={book.state||'To read'} onChange={event=>state(event.target.value)}>{states.map(name=><option key={name}>{name}</option>)}</select></label><button className="square" aria-label={book.favorite?'Remove from favorites':'Add to favorites'} aria-pressed={Boolean(book.favorite)} onClick={()=>save({...book,favorite:!book.favorite},true)}><LiquidHeart on={book.favorite}/></button></div>
       <h3>{pages?`Page ${at_} of ${pages}`:at_?'Page '+at_:'Not started'}</h3>{!!pages&&<progress aria-label="Reading progress" value={Math.min(at_,pages)} max={pages}/>}
       <form className="form-inline" onSubmit={async event=>{event.preventDefault();if(await turnTo(book,Number(page),save,today))setPage('');}}><input type="number" min="1" max={pages||undefined} aria-label="Page I’m on" placeholder="I’m on page" value={page} onChange={event=>setPage(event.target.value)}/><button className="button" disabled={!page}>Move the ribbon</button></form>
       {!pages&&<small className="muted">Add the page count to see how far along you are.</small>}

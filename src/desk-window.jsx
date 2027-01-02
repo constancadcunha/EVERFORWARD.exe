@@ -1,4 +1,5 @@
 import React,{ createContext,useContext,useEffect,useLayoutEffect,useRef,useState } from 'react';
+import { swinging } from './motion';
 import { Maximize2,Minimize2,Minus,Plus,X } from './glyphs.js';
 import { Drop } from './components';
 import { arrangeIcons,arrangeWindows,cell,narrowest,shortest,sizeOf,snapTo,spotOf,widthOf,windowSizes } from './desktop.js';
@@ -28,10 +29,11 @@ const between=(value,low,high)=>Math.max(low,Math.min(high,value));
 export const dragging=({start,move,end,ignore})=>event=>{
   if(event.button||ignore&&event.target.closest(ignore))return;
   const from=[event.clientX,event.clientY],item=event.currentTarget,origin=start();let moved=false,result;if(!origin)return;
+  const swing=item.classList.contains('window-title')?swinging(item.closest('[data-widget]'),3):null;
   // Listened for on the whole page: a quick hand has left a small icon before the first move is noticed.
   // A release outside the browser may never arrive, so moving with nothing pressed counts as letting go.
-  const go=next=>{if(next.pointerId!==event.pointerId)return;if(!next.buttons){up(next);return;}const dx=next.clientX-from[0],dy=next.clientY-from[1];if(!moved&&Math.hypot(dx,dy)<5)return;if(!moved){moved=true;item.setPointerCapture?.(event.pointerId);}result=move(origin,dx,dy,next);};
-  const stop=done=>last=>{if(last.pointerId!==event.pointerId)return;window.removeEventListener('pointermove',go);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',off);
+  const go=next=>{if(next.pointerId!==event.pointerId)return;if(!next.buttons){up(next);return;}const dx=next.clientX-from[0],dy=next.clientY-from[1];if(!moved&&Math.hypot(dx,dy)<5)return;if(!moved){moved=true;item.setPointerCapture?.(event.pointerId);}result=move(origin,dx,dy,next);swing?.move(next);};
+  const stop=done=>last=>{if(last.pointerId!==event.pointerId)return;window.removeEventListener('pointermove',go);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',off);swing?.rest();
     // The press that ends a drag isn't a click on what was dragged.
     if(moved&&done){const quiet=click=>{click.stopPropagation();click.preventDefault();};item.addEventListener('click',quiet,{capture:true,once:true});setTimeout(()=>item.removeEventListener('click',quiet,{capture:true}),60);}
     end(done&&moved?result:null);};

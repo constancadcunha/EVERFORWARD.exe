@@ -83,11 +83,12 @@ describe('phone',{concurrency:1},()=>{
     }
     assert.deepEqual(wrong,[]);
   });
-  test('a phone shows a year one month at a time and a book from its top',async t=>{
+  test('a phone stands the year in pixels on its side and shows a book from its top',async t=>{
     const {page,go}=await example(t,phone(390,844)),main=page.locator('main');
-    await go('journal/calendar');const year=main.getByRole('button',{name:/A year in pixels/});await year.first().click();
-    const month=main.getByLabel(/^Month shown in/),before=await month.inputValue();assert.ok(await main.locator('.month-days').last().locator('button').count()<=31);
-    await main.getByRole('button',{name:'Previous month'}).last().click();assert.ok(await month.inputValue()<before,'an earlier month');
+    await go('journal/calendar');await main.getByRole('button',{name:'Year in Pixels'}).click();
+    const pixels=main.locator('.year-pixels button');await pixels.first().waitFor();assert.ok([365,366].includes(await pixels.count()));assert.equal(await main.locator('.year-pixels tbody tr').count(),31,'a row for each day of the month');
+    const sizes=await pixels.evaluateAll(list=>list.map(item=>{const box=item.getBoundingClientRect();return [box.width,box.height,box.right];}));assert.ok(sizes.every(([w,h,right])=>w>=24&&h>=24&&right<=391),'each one can be pressed');
+    const heading=main.locator('.month-turn h3'),before=await heading.innerText();await main.getByRole('button',{name:'Previous year'}).click();assert.equal(Number(await heading.innerText()),Number(before)-1);
     await go('library/books');await main.locator('.cover-shelf button').first().click();const close=main.getByRole('button',{name:'Put it back'});await close.waitFor();await page.waitForTimeout(400);
     assert.ok(await close.evaluate(item=>{const box=item.getBoundingClientRect();return item.contains(document.elementFromPoint(box.left+box.width/2,box.top+3));}),'nothing covers the way back');
   });

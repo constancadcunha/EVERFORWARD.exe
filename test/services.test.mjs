@@ -150,6 +150,25 @@ test('AI only sees permitted records, and its suggestions are checked and never 
   await ask({},429);
 });
 
+test('AI never receives private pages, closed notebooks or letters, even when the journal is open to it',async t=>{
+  const asked=[];
+  const model=await fake(t,({body})=>{asked.push(body);return {content:{output:[{type:'message',content:[{type:'output_text',text:'Noted.'}]}]}};});
+  const app=await start(t,{EVERFORWARD_OPENAI_API_KEY:'test-key',EVERFORWARD_OPENAI_MODEL:'test-model',EVERFORWARD_OPENAI_BASE_URL:model});
+  const cookie=await app.register('One'),closed=crypto.randomUUID();
+  await app.save(cookie,{kind:'journal',title:'Open page',date:'2027-01-05'});
+  const own=await app.save(cookie,{kind:'journal',title:'Private page',date:'2027-01-05',data:{private:true}});
+  const kept=await app.save(cookie,{kind:'journal',title:'Closed page',date:'2027-01-05',data:{notebook:closed}});
+  const letter=await app.save(cookie,{kind:'letter',title:'Sealed words',notes:'For later',date:'2027-01-05',data:{opens:'2099-01-01'}});
+  const {profile}=await app.json('workspace',{cookie});
+  await app.request('profile',{method:'PUT',cookie,body:{companion:{...profile.companion,topics:['journal','memories'],closedNotebooks:[closed]}}});
+  const ask=(context=[],expected=200)=>app.json('companion',{method:'POST',cookie,expected,body:{allowProvider:true,allowSensitive:true,context,messages:[{role:'user',content:'What did I write?'}]}});
+  await ask();
+  assert.match(asked[0],/Open page/);
+  assert.doesNotMatch(asked[0],/Private page|Closed page|Sealed words|For later/);
+  for(const entry of [own,kept,letter])await ask([(entry.record||entry).id],400);
+  assert.equal(asked.length,1,'nothing more was sent');
+});
+
 test('feeds are read, and a broken source does not hide the others',async t=>{
   const feed=await fake(t,({url})=>url==='/good'?{type:'application/rss+xml',content:'<rss version="2.0"><channel><title>Local paper</title><item><title>Bridge reopens</title><link>https://example.test/bridge</link><description>&lt;script&gt;alert(1)&lt;/script&gt;After a year</description></item></channel></rss>'}:{status:500,content:{}});
   const {readFeed}=await (async()=>{process.env.EVERFORWARD_ALLOW_PRIVATE_FETCH='1';try{return await import('../server/net.mjs?private');}finally{delete process.env.EVERFORWARD_ALLOW_PRIVATE_FETCH;}})();

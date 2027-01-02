@@ -199,7 +199,7 @@ export function ImportForm({space,complete,timeZone,history,seed}) {
   const twins=useMemo(()=>{const first=new Map(),found=[];(preview||[]).forEach((row,index)=>{const {key:_key,...rest}=row,print=JSON.stringify({...rest,title:row.title.trim().toLowerCase()});if(first.has(print))found.push([first.get(print),index]);else first.set(print,index);});return found;},[preview]);
   const restart=()=>{setSource(null);setPreview(null);setResult(null);setProblems([]);setError('');setPasted('');setMode('read');};
 
-  if(result)return <div className="form"><h2>All in.</h2><p>{plural(result.added.length,'record')} added{result.skipped?', '+result.skipped+' already here and skipped':''}.</p>{result.files?<p className="muted">Photos are in the Archive as memories. Other files are under Files.</p>:<p className="muted">You can undo this import from the history as long as its records haven’t changed.</p>}<div className="form-actions"><button className="primary" onClick={restart}>Import something else</button>{!result.files&&<button className="button" onClick={history}>Import history</button>}</div></div>;
+  if(result)return <div className="form"><h2>Everything is in.</h2><p>{plural(result.added.length,'record')} added{result.skipped?', '+result.skipped+' already here and skipped':''}.</p>{result.files?<p className="muted">Photos are in the Archive as memories. Other files are under Files.</p>:<p className="muted">You can undo this import from the history as long as its records haven’t changed.</p>}<div className="form-actions"><button className="primary" onClick={restart}>Import something else</button>{!result.files&&<button className="button" onClick={history}>Import history</button>}</div></div>;
   const pickColumn=(id,label)=><label key={id}>{label}<select value={map[id]||''} onChange={event=>setMap({...map,[id]:event.target.value})}><option value="">Don’t import</option>{columns.map(column=><option key={column}>{column}</option>)}</select></label>;
   return <div className="form importer"><h2>Bring something in</h2>
     {!source&&<>
@@ -236,7 +236,7 @@ export function ImportForm({space,complete,timeZone,history,seed}) {
           <label className="inline"><input type="checkbox" checked={statement.flip} onChange={event=>setStatement({...statement,flip:event.target.checked})}/>Spending is shown as positive numbers in this file</label></>}
       </>}
       <div className="form-actions"><button className="primary" disabled={busy||source.text!==undefined&&!source.text.trim()} onClick={read}>Preview<ArrowRight size={15}/></button><button className="button" onClick={restart}>Start again</button></div>
-      {source.text!==undefined&&<details onToggle={event=>event.currentTarget.open&&checkAi()}><summary>Have AI read it instead</summary>{ai.enabled?<><label className="inline"><input type="checkbox" checked={ai.approved} onChange={event=>setAi({...ai,approved:event.target.checked})}/>Send this document’s text to OpenAI to suggest records</label><button className="button" disabled={!ai.approved||busy} onClick={extract}>{busy?'Reading…':'Suggest records'}</button></>:<p className="muted">{ai.enabled===false?'AI reading isn’t set up on this server. The formats above work without it.':'Checking…'}</p>}</details>}
+      {source.text!==undefined&&<details onToggle={event=>event.currentTarget.open&&checkAi()}><summary>Have AI read it instead</summary>{ai.enabled?<><label className="inline"><input type="checkbox" checked={ai.approved} onChange={event=>setAi({...ai,approved:event.target.checked})}/>Send this document’s text to OpenAI to suggest records</label><button data-busy={busy||undefined} className="button" disabled={!ai.approved||busy} onClick={extract}>{busy?'Reading…':'Suggest records'}</button></>:<p className="muted">{ai.enabled===false?'AI reading isn’t set up on this server. The formats above work without it.':'Checking…'}</p>}</details>}
     </>}
     {preview&&<>
       <p>{plural(preview.length,'record')} ready. Edit or remove anything before saving.</p>
@@ -246,7 +246,7 @@ export function ImportForm({space,complete,timeZone,history,seed}) {
       {preview.length>200&&<p className="muted">Showing the first 200. All {preview.length} will be saved.</p>}
       {preview.length>2000&&<p role="alert" className="failure">Imports hold up to 2,000 records at a time. Split this file into smaller parts.</p>}
       {preview.some(row=>!row.title.trim())&&<p role="status">Row {preview.findIndex(row=>!row.title.trim())+1} needs a title before these can be saved.</p>}
-      <div className="form-actions"><button className="primary" disabled={busy||!preview.length||preview.length>2000||preview.some(row=>!row.title.trim())} onClick={confirm}>{busy?'Saving…':'Save '+plural(preview.length,'record')}</button><button className="button" disabled={busy} onClick={()=>source.done?restart():setPreview(null)}>Back</button></div>
+      <div className="form-actions"><button data-busy={busy||undefined} className="primary" disabled={busy||!preview.length||preview.length>2000||preview.some(row=>!row.title.trim())} onClick={confirm}>{busy?'Saving…':'Save '+plural(preview.length,'record')}</button><button className="button" disabled={busy} onClick={()=>source.done?restart():setPreview(null)}>Back</button></div>
     </>}
     {progress&&<p role="status">{progress}</p>}
     <Failure text={error}/>

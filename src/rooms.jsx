@@ -1,9 +1,9 @@
 import React,{ useEffect,useState } from 'react';
-import { PenLine } from './glyphs.js';
+import { DeskFirst } from './today';
 import { datedTasks,fileUrl,fullDate,localDate,money,plural,shortDate } from './model';
 import { useDesk } from './desk';
 import { addDays,daysBetween,daysIn,monthEnd,weekday } from './dates';
-import { cents,keptInJar,choreDue,habitMet,isOpen,jarTotal,monthSummary,occasions,unsorted,upcomingBills } from './engine';
+import { cents,keptInJar,letterState,choreDue,habitMet,isOpen,jarTotal,monthSummary,occasions,unsorted,upcomingBills } from './engine';
 import { NoteJar,SavingsVessel,WaterGlass } from './vessels';
 import { Scene,Stage,WallClock,at,pause,placeOf } from './scene';
 import { waterToday } from './wellness';
@@ -28,7 +28,7 @@ export function PlannerRoom({go:tab}) {
   const tasks=datedTasks(records,addDays(today,-60),today).filter(entry=>!entry.done&&entry.state!=='archived'&&(entry.occurrence||entry.date)<=today&&(!entry.recurrence||(entry.occurrence||entry.date)===today));
   const events=upcoming.filter(entry=>entry.occurrence===today),inbox=records.filter(unsorted),projects=of(records,'project').filter(entry=>!entry.done);
   const busy=new Set(upcoming.map(entry=>entry.occurrence));
-  return <Scene room="planner" label="Planner room" spots={[
+  return <Scene room="planner" label="Planner room" below={<DeskFirst/>} spots={[
     {place:'planner',name:'Today',detail:events.length||tasks.length?'The notebook: '+plural(events.length,'appointment')+', '+plural(tasks.length,'task'):'The notebook. The day is open',act:()=>tab('today')},{place:'calendar',name:'Calendar',detail:'The whole month',act:()=>tab('month')},
     {place:'board',name:'Tasks',detail:tasks.length?plural(tasks.length,'note')+' pinned for today':'Nothing pinned for today',act:()=>tab('tasks')},{place:'clock',name:'Focus',detail:'It’s '+clock,act:()=>tab('focus')},{place:'folders',name:'Projects',detail:plural(projects.length,'open folder'),act:()=>tab('projects')},
     {place:'notebooks',name:'Review',detail:'The diaries: looking back and routines',act:()=>tab('reviews')},{place:'inbox',name:'Inbox',detail:plural(inbox.length,'loose thought'),act:()=>tab('inbox')},{place:'computer',name:'Help me plan my day',detail:'One step at a time',act:()=>open('planDay')}]}>
@@ -44,24 +44,20 @@ export function FutureRoom({go:tab}) {
     {place:'desk',name:'Goal tree',detail:plural(goals.filter(isOpen).length,'open goal'),act:()=>tab('hierarchy')},{place:'career',name:'Career desk',detail:plural(of(records,'careerRole','careerItem','skill').length,'entry','entries'),act:()=>tab('career')},{place:'letters',name:'Letters to the future',detail:plural(letters.length,'letter'),act:()=>go('journal/letters')},{place:'drawers',name:'Intentions and evidence',detail:plural(of(records,'intention','evidence').length,'entry','entries'),act:()=>tab('intentions')},{place:'picture',name:'Collages',detail:plural(of(records,'collage').filter(entry=>entry.data?.surface==='vision').length,'page'),act:()=>tab('collages')},{place:'window',name:'A new goal',detail:'What would you like to grow?',act:()=>edit('goal',null,{year})}]}>
     <PinnedNotes area={placeOf('future','board')} columns={5} tall={38} items={pinned}/>{[0,1,2,3,4].map(step=>{const [x,y,w]=placeOf('future','folder'+(step+1));return <span className="folder-tag" key={step} aria-hidden="true" style={at(x+12,y+17,w-24,11)}>{year+step}</span>;})}</Scene>;
 }
-function Diary({close}) {
-  const {profile,today,save,edit}=useDesk();
-  const [step,setStep]=useState('shut');
-  const [title,setTitle]=useState('');
-  const [text,setText]=useState('');
-  const [busy,setBusy]=useState(false);
-  useEffect(()=>{let live=true;(async()=>{await pause(700,profile);if(live)setStep('open');})();return()=>{live=false;};},[]);
-  const entry={kind:'journal',title:title.trim()||fullDate(localDate(today),undefined,{weekday:'long',day:'numeric',month:'long'}),date:today,notes:text,data:{format:'Free writing'}};
-  return <Stage label="Your diary, open" close={close} className="book-stage"><div className="open-book diary" data-step={step}><img className="open-book-art" src="/rooms/book.png" alt=""/><div className="book-front" aria-hidden="true"><img src="/rooms/diary.png" alt=""/></div>
-    <div className="book-page left form"><p className="eyebrow">Today</p><h2>{fullDate(localDate(today),undefined,{weekday:'long',day:'numeric',month:'long'})}</h2><label>Title<input value={title} maxLength={300} placeholder="Leave it blank to use the date" onChange={event=>setTitle(event.target.value)}/></label><p className="muted">What has been on your mind? One sentence is a page.</p><button className="button" onClick={()=>edit('journal',null,{...entry,kind:undefined})}>Open the full editor</button><small className="muted">Photos, formatting, mood and tags are in the full editor. What you’ve written comes along.</small></div>
-    <div className="book-page right form"><label className="diary-lines">Write here<textarea value={text} maxLength={20000} onChange={event=>setText(event.target.value)}/></label><button className="primary" disabled={busy||!text.trim()} onClick={async()=>{setBusy(true);const saved=await save(entry,true);setBusy(false);if(saved)close();}}><PenLine size={15}/>Keep this page</button></div></div></Stage>;
+// Every setting of the lamp on the desk, in the order it turns through them.
+const lamp=['','morning','golden','evening','night','painted'],lampNames={'':'follows the day',morning:'morning light',golden:'golden hour',evening:'evening light',night:'night light',painted:'as painted'};
+/* The cover opens first, and then the real journal is there. */
+function Diary({done}) {
+  const {profile}=useDesk(),[step,setStep]=useState('shut');
+  useEffect(()=>{let live=true;(async()=>{await pause(260,profile);if(!live)return;setStep('open');await pause(620,profile);if(live)done();})();return()=>{live=false;};},[]);
+  return <div className="stage book-stage opening-diary" role="status"><div className="open-book diary" data-step={step}><img className="open-book-art" src="/rooms/book.png" alt=""/><div className="book-front" aria-hidden="true"><img src="/rooms/diary.png" alt=""/></div></div><span className="visually-hidden">Opening your journal</span></div>;
 }
 export function JournalRoom({go:tab}) {
-  const {records,today}=useDesk();
-  const [writing,setWriting]=useState(false);
-  const pages=newest(of(records,'journal')),letters=of(records,'letter'),ready=letters.filter(entry=>entry.data.opens<=today&&!entry.data.opened),photos=photosOf(pages).slice(0,3);
-  return <Scene room="journal" label="Journal room" stage={writing&&<Diary close={()=>setWriting(false)}/>} spots={[
-    {place:'diary',name:'Open the diary',detail:pages[0]?.date===today?'You’ve written today':'A fresh page for today',act:()=>setWriting(true)},{place:'shelf',name:'Earlier pages',detail:plural(pages.length,'entry','entries'),act:()=>tab('entries')},{place:'letters',name:'Letters',detail:ready.length?plural(ready.length,'letter')+' ready to open':plural(letters.length,'letter'),act:()=>tab('letters')},{place:'window',name:'A year in pixels',detail:'Calendar and moods',act:()=>tab('calendar')},{place:'drawers',name:'Reflections',detail:plural(of(records,'reflection').length,'reflection'),act:()=>tab('reflections')},{place:'candle',name:'Intentions',detail:plural(of(records,'intention','affirmation').length,'note'),act:()=>tab('intentions')},{place:'boxes',name:'Time capsules',detail:plural(letters.filter(entry=>entry.data.type==='Annual time capsule').length,'capsule'),act:()=>tab('letters')}]}>
+  const {records,today,profile,saveSettings,say,edit}=useDesk(),[opening,setOpening]=useState(false);
+  const pages=newest(of(records,'journal').filter(entry=>!entry.data?.archived)),letters=of(records,'letter'),ready=letters.filter(entry=>letterState(entry,today)==='ready'),drafts=letters.filter(entry=>letterState(entry,today)==='draft'),photos=photosOf(pages).slice(0,3);
+  const light=profile?.rooms?.journal?.light||'',next=lamp[(lamp.indexOf(light)+1)%lamp.length],turn=()=>{if(!profile){edit('journal');return;}saveSettings({rooms:{...profile.rooms,journal:{items:[],...profile.rooms?.journal,light:next}}});say('The lamp: '+lampNames[next]+'.');};
+  return <Scene room="journal" label="Journal room" stage={opening&&<Diary done={()=>tab('entries')}/>} spots={[
+    {place:'diary',name:'Open my journal',detail:pages[0]?.date===today?'You’ve written today':pages.length?'Last page from '+shortDate(pages[0].date||pages[0].created.slice(0,10)):'The first page is yours',act:()=>setOpening(true)},{place:'pen',name:'Start writing',detail:'A fresh page for today',act:()=>{location.hash='journal/entries/new';}},{place:'shelf',name:'Earlier pages',detail:plural(pages.length,'entry','entries'),act:()=>{location.hash='journal/entries'+(pages[0]?'/'+pages[0].id:'');}},{place:'photos',name:'Memories',detail:'Photographs and the days they belong to',act:()=>{location.hash='archive/memories';}},{place:'letters',name:'Letters',detail:ready.length?plural(ready.length,'letter')+' ready to open':drafts.length?plural(drafts.length,'letter')+' still being written':plural(letters.length,'letter'),act:()=>tab('letters')},{place:'chair',name:'Sit and reflect',detail:'One question, or none',act:()=>tab('reflections')},{place:'drawers',name:'Earlier reflections',detail:plural(of(records,'reflection').length,'reflection')+' kept',act:()=>tab('reflections')},{place:'boxes',name:'Time capsules',detail:plural(letters.filter(entry=>entry.data.type==='Annual time capsule').length,'capsule'),act:()=>tab('letters')},{place:'window',name:'Calendar & Pixels',detail:'Your days and your moods',act:()=>tab('calendar')},{place:'candle',name:'Intentions',detail:plural(of(records,'intention','affirmation').length,'note'),act:()=>tab('intentions')},{place:'lamp',name:'Turn the lamp',detail:'Now: '+lampNames[light]+'. Next: '+lampNames[next],act:turn}]}>
     {photos.map((id,index)=><img key={id} className="hung-photo" src={fileUrl(id)} alt="" loading="lazy" style={at(320+index*24,[41,45,40][index],12,12)}/>)}</Scene>;
 }
 export function WellnessRoom({go:tab}) {

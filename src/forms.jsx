@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { HoldButton } from './motion';
 import { ArrowDownToLine, ArrowRight, Droplets, Link2, Plus, Timer, Trash2 } from './glyphs.js';
 import { api,careerCategories,eventOnDate,identityTopics,kinds,planningPeriods,retired,taskStates } from './model';
 import { handwritten,assetIds,details,forms,mealTypes } from './catalogue';
@@ -7,7 +8,7 @@ import { minutesOf } from './dates';
 import { PageDetails } from './connections';
 import { DetailFields,RecordExtras,isFirstDetail } from './fields';
 import { Fold,useLayout } from './components';
-import { Dictate,RichEditor } from './rich';
+import { Dictate } from './rich';
 
 export function Failure({text}) { return text ? <p role="alert" className="failure">{text}</p> : null; }
 
@@ -24,14 +25,14 @@ export function AuthForm({initial,complete,onForgot}) {
     finally {setBusy(false);}
   }
   return <form className="form" onSubmit={submit}>
-    <h2>{signup?'Make this place yours.':'Welcome back.'}</h2>
+    <h2>{signup?'Make this place yours.':'Good to see you again.'}</h2>
     <p>{signup?'Create a private workspace for your plans, notes, and memories.':'Open your private workspace.'}</p>
     {signup&&<label>Preferred name<input name="name" required maxLength={80} autoComplete="given-name" autoFocus/></label>}
     <label>Email<input name="email" type="email" required autoComplete="email" maxLength={254} autoFocus={!signup}/></label>
     <label>Password<input name="password" type="password" required minLength={12} maxLength={128} autoComplete={signup?'new-password':'current-password'}/>{signup&&<small>Use at least 12 characters.</small>}</label>
     {!signup&&onForgot&&<button type="button" className="button plain" onClick={onForgot}>Forgot password?</button>}
     <Failure text={error}/>
-    <div className="form-actions"><button className="primary" disabled={busy}>{busy?'Opening…':signup?'Create workspace':'Sign in'}<ArrowRight size={16}/></button><button type="button" className="button plain" disabled={busy} onClick={()=>{setSignup(!signup);setError('');}}>{signup?'I already have an account':'Create an account'}</button></div>
+    <div className="form-actions"><button data-busy={busy||undefined} className="primary" disabled={busy}>{busy?'Opening…':signup?'Create workspace':'Sign in'}<ArrowRight size={16}/></button><button type="button" className="button plain" disabled={busy} onClick={()=>{setSignup(!signup);setError('');}}>{signup?'I already have an account':'Create an account'}</button></div>
   </form>;
 }
 
@@ -57,9 +58,7 @@ export function EntryForm({kind,entry,defaults,records,onSave,onDelete,draftScop
     } catch { /* Draft storage may be disabled in the browser. */ }
     return initial;
   });
-  const speak=useRef(null);
-  const rich=['journal','letter'].includes(kind);
-  const addWords=words=>rich?speak.current?.(words):update('notes',current=>[current,words].filter(Boolean).join(/[.!?]$/.test(current)?' ':'\n'));
+  const addWords=words=>update('notes',current=>[current,words].filter(Boolean).join(/[.!?]$/.test(current)?' ':'\n'));
   const [draftTouched,setDraftTouched]=useState(false);
   const clearDraft=()=>{try{if(draftKey)sessionStorage.removeItem(draftKey);}catch{}};
   useEffect(()=>{
@@ -83,7 +82,7 @@ export function EntryForm({kind,entry,defaults,records,onSave,onDelete,draftScop
   const hasMore=(details[kind]||[]).some(field=>!field.hidden&&!firstDetail(field));
   const label=kinds[kind][0];
   const hasAmount=['transaction','water','sleep','budgetLimit','saving','workout','focus'].includes(kind)||Boolean(shape?.amount);
-  const notesLabel=shape?.notes||{workout:'Notes',meal:'Notes',trip:'Notes',letter:'Your letter',intention:'What matters, and one action you can take',reflection:'What happened, what helped, and what you want to carry forward',goal:'Why it matters',journal:'Entry'}[kind]||'Notes';
+  const notesLabel=shape?.notes||{workout:'Notes',meal:'Notes',trip:'Notes',intention:'What matters, and one action you can take',goal:'Why it matters'}[kind]||'Notes';
   const titleField={water:'Label',goal:'Goal',...(shape?.title?{[kind]:shape.title}:{}),transaction:'Description',budgetLimit:'Budget name',workout:'Workout name',meal:'Meal name',vision:'Caption'};
   const dateLabel={...(shape?.date?{[kind]:shape.date}:{}),goal:'Target date',milestone:'Target date',workout:'Training date',book:'Reading date',movie:'Watch date',trip:'Departure date'};
   const stateChoices={...(shape?.states?{[kind]:shape.states}:{}),book:['To read','Reading','Read','Paused','Did not finish'],movie:['Watchlist','Watching','Watched'],project:['Planned','In progress','On hold','Completed'],workout:['Planned','Completed'],meal:['Planned','Logged'],challenge:['Planned','Active','Completed'],trip:['Planning','Booked','Visited']};
@@ -108,7 +107,7 @@ export function EntryForm({kind,entry,defaults,records,onSave,onDelete,draftScop
     catch(failure){setError(failure.message);}
     finally{setBusy(false);}
   }
-  const noteField=!rich&&<><label>{notesLabel}<textarea aria-label={notesLabel} rows={3} maxLength={30000} value={draft.notes} onChange={event=>update('notes',event.target.value)}/></label><div className="dictate-line"><Dictate onText={addWords}/></div></>;
+  const noteField=<><label>{notesLabel}<textarea aria-label={notesLabel} rows={3} maxLength={30000} value={draft.notes} onChange={event=>update('notes',event.target.value)}/></label><div className="dictate-line"><Dictate onText={addWords}/></div></>;
   return <form className="form" onSubmit={event=>{event.preventDefault();run(async()=>{await onSave({...draft,title:isAutoTitle?label:draft.title,amount:Number(draft.amount),target:Number(draft.target),goalPeriod:draft.goalPeriod||undefined,estimate:Number(draft.estimate),actual:Number(draft.actual),level:Number(draft.level),year:draft.year?Number(draft.year):undefined,duration:Number(draft.duration),recurrenceEnd:draft.recurrence?draft.recurrenceEnd:'',done:kind==='task'&&draft.state?draft.state==='done':stateChoices[kind]?['Read','Watched','Completed','Logged','Visited',...(shape?.closed||[])].includes(draft.state):draft.done});clearDraft();});}}>
     <h2>{entry?'Edit '+label.toLowerCase():'New '+label.toLowerCase()}</h2>
     {!isAutoTitle&&<label>{titleField[kind]||'Title'}<input autoFocus required maxLength={500} value={draft.title} onChange={event=>update('title',event.target.value)}/></label>}
@@ -162,7 +161,7 @@ export function EntryForm({kind,entry,defaults,records,onSave,onDelete,draftScop
     {kind==='goal'&&<label key="year">Roadmap year<input type="number" min="1900" max="9999" value={draft.year||''} onChange={event=>update('year',event.target.value)}/></label>}
     <DetailFields kind={kind} value={draft.data} onChange={updateData} only={firstDetail}/>
     </Essentials>
-    {rich?<div className="field-block"><span>{notesLabel}</span><RichEditor label={notesLabel} html={draft.data.html} text={draft.notes} insert={speak} onChange={({html,text})=>{update('notes',text);if(kind==='journal')update('data',current=>({...current,html}));}}/></div>:['water','sleep','transaction','event','reminder','habitLog','habit','grocery','shopping'].includes(kind)&&!beginning.notes&&!whole?<details className="optional-fields"><summary>Add a note</summary><div>{noteField}</div></details>:noteField}
+    {['water','sleep','transaction','event','reminder','habitLog','habit','grocery','shopping'].includes(kind)&&!beginning.notes&&!whole?<details className="optional-fields"><summary>Add a note</summary><div>{noteField}</div></details>:noteField}
     {handwritten.includes(kind)&&<InkPad ink={draft.data.ink} onChange={ink=>update('data',current=>({...current,ink}))}/>}
     <RecordExtras kind={kind} draft={draft} update={update} onText={addWords}/>
     {['task','milestone','media','reminder','careerItem','goal','project'].includes(kind)&&!(kind==='task'&&draft.state)&&<label className="inline"><input type="checkbox" checked={draft.done} onChange={event=>update('done',event.target.checked)}/> Completed</label>}
@@ -172,7 +171,7 @@ export function EntryForm({kind,entry,defaults,records,onSave,onDelete,draftScop
     {entry&&onHistory&&['goal','task','identity','lifeArea'].includes(kind)&&<button type="button" className="button" onClick={()=>onHistory(entry)}>View revision history</button>}
     {entry&&onShare&&kind==='recipe'&&!entry.data?.private&&<button type="button" className="button" onClick={()=>onShare(entry)}><Link2 size={14}/>Share a link</button>}
     <Failure text={error}/>
-    {confirm?<div className="form-actions"><span>{assetIds(entry).length?'Delete this record and its files? Files kept only here can’t be brought back.':'Delete this record?'}</span><button type="button" className="button" onClick={()=>setConfirm(false)} disabled={busy}>Cancel</button><button type="button" className="danger" onClick={()=>run(async()=>{await onDelete(entry);clearDraft();})} disabled={busy}>Delete</button></div>:<div className="form-actions"><button className="primary" disabled={busy}>{busy?'Saving…':'Save '+label.toLowerCase()}</button>{entry&&<button type="button" className="button plain danger-text" onClick={()=>setConfirm(true)}><Trash2 size={15}/>Delete</button>}</div>}
+    {confirm?<div className="form-actions"><span>{assetIds(entry).length?'Delete this record and its files? Files kept only here can’t be brought back.':'Delete this record?'}</span><button type="button" className="button" onClick={()=>setConfirm(false)} disabled={busy}>Cancel</button><HoldButton onConfirm={()=>run(async()=>{await onDelete(entry);clearDraft();})} disabled={busy}>Hold to delete</HoldButton></div>:<div className="form-actions"><button data-busy={busy||undefined} className="primary" disabled={busy}>{busy?'Saving…':'Save '+label.toLowerCase()}</button>{entry&&<button type="button" className="button plain danger-text" onClick={()=>setConfirm(true)}><Trash2 size={15}/>Delete</button>}</div>}
   </form>;
 }
 
@@ -216,7 +215,7 @@ export function RestoreForm({complete}) {
     <label>Backup file<input type="file" accept=".everforward,.json,application/json" onChange={pick} disabled={busy}/></label>
     {backup&&<p>{backup.records} records and {backup.files} files in this backup.</p>}
     <Failure text={error}/>
-    <button className="primary" disabled={!backup||busy} onClick={async()=>{
+    <button data-busy={busy||undefined} className="primary" disabled={!backup||busy} onClick={async()=>{
       setBusy(true);setError('');
       try{await complete(backup.file?await api('restore-backup','POST',backup.file):await api('restore','POST',backup.document));}
       catch(failure){setError(failure.message);}

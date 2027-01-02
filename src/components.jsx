@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowDownToLine,ArrowRight,CalendarDays,Check,ChevronDown,ChevronLeft,ChevronRight,ClipboardList,DoorOpen,Ellipsis,Folder,ListChecks,Maximize2,Minimize2,Minus,NotebookPen,Pin,Plus,Timer,X } from './glyphs.js';
+import { Star, ArrowDownToLine,ArrowRight,BookOpen,CalendarDays,Check,ChevronDown,ChevronLeft,ChevronRight,ClipboardList,DoorOpen,Ellipsis,Folder,Heart,ListChecks,Mail,Maximize2,Minimize2,Minus,NotebookPen,Pin,Plus,Timer,X } from './glyphs.js';
 import { dateKey, eventOnDate, fileUrl, fullDate, kinds, localDate, money, monthKey, route, shortDate } from './model';
 import { PixelIcon } from './pixels';
 import { InkView } from './ink';
 import { useDesk } from './desk';
+import { focusOn,useFloat } from './float';
 import { currentTab,keepPanel,layoutStore,panelKept,tabsOf,worlds } from './worlds';
 
 // A long row shows its first few names, and keeps the rest behind one button that says which of them is open.
@@ -27,42 +28,45 @@ export function useTab(space) {
 export const useLayout=()=>useSyncExternalStore(layoutStore.subscribe,layoutStore.read);
 const sizeOf=query=>{const size=matchMedia(query),hear=tell=>{size.addEventListener('change',tell);return()=>size.removeEventListener('change',tell);},read=()=>size.matches;return()=>useSyncExternalStore(hear,read);};
 // A phone turned on its side is still a phone, however wide it is.
+// Between a phone and a laptop there is no room for every place of a section in one row.
+const useSnug=sizeOf('(max-width:1060px)');
 export const usePhone=sizeOf('(max-width:760px),(max-height:500px) and (pointer:coarse)');
 // A tablet held upright: the folders fold to icons, and a room leaves space for a list of what is in it.
 export const useUpright=sizeOf('(min-width:761px) and (max-width:1100px) and (orientation:portrait)');
 /* A button that opens a small panel. On a phone the panel comes up from the bottom of the screen.
    It closes when something in it is chosen, on Escape, and when someone presses anywhere else. */
-export function Drop({label,name,icon:Icon,children,className='',bare,stay,arrow=true}) {
-  const [open,setOpen]=useState(false);
-  const box=useRef();
-  useEffect(()=>{
-    if(!open)return;
-    const away=event=>{if(!box.current?.contains(event.target))setOpen(false);};
-    const press=event=>{if(event.key!=='Escape')return;event.preventDefault();setOpen(false);box.current?.querySelector('button')?.focus();};
-    document.addEventListener('pointerdown',away);document.addEventListener('keydown',press);
-    return()=>{document.removeEventListener('pointerdown',away);document.removeEventListener('keydown',press);};
-  },[open]);
-  return <span className={'drop '+className} ref={box}><button type="button" className={bare?undefined:'button'} aria-expanded={open} aria-label={name&&typeof label==='string'?label+'. '+name:label?undefined:name} title={name} onClick={()=>setOpen(!open)}>{Icon&&<Icon size={15}/>}{label&&<span>{label}</span>}{arrow&&<ChevronDown size={13}/>}</button>
-    {open&&<span className="drop-panel" onClick={event=>{if(!stay&&event.target.closest('button,a'))setOpen(false);}}>{typeof children==='function'?children(()=>setOpen(false)):children}</span>}</span>;
+export function Drop({label,name,icon:Icon,children,className='',bare,stay,arrow=true,home}) {
+  const [open,setOpen]=useState(false),trigger=useRef(),panel=useRef(),close=()=>setOpen(false);
+  useFloat({open,close,anchor:trigger,panel,home});
+  // Whatever was chosen may open something of its own, so the button has the focus back before that happens.
+  const choose=event=>{if(stay||!event.target.closest('button,a'))return;focusOn(trigger.current);close();};
+  return <span className={'drop '+className}><button type="button" ref={trigger} className={bare?undefined:'button'} aria-expanded={open} aria-label={name&&typeof label==='string'?label+'. '+name:label?undefined:name} title={name} onClick={()=>setOpen(!open)} onKeyDown={event=>{if(!open&&event.key==='ArrowDown'){event.preventDefault();setOpen(true);requestAnimationFrame(()=>panel.current&&focusOn(panel.current));}}}>{Icon&&<Icon size={15}/>}{label&&<span>{label}</span>}{arrow&&<ChevronDown size={13} className="drop-arrow"/>}</button>
+    {open&&<span className="drop-panel" popover="manual" ref={panel} onClick={choose}>{typeof children==='function'?children(close):children}</span>}</span>;
+}
+// The same top layer for a small panel that belongs to something else, like the tools of one picture.
+export function Floating({anchor,close,className='',label,match=false,children}) {
+  const panel=useRef();
+  useFloat({open:true,close,anchor,panel,sheet:false,match});
+  return <span className={'floating '+className} popover="manual" role="group" aria-label={label} ref={panel}>{children}</span>;
 }
 /* The ways around a section. Pages that belong together sit side by side, and the rest wait in their own drawer,
    so a section with fifteen pages never shows fifteen buttons. A phone has room for one button, which lists them all. */
-const marks={Today:ClipboardList,Calendar:CalendarDays,Tasks:ListChecks,Projects:Folder,Focus:Timer,Review:NotebookPen};
+const marks={Today:ClipboardList,Calendar:CalendarDays,Tasks:ListChecks,Projects:Folder,Focus:Timer,Review:NotebookPen,Entries:BookOpen,'Calendar & Pixels':CalendarDays,Letters:Mail,Reflections:NotebookPen,Intentions:Heart};
 const PlaceMark=({name})=>{const Icon=marks[name];return Icon?<Icon size={18}/>:null;};
 export function Places({space,tab,inRoom,clock}) {
-  const names=tabsOf(space,clock),{groups,room}=worlds[space],phone=usePhone(),{mode}=useLayout();
+  const names=tabsOf(space,clock),{groups,room,main}=worlds[space],phone=usePhone(),snug=useSnug(),{mode}=useLayout();
   const go=id=>{location.hash=space+'/'+id;};
   if(!Object.keys(names).length)return null;
   const page=id=>names[id]&&<button type="button" key={id} aria-pressed={tab===id} className={tab===id?'active':''} onClick={()=>go(id)}>{names[id]}</button>;
-  const back=names.room&&!inRoom&&mode==='room'&&<button type="button" className="go-back" title={'Back to '+room} aria-label={'Back to '+room} onClick={()=>go('room')}><DoorOpen size={16}/></button>;
+  const home=names.room&&mode==='room',called=phone&&!main?'Room':names.room==='The room'?room.replace(/^the /,'').replace(/^./,letter=>letter.toUpperCase()):names.room;
+  const back=home&&<button type="button" className="go-back" aria-pressed={tab==='room'} title={tab==='room'?undefined:'Back to '+room} aria-label={main||tab==='room'?called:('back to '+room).includes(called.toLowerCase())?'Back to '+room:called+'. Back to '+room} onClick={()=>tab!=='room'&&go('room')}>{phone&&<DoorOpen size={16}/>}<span>{called}</span></button>;
   // A section with a few main places shows the same ones everywhere, on a phone too.
-  const {main}=worlds[space];
-  if(main)return <nav className="places main-places" aria-label="Pages in this section">{names.room&&mode==='room'&&<button type="button" className="go-back" aria-pressed={inRoom} onClick={()=>go('room')}><DoorOpen size={15}/>{names.room}</button>}<span className="place-group">{Object.entries(main).map(([name,ids])=><button type="button" key={name} aria-pressed={ids.includes(tab)} className={ids.includes(tab)?'active':''} onClick={()=>go(ids[0])}>{phone&&<PlaceMark name={name}/>}<span>{phone?name.split(' ')[0]:name}</span></button>)}</span></nav>;
+  if(main)return <nav className="places main-places" aria-label="Pages in this section">{phone&&back}<span className="place-group">{!phone&&back}{Object.entries(main).map(([name,ids])=><button type="button" key={name} aria-pressed={ids.includes(tab)} className={ids.includes(tab)?'active':''} onClick={()=>tab!==ids[0]&&go(ids[0])}>{phone&&<PlaceMark name={name}/>}<span>{phone?name.split(' ')[0]:name}</span></button>)}</span></nav>;
   const drawers=Object.entries(groups||{Pages:Object.keys(names)}).map(([name,ids])=>[name,Object.keys(names).filter(id=>id!=='room'&&ids.includes(id))]);
-  if(phone)return <nav className="places" aria-label="Pages in this section">{back}<Drop bare className="place-drawer" label={inRoom&&names[tab]===names.room?'Go to':names[tab]}><span className="sheet-title">{'Pages in this section'}</span>{mode!=='room'&&page('room')}{drawers.map(([name,ids])=><span className="place-list" role="group" aria-label={name} key={name}>{drawers.length>1&&<small aria-hidden="true">{name}</small>}{ids.map(page)}</span>)}</Drop></nav>;
-  return <nav className="places" aria-label="Pages in this section">{back}
-    {drawers.map(([name,ids])=>drawers.length===1||ids.includes(tab)?<span className="place-group" role="group" aria-label={name} key={name}>{ids.map(page)}</span>:<Drop bare className="place-drawer" key={name} label={name}><span role="group" aria-label={name}>{ids.map(page)}</span></Drop>)}
-  </nav>;
+  if(phone)return <nav className="places" aria-label="Pages in this section">{!inRoom&&back}<Drop bare className="place-drawer" label={inRoom&&names[tab]===names.room?'Go to':names[tab]}><span className="sheet-title">{'Pages in this section'}</span>{mode!=='room'&&page('room')}{drawers.map(([name,ids])=><span className="place-list" role="group" aria-label={name} key={name}>{drawers.length>1&&<small aria-hidden="true">{name}</small>}{ids.map(page)}</span>)}</Drop></nav>;
+  // The first pages stand side by side and the rest wait in drawers. The row is the same on every page, so nothing in it moves.
+  // A narrow window keeps all of them in drawers.
+  return <nav className="places" aria-label="Pages in this section"><span className="place-group">{back}{drawers.map(([name,ids],at)=>at===0&&!snug?<span className="place-row" role="group" aria-label={name} key={name}>{ids.map(page)}</span>:<Drop bare className={'place-drawer'+(ids.includes(tab)?' chosen':'')} key={name} label={name}><span role="group" aria-label={name}>{ids.map(page)}</span></Drop>)}</span></nav>;
 }
 // Seven days across, for a phone: one is open, and the rest are one tap away.
 export function DayPick({days,day,onPick,today,name,count}) {
@@ -89,7 +93,7 @@ export function Photo({entry,className=''}) {
 
 /* A window. `fold` is for the ones that only matter now and then: they wait as a bar with those words on it,
    beside each other, until someone opens them. Whatever someone opens or folds stays that way on this device. */
-export function Window({title,icon:Icon,tools,children,className='',collapsible=true,fold}) {
+export function Window({title,icon:Icon,tools,children,className='',collapsible=true,fold,leave}) {
   const {panels}=useLayout();
   const [chosen,setChosen]=useState(()=>fold?panelKept(title):'');
   const collapsed=chosen?chosen==='folded':Boolean(fold)&&panels!=='open';
@@ -98,9 +102,9 @@ export function Window({title,icon:Icon,tools,children,className='',collapsible=
   useEffect(()=>{if(!full)return;const press=event=>{if(event.key==='Escape'&&!event.defaultPrevented&&!document.querySelector('dialog[open]'))setFull(false);};document.addEventListener('keydown',press);return()=>document.removeEventListener('keydown',press);},[full]);
   if(fold&&collapsed)return <section className={'window folded '+className} aria-label={fold}><button type="button" className="fold-bar" aria-expanded={false} onClick={()=>setCollapsed(false)}>{Icon&&<Icon size={16}/>}<span>{fold}</span><Plus size={14}/></button></section>;
   return <section className={'window '+className+(full?' maximized':'')}>
-    <header className="window-title">{Icon && <Icon size={15}/>}<h2>{title}</h2>
+    <header className="window-title">{Icon && <Icon size={15}/>}<h2>{title}</h2><span className="window-lines" aria-hidden="true"/>
       <div className="window-controls">{tools}{(collapsible||fold) && !full && <button className="window-button" type="button" aria-label={(collapsed?'Expand ':'Minimize ')+title} aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}>{collapsed?<Plus size={13}/>:<Minus size={13}/>}</button>}
-        {!collapsed&&<button className="window-button grow" type="button" aria-label={(full?'Restore ':'Maximize ')+title} aria-pressed={full} onClick={()=>setFull(!full)}>{full?<Minimize2 size={12}/>:<Maximize2 size={12}/>}</button>}</div>
+        {!collapsed&&<button className="window-button grow" type="button" aria-label={(full?'Restore ':'Maximize ')+title} aria-pressed={full} onClick={()=>setFull(!full)}>{full?<Minimize2 size={12}/>:<Maximize2 size={12}/>}</button>}{leave&&!full&&<button className="window-button shut" type="button" aria-label={leave.name} title={leave.name} onClick={leave.act}><X size={13}/></button>}</div>
     </header>
     {!collapsed && children}
   </section>;
@@ -110,7 +114,7 @@ export function Dialog({title,close,children,sheet,className}) {
   // Whatever opened the dialog gets the focus back, so a keyboard carries on from the same place.
   useEffect(()=>{const before=document.activeElement;ref.current.showModal();return()=>{if(before?.isConnected&&before!==document.body)before.focus({preventScroll:true});};},[]);
   return <dialog ref={ref} className={className} data-surface={sheet} onCancel={event=>{event.preventDefault();close();}} aria-labelledby="dialog-title">
-    <div className="window-title"><span id="dialog-title">{title}</span><button className="window-button" aria-label="Close dialog" onClick={close}><X size={15}/></button></div>
+    <div className="window-title"><span id="dialog-title">{title}</span><span className="window-lines" aria-hidden="true"/><button className="window-button shut" aria-label="Close dialog" onClick={close}><X size={15}/></button></div>
     <div className="dialog-content">{children}</div>
   </dialog>;
 }
@@ -131,7 +135,7 @@ export function TaskRow({entry,toggle,edit}) {
   return <div className={'task-line '+(entry.done?'complete':'')} data-record={entry.id}>
     <button className="checkbox" aria-label={(entry.done?'Reopen ':'Complete ')+entry.title} aria-pressed={entry.done} onClick={()=>toggle({...entry,done:!entry.done})}>{entry.done&&<Check size={14}/>}</button>
     <button className="task-name" onClick={()=>edit(entry.kind,entry)}>{entry.title}</button>
-    {entry.priority && <span className="priority-mark" title="Priority">✦</span>}{entry.pinned&&<Pin size={12} className="pin-mark" aria-label="Pinned"/>}
+    {entry.priority && <span className="priority-mark" title="Priority"><Star size={13} fill="currentColor"/></span>}{entry.pinned&&<Pin size={12} className="pin-mark" aria-label="Pinned"/>}
   </div>;
 }
 export function Calendar({today,selected,onSelect,records,onSchedule}) {

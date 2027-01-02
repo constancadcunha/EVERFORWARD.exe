@@ -1,126 +1,147 @@
 import React,{ useEffect,useMemo,useRef,useState } from 'react';
-import { ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Bookmark,Expand,Import,NotebookPen,Pencil,Plus,RotateCw,Shuffle,Star,Sticker,Trash2,X } from './glyphs.js';
-import { download,fullDate,localDate,plural,shortDate } from './model';
-import { Fold,Empty,TextButton,Window,usePhone } from './components';
+import { ArrowDown,ArrowLeft,BookOpen,Bookmark,Ellipsis,NotebookPen,Plus,Printer,Search } from './glyphs.js';
+import { LiquidHeart } from './motion';
+import { download,fileUrl,fullDate,localDate,plural,shortDate } from './model';
+import { Drop,Empty,TextButton,usePhone } from './components';
 import { useDesk } from './desk';
-import { assetIds,journalFormats } from './catalogue';
-import { RecordExtras,TagInput } from './fields';
-import { RichEditor } from './rich';
+import { journalFormats } from './catalogue';
 import { hasInk } from './strokes.js';
-import { InkLayer,InkTools,InkView,useInk } from './ink';
-import { Pixel,nameOf,stickers } from './pixels';
+import { InkView } from './ink';
+import { RichView } from './rich';
+import { Page,SideSheet } from './page';
+import { MoodFace,moodName } from './nightstand';
+import { useMoods } from './moods';
+import { Pieces } from './pieces';
+import { DiaryPage,freshId,starters } from './diary';
+import { byNewest,dayOf,draftsIn,meanMood,ownTitle,pageToMarkdown,sendWaiting,slotOf,worth } from './pages';
 
-export const starters={'Morning pages':'What’s on your mind before the day begins?','Evening reflection':'What stayed with you today?',Gratitude:'Three things, however small.','Dream journal':'What do you remember, before it fades?','Emotional reflection':'What are you feeling, and where do you notice it?','Brain dump':'Everything, in any order.','Private letter':'A letter you never have to send.','Future self':'What would you like them to know?','Free writing':'Anything at all.','Creative writing':'Once…'};
-const prompts=['What did today smell, sound or taste like?','Who did you think about today?','What are you putting off, and what is it protecting?','Describe the room you’re in as if you’ll forget it.','What would make tomorrow a little easier?','What did you laugh at?','What do you want more of this season?','Write about something you own and why you keep it.','What did you change your mind about?','What was the best ordinary moment of the week?','If a friend lived your day, what would you tell them?','What are you quietly proud of?'];
-export const pagePapers={'':'Lined',dotted:'Dotted',grid:'Squared',blank:'Blank',kraft:'Kraft',laid:'Laid paper',night:'Midnight'};
-const hands={'':'Book serif',hand:'Handwriting',typed:'Typewriter',plain:'Plain'};
-const hues=['#a56151','#4d7391','#5f7654','#886c35','#7c6795','#4e7776','#916464','#3d5268','#8a6748','#a05e4f','#5b6f8f','#6b7f4e'];
-const byDay=(a,b)=>(b.date||b.created||'').localeCompare(a.date||a.created||'')||(b.created||'').localeCompare(a.created||'');
+const nothing={text:'',book:'',format:'',tag:'',mood:'',month:'',from:'',to:'',favorite:false,pinned:false,pictures:false,away:false};
+const monthName=month=>fullDate(localDate(month+'-01'),undefined,{month:'long',year:'numeric'});
+const pictureOf=entry=>entry.assets?.find(id=>entry.data?.media?.some(row=>row.asset===id&&row.look))||entry.data?.html?.match(/\/api\/assets\/([0-9a-f-]{36})/)?.[1]||entry.assets?.[0]||'';
+const hasPicture=entry=>Boolean(pictureOf(entry));
+// The page that was open last, so coming back from the calendar or a letter leads to the same one.
+const left={scope:'',id:''};
+let startWith=null;
+const spot=()=>{const [space,page,...rest]=location.hash.replace(/^#/,'').split('/');return space==='journal'&&page==='entries'?rest.join('/'):'';};
 
-/* Stickers and tape stay where they were pressed down. Positions are shares of the page, so they fit any screen. */
-function StickerLayer({items=[],editing,onChange}) {
-  const [picked,setPicked]=useState(''),drag=useRef(null);
-  const change=(id,values)=>onChange(items.map(item=>item.id===id?{...item,...values}:item)),clamp=(value,high)=>Math.max(0,Math.min(high,value));
-  const current=items.find(item=>item.id===picked);
-  return <><div className="page-stickers">{items.map(item=>{const style={left:item.x+'%',top:item.y+'%',width:item.w+'%',transform:`rotate(${item.r||0}deg)`};return editing?<button type="button" key={item.id} className={picked===item.id?'picked':''} style={style} aria-label={nameOf(item.sticker)+'. Drag it, or use the arrow keys.'} aria-pressed={picked===item.id} onClick={()=>setPicked(item.id)}
-      onPointerDown={event=>{setPicked(item.id);const box=event.currentTarget.parentElement.getBoundingClientRect();drag.current={box,x:item.x,y:item.y,dx:event.clientX,dy:event.clientY};event.currentTarget.setPointerCapture(event.pointerId);}}
-      onPointerMove={event=>{const from=drag.current;if(from)change(item.id,{x:clamp(from.x+(event.clientX-from.dx)*100/from.box.width,94),y:clamp(from.y+(event.clientY-from.dy)*100/from.box.height,96)});}} onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}}
-      onKeyDown={event=>{const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];if(step){event.preventDefault();change(item.id,{x:clamp(item.x+step[0],94),y:clamp(item.y+step[1],96)});}if(['Delete','Backspace'].includes(event.key))onChange(items.filter(other=>other.id!==item.id));}}><Pixel name={item.sticker} size="100%"/></button>:<span key={item.id} style={style} aria-hidden="true"><Pixel name={item.sticker} size="100%"/></span>;})}</div>
-    {editing&&<div className="sticker-sheet"><div className="sticker-shelf">{stickers.map(name=><button type="button" key={name} title={nameOf(name)} aria-label={'Stick '+nameOf(name)} disabled={items.length>=60} onClick={()=>{const id=crypto.randomUUID();onChange([...items,{id,type:'sticker',sticker:name,x:70+items.length%4*5,y:6+items.length%7*7,w:9,r:items.length%2?8:-6}]);setPicked(id);}}><Pixel name={name} size={26}/></button>)}</div>
-      {current&&<div className="button-group"><strong>{nameOf(current.sticker)}</strong>{[[ArrowLeft,-2,0,'left'],[ArrowRight,2,0,'right'],[ArrowUp,0,-2,'up'],[ArrowDown,0,2,'down']].map(([Icon,x,y,name])=><button type="button" className="square" key={name} aria-label={'Move the sticker '+name} onClick={()=>change(picked,{x:clamp(current.x+x,94),y:clamp(current.y+y,96)})}><Icon size={13}/></button>)}<button type="button" className="square" aria-label="Smaller sticker" onClick={()=>change(picked,{w:Math.max(4,current.w-1.5)})}>−</button><button type="button" className="square" aria-label="Larger sticker" onClick={()=>change(picked,{w:Math.min(40,current.w+1.5)})}>+</button><button type="button" className="square" aria-label="Turn the sticker" onClick={()=>change(picked,{r:((current.r||0)+15)%360})}><RotateCw size={13}/></button><button type="button" className="button" onClick={()=>onChange(items.filter(item=>item.id!==picked))}>Peel off</button></div>}</div>}</>;
-}
-const shapeOf=(entry,start,today)=>({title:entry?.title||start?.title||'',date:entry?.date||start?.date||today,notes:entry?.notes||start?.notes||'',tags:entry?.tags||[],assets:entry?.assets||[],links:entry?.links||start?.links||[],favorite:Boolean(entry?.favorite),pinned:Boolean(entry?.pinned),trip:entry?.trip||'',project:entry?.project||'',parent:entry?.parent||'',data:{...start?.data,...entry?.data}});
-/* One page of the notebook. There is no save button to remember: the page keeps itself a moment after you stop,
-   and what couldn't be sent stays on this device until it can. */
-function NotePage({entry,start,older,newer,turn,onKept,onGone}) {
-  const {today,save,remove,edit,profile,scope,say,records}=useDesk();
-  const slot='everforward-draft:'+scope+':page:'+(entry?.id||'new');
-  const [draft,setDraft]=useState(()=>{const shape=shapeOf(entry,start,today);try{const kept=JSON.parse(sessionStorage.getItem(slot));if(kept&&kept.version===entry?.version&&(entry||kept.draft.notes||hasInk(kept.draft.data?.ink)))return kept.draft;}catch{/* Storage may be turned off. */}return shape;});
-  const [state,setState]=useState('');
-  const [sticking,setSticking]=useState(false);
-  const [alone,setAlone]=useState(false);
-  const [prompt,setPrompt]=useState(-1);
-  const [asking,setAsking]=useState(false);
-  const touched=useRef(false),last=useRef(entry),line=useRef(Promise.resolve()),timer=useRef(),speak=useRef(),live=useRef(true),now=useRef(draft);
-  now.current=draft;
-  const format=draft.data.format||'Free writing',said=format+(draft.date===today?'':' · '+shortDate(draft.date));
-  const name=draft.title.trim()||fullDate(localDate(draft.date||today),undefined,{weekday:'long',day:'numeric',month:'long'});
-  const worth=value=>value.notes.trim()||value.title.trim()||value.assets.length||value.data.stickers?.length||hasInk(value.data.ink);
-  function keep(){
-    clearTimeout(timer.current);
-    if(!touched.current||!worth(now.current))return line.current;
-    touched.current=false;const sending=now.current;
-    if(live.current)setState('busy');
-    line.current=line.current.then(async()=>{
-      const before=last.current,title=sending.title.trim()||fullDate(localDate(sending.date||today),undefined,{weekday:'long',day:'numeric',month:'long'});
-      const saved=await save({...before,kind:'journal',...sending,title},true,true);
-      if(!saved){touched.current=true;if(live.current)setState('failed');return;}
-      // A server that was started before handwriting existed drops the strokes, so they stay on this device.
-      if(hasInk(sending.data.ink)&&!hasInk(saved.data?.ink)){last.current=saved;if(live.current)setState('old');return;}
-      last.current=saved;try{sessionStorage.removeItem(slot);}catch{/* Storage may be turned off. */}
-      if(live.current)setState('kept');
-      if(!before)onKept(saved);
+function useFound(entries,find,moods,zone) {
+  return useMemo(()=>{
+    const needle=find.text.trim().toLowerCase();
+    return entries.filter(entry=>{
+      const day=dayOf(entry,zone),data=entry.data||{};
+      return Boolean(data.archived)===find.away&&(!find.book||(find.book==='-'?!data.notebook:data.notebook===find.book))&&(!find.format||data.format===find.format)&&(!find.tag||entry.tags?.includes(find.tag))&&(!find.mood||meanMood(moods.get(day))===Number(find.mood))&&(!find.month||day.startsWith(find.month))&&(!find.from||day>=find.from)&&(!find.to||day<=find.to)&&(!find.favorite||entry.favorite)&&(!find.pinned||entry.pinned)&&(!find.pictures||hasPicture(entry))&&(!needle||(entry.title+' '+entry.notes+' '+day+' '+(entry.tags||[]).join(' ')+' '+(data.media||[]).map(row=>row.caption).join(' ')).toLowerCase().includes(needle));
     });
-    return line.current;
+  },[entries,find,moods,zone]);
+}
+function Row({entry,here,open,moods,zone,save}) {
+  const day=dayOf(entry,zone),checks=moods.get(day)||[],own=checks.filter(check=>check.links?.includes(entry.id)).at(-1),mood=own?own.rating:meanMood(checks),picture=pictureOf(entry),title=ownTitle(entry),[bad,setBad]=useState(false);
+  return <article className={'journal-entry'+(here?' here':'')} data-record={entry.id}><time dateTime={day}><b>{Number(day.slice(8))}</b><small>{fullDate(localDate(day),undefined,{weekday:'short'})}</small></time>
+    <div className="entry-words"><button type="button" className="card-title" aria-current={here?'page':undefined} onClick={()=>open(entry.id)}>{title||entry.notes.split('\n')[0].slice(0,80)||entry.title}</button><p>{(title?entry.notes:entry.notes.split('\n').slice(1).join(' ')).replace(/\s+/g,' ').slice(0,110)||(hasInk(entry.data?.ink)?'Written by hand':!entry.notes&&entry.assets?.length?plural(entry.assets.length,'thing')+' kept here':'')}</p>{hasInk(entry.data?.ink)&&!entry.notes&&<InkView ink={entry.data.ink} className="ink-scrap"/>}</div>
+    {picture&&!bad&&<img className="entry-picture" src={fileUrl(picture)} alt="" loading="lazy" onError={()=>setBad(true)}/>}
+    <span className="entry-marks">{mood>0&&<span title={moodName(mood)}><MoodFace value={mood} size={16}/></span>}{entry.pinned&&<Bookmark size={12} fill="currentColor" aria-label="Bookmarked"/>}<button type="button" className="square plain" aria-label={(entry.favorite?'Remove ':'Add ')+entry.title+(entry.favorite?' from':' to')+' favorites'} aria-pressed={Boolean(entry.favorite)} onClick={()=>save({...entry,favorite:!entry.favorite},true,true)}><LiquidHeart size={13} on={entry.favorite}/></button></span></article>;
+}
+/* The left side: every page, newest first, with what it takes to find one. */
+function Contents({entries,found,find,setFind,here,open,begin,waiting,show}) {
+  const {zone,save,open:dialog,profile}=useDesk(),moods=useMoods(),phone=usePhone(),[limit,setLimit]=useState(40),[finding,setFinding]=useState(false),list=useRef();
+  useEffect(()=>{setLimit(40);list.current?.scrollTo(0,0);},[find]);
+  const tags=useMemo(()=>[...new Set(entries.flatMap(entry=>entry.tags||[]))].sort(),[entries]),months=useMemo(()=>[...new Set(entries.map(entry=>dayOf(entry,zone).slice(0,7)).filter(Boolean))],[entries]),books=useMemo(()=>[...new Set([...(profile?.notebooks||[]),...entries.map(entry=>entry.data?.notebook).filter(Boolean)])].sort(),[entries,profile?.notebooks]);
+  const using=Object.entries(find).filter(([key,value])=>key!=='text'&&value).length,set=values=>setFind({...find,...values});
+  const pick=(key,label,options)=>options.length>0&&<label>{label}<select value={find[key]} onChange={event=>set({[key]:event.target.value})}><option value="">Any</option>{options.map(([value,name])=><option key={value} value={value}>{name}</option>)}</select></label>;
+  const tick=(key,label)=><label className="inline"><input type="checkbox" checked={find[key]} onChange={event=>set({[key]:event.target.checked})}/>{label}</label>;
+  const pinned=found.filter(entry=>entry.pinned),rest=found.filter(entry=>!entry.pinned),shown=[...pinned,...rest].slice(0,limit);let heading='';
+  const more=event=>{const box=event.currentTarget;if(found.length>limit&&box.scrollHeight-box.scrollTop-box.clientHeight<300)setLimit(limit+40);};
+  return <section className="contents-leaf" aria-label="My journal"><header className="leaf-bar"><h3>{find.book&&find.book!=='-'?find.book:'My journal'}</h3><span className="bar-group">{phone&&<button type="button" className="square plain" aria-label="Find a page" title="Find a page" aria-pressed={finding} onClick={()=>{setFinding(!finding);if(finding)setFind(nothing);}}><Search size={15}/></button>}<Drop bare arrow={false} icon={Ellipsis} name="More for my journal"><span className="sheet-title">My journal</span><button type="button" onClick={()=>show('books')}>Notebooks</button><button type="button" onClick={()=>open('scrapbook')}>See it as a scrapbook</button><button type="button" onClick={()=>dialog('import',{seed:{format:'journal'}})}>Import pages</button><button type="button" disabled={!entries.length} onClick={()=>show('export')}>Export or print</button><button type="button" onClick={()=>show('privacy')}>Privacy and lock</button></Drop>
+      <span className="split-button"><button type="button" className="primary" onClick={()=>begin()}><Plus size={14}/>New entry</button><Drop bare name="Begin with an idea" className="begin-with"><span className="sheet-title">Begin with an idea</span>{journalFormats.map(format=><button type="button" key={format} title={starters[format]} onClick={()=>begin(format)}>{format}</button>)}</Drop></span></span></header>
+    {(!phone||finding)&&<div className="find-row"><label className="find"><Search size={14}/><span className="visually-hidden">Search your journal</span><input type="search" value={find.text} placeholder="Search" onChange={event=>set({text:event.target.value})}/></label>
+      <Drop stay className="filter-drop" label={'Filters'+(using?' ('+using+')':'')}><span className="sheet-title">Show only</span>{pick('book','Notebook',books.length?[...books.map(book=>[book,book]),['-','In no notebook']]:[])}{pick('month','Month',months.map(month=>[month,monthName(month)]))}{pick('format','Kind',journalFormats.map(name=>[name,name]))}{pick('tag','Tag',tags.map(name=>[name,name]))}{pick('mood','Mood that day',[5,4,3,2,1].map(value=>[value,moodName(value)]))}<span className="filter-dates"><label>From<input type="date" value={find.from} onChange={event=>set({from:event.target.value})}/></label><label>To<input type="date" value={find.to} onChange={event=>set({to:event.target.value})}/></label></span>{tick('favorite','Favorites')}{tick('pinned','Bookmarked')}{tick('pictures','With pictures')}{tick('away','Put away')}{using>0&&<button type="button" className="button" onClick={()=>setFind({...nothing,text:find.text})}>Show everything</button>}</Drop></div>}
+    <div className="contents-list" ref={list} onScroll={more}>
+      {waiting.map(item=><article className="journal-entry unsent" key={item.slot}><time><b>{Number(item.draft.date.slice(8))}</b></time><div className="entry-words"><button type="button" className="card-title" onClick={()=>open('draft-'+item.id)}>{item.draft.title||item.draft.notes.split('\n')[0].slice(0,80)||'A page with no words yet'}</button><p>On this device only, not saved yet</p></div></article>)}
+      {shown.map(entry=>{const day=dayOf(entry,zone),title=entry.pinned?'Bookmarked':day?monthName(day.slice(0,7)):'No date',first=title!==heading;heading=title;return <React.Fragment key={entry.id}>{first&&<h4>{title}</h4>}<Row {...{entry,open,moods,zone,save}} here={entry.id===here}/></React.Fragment>;})}
+      {found.length>limit&&<TextButton icon={ArrowDown} onClick={()=>setLimit(limit+40)}>Show more</TextButton>}
+      {!found.length&&!waiting.length&&<div className="no-pages">{entries.length?<><p>No page matches that.</p><button type="button" className="button" onClick={()=>setFind(nothing)}>Show everything</button></>:<p>Your pages will be listed here, newest first.</p>}</div>}</div>
+    {(using>0||find.text)&&<p className="contents-count" role="status">{plural(found.length,'page')} of {entries.length}</p>}</section>;
+}
+function Notebooks({entries,close}) {
+  const {profile,save,saveSettings,say}=useDesk(),[name,setName]=useState(''),[changing,setChanging]=useState(null),[busy,setBusy]=useState(false);
+  const friend=profile?.mascot||'Mochi',kept=profile?.notebooks||[],closed=profile?.companion?.closedNotebooks||[],counts=entries.reduce((map,entry)=>entry.data?.notebook?map.set(entry.data.notebook,(map.get(entry.data.notebook)||0)+1):map,new Map()),books=[...new Set([...kept,...counts.keys()])].sort();
+  const swap=(list,old,next)=>[...new Set(list.map(item=>item===old?next:item).filter(Boolean))];
+  async function rename(old,next){
+    setBusy(true);let failed=0;
+    for(const entry of entries.filter(item=>item.data?.notebook===old))if(!await save({...entry,data:{...entry.data,notebook:next||undefined}},true,true))failed++;
+    if(!failed)await saveSettings({notebooks:swap(kept,old,next),companion:{...profile.companion,closedNotebooks:swap(closed,old,next)}});
+    setBusy(false);setChanging(null);say(failed?plural(failed,'page')+' couldn’t be changed. Try again.':next?'Renamed.':'The notebook is gone. Its pages are still in your journal.');
   }
-  const flush=useRef();flush.current=keep;
-  function change(values){
-    touched.current=true;setState('');
-    // The newest version is kept here at once, so two things added in the same moment both stay.
-    const next={...now.current,...values,data:{...now.current.data,...values.data}};now.current=next;setDraft(next);
-    try{sessionStorage.setItem(slot,JSON.stringify({version:last.current?.version,draft:next}));}catch{/* Storage may be turned off. */}
-    clearTimeout(timer.current);timer.current=setTimeout(()=>flush.current(),1600);
-  }
-  // Words found on this device that never reached the notebook are sent without waiting for another one.
-  useEffect(()=>{try{if(sessionStorage.getItem(slot)&&now.current!==undefined&&worth(now.current)&&(now.current.notes!==(entry?.notes||'')||hasInk(now.current.data.ink)&&JSON.stringify(now.current.data.ink)!==JSON.stringify(entry?.data?.ink))){touched.current=true;timer.current=setTimeout(()=>flush.current(),1200);}}catch{/* Storage may be turned off. */}},[]);
-  useEffect(()=>{live.current=true;const leave=()=>{if(document.hidden)flush.current();};document.addEventListener('visibilitychange',leave);return()=>{live.current=false;document.removeEventListener('visibilitychange',leave);flush.current();};},[]);
-  useEffect(()=>{if(!alone)return;const press=event=>{if(event.key==='Escape'&&!document.querySelector('dialog[open]'))setAlone(false);};document.addEventListener('keydown',press);document.documentElement.style.overflow='hidden';return()=>{document.removeEventListener('keydown',press);document.documentElement.style.overflow='';};},[alone]);
-  const sheet=useRef(null),pen=useInk({sheet,ink:draft.data.ink,ready:Boolean(profile)&&!sticking,onChange:ink=>change({data:{ink}})});
-  const words=draft.notes.trim()?draft.notes.trim().split(/\s+/).length:0;
-  const update=(key,value)=>change({[key]:typeof value==='function'?value(now.current[key]):value});
-  if(!profile)return <div className="note-page" data-paper=""><Empty>Your notebook is private, so it needs a workspace of its own.</Empty><button className="primary" onClick={()=>edit('journal')}>Make one</button></div>;
-  return <article className={'note-page'+(alone?' alone':'')} data-paper={draft.data.paper||undefined} data-hand={draft.data.hand||undefined} aria-label={'Page: '+name} onKeyDown={pen.keys}>
-    <header className="page-top"><div className="button-group"><button type="button" className="square" aria-label="Earlier page" disabled={!older} onClick={()=>turn(older)}><ArrowLeft size={14}/></button><button type="button" className="square" aria-label="Later page" disabled={!newer} onClick={()=>turn(newer)}><ArrowRight size={14}/></button></div>
-      <label className="page-date"><span className="visually-hidden">Date of this page</span><input type="date" value={draft.date} onChange={event=>event.target.value&&change({date:event.target.value})}/></label>
-      <div className="button-group page-marks"><button type="button" className="square" aria-label="Bookmark this page" aria-pressed={draft.pinned} onClick={()=>change({pinned:!draft.pinned})}><Bookmark size={14} fill={draft.pinned?'currentColor':'none'}/></button><button type="button" className="square" aria-label="Favorite page" aria-pressed={draft.favorite} onClick={()=>change({favorite:!draft.favorite})}><Star size={14} fill={draft.favorite?'currentColor':'none'}/></button><button type="button" className="square" aria-label="Write by hand" title="Write by hand" aria-pressed={pen.on} onClick={()=>{setSticking(false);pen.setOn(!pen.on);}}><Pencil size={14}/></button><button type="button" className="square" aria-label="Stickers" aria-pressed={sticking} onClick={()=>{pen.setOn(false);setSticking(!sticking);}}><Sticker size={14}/></button><button type="button" className="square" aria-label={alone?'Back to the notebook':'Only the page'} title={alone?'Back to the notebook (Escape)':'Only the page, nothing else'} aria-pressed={alone} onClick={()=>setAlone(!alone)}>{alone?<X size={14}/>:<Expand size={14}/>}</button></div></header>
-    {pen.on&&<InkTools pen={pen} name={name}/>}
-    <div ref={sheet} className={'page-sheet'+(pen.on?' inking':'')} data-fingers={pen.fingers||undefined}><InkLayer pen={pen}/><input className="page-title" aria-label="Title" maxLength={300} placeholder={said} value={draft.title} onChange={event=>change({title:event.target.value})}/>
-      <p className="page-prompt"><span>{prompt<0?starters[format]:prompts[prompt]}</span><button type="button" className="square" aria-label="Another prompt" title="Another prompt" onClick={()=>setPrompt((prompt+1+Math.floor(Math.random()*(prompts.length-1)))%prompts.length)}><Shuffle size={12}/></button></p>
-      <RichEditor label="Entry" html={draft.data.html} text={draft.notes} insert={speak} onChange={({html,text})=>{if(text!==now.current.notes||html!==(now.current.data.html||''))change({notes:text,data:{html}});}}/>
-      <StickerLayer items={draft.data.stickers} editing={sticking} onChange={list=>change({data:{stickers:list}})}/></div>
-    <footer className="page-foot"><small role="status">{state==='busy'?'Keeping…':state==='old'?'Your handwriting isn’t saved yet. Keep this page open, restart EVERFORWARD.exe on your computer, then try again.':state==='failed'?'Not sent yet. It’s safe on this device.':state==='kept'?'Kept':entry?'Kept '+shortDate(entry.updated.slice(0,10)):'This page keeps itself as you write.'}{words?' · '+plural(words,'word'):''}</small>{['failed','old'].includes(state)&&<button type="button" className="text-button" onClick={()=>{touched.current=true;keep();}}>Try again</button>}
-      <Fold label="Kind, paper and handwriting" note={format}><div className="toolbar-fields"><label>Kind<select aria-label="Kind of page" value={format} onChange={event=>change({data:{format:event.target.value}})}>{[...new Set([...journalFormats,format])].map(item=><option key={item}>{item}</option>)}</select></label><label>Paper<select aria-label="Paper" value={draft.data.paper||''} onChange={event=>change({data:{paper:event.target.value||undefined}})}>{Object.entries(pagePapers).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><label>Hand<select aria-label="Hand" value={draft.data.hand||''} onChange={event=>change({data:{hand:event.target.value||undefined}})}>{Object.entries(hands).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label></div></Fold>
-      <details className="page-pocket"><summary>In the pocket: how it felt, photos, sound, files and tags</summary><div className="form"><div className="form-grid">{[['stress','Stress'],['motivation','Motivation']].map(([id,label])=><label key={id}>{label}<select value={draft.data[id]||''} onChange={event=>change({data:{[id]:event.target.value?Number(event.target.value):undefined}})}><option value="">Not noted</option>{[1,2,3,4,5].map(value=><option key={value}>{value}</option>)}</select></label>)}</div><TagInput label="Emotions" value={draft.data.emotions} onChange={emotions=>change({data:{emotions}})} hint="calm, restless"/>
-        {records.some(item=>item.kind==='trip')&&<label>Trip<select value={draft.trip} onChange={event=>change({trip:event.target.value})}><option value="">None</option>{records.filter(item=>item.kind==='trip').map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>}
-        <RecordExtras kind="journal" draft={{...draft,id:entry?.id}} update={update} openByDefault onText={text=>speak.current?.(text)}/></div></details>
-      {entry&&<div className="action-list"><TextButton onClick={async()=>{await keep();edit('journal',last.current);}}>Every detail</TextButton>{asking?<><span>Tear this page out?{assetIds(last.current||entry).length?' Its files go with it and can’t be brought back.':''}</span><button type="button" className="danger" onClick={async()=>{clearTimeout(timer.current);touched.current=false;await line.current;if(await remove(last.current,true)){try{sessionStorage.removeItem(slot);}catch{/* Storage may be turned off. */}onGone();}}}>Tear it out</button><button type="button" className="button" onClick={()=>setAsking(false)}>Keep it</button></>:<button type="button" className="text-button danger-text" onClick={()=>setAsking(true)}><Trash2 size={13}/>Tear out this page</button>}</div>}</footer>
-    {alone&&<button type="button" className="button leave-alone" onClick={()=>{setAlone(false);say('');}}>Back to the notebook</button>}
-  </article>;
+  return <SideSheet file="notebooks.folder" title="Notebooks" close={close}><p className="muted">A notebook is a name you give to pages that belong together. A page can live without one.</p>
+    <ul className="book-list">{books.map(book=><li key={book}>{changing?.book===book?<form className="form-inline" onSubmit={event=>{event.preventDefault();const next=changing.name.trim();if(next&&next!==book)rename(book,next);else setChanging(null);}}><input autoFocus aria-label={'New name for '+book} maxLength={60} value={changing.name} onChange={event=>setChanging({book,name:event.target.value})}/><button className="primary" disabled={busy}>{busy?'Changing…':'Rename'}</button><button type="button" className="button" disabled={busy} onClick={()=>setChanging(null)}>Cancel</button></form>:<><BookOpen size={16}/><span><strong>{book}</strong><small>{plural(counts.get(book)||0,'page')}{closed.includes(book)?' · away from '+friend:''}</small></span><Drop bare arrow={false} icon={Ellipsis} name={'More for '+book}><button type="button" onClick={()=>setChanging({book,name:book})}>Rename</button><button type="button" onClick={()=>saveSettings({companion:{...profile.companion,closedNotebooks:closed.includes(book)?closed.filter(item=>item!==book):[...closed,book]}})}>{closed.includes(book)?'Let '+friend+' read it when I ask':'Keep it away from '+friend}</button><button type="button" disabled={busy} onClick={()=>rename(book,'')}>Take the pages out of it</button></Drop></>}</li>)}</ul>
+    <form className="form-inline" onSubmit={event=>{event.preventDefault();const next=name.trim();if(next&&!books.includes(next))saveSettings({notebooks:[...kept,next].slice(0,100)});setName('');}}><label>New notebook<input maxLength={60} value={name} placeholder="Summer, dreams, letters to no one" onChange={event=>setName(event.target.value)}/></label><button className="button" disabled={!name.trim()}>Add</button></form><button type="button" className="primary" onClick={close}>Done</button></SideSheet>;
+}
+function ExportSheet({entries,found,find,close,open}) {
+  const {zone,open:dialog}=useDesk(),books=[...new Set(entries.map(entry=>entry.data?.notebook).filter(Boolean))].sort(),filtered=found.length!==entries.filter(entry=>!entry.data?.archived).length;
+  const [which,setWhich]=useState(find.book&&find.book!=='-'?find.book:filtered&&found.length?'':'*'),chosen=which==='*'?entries:which?entries.filter(entry=>entry.data?.notebook===which):found;
+  const files=chosen.filter(entry=>entry.assets?.length||hasInk(entry.data?.ink)).length;
+  return <SideSheet file="take_a_copy.exe" title="Export or print" close={close}><label>What to take<select value={which} onChange={event=>setWhich(event.target.value)}><option value="*">The whole journal</option>{filtered&&<option value="">The pages I’m looking at</option>}{books.map(book=><option key={book} value={book}>Notebook: {book}</option>)}</select></label><p className="muted">{plural(chosen.length,'page')}.</p>
+    <div className="export-ways"><section><h3>A printed diary</h3><p>Your pages set like a small book, with their dates, pictures and handwriting. Print it, or save it as a PDF from the print window.</p><button type="button" className="primary" disabled={!chosen.length} onClick={()=>{close();open(which==='*'?'print-all':which?'print-book/'+encodeURIComponent(which):'print-found');}}><Printer size={15}/>Open it</button></section>
+      <section><h3>Markdown</h3><p>A plain text file any app can read, with dates, headings, lists and links.{files?' Photos, sound and handwriting on '+plural(files,'page')+' are only named in it.':''}</p><button type="button" className="button" disabled={!chosen.length} onClick={()=>download([...chosen].reverse().map(entry=>pageToMarkdown(entry,zone)).join('\n---\n\n'),'journal.md','text/markdown')}>Save the file</button></section>
+      <section><h3>Everything, as a backup</h3><p>Every record with its photos, files and handwriting, ready to be restored here.</p><button type="button" className="button" onClick={()=>{close();dialog('settings',{start:'data'});}}>Go to backups</button></section></div></SideSheet>;
+}
+function PrivacySheet({close}) {
+  const {profile,saveSettings,say}=useDesk(),name=profile?.mascot||'Mochi';
+  return <SideSheet file="privacy.txt" title="Privacy and lock" close={close}>
+    <label className="inline"><input type="checkbox" checked={Boolean(profile?.journalLock)} onChange={event=>{if(event.target.checked)dispatchEvent(new Event('everforward-journal-keep'));saveSettings({journalLock:event.target.checked},event.target.checked?'Your journal asks for your password the next time it’s opened.':'Your journal opens without a password.');}}/>Ask for my password before the journal opens</label>
+    <p className="muted">It asks once in each window. While it’s closed, journal pages, letters and reflections are also left out of search and the home page. It keeps other people who use this device from reading over your shoulder. It isn’t encryption: whoever runs the computer this workspace is stored on could still open its files.</p>
+    {profile?.journalLock&&<button type="button" className="button" onClick={()=>{close();say('');dispatchEvent(new Event('everforward-journal-lock'));}}>Close it now</button>}
+    <h3>Who can read it</h3><p>Only your account. Pages are never published or shared. Two things can send words to another service, and both are off until you allow them: AI conversation, if you let it read the journal in Settings, and writing out a voice note, which asks every time.</p><h3>{name}</h3><p>Here, {name} only looks at a page when you ask for help with it. What {name} may read in a conversation is chosen in Settings. You can keep a single page away in its details, or a whole notebook in Notebooks.</p><button type="button" className="primary" onClick={close}>Done</button></SideSheet>;
+}
+function Scrapbook({entries,open}) {
+  const {zone}=useDesk(),[limit,setLimit]=useState(12),pages=entries.filter(entry=>entry.assets?.length&&!entry.data?.archived);
+  return <Page file="my_scrapbook.png" icon={NotebookPen} bar={<><button type="button" className="button plain back-to" onClick={()=>open('')}><ArrowLeft size={14}/>Entries</button><h3>Scrapbook</h3></>}>{pages.length?<><div className="scrap-pages">{pages.slice(0,limit).map(entry=><article key={entry.id} className="scrap-page"><Pieces page={{...entry,data:{...entry.data,layout:'scrapbook'}}}/><h3><button type="button" className="card-title" onClick={()=>open(entry.id)}>{entry.title}</button></h3><small>{shortDate(dayOf(entry,zone))}</small>{entry.notes&&<p>{entry.notes.slice(0,160)}{entry.notes.length>160?'…':''}</p>}</article>)}</div>{pages.length>limit&&<TextButton icon={ArrowDown} onClick={()=>setLimit(limit+12)}>Show more</TextButton>}</>:<Empty>Pages with photos, tickets, scans or sound will be laid out here. Use “Add” under any page.</Empty>}</Page>;
+}
+/* The journal as a small book, for paper or for a PDF. */
+function PrintedDiary({entries,title,open}) {
+  const {zone,profile}=useDesk(),years=[...new Set(entries.map(entry=>dayOf(entry,zone).slice(0,4)))],[year,setYear]=useState(entries.length>200?years[0]:''),pages=[...entries.filter(entry=>!year||dayOf(entry,zone).startsWith(year))].reverse(),days=pages.map(entry=>dayOf(entry,zone)).filter(Boolean);
+  return <Page file="printed_diary.pdf" icon={Printer} bar={<><button type="button" className="button plain back-to no-print" onClick={()=>open(entries.length===1?entries[0].id:'')}><ArrowLeft size={14}/>Back</button><h3>Printed diary</h3><span className="bar-group bar-end">{years.length>1&&<select aria-label="Year" value={year} onChange={event=>setYear(event.target.value)}><option value="">Every year</option>{years.map(item=><option key={item}>{item}</option>)}</select>}<button type="button" className="primary" onClick={()=>print()}><Printer size={15}/>Print or save as PDF</button></span></>}>
+    <div className="printed-diary">{pages.length>1&&<section className="printed-cover"><h1>{title}</h1><p>{profile?.name}</p><p>{days.length>0&&[...new Set([days[0],days.at(-1)].map(day=>fullDate(localDate(day),undefined,{day:'numeric',month:'long',year:'numeric'})))].join(' to ')}</p></section>}
+      {pages.map(entry=><article key={entry.id} className="printed-page"><header><time>{fullDate(localDate(dayOf(entry,zone)),undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</time>{ownTitle(entry)&&<h2>{ownTitle(entry)}</h2>}</header>{entry.data?.html?<RichView html={entry.data.html}/>:<div className="rich-view">{entry.notes.split('\n').map((line,index)=><p key={index}>{line}</p>)}</div>}<InkView ink={entry.data?.ink}/><Pieces page={entry}/>{entry.tags?.length>0&&<footer>{entry.tags.map(tag=>'#'+tag).join(' ')}</footer>}</article>)}</div></Page>;
 }
 export function Notebook() {
-  const {records,today,save,open}=useDesk();
-  const [filter,setFilter]=useState({text:'',format:'',tag:'',favorite:false});
-  const [volume,setVolume]=useState('');
-  const [limit,setLimit]=useState(5);
-  const entries=useMemo(()=>records.filter(entry=>entry.kind==='journal').sort(byDay),[records]);
-  // Opens at today's page if there is one, and otherwise at a clean one. `leaf` changes when a page is turned.
-  const [at,setAt]=useState(()=>{const mine=entries.find(entry=>entry.date===today);return {id:mine?.id||'',leaf:0,start:{date:today,data:{format:'Free writing'}}};});
-  const tags=[...new Set(entries.flatMap(entry=>entry.tags||[]))].sort(),needle=filter.text.trim().toLowerCase();
-  const phone=usePhone();
-  const volumes=useMemo(()=>[...entries.reduce((map,entry)=>{const key=(entry.date||entry.created||'').slice(0,7);return key?map.set(key,(map.get(key)||0)+1):map;},new Map())],[entries]);
-  const shelfOf=[['','Everything',entries.length],...volumes.map(([key,count])=>[key,fullDate(localDate(key+'-01'),undefined,{month:'short',year:'numeric'}),count])];
-  const list=entries.filter(entry=>(!volume||(entry.date||entry.created).startsWith(volume))&&(!filter.format||entry.data?.format===filter.format)&&(!filter.tag||entry.tags?.includes(filter.tag))&&(!filter.favorite||entry.favorite)&&(!needle||(entry.title+' '+entry.notes+' '+entry.date).toLowerCase().includes(needle))).sort((a,b)=>Number(Boolean(b.pinned))-Number(Boolean(a.pinned)));
-  const current=entries.find(entry=>entry.id===at.id),place=entries.indexOf(current);
-  const turn=entry=>setAt({id:entry.id,leaf:at.leaf+1});
-  const begin=format=>setAt({id:'',leaf:at.leaf+1,start:{date:today,data:{format}}});
-  return <div className="notebook-desk">
-    {phone?<label className="volume-pick"><span className="visually-hidden">Volume</span><select value={volume} onChange={event=>{setVolume(event.target.value);setLimit(12);}}>{shelfOf.map(([key,label,count])=><option key={key} value={key}>{label+' · '+plural(count,'page')}</option>)}</select></label>:<section className="volumes" aria-label="Volumes">{shelfOf.map(([key,label,count])=><button type="button" key={key||'all'} aria-pressed={volume===key} style={{'--hue':key?hues[Number(key.slice(5))-1]:'#33241c','--tall':Math.min(114,92+count*2)+'px'}} onClick={()=>{setVolume(key);setLimit(12);}} title={label+' · '+plural(count,'page')}><span>{label}</span><small>{count}</small></button>)}</section>}
-    <div className="spread notebook-spread"><Window title="journal.folder" icon={NotebookPen} collapsible={false} className="left-leaf contents-leaf"><div className="window-body">
-      <Fold label="Start a new page" className="page-start"><div className="tag-list page-kinds">{journalFormats.map(format=><button className="button" title={starters[format]} key={format} onClick={()=>begin(format)}>{format}</button>)}</div></Fold>
-      <h3>{volume?fullDate(localDate(volume+'-01'),undefined,{month:'long',year:'numeric'}):'Contents'}</h3>
-      <Fold label="Find a page" note={list.length===entries.length?'':plural(list.length,'match','matches')}><div className="toolbar-fields"><label>Search<input value={filter.text} onChange={event=>setFilter({...filter,text:event.target.value})}/></label><label>Kind<select value={filter.format} onChange={event=>setFilter({...filter,format:event.target.value})}><option value="">All</option>{journalFormats.map(name=><option key={name}>{name}</option>)}</select></label>{!!tags.length&&<label>Tag<select value={filter.tag} onChange={event=>setFilter({...filter,tag:event.target.value})}><option value="">All</option>{tags.map(name=><option key={name}>{name}</option>)}</select></label>}<label className="inline"><input type="checkbox" checked={filter.favorite} onChange={event=>setFilter({...filter,favorite:event.target.checked})}/>Favorites</label></div></Fold>
-      {list.slice(0,limit).map(entry=><article className={'journal-entry'+(entry.id===at.id?' here':'')} key={entry.id} data-record={entry.id}><time>{entry.date?<><b>{Number(entry.date.slice(8))}</b>{fullDate(localDate(entry.date),undefined,{month:'short'})}</>:'—'}</time><div><button className="card-title" aria-current={entry.id===at.id?'page':undefined} onClick={()=>turn(entry)}>{entry.pinned&&<Bookmark size={12} fill="currentColor" aria-label="Bookmarked"/>} {entry.title}</button><p className="muted">{entry.notes.slice(0,110)}{entry.notes.length>110?'…':''}</p>{hasInk(entry.data?.ink)&&<InkView ink={entry.data.ink} className="ink-scrap"/>}<small>{[entry.data?.format,...(entry.data?.emotions||[]),...(entry.tags||[]).map(tag=>'#'+tag)].filter(Boolean).join(' · ')}</small></div><button className="square" aria-label={(entry.favorite?'Remove ':'Add ')+entry.title+(entry.favorite?' from':' to')+' favorites'} aria-pressed={Boolean(entry.favorite)} onClick={()=>save({...entry,favorite:!entry.favorite},true)}><Star size={13} fill={entry.favorite?'currentColor':'none'}/></button></article>)}
-      {list.length>limit&&<TextButton icon={Plus} onClick={()=>setLimit(limit+20)}>Show more</TextButton>}{!list.length&&<Empty>{entries.length?'No entries match.':'Your first page can be one sentence.'}</Empty>}
-      <div className="action-list contents-foot"><button className="button" onClick={()=>open('import',{seed:{format:'journal'}})}><Import size={14}/>Import</button><button className="button" disabled={!entries.length} onClick={()=>download(entries.map(entry=>'# '+entry.title+'\n'+(entry.date||'')+'\n\n'+entry.notes+(hasInk(entry.data?.ink)?'\n\n(This page also has handwriting, which is in the full backup.)':'')).join('\n\n---\n\n'),'journal.md','text/markdown')}>Export</button></div></div></Window>
-      <NotePage key={at.leaf} entry={current} start={at.start} older={place<0?entries[0]:entries[place+1]} newer={place>0?entries[place-1]:null} turn={turn} onKept={saved=>setAt(now=>now.leaf===at.leaf?{...now,id:saved.id}:now)} onGone={()=>begin('Free writing')}/></div></div>;
+  const {records,today,zone,profile,scope,save}=useDesk(),phone=usePhone(),moods=useMoods();
+  const entries=useMemo(()=>records.filter(entry=>entry.kind==='journal').sort(byNewest(zone)),[records,zone]);
+  const [find,setFind]=useState(nothing),found=useFound(entries,find,moods,zone),[panel,show]=useState('');
+  const shown=useRef(spot()),all=useRef(entries),turns=useRef(0);all.current=entries;
+  // What the address asks for: one page, a clean one, or the one that makes most sense today.
+  function wanted(part){
+    const leaf=++turns.current;
+    if(part==='scrapbook'||part.startsWith('print-'))return {leaf,view:part};
+    if(part.startsWith('draft-'))return {leaf,id:'',slot:part.slice(6)};
+    if(/^new(-|$)/.test(part)){
+      const day=/^new-\d{4}-\d{2}-\d{2}$/.test(part)?part.slice(4):today,start={date:day,...startWith},slot='new-'+freshId();startWith=null;
+      // The address names this very page from now on, so loading it again finds the same words.
+      shown.current='draft-'+slot;history.replaceState(history.state,'','#journal/entries/draft-'+slot);
+      return {leaf,id:'',slot,start};
+    }
+    if(part)return {leaf,id:part};
+    if(phone)return {leaf,list:true};
+    const last=left.scope===scope&&all.current.find(entry=>entry.id===left.id),mine=last||all.current.find(entry=>dayOf(entry,zone)===today&&!entry.data?.archived);
+    return mine?{leaf,id:mine.id}:{leaf,id:'',slot:'new-'+freshId(),start:{date:today}};
+  }
+  const [at,setAt]=useState(()=>wanted(shown.current)),now=useRef();now.current=()=>setAt(wanted(shown.current));
+  useEffect(()=>{const look=()=>{if(!/^#journal\/entries(\/|$)/.test(location.hash))return;const part=spot();if(part===shown.current)return;shown.current=part;now.current();};addEventListener('hashchange',look);return()=>removeEventListener('hashchange',look);},[]);
+  // A workspace that has just opened, or a phone turned into something wider, looks again.
+  const first=useRef(true);useEffect(()=>{if(first.current){first.current=false;return;}now.current();},[scope,phone]);
+  const go=id=>{location.hash='journal/entries'+(id?'/'+id:'');};
+  const begin=format=>{startWith=format?{data:{format}}:null;const book=find.book&&find.book!=='-'?find.book:'';if(book)startWith={data:{...startWith?.data,notebook:book}};go('new');};
+  const current=entries.find(entry=>entry.id===at.id),order=found.includes(current)?found:entries,place=order.indexOf(current);
+  useEffect(()=>{if(current){left.scope=scope;left.id=current.id;}},[current?.id,scope]);
+  // Pages that were left behind are listed until they are saved, and sent as soon as there is a connection.
+  const mine=at.slot&&slotOf(scope,at.slot),[tick,setTick]=useState(0),waiting=useMemo(()=>draftsIn(scope).filter(item=>item.id.startsWith('new-')&&item.slot!==mine&&worth(item.draft)),[scope,mine,tick,records]);
+  useEffect(()=>{if(!profile)return;let busy=false;const run=async()=>{if(busy||!navigator.onLine)return;busy=true;const sent=await sendWaiting({scope,records:all.current,save,today,except:mine});busy=false;if(sent)setTick(value=>value+1);};const soon=setTimeout(run,1500);addEventListener('online',run);return()=>{clearTimeout(soon);removeEventListener('online',run);};},[scope,mine,Boolean(profile)]);
+  const sheets=<>{panel==='books'&&<Notebooks entries={entries} close={()=>show('')}/>}{panel==='export'&&<ExportSheet {...{entries,found,find}} open={go} close={()=>show('')}/>}{panel==='privacy'&&<PrivacySheet close={()=>show('')}/>}</>;
+  if(at.view==='scrapbook')return <Scrapbook entries={entries} open={go}/>;
+  if(at.view){
+    const which=at.view.slice(6),book=which.startsWith('book/')&&decodeURIComponent(which.slice(5)),list=which==='all'?entries:book?entries.filter(entry=>entry.data?.notebook===book):which==='found'?found:entries.filter(entry=>entry.id===which);
+    return <PrintedDiary key={at.view} entries={list} title={book||'My journal'} open={go}/>;
+  }
+  const missing=at.id&&!current,page=!at.list&&(missing?<div className="note-page no-page"><Empty>{profile?'This page isn’t in your journal any more.':'Opening your journal…'}</Empty><button type="button" className="primary" onClick={()=>begin()}>Write a new one</button></div>:
+    <DiaryPage key={at.leaf} entry={current} start={at.start} slot={at.slot} older={order[place+1]} newer={place>0?order[place-1]:null} turn={entry=>go(entry.id)} back={phone?()=>go(''):undefined} onKept={saved=>{if(turns.current!==at.leaf)return;shown.current=saved.id;if(/^#journal\/entries(\/|$)/.test(location.hash))history.replaceState(history.state,'','#journal/entries/'+saved.id);setAt(now=>now.leaf===at.leaf?{...now,id:saved.id}:now);}} onGone={()=>{left.id='';go(phone?'':'new');}}/>);
+  return <><Page fill file="my_journal.txt" icon={NotebookPen} className={'journal-page'+(at.list?' listing':' writing')}><div className="journal-spread">{(!phone||at.list)&&<Contents {...{entries,found,find,setFind,begin,waiting,show}} here={at.id} open={go}/>}{page}</div></Page>{sheets}</>;
 }

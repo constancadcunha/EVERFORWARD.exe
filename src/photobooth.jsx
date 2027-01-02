@@ -60,7 +60,7 @@ const toBlob=(canvas,type='image/png')=>new Promise((resolve,reject)=>canvas.toB
 function PixelPrinter({url,printing,done,single,busy,count,total,print,ready}) {
   return <div className={'booth-machine'+(printing?' printing':'')+(busy?' busy':'')}><div className="machine-body"><img className="machine-art" src="/rooms/printer.png" alt=""/><i className="machine-light" aria-hidden="true"/>
       <div className={'machine-paper'+(single?' single':'')}>{url&&<img key={url} src={url} alt="Your printed photo strip" onAnimationEnd={done}/>}</div><img className="machine-lip" src="/rooms/printerLip.png" alt=""/></div>
-    {!url&&<div className="machine-words"><strong>{count?count+' of '+total+' photos':'Take your place'}</strong><small>{count>=total?'Ready to print.':count?'You can print with fewer photos too.':'Your strip comes out right here.'}</small><button type="button" className="primary" disabled={!ready} onClick={print}><Printer size={16}/>{busy?'Developing…':'Print my strip'}</button></div>}</div>;
+    {!url&&<div className="machine-words"><strong>{count?count+' of '+total+' photos':'Take your place'}</strong><small>{count>=total?'Ready to print.':count?'You can print with fewer photos too.':'Your strip comes out right here.'}</small><button data-busy={busy||undefined} type="button" className="primary" disabled={!ready} onClick={print}><Printer size={16}/>{busy?'Developing…':'Print my strip'}</button></div>}</div>;
 }
 
 export function Photobooth({complete}) {

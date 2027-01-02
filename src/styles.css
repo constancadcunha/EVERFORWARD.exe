@@ -1,0 +1,20 @@
+/* The order of everything. A later layer wins over an earlier one whatever its selectors look like, so a page can arrange
+   things but can't give a button, a menu or a window a look of its own: those come from system.css, and from nowhere else. */
+@layer painted, pages, system;
+@import './tokens.css';
+@import './style.css' layer(painted);
+@import './worlds.css' layer(painted);
+@import './objects.css' layer(painted);
+@import './slips.css' layer(painted);
+@import './home.css' layer(painted);
+@import './shell.css' layer(painted);
+@import './ink.css' layer(painted);
+@import './os.css' layer(pages);
+@import './soft.css' layer(pages);
+@import './controls.css' layer(pages);
+@import './desktop.css' layer(pages);
+@import './planner.css' layer(pages);
+@import './cycle.css' layer(pages);
+@import './journal.css' layer(pages);
+@import './motion.css' layer(pages);
+@import './system.css' layer(system);

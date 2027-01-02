@@ -83,7 +83,7 @@ describe('collecting',{concurrency:3},()=>{
     for(const [label,value] of [['Person','Rui'],['Place','The pier'],['Tag','cold'],['Collection','Winter'],['Year',past.slice(0,4)]]){await choose(label,value);assert.equal(await cards.count(),1,label);await choose(label,'');}
     await main.getByRole('textbox',{name:'Find'}).fill('nothing happened');assert.equal(await cards.count(),1);await main.getByRole('textbox',{name:'Find'}).fill('');
     await main.getByRole('button',{name:'Random'}).click();await page.locator('dialog form.form').waitFor();
-    await go('archive/jar');await sees('3 memories inside. Draw one.');
+    await go('archive/jar');await sees('3 memories inside. You can draw one.');
     for(let i=0;i<4;i++){await main.getByLabel('Draw a memory from the jar').click();await main.locator('.jar-note').waitFor();assert.notEqual(await main.locator('.jar-note .card-title').innerText(),'Kept back');}
     const profile=(await api('workspace')).profile;assert.ok(profile);
     await api('profile','PUT',{resurfacing:false});await reload('archive/jar');await sees(/Old memories stay in the Archive/);await go('archive/memories');assert.equal(await main.getByText('On this day').count(),0);

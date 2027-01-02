@@ -1,4 +1,5 @@
 import React,{ useState } from 'react';
+import { HoldButton } from './motion';
 import { Folder,Plus } from './glyphs.js';
 import { downloadTable,fileUrl,shortDate } from './model';
 import { Actions,Empty,Stars,Tabs,TextButton,Waiting,Window,useLayout } from './components';
@@ -39,7 +40,7 @@ export function TrackerForm({entry,onSave,onDelete}) {
     </fieldset>)}
     <TextButton icon={Plus} onClick={()=>{if(fields.length<16)setFields([...fields,{id:crypto.randomUUID(),name:'',type:'text',choices:''}]);}}>Add field</TextButton>
     <Failure text={error}/>
-    {!confirm?<div className="form-actions"><button className="primary" disabled={busy||!fields.length}>Save tracker</button>{entry&&<button type="button" className="button plain danger-text" onClick={()=>setConfirm(true)}>Delete tracker</button>}</div>:<div className="form-actions"><p>Delete this tracker? Existing entries are kept in your exported data.</p><button className="button" type="button" onClick={()=>setConfirm(false)}>Cancel</button><button className="danger" type="button" onClick={()=>run(()=>onDelete(entry))} disabled={busy}>Delete tracker</button></div>}
+    {!confirm?<div className="form-actions"><button className="primary" disabled={busy||!fields.length}>Save tracker</button>{entry&&<button type="button" className="button plain danger-text" onClick={()=>setConfirm(true)}>Delete tracker</button>}</div>:<div className="form-actions"><p>Delete this tracker? Existing entries are kept in your exported data.</p><button className="button" type="button" onClick={()=>setConfirm(false)}>Cancel</button><HoldButton onConfirm={()=>run(()=>onDelete(entry))} disabled={busy}>Hold to delete</HoldButton></div>}
   </form>;
 }
 
@@ -77,7 +78,7 @@ export function TrackerEntryForm({tracker,entry,today,onSave,onDelete}) {
 }
 
 function TrackerValue({field,value}) {
-  if(value===undefined||value==='')return '—';
+  if(value===undefined||value==='')return 'No data';
   if(field.type==='checkbox')return value?'Yes':'No';
   if(field.type==='photo')return <img className="thumb-photo" src={fileUrl(value.slice(5))} alt="" loading="lazy"/>;
   if(field.type==='attachment')return <a href={'/api/assets/'+value.slice(5)}>Open file</a>;

@@ -34,7 +34,7 @@ export function guidedReply(intent,{records,today,clock,profile,text='',subject=
   const allowed=profile?.companion?.topics||[];
   const missing=needs[intent].filter(topic=>!allowed.includes(topic));
   if(missing.length)return {text:'I can’t see your '+list(missing.map(topic=>topics[topic][0].toLowerCase()))+' yet. You can allow that in Settings, and take it back whenever you like.',permission:true};
-  const seen=permitted(records,allowed);
+  const seen=permitted(records,allowed,profile?.companion?.closedNotebooks);
   const can=topic=>allowed.includes(topic);
   const manner=manners[profile?.personality]||manners.gentle;
   const end=reply=>({...reply,text:[reply.text,manner.close].filter(Boolean).join(' '),used:[...new Set(needs[intent])].map(topic=>topics[topic][0])});

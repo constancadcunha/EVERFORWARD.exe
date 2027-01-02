@@ -1,5 +1,6 @@
 import React,{ useEffect,useMemo,useState } from 'react';
-import { Check,ExternalLink,Heart,Pencil,Play,Plus,RotateCcw,Search,Tv } from './glyphs.js';
+import { LiquidHeart } from './motion';
+import { Check,ExternalLink,Pencil,Play,Plus,RotateCcw,Search,Tv } from './glyphs.js';
 import { api,plural,shortDate } from './model';
 import { TextButton,pinnedFirst } from './components';
 import { useDesk } from './desk';
@@ -7,7 +8,7 @@ import { Failure } from './forms';
 import { CoverShelf,Jacket,Pager,Scene,ShelfNote,Shelved,Sprite,Stage,at,pause } from './scene';
 import { Video,videoOf } from './media';
 
-const shelves=['shelf1','shelf4','shelf2','shelf5','shelf3','shelf6'],per=11;
+const shelves=['shelf1','shelf4','shelf2','shelf5','shelf3','shelf6'],per=10;
 export const filmShelves=['Comfort movies','Classics','International','With friends'];
 export const nextEpisode=(show,today)=>{const season=show.data?.season||1,episode=(show.data?.episode||0)+1;return {...show,state:'Watching',date:today,data:{...show.data,season,episode,watched:[...show.data?.watched||[],{season,episode,when:today}]}};};
 export function Rate({value,onChange,label}) {
@@ -37,13 +38,13 @@ function DiscStage({entry,close}) {
   const keep=async id=>{const saved=await save({...entry,data:{...entry.data,trailer:'https://www.youtube.com/watch?v='+id}},true,true);if(saved){setFound(null);setError('');setBegin(true);say('Trailer saved with '+entry.title+'.');}};
   return <Stage label={entry.title+' in the player'} close={close} className="disc-stage">
     <div className="stage-art" data-step={step}><div className="stage-units" style={{'--wide':320}}>
-      <Sprite name="television" x={10} y={2}/><div className={'tv-screen'+(tv?' on':'')} style={at(26,18,220,168)}>{tv&&(trailer&&begin?<Video id={trailer} title={'Trailer for '+entry.title} start onPlaying={setPlaying} onFail={()=>{setBegin(false);setError('YouTube doesn’t allow this trailer to play here. Open it on YouTube instead.');}}/>:<div className="tv-card"><small>{trailer?'READY':'NO TRAILER YET'}</small><strong>{entry.title}</strong>{trailer?<button type="button" className="primary" onClick={()=>setBegin(true)}><Play size={15}/>Watch trailer</button>:<button type="button" className="primary" disabled={busy} onClick={find}><Search size={15}/>{busy?'Looking…':'Find the trailer'}</button>}</div>)}</div>
+      <Sprite name="television" x={10} y={2}/><div className={'tv-screen'+(tv?' on':'')} style={at(26,18,220,168)}>{tv&&(trailer&&begin?<Video id={trailer} title={'Trailer for '+entry.title} start onPlaying={setPlaying} onFail={()=>{setBegin(false);setError('YouTube doesn’t allow this trailer to play here. Open it on YouTube instead.');}}/>:<div className="tv-card"><small>{trailer?'READY':'NO TRAILER YET'}</small><strong>{entry.title}</strong>{trailer?<button type="button" className="primary" onClick={()=>setBegin(true)}><Play size={15}/>Watch trailer</button>:<button data-busy={busy||undefined} type="button" className="primary" disabled={busy} onClick={find}><Search size={15}/>{busy?'Looking…':'Find the trailer'}</button>}</div>)}</div>
       <Sprite name="player" x={60} y={216}/><i className={'player-light'+(tv?' on':'')} style={at(70,233,8,4)}/>
       <div className="dvd-case" style={at(96,48,104,144)}><span className="case-inside"/><span className="case-lid"><Jacket entry={entry} shape={entry.kind}/></span></div>
       <img className="case-disc" src="/rooms/dvd.png" alt="" style={at(114,86,70,70)}/>
     </div></div>
     <div className="stage-side form"><p className="eyebrow">{playing?'Trailer playing':show?'Series':'Film'}</p><h2>{entry.title}</h2><p>{[entry.creator,entry.data?.year,entry.data?.minutes&&entry.data.minutes+' min',entry.category].filter(Boolean).join(' · ')}</p>{entry.data?.cast?.length>0&&<small className="muted">With {entry.data.cast.join(', ')}</small>}{entry.data?.synopsis&&<p className="synopsis">{entry.data.synopsis}</p>}
-      <div className="form-actions">{(show?['Watchlist','Watching','Finished']:['Watchlist','Watched']).map(state=><button key={state} className="button" aria-pressed={entry.state===state} onClick={()=>mark(state)}>{entry.state===state&&<Check size={13}/>}{state}</button>)}<button className="button" aria-pressed={Boolean(entry.favorite)} onClick={()=>save({...entry,favorite:!entry.favorite},true)}><Heart size={14} fill={entry.favorite?'currentColor':'none'}/>Favorite</button></div>
+      <div className="form-actions">{(show?['Watchlist','Watching','Finished']:['Watchlist','Watched']).map(state=><button key={state} className="button" aria-pressed={entry.state===state} onClick={()=>mark(state)}>{entry.state===state&&<Check size={13}/>}{state}</button>)}<button className="button" aria-pressed={Boolean(entry.favorite)} onClick={()=>save({...entry,favorite:!entry.favorite},true)}><LiquidHeart on={entry.favorite}/>Favorite</button></div>
       {show&&<div className="next-action"><p>Season {entry.data?.season||1}, episode {entry.data?.episode||0}{entry.data?.watched?.length?' · '+plural(entry.data.watched.length,'episode')+' logged':''}</p><div className="button-group"><button className="button" onClick={()=>save(nextEpisode(entry,today),true)}><Tv size={14}/>Watched episode {(entry.data?.episode||0)+1}</button><button className="button" onClick={()=>save({...entry,data:{...entry.data,season:(entry.data?.season||1)+1,episode:0}},true)}>Next season</button></div></div>}
       {!show&&entry.done&&<button className="button" onClick={()=>save({...entry,data:{...entry.data,rewatches:[...entry.data?.rewatches||[],{when:today}]}},true)}><RotateCcw size={14}/>Watched it again today{entry.data?.rewatches?.length?' ('+(entry.data.rewatches.length+1)+' times so far)':''}</button>}
       <Rate label="Your rating" value={entry.rating} onChange={rating=>save({...entry,rating},true,true)}/>

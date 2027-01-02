@@ -16,7 +16,7 @@ export function ShareForm({title,items=[],picture}) {
   const [address,setAddress]=useState('');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const copy=async()=>{try{await navigator.clipboard.writeText(address);say('Link copied.');}catch{setError('The link couldn’t be copied. Select it and copy it yourself.');}};
+  const copy=async()=>{try{await navigator.clipboard.writeText(address);say('The link is copied.');}catch{setError('The link couldn’t be copied. Select it and copy it yourself.');}};
   async function create(event){
     event.preventDefault();setBusy(true);setError('');
     try{
@@ -34,7 +34,7 @@ export function ShareForm({title,items=[],picture}) {
     <label>Title people will see<input required maxLength={200} value={name} onChange={event=>setName(event.target.value)}/></label>
     {!picture&&items.length>1&&<fieldset className="choice-field"><legend>{plural(chosen.length,'item')} to share</legend><div className="button-group"><button type="button" className="button" onClick={()=>setChosen(allowed.map(entry=>entry.id).slice(0,200))}>All</button><button type="button" className="button" onClick={()=>setChosen([])}>None</button></div><div className="dependency-list">{allowed.map(entry=><label className="inline" key={entry.id}><input type="checkbox" checked={chosen.includes(entry.id)} onChange={event=>setChosen(event.target.checked?[...chosen,entry.id]:chosen.filter(id=>id!==entry.id))}/>{entry.title}<small className="muted">{entry.creator||kinds[entry.kind][0]}</small></label>)}</div></fieldset>}
     <label>How long<select value={days} onChange={event=>setDays(Number(event.target.value))}>{lengths.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-    <Failure text={error}/><button className="primary" disabled={busy||!picture&&!chosen.length}><Link2 size={15}/>{busy?'Making the page…':'Create the link'}</button></form>;
+    <Failure text={error}/><button data-busy={busy||undefined} className="primary" disabled={busy||!picture&&!chosen.length}><Link2 size={15}/>{busy?'Making the page…':'Create the link'}</button></form>;
 }
 export function SharedPages() {
   const [pages,setPages]=useState(null);

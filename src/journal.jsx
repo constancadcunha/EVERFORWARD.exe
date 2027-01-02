@@ -1,58 +1,73 @@
-import React,{ useMemo,useState } from 'react';
-import { CalendarDays,ChevronLeft,ChevronRight,Heart,Mail,MailOpen,NotebookPen,Plus,Sparkles,Star } from './glyphs.js';
-import { fullDate,localDate,plural,shortDate } from './model';
-import { Fold,Empty,RecordList,Tabs,TextButton,Window,useTab,Waiting } from './components';
+import React,{ useEffect,useMemo,useRef,useState } from 'react';
+import { CalendarDays,ChevronLeft,ChevronRight,Plus } from './glyphs.js';
+import { fullDate,kinds,localDate,plural } from './model';
+import { usePhone,useTab } from './components';
 import { JournalRoom } from './rooms';
-import { Extras,Name,Pile,Slip } from './slips';
 import { useDesk } from './desk';
-import { addMonths,daysIn,monthEnd } from './dates';
-import { reviewTypes } from './catalogue';
-import { DayGrid } from './charts';
-import { Attachments } from './fields';
-import { Pixel } from './pixels';
+import { addDays,addMonths,daysIn,monthEnd,weekday } from './dates';
+import { Page,Segments,useKept,useSub } from './page';
+import { Pieces } from './pieces';
 import { InkView } from './ink';
+import { hasInk } from './strokes.js';
+import { MoodFace,moodName } from './nightstand';
+import { DayMoods,clockOf,useMoods } from './moods';
 import { Notebook } from './notebook';
+import { Letters } from './letters';
+import { Reflections } from './reflections';
+import { Intentions } from './intentions';
+import { dayOf,meanMood,ownTitle } from './pages';
 
-const of=(records,kind)=>records.filter(entry=>entry.kind===kind);
+// The hour only says something when a page was written on its own day.
+const wroteThen=(entry,day,zone)=>entry.created&&dayOf({...entry,date:''},zone)===day;
+const shownKinds=['journal','reflection','intention','affirmation','evidence','letter','memory','photostrip'];
+const longDay=day=>fullDate(localDate(day),undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const monthNames=Array.from({length:12},(_,index)=>fullDate(new Date(2024,index,15),undefined,{month:'short'}));
+/* One day, chosen on either view: the moods, and everything that was written. */
+function DayPanel({day}) {
+  const {today,edit,zone}=useDesk(),{byDay}=useDays(),list=byDay.get(day)||[],pages=list.filter(entry=>entry.kind==='journal'),others=list.filter(entry=>entry.kind!=='journal'),later=day>today;
+  return <section className="day-panel" aria-label={'What is kept on '+longDay(day)} data-day={day}><header><h3>{longDay(day)}</h3></header>
+    {later?<><p className="muted">This day hasn’t come yet.</p><button type="button" className="button" onClick={()=>edit('letter',null,{date:today,data:{type:'Letter to future me',opens:day}})}>Write a letter to open then</button></>:<>
+      <button type="button" className={pages.length?'button':'primary'} onClick={()=>edit('journal',null,{date:day})}><Plus size={14}/>{pages.length?'Write another page':'Write for this day'}</button>
+      {pages.map(entry=><article className="day-page" key={entry.id} data-record={entry.id}><h4><button type="button" className="card-title" onClick={()=>edit('journal',entry)}>{ownTitle(entry)||'A page with no title'}</button></h4><small>{[wroteThen(entry,day,zone)&&clockOf(entry,zone),entry.data?.notebook].filter(Boolean).join(' · ')}</small>{entry.notes&&<p>{entry.notes.slice(0,420)}{entry.notes.length>420?'…':''}</p>}{hasInk(entry.data?.ink)&&<InkView ink={entry.data.ink} className="ink-scrap"/>}<Pieces page={entry}/></article>)}
+      {others.length>0&&<ul className="day-others">{others.map(entry=><li key={entry.id}><button type="button" onClick={()=>edit(entry.kind,entry)}><small>{kinds[entry.kind][0]}</small><span>{entry.title}</span></button></li>)}</ul>}
+      {!list.length&&<p className="muted">Nothing written on this day.</p>}
+      <div className="day-feel"><h4>How it felt</h4><DayMoods key={day} day={day}/></div></>}</section>;
+}
+function useDays() {
+  const {records,zone}=useDesk();
+  return useMemo(()=>{const byDay=new Map();for(const entry of records)if(shownKinds.includes(entry.kind)&&!entry.data?.archived){const day=dayOf(entry,zone);if(day)byDay.set(day,[...byDay.get(day)||[],entry]);}return {byDay};},[records,zone]);
+}
+// The same keys on both views: arrows move through days, Page Up and Page Down through months or years.
+const moveBy=(event,day,steps)=>{const to={...steps,Home:()=>day.slice(0,7)+'-01',End:()=>monthEnd(day)}[event.key];if(!to)return '';event.preventDefault();return to();};
+function MonthGrid({day,setDay,grid}) {
+  const {today}=useDesk(),{byDay}=useDays(),moods=useMoods(),first=day.slice(0,7)+'-01',days=[...daysIn(first,monthEnd(first))],blank=weekday(first),rows=Math.ceil((blank+days.length)/7);
+  const describe=key=>{const list=byDay.get(key)||[],mood=meanMood(moods.get(key)),pages=list.filter(entry=>entry.kind==='journal').length,photos=list.some(entry=>entry.assets?.length||entry.asset);return [longDay(key),key===today&&'today',pages&&plural(pages,'page'),list.length-pages&&plural(list.length-pages,'other thing'),mood&&'mood '+moodName(mood).toLowerCase(),photos&&'with pictures',!list.length&&!mood&&(key>today?'not yet':'nothing kept')].filter(Boolean).join(', ');};
+  const press=event=>{const to=moveBy(event,day,{ArrowLeft:()=>addDays(day,-1),ArrowRight:()=>addDays(day,1),ArrowUp:()=>addDays(day,-7),ArrowDown:()=>addDays(day,7),PageUp:()=>addMonths(day,-1),PageDown:()=>addMonths(day,1)});if(to)setDay(to,true);};
+  return <div className="journal-month" role="group" aria-label={fullDate(localDate(first),undefined,{month:'long',year:'numeric'})} ref={grid} onKeyDown={press} style={{'--rows':rows}}>{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(name=><span className="weekday" key={name} aria-hidden="true">{name}</span>)}{Array.from({length:blank},(_,index)=><span key={'b'+index} className="no-day"/>)}
+    {days.map(key=>{const list=byDay.get(key)||[],mood=meanMood(moods.get(key)),pages=list.filter(entry=>entry.kind==='journal').length,others=list.length-pages,photos=list.some(entry=>entry.assets?.length||entry.asset);return <button type="button" key={key} data-key={key} tabIndex={key===day?0:-1} aria-pressed={key===day} aria-current={key===today?'date':undefined} className={key>today?'later':undefined} aria-label={describe(key)} title={describe(key)} onClick={()=>setDay(key)}><b>{Number(key.slice(8))}</b>{mood>0&&<MoodFace value={mood} size={18} quiet/>}<span className="day-signs" aria-hidden="true">{pages>0&&<i className="wrote"/>}{others>0&&<i className="other"/>}{photos&&<i className="photo"/>}</span></button>;})}</div>;
+}
+/* A whole year, a row for each month and a square for each day. A phone turns it on its side. */
+function YearPixels({day,setDay,grid,numbers}) {
+  const {today}=useDesk(),moods=useMoods(),phone=usePhone(),{byDay}=useDays(),year=day.slice(0,4),two=number=>String(number).padStart(2,'0');
+  const pixel=(month,date)=>{
+    const key=year+'-'+two(month)+'-'+two(date);
+    if(key>monthEnd(year+'-'+two(month)+'-01'))return <td key={key} className="no-day" aria-hidden="true"/>;
+    const checks=moods.get(key),mood=meanMood(checks),wrote=(byDay.get(key)||[]).some(entry=>entry.kind==='journal'),label=[longDay(key),mood?moodName(mood)+(checks.length>1?', the average of '+checks.length+' check-ins':''):key>today?'not yet':'no check-in',wrote&&'a page was written'].filter(Boolean).join(', ');
+    return <td key={key}><button type="button" data-key={key} data-mood={mood||undefined} data-later={key>today||undefined} tabIndex={key===day?0:-1} aria-pressed={key===day} aria-current={key===today?'date':undefined} aria-label={label} title={label} onClick={()=>setDay(key)}>{numbers&&mood?mood:''}</button></td>;
+  };
+  const press=event=>{const byDayStep=step=>{const next=addDays(day,step);return next.slice(0,4)===year?next:day;},byMonth=step=>{const next=addMonths(day,step);return next.slice(0,4)===year?next:day;};const across=phone?byMonth:byDayStep,down=phone?byDayStep:byMonth;const to=moveBy(event,day,{ArrowLeft:()=>across(-1),ArrowRight:()=>across(1),ArrowUp:()=>down(-1),ArrowDown:()=>down(1),PageUp:()=>addMonths(day,-12),PageDown:()=>addMonths(day,12)});if(to)setDay(to,true);};
+  const months=Array.from({length:12},(_,index)=>index+1),dates=Array.from({length:31},(_,index)=>index+1);
+  return <div className="year-pixels" ref={grid} onKeyDown={press}><table aria-label={'Moods in '+year}>{phone?<><thead><tr><td/>{months.map(item=><th scope="col" key={item}><span aria-hidden="true">{monthNames[item-1][0]}</span><span className="visually-hidden">{monthNames[item-1]}</span></th>)}</tr></thead><tbody>{dates.map(date=><tr key={date}><th scope="row">{date}</th>{months.map(item=>pixel(item,date))}</tr>)}</tbody></>:<><thead><tr><td/>{dates.map(date=><th scope="col" key={date}>{date}</th>)}</tr></thead><tbody>{months.map(item=><tr key={item}><th scope="row">{monthNames[item-1]}</th>{dates.map(date=>pixel(item,date))}</tr>)}</tbody></>}</table></div>;
+}
+const MoodKey=({numbers,setNumbers})=><div className="mood-key"><ul aria-label="What the colors mean">{[1,2,3,4,5].map(value=><li key={value}><i data-mood={value}/>{moodName(value)}</li>)}<li><i/>No check-in</li><li><i data-later/>Not yet</li></ul><label className="inline"><input type="checkbox" checked={numbers} onChange={event=>setNumbers(event.target.checked)}/>Show numbers, 1 to 5</label></div>;
+/* One chosen day is behind everything on this page. The month, the year and the panel all follow from it, so they always agree. */
 function CalendarView() {
-  const {records,today,edit}=useDesk();
-  const [month,setMonth]=useState(today.slice(0,7)+'-01');
-  const [year,setYear]=useState(Number(today.slice(0,4)));
-  const [day,setDay]=useState(today);
-  const kinds=['journal','reflection','intention','checkin'];
-  const byDay=useMemo(()=>{const map=new Map();for(const entry of records)if(kinds.includes(entry.kind)&&entry.date)map.set(entry.date,[...map.get(entry.date)||[],entry]);return map;},[records]);
-  const mood=key=>{const checks=(byDay.get(key)||[]).filter(entry=>entry.kind==='checkin');return checks.length?Math.round(checks.reduce((sum,entry)=>sum+entry.rating,0)/checks.length):null;};
-  const days=[...daysIn(month,monthEnd(month))];
-  return <><div className="two-windows"><Window title="journal_calendar.exe" icon={CalendarDays}><div className="window-body"><div className="widget-heading"><button className="square" aria-label="Previous month" onClick={()=>setMonth(addMonths(month,-1))}><ChevronLeft size={14}/></button><button className="square" aria-label="Next month" onClick={()=>setMonth(addMonths(month,1))}><ChevronRight size={14}/></button></div><DayGrid month title={fullDate(localDate(month),undefined,{month:'long',year:'numeric'})} days={days} levelOf={key=>{const count=(byDay.get(key)||[]).filter(entry=>entry.kind!=='checkin').length;return count?Math.min(4,count+1):null;}} describe={key=>shortDate(key)+' · '+plural((byDay.get(key)||[]).length,'entry','entries')} onPick={setDay} legend="Choose a day to read it."/></div></Window>
-    <Window title={day+'.txt'} icon={NotebookPen}><div className="window-body"><RecordList entries={byDay.get(day)||[]} empty="Nothing written on this day."/><TextButton icon={Plus} onClick={()=>edit('journal',null,{date:day})}>Write for this day</TextButton></div></Window></div>
-    <Window title="year_in_pixels.png" icon={Heart} fold="A year in pixels"><div className="window-body"><div className="widget-heading"><h3>A year in pixels</h3><div className="button-group"><button className="square" aria-label="Previous year" onClick={()=>setYear(year-1)}><ChevronLeft size={14}/></button><strong>{year}</strong><button className="square" aria-label="Next year" onClick={()=>setYear(year+1)}><ChevronRight size={14}/></button></div></div><div className="mood-pixels"><DayGrid title="Mood from your check-ins" days={[...daysIn(year+'-01-01',year+'-12-31')]} levelOf={mood} describe={key=>shortDate(key)+(mood(key)?' · mood '+mood(key)+' of 5':' · no check-in')} onPick={setDay} legend="Darker squares are brighter days. Empty squares simply have no check-in."/></div></div></Window></>;
-}
-function Letters() {
-  const {records,today,edit,save}=useDesk();
-  const [open,setOpen]=useState('');
-  const letters=of(records,'letter').sort((a,b)=>a.data.opens.localeCompare(b.data.opens));
-  return <Window title="letters_to_the_future.box" icon={Mail} collapsible={false}><div className="window-body"><div className="widget-heading"><p className="muted">A sealed letter stays closed until its date.</p><div className="button-group"><button className="button" onClick={()=>edit('letter',null,{title:'Time capsule '+today.slice(0,4),date:today,data:{type:'Annual time capsule',opens:(Number(today.slice(0,4))+1)+today.slice(4).replace('02-29','02-28')}})}>Annual capsule</button></div></div>
-    <div className="letter-shelf">{letters.map(entry=>{const ready=entry.data.opens<=today,opened=entry.data.opened;return <article key={entry.id} className={ready?'ready':''}><button disabled={!ready} onClick={async()=>{setOpen(open===entry.id?'':entry.id);if(!opened)await save({...entry,data:{...entry.data,opened:today}},true,true);}}><Pixel name="envelope" size={72}/><strong>{ready||opened?entry.title:'Sealed letter'}</strong><small>{opened?'Opened '+shortDate(opened):ready?'Ready to open':'Opens '+shortDate(entry.data.opens)}</small></button></article>;})}</div>
-    {letters.filter(entry=>entry.id===open).map(entry=><article className="opened-letter" key={entry.id}><MailOpen size={18}/><small>Written {shortDate(entry.date||entry.created?.slice(0,10))}</small><h3>{entry.title}</h3><p style={{whiteSpace:'pre-wrap'}}>{entry.notes}</p><InkView ink={entry.data.ink}/><Attachments ids={entry.assets}/><div className="action-list"><TextButton onClick={()=>edit('journal',null,{title:'Reply to “'+entry.title+'”',date:today,links:[entry.id]})}>Write back</TextButton><TextButton onClick={()=>edit('letter',entry)}>Edit or delete</TextButton></div></article>)}
-    {!letters.length&&<Waiting as="letters">What would you like to tell yourself a year from now?</Waiting>}</div></Window>;
-}
-function Reflections() {
-  const {records,today,edit,profile}=useDesk();
-  const list=of(records,'reflection').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  const birthday=profile?.about?.birthday?.slice(5)===today.slice(5);
-  return <Window title="reflections.folder" icon={Sparkles} collapsible={false}><div className="window-body">{birthday&&<div className="next-action"><h3>Happy birthday.</h3><TextButton onClick={()=>edit('reflection',null,{title:'Birthday reflection '+today.slice(0,4),date:today,data:{type:'Birthday reflection'}})}>Write a birthday reflection</TextButton></div>}<div className="action-list"><TextButton onClick={()=>{location.hash='stats/review';}}>This week’s review, beside your records</TextButton></div><Fold label="Start a reflection"><div className="tag-list">{reviewTypes.map(type=><button className="button" key={type} onClick={()=>edit('reflection',null,{title:type+' · '+shortDate(today),date:today,data:{type}})}>{type}</button>)}</div></Fold><Pile entries={list} size={12} as="pages">{entry=><Slip key={entry.id} entry={entry} as="page"><small className="slip-label">{[entry.data?.type,entry.date&&shortDate(entry.date)].filter(Boolean).join(' · ')}</small><Name entry={entry}/><Extras entry={entry}/><dl>{[['proud','Proud of'],['difficult','Difficult'],['learned','Learned'],['attention','Needs attention']].map(([id,label])=>entry.data?.[id]&&<React.Fragment key={id}><dt>{label}</dt><dd>{entry.data[id].slice(0,300)}</dd></React.Fragment>)}</dl></Slip>}</Pile>{!list.length&&<Waiting as="spread">Reflections are prompts, not homework. Answer one question or none.</Waiting>}</div></Window>;
-}
-function Intentions() {
-  const {records,today,edit,save}=useDesk();
-  const notes=of(records,'affirmation'),collections=[...new Set(notes.map(entry=>entry.data?.collection).filter(Boolean))].sort();
-  const [collection,setCollection]=useState('');
-  const evidence=of(records,'evidence');
-  const visible=notes.filter(entry=>!collection||entry.data?.collection===collection);
-  return <><Window title="intentions.folder" icon={Sparkles} collapsible={false}><div className="window-body"><RecordList entries={of(records,'intention')} limit={6} empty="How would you like to move through today?"/></div></Window>
-    <Window title="becoming.notes" icon={Heart} fold="Affirmations, gratitude and scripts"><div className="window-body"><div className="toolbar-fields">{['Affirmation','Gratitude','Future-self script','Visualization','Reframe','Personal intention'].map(type=><button className="button" key={type} onClick={()=>edit('affirmation',null,{date:today,data:{type,collection:collection||undefined}})}>+ {type}</button>)}{!!collections.length&&<label>Collection<select value={collection} onChange={event=>setCollection(event.target.value)}><option value="">All</option>{collections.map(name=><option key={name}>{name}</option>)}</select></label>}</div>
-      <p className="muted">Picturing something can help you notice what you want. The next step you attach is what moves it.</p>
-      <div className="note-wall">{visible.map(entry=><article key={entry.id}><button className="card-title" onClick={()=>edit('affirmation',entry)}>{entry.title}</button>{entry.data?.oldThought&&<p className="muted">Instead of: {entry.data.oldThought}</p>}{entry.notes&&<p>{entry.notes.slice(0,220)}</p>}<small>{entry.data?.type}</small>{entry.data?.step?<TextButton onClick={()=>save({kind:'task',title:entry.data.step,parent:entry.data.goal||'',date:today,state:'planned'},true)}>Do today: {entry.data.step}</TextButton>:<TextButton onClick={()=>edit('affirmation',entry)}>Add a practical step</TextButton>}</article>)}</div>{!visible.length&&<Empty>Words you want near you.</Empty>}</div></Window>
-    <Window title="evidence.log" icon={Star} fold="Evidence of progress"><div className="window-body"><div className="widget-heading"><h3>Evidence of progress</h3><TextButton icon={Plus} onClick={()=>edit('evidence',null,{date:today})}>Something that happened</TextButton></div><RecordList entries={evidence} empty="Real moments that show you’re getting closer."/></div></Window></>;
+  const {today}=useDesk(),[sub,go]=useSub('calendar'),pixels=sub==='pixels',[day,put]=useState(today),[kept,keep]=useKept('pixel-numbers','off'),grid=useRef(),follow=useRef(false),step=pixels?12:1,word=pixels?'year':'month';
+  const setDay=(next,byKey)=>{follow.current=Boolean(byKey);put(next);};
+  useEffect(()=>{if(!follow.current)return;follow.current=false;grid.current?.querySelector(`[data-key="${day}"]`)?.focus();},[day]);
+  const title=pixels?day.slice(0,4):fullDate(localDate(day),undefined,{month:'long',year:'numeric'}),here=pixels?day.slice(0,4)===today.slice(0,4):day.slice(0,7)===today.slice(0,7);
+  return <Page fill file="calendar.exe" icon={CalendarDays} className="days-page" bar={<><Segments label="View" items={{'':'Calendar',pixels:'Year in Pixels'}} value={pixels?'pixels':''} onChange={go}/><span className="bar-group month-turn"><button type="button" className="square" aria-label={'Previous '+word} onClick={()=>setDay(addMonths(day,-step))}><ChevronLeft size={14}/></button><h3 aria-live="polite">{title}</h3><button type="button" className="square" aria-label={'Next '+word} onClick={()=>setDay(addMonths(day,step))}><ChevronRight size={14}/></button></span><span className="bar-group bar-end"><button type="button" className="button" disabled={here&&day===today} onClick={()=>setDay(today)}>Today</button></span></>}>
+    <div className="days-spread" data-view={pixels?'pixels':'month'}><div className="days-main">{pixels?<><YearPixels {...{day,setDay,grid}} numbers={kept==='on'}/><MoodKey numbers={kept==='on'} setNumbers={on=>keep(on?'on':'off')}/><p className="muted pixel-words">An empty square is only a day without a check-in, and a heavy one isn’t a failure. Moods come from your check-ins, the same ones as in Wellness. Several in one day show as their average.</p></>:<><MonthGrid {...{day,setDay,grid}}/><ul className="day-key" aria-hidden="true"><li><i className="wrote"/>A page</li><li><i className="other"/>Something else</li><li><i className="photo"/>Pictures</li></ul></>}</div><DayPanel day={day}/></div></Page>;
 }
 export function Journal() {
   const [tab,setTab]=useTab('journal');

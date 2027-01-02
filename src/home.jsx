@@ -1,5 +1,6 @@
 import React,{ useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
-import { ArrowDown,ArrowRight,ArrowUp,CalendarDays,Check,ClipboardList,Clock3,Droplets,CloudSun,FileText,FolderClosed,Heart,Inbox,LayoutDashboard,Moon,Music,Newspaper,Pin,Plus,Quote,Settings,Sparkles,Star,Timer,Wallet,X,Archive,BookOpen,ShoppingBasket } from './glyphs.js';
+import { Skeleton } from './motion';
+import { Trophy, ArrowDown,ArrowRight,ArrowUp,CalendarDays,Check,ClipboardList,Clock3,Droplets,CloudSun,FileText,FolderClosed,Heart,Inbox,LayoutDashboard,Moon,Music,Newspaper,Pin,Plus,Quote,Settings,Star,Timer,Wallet,X,Archive,BookOpen,ShoppingBasket } from './glyphs.js';
 import { api,calendarEntries,datedTasks,fileUrl,fullDate,isWide,kinds,localDate,money,plural,shortDate } from './model';
 import { Calendar,Dialog,Drop,Empty,Fold,Photo,TaskRow,TextButton,useLayout,usePhone } from './components';
 import { Panels,Surface,Window,useFrame } from './desk-window';
@@ -64,7 +65,7 @@ function RandomMemory() {
 function NewsWidget() {
   const {size,low}=useFrame(),count=low?1:size==='compact'?2:3,[lines,setLines]=useState(null);
   useEffect(()=>{let active=true;api('gazette').then(edition=>{if(active)setLines(edition.sources.filter(source=>source.articles.length).slice(0,3).map(source=>source.articles[0]));}).catch(()=>{if(active)setLines([]);});return()=>{active=false;};},[]);
-  if(!lines)return <p className="muted">Unfolding the paper…</p>;
+  if(!lines)return <Skeleton lines={3}>Unfolding the paper…</Skeleton>;
   return <>{lines.slice(0,count).map(article=><a className="headline" key={article.url} href={article.url} target="_blank" rel="noreferrer"><span>{article.title}</span><small>{article.source}</small></a>)}{!lines.length&&<Empty>The headlines are unavailable right now.</Empty>}<TextButton onClick={()=>go('gazette')}>Open the Gazette</TextButton></>;
 }
 function PlanWidget() {
@@ -184,7 +185,7 @@ function Welcome({start,enter,example}) {
 function Widget({id}) {
   const desk=useDesk();
   const {records,profile,progress,today,selected,setPicked,upcoming,edit,toggle,open,save,clock,focus,quickWater}=desk,phone=usePhone(),{size,full,lead,ample,desk:on}=useFrame(),some=count=>someOf(size,count);
-  const icon={today:ClipboardList,wellness:Droplets,future:FolderClosed,journal:FileText,calendar:CalendarDays,companion:Heart,habits:Check,inbox:Inbox,plan:Clock3,mood:Heart,reading:BookOpen,memory:Archive,jar:Archive,news:Newspaper,countdown:CalendarDays,quick:Plus,money:Wallet,goalsteps:Sparkles,quote:Quote,favorites:Star,grocery:ShoppingBasket,pinned:Pin,projects:FolderClosed,listening:Music,reflection:FileText,random:Archive,rituals:Droplets,horoscope:Moon,focus:Timer,weather:CloudSun,vision:Star,morning:ClipboardList,schedule:CalendarDays,evening:Moon,daymemory:Archive,shelf:BookOpen,ahead:Star}[id];
+  const icon={today:ClipboardList,wellness:Droplets,future:FolderClosed,journal:FileText,calendar:CalendarDays,companion:Heart,habits:Check,inbox:Inbox,plan:Clock3,mood:Heart,reading:BookOpen,memory:Archive,jar:Archive,news:Newspaper,countdown:CalendarDays,quick:Plus,money:Wallet,goalsteps:Trophy,quote:Quote,favorites:Star,grocery:ShoppingBasket,pinned:Pin,projects:FolderClosed,listening:Music,reflection:FileText,random:Archive,rituals:Droplets,horoscope:Moon,focus:Timer,weather:CloudSun,vision:Star,morning:ClipboardList,schedule:CalendarDays,evening:Moon,daymemory:Archive,shelf:BookOpen,ahead:Star}[id];
   const title={today:'today.txt',wellness:'wellness.log',future:'future.folder',journal:'journal.txt',calendar:'calendar.exe',companion:'companion.room',habits:'little_habits.txt',inbox:'inbox.tmp',plan:'plan_my_day.exe',mood:'mood.log',reading:'on_the_nightstand.txt',memory:'on_this_day.jpg',jar:'memory_jar.exe',news:'morning_edition.press',countdown:'looking_forward.dat',quick:'shortcuts.lnk',money:'this_month.xls',goalsteps:'next_steps.txt',quote:'kept_words.txt',favorites:'right_now.html',grocery:'groceries.txt',pinned:'pinboard.lnk',projects:'projects.folder',listening:'turntable.exe',reflection:'dear_today.txt',random:'found_in_a_drawer.jpg',rituals:'little_rituals.log',horoscope:'stars_today.txt',focus:'focus.exe',weather:'outside.exe',vision:'someday.canvas',morning:'good_morning.txt',schedule:'today.cal',evening:'tonight.notebook',daymemory:'today.jpg',shelf:'on_repeat.html',ahead:'looking_forward.url'}[id];
   const body=content=><Window title={title} icon={icon}><div className="window-body">{content}</div></Window>;
   if(id==='today'){
@@ -216,7 +217,7 @@ function Widget({id}) {
     return body(<div className="future-widget"><span className="future-emblem"><Star size={20}/></span><h3>{goal?.title||'My five-year plan'}</h3>{goal&&progress(goal.id).total?<progress aria-label={'Completed '+progress(goal.id).unit} value={progress(goal.id).done} max={progress(goal.id).total}/>:<p>{profile?.ambition||'What would you love to be working toward?'}</p>}<TextButton onClick={()=>go('future')}>Open Future</TextButton></div>);
   }
   if(id==='journal'){
-    const journal=records.find(entry=>entry.kind==='journal'&&entry.data?.format!=='Private letter');
+    const journal=records.find(entry=>entry.kind==='journal'&&entry.data?.format!=='Private letter'&&!entry.data?.archived);
     return body(<><div className="widget-heading"><h3>{journal?.title||'A moment to reflect'}</h3><TextButton icon={Plus} onClick={()=>edit('journal')}>New entry</TextButton></div>{journal?<p className="journal-preview">{journal.notes}</p>:<p className="muted">What do you want to remember about today?</p>}</>);
   }
   if(id==='calendar'){
@@ -342,7 +343,7 @@ export function Dashboard({date,time,away,guest,start,enter,example,setSpot,ownP
     {look!=='os'&&mode==='room'&&(!ownPicture||dress.scenery||dress.light)&&<div className="home-view" aria-hidden="true" data-scenery={scene} data-sky={sky} data-light={lit} style={picture?{backgroundImage:`url("${fileUrl(picture)}")`}:undefined}><i className="dusk"/><i className="night"/></div>}
     <header className="home-heading"><div className="nameplate"><h1>{greetingFor(profile?.name,clock)}</h1><p><span className="date-stamp">{date} · {time}</span>{personal&&!away&&width>1300&&<span className="intention">{personal}</span>}{away&&<button type="button" className="text-button" onClick={()=>open('reset')}>It’s good to see you. Start fresh from today<ArrowRight size={13}/></button>}</p></div>{phone&&<div className="friend-spot" ref={setSpot}/>}
       {phone&&bar}
-      {editing&&roomy?<div className="edit-keys" role="toolbar" aria-label={'Editing '+desk.name}><strong>Editing {desk.name}</strong><button type="button" className="button" onClick={()=>setCustom('widgets')}><Plus size={14}/>Widget library</button><button type="button" className="button" onClick={tidy}><Sparkles size={14}/>Tidy up</button><button type="button" className="button" onClick={reset}>Reset</button><button type="button" className="primary" onClick={()=>setEditing(false)}><Check size={14}/>Done</button></div>
+      {editing&&roomy?<div className="edit-keys" role="toolbar" aria-label={'Editing '+desk.name}><strong>Editing {desk.name}</strong><button type="button" className="button" onClick={()=>setCustom('widgets')}><Plus size={14}/>Widget library</button><button type="button" className="button" onClick={tidy}><LayoutDashboard size={14}/>Tidy up</button><button type="button" className="button" onClick={reset}>Reset</button><button type="button" className="primary" onClick={()=>setEditing(false)}><Check size={14}/>Done</button></div>
       :<>{tabs&&<div className="desk-tabs" role="group" aria-label="Desktops">{desktops.map(pick)}</div>}
       {!guest&&<div className="desktop-tools"><Drop className="desktop-menu" name={tabs?'Customize this desktop':'Choose a desktop'} icon={LayoutDashboard} label={tabs?'Customize':desk.name}>{!tabs&&<><span className="sheet-title">Desktops</span><span className="view-keys" role="group" aria-label="Desktops">{desktops.map(pick)}</span><span className="menu-rule"/></>}
         {roomy&&<button type="button" onClick={()=>setEditing(true)}><Settings size={14}/>Edit this desktop</button>}<button type="button" onClick={()=>setCustom('widgets')}><Plus size={14}/>Widget library</button><button type="button" onClick={()=>setCustom('shortcuts')}><Pin size={14}/>Shortcuts</button><button type="button" onClick={()=>setCustom('wallpaper')}><Star size={14}/>Wallpaper</button><button type="button" onClick={()=>setCustom('desktops')}><LayoutDashboard size={14}/>Desktops and names</button></Drop></div>}</>}</header>

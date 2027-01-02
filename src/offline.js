@@ -109,7 +109,7 @@ export async function queueRecord(scope,entry) {
     if(!cache||await storage.get(STORE,ACTIVE)!==scope)throw new Error('Enable offline editing for this workspace first.');
     const saved=overlay(cache);
     const previous=entry.id&&saved.records.find(record=>record.id===entry.id);
-    if(entry.id&&(!previous||previous.version!==entry.version))throw new Error('This record changed in another tab. Reopen it before editing.');
+    if(entry.id&&(!previous||previous.version!==entry.version))throw Object.assign(new Error('This record changed in another tab. Reopen it before editing.'),{status:409});
     const createId=entry.id?undefined:crypto.randomUUID();
     const timestamp=new Date().toISOString();
     const preview={...entry,id:entry.id||createId,version:(entry.version||0)+1,created:previous?.created||timestamp,updated:timestamp};

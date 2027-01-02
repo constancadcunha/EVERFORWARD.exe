@@ -1,7 +1,7 @@
 import React,{ useEffect,useRef,useState } from 'react';
 import { ArrowDownToLine,FileText,Image,Link2,Pencil,Pin,Plus,Printer,RotateCw } from './glyphs.js';
 import { download,fileUrl } from './model';
-import { Actions,Empty,Window } from './components';
+import { Actions,Empty,Floating,Window } from './components';
 import { useDesk } from './desk';
 import { renderCollage } from './collage';
 import { imagesToPdf } from './pdf';
@@ -16,7 +16,7 @@ const boardOf=entry=>entry.category||startBoards[0];
 /* The wall itself. A card is pinned with its own small tilt, and can be carried by its pin, by hand or by arrow keys. */
 function Wall({cards}) {
   const {edit,save,records}=useDesk();
-  const area=useRef(),drag=useRef(null);
+  const area=useRef(),held=useRef(),drag=useRef(null);
   const [moving,setMoving]=useState(null);
   const [picked,setPicked]=useState('');
   const height=Math.max(560,Math.ceil(cards.length/3)*230+90);
@@ -31,14 +31,14 @@ function Wall({cards}) {
     {cards.map((entry,index)=>{
       const seed=seedOf(entry.id),at=moving?.id===entry.id?moving.position:place(entry,index),look=entry.data?.look||(entry.asset?'polaroid':['note','index','scrap'][seed%3]),goal=records.find(item=>item.id===entry.data?.goal);
       return <article className={'pinned look-'+look+(picked===entry.id?' picked':'')} key={entry.id} data-record={entry.id} style={{left:at.x+'%',top:at.y+'%',width:at.width+'%','--tilt':(entry.data?.tilt??seed%9-4)+'deg','--pin':entry.data?.pin||pins[seed%pins.length],'--note':['#f6e3a1','#d3e1ea','#efd9d8','#d5dcc8'][seed%4],zIndex:moving?.id===entry.id?99:Math.min(40,entry.data?.top||0)}}>
-        <button type="button" className="push-pin" aria-label={'Move '+entry.title+'. Drag, or use the arrow keys.'} aria-expanded={picked===entry.id}
+        <button type="button" className="push-pin" aria-label={'Move '+entry.title+'. Drag, or use the arrow keys.'} aria-expanded={picked===entry.id} ref={picked===entry.id?held:undefined}
           onPointerDown={event=>{const rect=area.current.getBoundingClientRect();drag.current={rect,x:event.clientX,y:event.clientY,from:place(entry,index),far:false};event.currentTarget.setPointerCapture(event.pointerId);}}
           onPointerMove={event=>{const held=drag.current;if(!held)return;const dx=event.clientX-held.x,dy=event.clientY-held.y;if(Math.abs(dx)+Math.abs(dy)>4)held.far=true;if(held.far)setMoving({id:entry.id,position:{...held.from,x:clamp(held.from.x+dx*100/held.rect.width,0,100-held.from.width),y:clamp(held.from.y+dy*100/held.rect.height,0,88)}});}}
           onPointerUp={async()=>{const held=drag.current;drag.current=null;if(held?.far&&moving){const position=moving.position;await save({...entry,position,data:{...entry.data,top:front+1}},true,true);setMoving(null);}}} onPointerCancel={()=>{drag.current=null;setMoving(null);}}
           onClick={event=>{if(event.detail===0||!moving)setPicked(picked===entry.id?'':entry.id);}} onKeyDown={event=>{const step={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,-3],ArrowDown:[0,3]}[event.key];if(step){event.preventDefault();adjust(entry,index,{x:step[0],y:step[1]});}}}><Pin size={12} aria-hidden="true"/></button>
         {entry.asset&&<img src={fileUrl(entry.asset)} alt={entry.title} draggable={false}/>}
         <button type="button" className="card-title" onClick={()=>edit('vision',entry)}>{entry.title}</button>{entry.notes&&<p>{entry.notes}</p>}{goal&&<small>For {goal.title}</small>}{entry.url&&<a href={entry.url} target="_blank" rel="noreferrer">Open inspiration</a>}
-        {picked===entry.id&&<div className="pin-tools" role="group" aria-label={'Arrange '+entry.title}><button type="button" className="square" aria-label={'Shrink '+entry.title} onClick={()=>adjust(entry,index,{width:-4})}>−</button><button type="button" className="square" aria-label={'Enlarge '+entry.title} onClick={()=>adjust(entry,index,{width:4})}>+</button><button type="button" className="square" aria-label={'Turn '+entry.title} onClick={()=>adjust(entry,index,{tilt:((entry.data?.tilt??seed%9-4)+3+15)%31-15})}><RotateCw size={13}/></button><button type="button" className="button" onClick={()=>adjust(entry,index,{top:front+1})}>Bring forward</button><button type="button" className="button" onClick={()=>adjust(entry,index,{pin:pins[(pins.indexOf(entry.data?.pin||pins[seed%pins.length])+1)%pins.length]})}>Another pin</button><label><span className="visually-hidden">How it looks</span><select value={entry.data?.look||''} onChange={event=>adjust(entry,index,{look:event.target.value||undefined})}>{Object.entries(looks).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label></div>}
+        {picked===entry.id&&<Floating anchor={held} close={()=>setPicked('')} className="pin-tools" label={'Arrange '+entry.title}><button type="button" className="square" aria-label={'Shrink '+entry.title} onClick={()=>adjust(entry,index,{width:-4})}>−</button><button type="button" className="square" aria-label={'Enlarge '+entry.title} onClick={()=>adjust(entry,index,{width:4})}>+</button><button type="button" className="square" aria-label={'Turn '+entry.title} onClick={()=>adjust(entry,index,{tilt:((entry.data?.tilt??seed%9-4)+3+15)%31-15})}><RotateCw size={13}/></button><button type="button" className="button" onClick={()=>adjust(entry,index,{top:front+1})}>Bring forward</button><button type="button" className="button" onClick={()=>adjust(entry,index,{pin:pins[(pins.indexOf(entry.data?.pin||pins[seed%pins.length])+1)%pins.length]})}>Another pin</button><label><span className="visually-hidden">How it looks</span><select value={entry.data?.look||''} onChange={event=>adjust(entry,index,{look:event.target.value||undefined})}>{Object.entries(looks).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label></Floating>}
       </article>;})}
   </div>;
 }
