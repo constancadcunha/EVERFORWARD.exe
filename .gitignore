@@ -9,3 +9,4 @@ ios/private/
 ios/App/private/
 xcuserdata/
 *.xcworkspace
+ios/App/offline/

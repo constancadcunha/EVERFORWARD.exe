@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { HoldButton } from './motion';
+import { onPhone } from './twin';
 import { ArrowDownToLine,ArrowRight,Link2,Plus,Trash2 } from './glyphs.js';
 import { api,careerCategories,eventOnDate,identityTopics,kinds,planningPeriods,retired,taskStates } from './model';
 import { handwritten,assetIds,details,forms,mealTypes } from './catalogue';
@@ -15,7 +16,7 @@ import { kindIcon } from './icons';
 export function Failure({text}) { return text ? <p role="alert" className="failure">{text}</p> : null; }
 
 export function AuthForm({initial,complete,onForgot}) {
-  const [signup,setSignup]=useState(initial!=='login');
+  const [signup,setSignup]=useState(onPhone?initial==='signup':initial!=='login');
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
   async function submit(event) {
@@ -29,6 +30,7 @@ export function AuthForm({initial,complete,onForgot}) {
   return <form className="form" onSubmit={submit}>
     <h2>{signup?'Make this place yours.':'Good to see you again.'}</h2>
     <p>{signup?'Create a private workspace for your plans, notes, and memories.':'Open your private workspace.'}</p>
+    {onPhone&&<p className="muted">{signup?'Already using EVERFORWARD.exe on your computer? Sign in instead, and everything comes here.':'The first time, your computer has to be on and on the same Wi-Fi, so everything can be copied to this phone. After that it works by itself.'}</p>}
     {signup&&<label>Preferred name<input name="name" required maxLength={80} autoComplete="given-name" autoFocus/></label>}
     <label>Email<input name="email" type="email" required autoComplete="email" maxLength={254} autoFocus={!signup}/></label>
     <label>Password<input name="password" type="password" required minLength={12} maxLength={128} autoComplete={signup?'new-password':'current-password'}/>{signup&&<small>Use at least 12 characters.</small>}</label>

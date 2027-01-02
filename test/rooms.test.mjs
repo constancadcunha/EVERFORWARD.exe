@@ -5,7 +5,7 @@ import { demoWorkspace } from '../src/demo.js';
 import { keptInJar } from '../src/engine.js';
 import { readPdf } from '../src/documents.js';
 import { paints,places,sizes } from '../src/scenes.js';
-import { fake,start } from './helpers.mjs';
+import { computerOnly,fake,start } from './helpers.mjs';
 
 const picture=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
 
@@ -67,7 +67,7 @@ test('trailer and album lookups need an account and sensible questions',async t=
   await app.request('tracks?title=',{cookie,expected:400});
 });
 
-test('the text reader is served from here, and only its own files are',async t=>{
+test('the text reader is served from here, and only its own files are',{skip:computerOnly},async t=>{
   const app=await start(t);
   for(const path of ['/ocr/worker.min.js','/ocr/core/tesseract-core-simd-lstm.wasm.js','/ocr/lang/eng.traineddata.gz','/ocr/lang/por.traineddata.gz']){
     const response=await app.request(path,{root:''});
@@ -77,7 +77,7 @@ test('the text reader is served from here, and only its own files are',async t=>
   for(const path of ['/ocr/core/package.json','/ocr/lang/..%2f..%2fpackage.json','/ocr/core/..%2f..%2fexpress%2findex.js','/ocr/README.md'])await app.request(path,{root:'',expected:404});
 });
 
-test('page pictures go to AI only after agreement, and nothing is stored',async t=>{
+test('page pictures go to AI only after agreement, and nothing is stored',{skip:computerOnly},async t=>{
   const asked=[];
   let reply='Dear Ana,\n[unclear] on Sunday';
   const model=await fake(t,({body})=>{asked.push(JSON.parse(body));return {content:{output:[{type:'message',content:[{type:'output_text',text:reply}]}]}};});

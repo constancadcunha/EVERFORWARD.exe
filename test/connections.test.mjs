@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync,statSync } from 'node:fs';
-import { fake,start } from './helpers.mjs';
+import { computerOnly,fake,start } from './helpers.mjs';
 import { calendarFile,calendarServer } from './caldav.mjs';
 import { readEvent,writeEvent,zoneText } from '../src/calendar-sync.js';
 import { addDays } from '../src/dates.js';
@@ -26,7 +26,7 @@ test('events survive the trip to a calendar file and back, in several time zones
   assert.match(zoneText('America/New_York',2027),/BYMONTH=3;BYDAY=2SU[\s\S]*BYMONTH=11;BYDAY=1SU/);
 });
 
-test('a calendar syncs both ways, keeps what it does not know, and never touches meetings with guests',async t=>{
+test('a calendar syncs both ways, keeps what it does not know, and never touches meetings with guests',{skip:computerOnly},async t=>{
   const {other,app,cookie,post,login,sync,connect}=await linked(t,{
     dentist:calendarFile('dentist',['SUMMARY:Dentist & tea',`DTSTART:${basic}T140000Z`,`DTEND:${basic}T150000Z`,'LOCATION:Rua 1','DESCRIPTION:Bring the card','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:x','TRIGGER:-PT15M','END:VALARM']),
     guests:calendarFile('guests',['SUMMARY:Board meeting',`DTSTART:${basic}T140000Z`,'ATTENDEE:mailto:b@example.test']),
@@ -60,7 +60,7 @@ test('a calendar syncs both ways, keeps what it does not know, and never touches
   assert.equal((await events(app,cookie)).length,2);assert.ok(other.events.size>=4);
 });
 
-test('changes on both sides are joined when they differ, and wait for a decision when they collide',async t=>{
+test('changes on both sides are joined when they differ, and wait for a decision when they collide',{skip:computerOnly},async t=>{
   const {other,app,cookie,post,sync,connect}=await linked(t,{tea:calendarFile('tea',['SUMMARY:Tea',`DTSTART:${basic}T140000Z`,'LOCATION:Kitchen'])});
   await connect();
   const own=async()=>(await events(app,cookie))[0];
@@ -79,7 +79,7 @@ test('changes on both sides are joined when they differ, and wait for a decision
   assert.match(other.events.get('/home/tea.ics').text,/SUMMARY:Mine/);
 });
 
-test('an event deleted over there is kept until someone decides, and many deletions here are not passed on by themselves',async t=>{
+test('an event deleted over there is kept until someone decides, and many deletions here are not passed on by themselves',{skip:computerOnly},async t=>{
   const seed=Object.fromEntries(Array.from({length:7},(_,index)=>['e'+index,calendarFile('e'+index,['SUMMARY:Event '+index,`DTSTART;VALUE=DATE:${basic}`])]));
   const {other,app,cookie,post,sync,connect}=await linked(t,seed);
   await connect();
@@ -98,7 +98,7 @@ test('an event deleted over there is kept until someone decides, and many deleti
   assert.equal((await events(app,cookie)).length,6);
 });
 
-test('a phone can add readings without replacing what someone wrote',async t=>{
+test('a phone can add readings without replacing what someone wrote',{skip:computerOnly},async t=>{
   const app=await start(t),cookie=await app.register('Ana');
   const {path}=await app.json('reading-link',{method:'POST',cookie,body:{},expected:201});
   const send=(body,expected=200)=>fetch(app.origin+path,{method:'POST',body:JSON.stringify(body)}).then(async response=>{assert.equal(response.status,expected);return response.json();});

@@ -14,6 +14,7 @@ import { Tips } from './tips';
 import { JournalGate,LockScreen,forgetLock,lockNow,useJournalLock,useLock } from './lock';
 import { stopAmbience } from './ambience';
 import { AccountRecovery,AuthForm,EntryForm,ImportHistory,NewMenu,RestoreForm,SyncPanel } from './forms';
+import { needsYou,onPhone,PhoneCopy } from './twin';
 import { cancelQueued,deactivateOffline,enableOffline,queueRecord,refreshWorkspace,savedWorkspace,supportsOffline } from './offline';
 import { Desk } from './desk';
 import { addDays,nextRepeat,setRegion } from './dates';
@@ -108,6 +109,7 @@ function App() {
   const [statsPeriod,setStatsPeriod]=useState('month');
   const [dismissed,setDismissed]=useState([]);
   const [online,setOnline]=useState(navigator.onLine);
+  const [mac,setMac]=useState(null);
   const [now,setNow]=useState(()=>new Date());
   const [install,setInstall]=useState(null);
   const demo=Boolean(workspace.demo);
@@ -194,13 +196,15 @@ function App() {
     let active=true;
     async function refresh(){
       if(document.hidden||!navigator.onLine)return;
+      if(onPhone)api('phone').then(state=>{if(active)setMac(state);}).catch(()=>{});
       try{const state=await refreshWorkspace();if(active)setWorkspace(state);}
       catch(failure){if(active)say(failure.message);}
     }
     const timer=setInterval(refresh,20000);
     window.addEventListener('focus',refresh);
+    window.addEventListener('everforward-synced',refresh);
     window.addEventListener('online',refresh);
-    return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',refresh);window.removeEventListener('online',refresh);};
+    return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',refresh);window.removeEventListener('everforward-synced',refresh);window.removeEventListener('online',refresh);};
   },[Boolean(profile),demo,modal]);
   useEffect(()=>{
     function shortcut(event){
@@ -472,6 +476,7 @@ function App() {
     </header>}
     {demo&&<section className="example-bar" aria-label="Fictional example"><p><strong>{phone?'A fictional example':'This is a fictional example.'}</strong> <span>{own?'Your own workspace is untouched, and nothing here is saved.':'Nothing here is real or saved, so try anything.'}</span></p>{own?<button className="primary" onClick={()=>leaveExample()}>Back to my own</button>:<><button className="primary" onClick={()=>leaveExample({type:'auth',initial:'signup'})}>Make my own</button><button className="button" onClick={()=>leaveExample()}>Leave</button></>}</section>}
 
+    {profile&&!demo&&needsYou(mac)&&<button type="button" className="phone-sync" role="status" onClick={()=>open('sync')}>{mac.hold?'Many records are gone on one side. Choose what to keep':mac.kept.length?'Something changed in two places. Choose what to keep':'Your computer and this phone need a look'}</button>}
     {phone&&!demo&&(!online||pending.length>0||conflict)&&<button type="button" className="phone-sync" role="status" onClick={()=>profile&&open('sync')}>{conflict?'Something changed in two places. Choose what to keep':!online?'Offline. '+(pending.length?pending.length+(pending.length===1?' edit waits':' edits wait')+' on this device':'You can keep reading'):pending.length+(pending.length===1?' edit is':' edits are')+' on the way'}</button>}
     <div className="layout">
       {!focused&&!phone&&<>{menu&&<div className="sheet-shade" onClick={()=>setMenu(false)}/>}<aside className={'sidebar '+(menu?'mobile-open':'')} aria-label="Workspace folders">
@@ -521,7 +526,8 @@ function App() {
       {modal.type==='search'&&<SearchBox {...{query,setQuery,records:shown,edit,commands}}/>}
       {modal.type==='tracker'&&<TrackerForm entry={modal.entry} onSave={save} onDelete={remove}/>}
       {modal.type==='trackerEntry'&&<TrackerEntryForm {...modal} today={today} onSave={save} onDelete={remove}/>}
-      {modal.type==='sync'&&profile&&<SyncPanel {...{supportsOffline:supportsOffline(),offlineEnabled,pending,conflict,online}} enable={async()=>setWorkspace(await enableOffline(draftScope))} disable={async()=>{if(pending.length)throw new Error('Resolve queued edits before removing local storage.');await deactivateOffline(draftScope,{clear:true});setWorkspace(await refreshWorkspace());}} retry={async()=>setWorkspace(await refreshWorkspace())} discard={async operation=>setWorkspace(await cancelQueued(draftScope,operation))}/>}
+      {modal.type==='sync'&&profile&&onPhone&&<div className="form"><h2>This phone and your computer</h2><PhoneCopy refresh={async()=>{setMac(await api('phone'));setWorkspace(await refreshWorkspace());}}/></div>}
+      {modal.type==='sync'&&profile&&!onPhone&&<SyncPanel {...{supportsOffline:supportsOffline(),offlineEnabled,pending,conflict,online}} enable={async()=>setWorkspace(await enableOffline(draftScope))} disable={async()=>{if(pending.length)throw new Error('Resolve queued edits before removing local storage.');await deactivateOffline(draftScope,{clear:true});setWorkspace(await refreshWorkspace());}} retry={async()=>setWorkspace(await refreshWorkspace())} discard={async operation=>setWorkspace(await cancelQueued(draftScope,operation))}/>}
       {modal.type==='restore'&&<RestoreForm complete={async({added,skipped})=>{setWorkspace(await refreshWorkspace());say(added+' restored · '+skipped+' already in this workspace.');close();}}/>}
       {modal.type==='import'&&<ImportForm space={screen} timeZone={zone} close={close} seed={modal.money?{money:true}:modal.seed} history={()=>open('importHistory')} complete={async()=>setWorkspace(await refreshWorkspace())}/>}
       {modal.type==='importHistory'&&<ImportHistory changed={async()=>setWorkspace(await refreshWorkspace())}/>}

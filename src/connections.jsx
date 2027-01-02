@@ -4,6 +4,7 @@ import { api,plural,shortDate } from './model';
 import { Window } from './components';
 import { useDesk } from './desk';
 import { Failure } from './forms';
+import { outsideOrigin } from './twin';
 
 const services={icloud:['iCloud','https://caldav.icloud.com/','Your Apple Account email','Make an app-specific password at account.apple.com, under Sign-In and Security.'],
   fastmail:['Fastmail','https://caldav.fastmail.com/','Your Fastmail address','Make an app password in Fastmail, under Settings, Privacy and Security.'],
@@ -80,7 +81,7 @@ export function PhoneReadings() {
     <p className="muted">Creates a private address your phone can send sleep, water and workouts to by itself. The address can only add readings. It can’t show anything, and it never replaces something you wrote yourself.</p>
     {link.received&&<p className="muted">Last heard from {time(link.received)}.</p>}
     {address&&<><div className="form-inline"><input readOnly aria-label="Private readings address" value={address} onFocus={event=>event.target.select()}/><button type="button" className="square" aria-label="Copy readings address" onClick={()=>navigator.clipboard?.writeText(address)}><Copy size={14}/></button></div><small className="muted">Copy this now. It won’t be shown again.</small></>}
-    <div className="form-actions"><button type="button" className="button" disabled={busy} onClick={()=>run(async()=>{const result=await api('reading-link','POST',{});setAddress(location.origin+result.path);setLink({active:true});})}><Smartphone size={14}/>{link.active?'Replace the readings address':'Create a readings address'}</button>{link.active&&<button type="button" className="button" disabled={busy} onClick={()=>run(async()=>{await api('reading-link','DELETE');setAddress('');setLink({active:false});})}>Stop readings</button>}</div>
+    <div className="form-actions"><button type="button" className="button" disabled={busy} onClick={()=>run(async()=>{const result=await api('reading-link','POST',{});setAddress(outsideOrigin()+result.path);setLink({active:true});})}><Smartphone size={14}/>{link.active?'Replace the readings address':'Create a readings address'}</button>{link.active&&<button type="button" className="button" disabled={busy} onClick={()=>run(async()=>{await api('reading-link','DELETE');setAddress('');setLink({active:false});})}>Stop readings</button>}</div>
     <details><summary>How to set it up on an iPhone</summary><ol><li>In the Shortcuts app, make a new automation that runs every morning.</li><li>Add “Find Health Samples” for last night’s sleep, and work out the hours.</li><li>Add “Get Contents of URL” with your address. Choose POST and JSON.</li><li>Add the fields you want: <code>sleepHours</code>, <code>bedtime</code> and <code>wake</code> (as 23:10), <code>waterMl</code>. Leave out <code>date</code> to mean today.</li></ol><p>Your phone has to be able to reach this server, so it needs a public address or the same private network. On Android, any automation app that can send JSON works.</p></details>
     <Failure text={error}/></>;
 }

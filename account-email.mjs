@@ -49,6 +49,7 @@ export function accountEmail({query,hash,secure,problem,passwordDigest}) {
       const owner=consume(token,'recover');
       query('UPDATE accounts SET salt=?, password=? WHERE id=?').run(salt,passwordHash,owner);
       query('DELETE FROM sessions WHERE owner=?').run(owner);
+      query('DELETE FROM twins WHERE owner=?').run(owner);
     });
   }
   return {enabled,send,verify,recover};

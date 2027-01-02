@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import * as engine from '../src/engine.js';
-import { fake,start } from './helpers.mjs';
+import { computerOnly,fake,start } from './helpers.mjs';
 
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
 const make=(kind,fields={})=>({id:randomUUID(),kind,title:kind,date:'',time:'',amount:0,done:false,notes:'',category:'',created:'2027-01-01T08:00:00.000Z',data:{},...fields});
@@ -98,12 +98,12 @@ test('favorite meals and year comparisons use real records',()=>{
   const rows=engine.yearsCompared([make('book',{date:'2026-02-01',done:true}),make('book',{date:'2026-11-01',done:true}),make('book',{date:'2027-02-01',done:true})],'2027-03-01');
   assert.deepEqual(rows,[['Books finished',[1,1]]]);
 });
-test('new preferences are checked, and a recording is only written out with agreement',async t=>{
+test('new preferences are checked, and a recording is only written out with agreement',{skip:computerOnly},async t=>{
   const seen=[];
   const base=await fake(t,({url,body,headers})=>{seen.push({url,body,auth:headers.authorization});return {content:{text:'Hello from the garden'}};});
   const {request,json,register}=await start(t,{EVERFORWARD_OPENAI_API_KEY:'test-key',EVERFORWARD_OPENAI_MODEL:'test-model',EVERFORWARD_OPENAI_TRANSCRIBE_MODEL:'test-voice',EVERFORWARD_OPENAI_BASE_URL:base});
   const cookie=await register('One'),other=await register('Two');
-  assert.deepEqual(await json('health'),{ok:true,handwriting:true,journal:true,colors:true,wellness:true,money:true});
+  assert.deepEqual(await json('health'),{ok:true,handwriting:true,journal:true,colors:true,wellness:true,money:true,phones:true});
   const put=(body,expected=200)=>json('profile',{method:'PUT',cookie,body,expected});
   assert.equal((await put({region:'pt-PT',temperature:'F',breakAfter:25,pinnedSpaces:['library'],notices:{nudges:{water:'15:00'}}})).notices.nudges.water,'15:00');
   await put({region:'xx'},400);await put({notices:{nudges:{water:'25:00'}}},400);await put({iconImage:randomUUID()},400);

@@ -47,7 +47,7 @@ Before-and-after pictures of every section: [laptop 1](calmer-layout/laptop-1.jp
 - [x] On a phone, lists come up from the bottom and the page list is one button. An upright tablet has its own narrow sidebar.
 - [x] The companion never covers a control for good, and comes back when asked.
 - [x] A separate layout for phones. No page scrolls sideways, from a small phone to a large one, upright or on its side. Rooms fit the screen with their covers listed below, and months, weeks, meals and years show one part at a time.
-- [x] An [iPhone app](../README.md#on-an-iphone-or-ipad-from-your-mac) that opens the workspace on your Mac over an encrypted connection only that phone can use.
+- [x] An [iPhone app](../README.md#on-an-iphone-or-ipad-from-your-mac) that carries the whole workspace. It works with the Mac shut down and without internet, and the two are brought into step over an encrypted connection only that phone can use.
 
 ## Added by the old computer
 
@@ -209,7 +209,7 @@ Before and after, with the fictional example: [with things in it](journal/before
 
 - [ ] **Apple Pencil and iPad.** The pen was checked with simulated pen input in Chrome, WebKit and Firefox, at iPad sizes. The iPad app was also tried in Apple’s simulator, where lines drawn by touch were kept after closing it. No real iPad or Pencil has been tried.
 
-- [ ] **The iPhone app.** It is installed on one real iPhone and loads the workspace there. With a free Apple ID it has to be installed again every seven days, and it needs the Mac awake on the same Wi-Fi. It has no notices while closed and doesn’t work offline.
+- [ ] **The iPhone app.** The app that works by itself was tried on a simulated iPhone with the computer shut down: signing in, copying, writing, photos, sync in both directions, lookups, weather, news and a YouTube trailer. It is installed on one real iPhone, where it opens and draws its pages. The new app has not been tried on an iPad. With a free Apple ID it has to be installed again every seven days, and it has no notices while closed.
 
 - [ ] **Music.** The turntable plays 30-second previews from Apple. Your own audio files play in full. Whole albums otherwise need a linked service: a Spotify album page opened here, and playing it wasn’t tried. Apple’s terms allow previews only to promote its store, so [decide on this](foundation.md#what-needs-you) before other people use the app.
 - [ ] **Film posters.** Facts and trailers work without a key. Posters need a TMDB key or your own picture. Some films have no trailer on Wikidata, and then you can paste a link.
@@ -243,7 +243,7 @@ These are explained in [What needs you](foundation.md#what-needs-you).
 
 ### By automated tests
 
-`npm test` runs 119 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, bank statements in several formats, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, twelve people writing at once, and how Home places its windows.
+`npm test` runs 126 tests, and all pass. Seven of them run the phone’s own copy of the server beside a computer: the first sign-in, sync in both directions, two versions of one thing, removals, files and a computer that is off. The tests of the server were also run against the iPhone app’s own code, with Apple’s JavaScript and SQLite: 70 pass, and the 10 about things only a computer does are skipped. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, bank statements in several formats, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, twelve people writing at once, and how Home places its windows.
 
 ### What was checked in a browser
 
