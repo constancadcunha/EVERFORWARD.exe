@@ -84,7 +84,7 @@ describe('companion',{concurrency:3},()=>{
     await dialog.getByLabel('Don’t save this conversation').check();const kept=(await records('companionChat')).length;await prompts.getByText('I’m overwhelmed',{exact:true}).click();await page.waitForTimeout(300);assert.equal((await records('companionChat')).length,kept);
     const tab=name=>dialog.locator('.tabs').getByText(name,{exact:true}).click();await tab('Memory');await dialog.getByText('Kept for 30 days.').waitFor();
     await dialog.getByRole('button',{name:'Forget I like quiet mornings'}).click();await page.waitForTimeout(300);assert.equal((await records('companionMemory')).length,0);
-    await dialog.getByRole('button',{name:'Delete all conversations'}).click();await dialog.getByRole('button',{name:'Delete them'}).click();await page.waitForTimeout(400);assert.equal((await records('companionChat')).length,0);
+    await dialog.getByRole('button',{name:'Delete all conversations'}).click();await dialog.getByRole('button',{name:'Hold to delete them'}).click({delay:750});await page.waitForTimeout(400);assert.equal((await records('companionChat')).length,0);
     await dialog.getByLabel('Use these memories in AI conversations').click();await page.waitForTimeout(300);assert.equal((await api('workspace')).profile.companion.memory,false);
   });
   test('patterns stay off until chosen, show their evidence, and can be corrected, dismissed and brought back',async t=>{

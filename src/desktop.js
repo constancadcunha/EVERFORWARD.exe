@@ -42,7 +42,7 @@ export const launchers={bar:'Quick Launch bar',icons:'Icons on the desktop',hidd
 
 export function greetingFor(name,clock) {
   const hour=Number(clock.slice(0,2)),who=name?', '+name:'';
-  if(hour<5)return 'It’s quiet out'+who+'.';
+  if(hour<5)return 'It’s late'+who+'.';
   return 'Good '+(hour<12?'morning':hour<18?'afternoon':'evening')+who+'.';
 }
 

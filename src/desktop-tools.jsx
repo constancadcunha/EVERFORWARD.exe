@@ -1,5 +1,5 @@
 import React,{ useEffect,useLayoutEffect,useRef,useState } from 'react';
-import { ArrowDown,ArrowRight,ArrowUp,ChevronLeft,ChevronRight,FolderClosed,Plus,Sparkles,Trash2 } from './glyphs.js';
+import { ArrowDown,ArrowRight,ArrowUp,ChevronLeft,ChevronRight,FolderClosed,Plus,Trash2,LayoutDashboard } from './glyphs.js';
 import { fileUrl } from './model';
 import { Dialog,Drop,Empty,TextButton,useLayout,usePhone } from './components';
 import { Sample,dragging } from './desk-window';
@@ -43,7 +43,7 @@ const library={
   Future:{ahead:'The next date to look forward to, beside a long-term goal.',future:'Your five-year plan and how far along it is.',goalsteps:'The next small step of each goal.',countdown:'Days until trips, birthdays and events.',vision:'Four cards from your vision board.'},
   Entertainment:{shelf:'The book, the record and the film of the moment, with their covers.',reading:'Books under way, with your page.',listening:'The last record you played.',news:'A few headlines, and the way to the Gazette.'},
   Memories:{evening:'How today went, your mood and a thought for tomorrow.',daymemory:'One photo or memory from today.',random:'Something you kept, by surprise.',memory:'The same day in other years.',jar:'A note from your memory jar.',reflection:'One line about today.',journal:'Your latest page.'},
-  'Personal tools':{favorites:'What you’re loving lately.',companion:'Your companion’s room, as a window.',horoscope:'A few lines for your sign, from where the moon is today. For fun.',quote:'A passage or intention you kept.',weather:'The weather where you are.'},
+  'Personal tools':{favorites:'What you’re loving lately.',companion:'Your companion’s room, as a window.',horoscope:'A few lines for your sign, from where the moon is today, just for fun.',quote:'A passage or intention you kept.',weather:'The weather where you are.'},
 };
 const sizeWords={compact:'Compact',standard:'Standard',expanded:'Expanded'};
 function Library({ids,sizes,change,render}) {
@@ -82,7 +82,7 @@ export function Customize({start,close,desk,desktops,ids,sizes,change,render,sho
       <label className="inline">Light on {desk.name}<select value={dress.light||(evening&&profile?.eveningLight!==false?'':'hour')} onChange={event=>{const light=event.target.value;if(evening&&!light)saveSettings({eveningLight:true});wearing({light:light==='hour'&&!evening?'':light});}}>{evening&&<option value="">Golden by day, then the hour</option>}{Object.entries(lights).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
       <PhotoSetting working={setBusy} label="Use a picture of mine" value={profile?.wallpaper} onChange={wallpaper=>saveSettings({wallpaper,...(only&&wallpaper?{scenery:profile?.scenery||(profile?.wallpaper?null:'countryside'),deskLooks:{...profile?.deskLooks,[desk.key]:{...dress,scenery:'mine'}}}:{scenery:null})})} hint="Only you can see it."/>{busy&&<p role="status">Hanging it up…</p>}</>}
     {tab==='desktops'&&<><ul className="arrange-list">{desktops.map(item=><li key={item.key}><input aria-label={'Name of the '+item.name+' desktop'} key={item.name} defaultValue={item.name} maxLength={24} onBlur={event=>{const name=event.target.value.trim();if(name!==item.name)rename(item.key,name);}}/>{item.key===desk.key?<small className="muted">Open now</small>:<button type="button" className="button" aria-label={'Open '+item.name} onClick={()=>show(item.key)}>Open</button>}{item.own&&<button type="button" className="square" aria-label={'Delete '+item.name} onClick={()=>drop(item)}><Trash2 size={13}/></button>}</li>)}</ul>
-      <div className="action-list"><TextButton icon={Plus} onClick={make} disabled={(profile?.desktops||[]).length>=mostDesktops}>New desktop, from this one</TextButton><TextButton icon={Sparkles} onClick={tidy}>Tidy up {desk.name}</TextButton><TextButton onClick={reset}>Reset {desk.name}</TextButton></div>
+      <div className="action-list"><TextButton icon={Plus} onClick={make} disabled={(profile?.desktops||[]).length>=mostDesktops}>New desktop, from this one</TextButton><TextButton icon={LayoutDashboard} onClick={tidy}>Tidy up {desk.name}</TextButton><TextButton onClick={reset}>Reset {desk.name}</TextButton></div>
       <p className="muted">Resetting brings back the first windows and places. Your records stay as they are.</p>
       <label className="inline"><input type="checkbox" checked={auto} onChange={event=>setAuto(event.target.checked)}/>Change desktops with the hour</label><p className="muted">Morning until 11, Focused Work on weekdays until 18, then Evening. If you choose one yourself, it stays until the next day. This is set for this device only.</p>
       <label className="inline">Use a saved layout here<select aria-label="Switch desktop" value="" onChange={event=>wear(layouts.find(item=>item.name===event.target.value))}><option value="">Choose…</option>{layouts.map(layout=><option key={layout.name}>{layout.name}</option>)}</select></label>

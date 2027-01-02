@@ -138,7 +138,7 @@ describe('desktop',{concurrency:3},()=>{
     await bell.click();await dialog.getByText('Take the bread out').first().waitFor();
     await page.keyboard.press('Escape');await page.locator('.sidebar').getByRole('button',{name:'Settings'}).click();await dialog.locator('.tabs').getByRole('button',{name:'Notices'}).click();
     await dialog.getByRole('checkbox',{name:'Reminders',exact:true}).uncheck();await dialog.getByRole('checkbox',{name:'Drink some water'}).check();await dialog.getByLabel('Time for: Drink some water').fill('00:01');
-    await dialog.getByRole('combobox',{name:/^A summary/}).selectOption('weekly');await dialog.getByLabel('Quiet from').fill('23:58');await dialog.getByLabel('Quiet until').fill('23:59');await dialog.getByRole('button',{name:'Save settings'}).click();await dialog.waitFor({state:'detached'});
+    await dialog.getByRole('combobox',{name:/^A summary/}).selectOption('weekly');await dialog.getByLabel('No notices from').fill('23:58');await dialog.getByLabel('No notices until').fill('23:59');await dialog.getByRole('button',{name:'Save settings'}).click();await dialog.waitFor({state:'detached'});
     const {profile}=await api('workspace');assert.deepEqual(profile.notices.off,['reminders']);assert.equal(profile.notices.nudges.water,'00:01');assert.equal(profile.notices.digest,'weekly');
     await bell.click();const text=await dialog.innerText();assert.doesNotMatch(text,/Take the bread out/);assert.match(text,/water/i);
     await dialog.getByRole('button',{name:/dismiss|put away|hide|done|ok/i}).first().click();await page.waitForTimeout(200);await reload();assert.doesNotMatch(await bell.getAttribute('aria-label'),/[2-9] waiting/);

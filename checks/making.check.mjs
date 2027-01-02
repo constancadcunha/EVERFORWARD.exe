@@ -120,7 +120,7 @@ describe('making',{concurrency:3},()=>{
     const views=main.locator('.tracker-card .tabs');const show=name=>views.getByRole('button',{name}).or(views.getByRole('tab',{name})).first().click();
     await show('Cards');assert.equal(await main.locator('.tracker-cards .tracker-entry').count(),2);await show('Board');assert.equal(await main.getByRole('region',{name:'Shelf'}).locator('.tracker-entry').count(),1);await show('Calendar');await main.locator('.day-grid').waitFor();await show('Chart');assert.ok(await main.locator('.tracker-card svg').count()>=3);
     const csv=await saved(page,()=>main.getByRole('button',{name:'CSV'}).click());assert.match(csv.bytes.toString(),/Houseplants|Fern/);assert.match(csv.bytes.toString(),/"?Leafy, quiet/);
-    await main.getByRole('button',{name:'Edit tracker'}).click();await dialog.getByRole('button',{name:'Delete tracker'}).click();await dialog.getByRole('button',{name:'Delete tracker'}).last().click();await dialog.waitFor({state:'detached'});
+    await main.getByRole('button',{name:'Edit tracker'}).click();await dialog.getByRole('button',{name:'Delete tracker'}).click();await dialog.getByRole('button',{name:'Hold to delete'}).click({delay:750});await dialog.waitFor({state:'detached'});
     assert.equal((await records('collection')).length,0);assert.equal((await records('collectionEntry')).length,2,'the entries are still there');
   });
 });

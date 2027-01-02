@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import { ArrowDownToLine, BookOpen, Folder, Heart, Plus, Sparkles } from './glyphs.js';
+import { ArrowDownToLine,BookOpen,Folder,Heart,Plus,Layers } from './glyphs.js';
 import { api,careerCategories,download,fullDate,identityTopics,lifeAreas,localDate,planningPeriods,plural,shortDate,taskStates } from './model';
 import { Actions,Empty,Fold,RecordList,Tabs,TaskRow,TextButton,Waiting,Window,useLayout,useTab } from './components';
 import { Insights } from './insights';
@@ -60,7 +60,7 @@ export function Identity({records,edit,open,today,...opts}) {
           {points.length>=3&&<polygon points={points.map(point=>point.join(',')).join(' ')} className="wheel-shape"/>}
           {points.map(([x,y],index)=><circle key={index} cx={x} cy={y} r="4" className="wheel-dot"><title>{visible[index].name}: {visible[index].entry.level} of 10</title></circle>)}
         </svg>}
-        <div className="life-area-list">{latest.map(({name,entry,before})=><div key={name}><span>{name}</span><strong>{entry?entry.level+'/10':'—'}{before?<small className="muted"> was {before.level}</small>:null}</strong><TextButton icon={Plus} onClick={()=>edit('lifeArea',null,{category:name,title:name,date:today,level:entry?.level||0})}>Log rating</TextButton></div>)}</div>
+        <div className="life-area-list">{latest.map(({name,entry,before})=><div key={name}><span>{name}</span><strong>{entry?entry.level+'/10':'Not rated'}{before?<small className="muted"> was {before.level}</small>:null}</strong><TextButton icon={Plus} onClick={()=>edit('lifeArea',null,{category:name,title:name,date:today,level:entry?.level||0})}>Log rating</TextButton></div>)}</div>
       </div>
       {!!ratings.length&&<details><summary>Rating history</summary><RecordList entries={ratings} edit={edit} {...opts}/></details>}
     </div></Window>}
@@ -139,7 +139,7 @@ export function GoalHierarchy({goals,records,today,edit,...opts}) {
       {!!children.length&&<div className="goal-children">{children.map(child=>branch(child,visited))}</div>}
     </article>;
   }
-  return <Window title="goal_hierarchy.tree" icon={Sparkles} collapsible={false}><div className="window-body">
+  return <Window title="goal_hierarchy.tree" icon={Layers} collapsible={false}><div className="window-body">
     <div className="toolbar-fields"><label>Planning period<select aria-label="Planning period filter" value={filter} onChange={event=>setFilter(event.target.value)}><option value="">All periods</option>{Object.entries(planningPeriods).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><button className="primary" onClick={()=>edit('goal',null,{goalPeriod:filter||'five-year'})}><Plus size={16}/>Add top-level goal</button></div>
     {!!next.length&&<aside className="next-action"><h3>Possible next actions</h3>{next.slice(0,4).map(({goal,task,action})=><TextButton key={goal.id} onClick={()=>task?edit('task',task):edit('task',null,{parent:goal.id,title:action,date:today})}>{action}</TextButton>)}</aside>}
     {roots.length?roots.map(goal=>branch(goal)):<Empty>Start with a five-year goal and break it into smaller commitments.</Empty>}
@@ -240,7 +240,7 @@ export function TaskDesk({entries,view,setView,edit,toggle,save,today}) {
       if(entry)save({...entry,state:status,done:status==='done'},true);
     }}><h3>{label}</h3>{entries.filter(entry=>backlog(entry)===status).map(entry=>card(entry))}</section>)}</div></div>:
       view==='matrix'?<div className="two-windows">{quadrants.map(([title,filter])=><section className="matrix-block" key={title}><h3>{title}</h3>{entries.filter(entry=>!entry.done&&entry.state!=='archived'&&filter(entry)).map(entry=>card(entry,false))}</section>)}</div>:
-      view==='audit'?<><div className="number-strip"><div><span>Estimated minutes</span><strong>{entries.some(entry=>entry.estimate)?planned:'—'}</strong></div><div><span>Actual minutes</span><strong>{entries.some(entry=>entry.actual)?actual:'—'}</strong></div><div><span>Tasks with both</span><strong>{entries.filter(entry=>entry.estimate&&entry.actual).length}</strong></div></div>{entries.filter(entry=>entry.estimate||entry.actual).map(entry=>card(entry,false))}</>:
+      view==='audit'?<><div className="number-strip"><div><span>Estimated minutes</span><strong>{entries.some(entry=>entry.estimate)?planned:'Not set'}</strong></div><div><span>Actual minutes</span><strong>{entries.some(entry=>entry.actual)?actual:'Not set'}</strong></div><div><span>Tasks with both</span><strong>{entries.filter(entry=>entry.estimate&&entry.actual).length}</strong></div></div>{entries.filter(entry=>entry.estimate||entry.actual).map(entry=>card(entry,false))}</>:
       <div className="record-list">{entries.filter(entry=>view==='archive'?entry.state==='archived':entry.state!=='archived'&&(view!=='inbox'||backlog(entry)==='inbox')).map(entry=>card(entry,view==='archive'))}</div>}
     {view==='inbox'&&<TextButton icon={Plus} onClick={()=>edit('task',null,{state:'inbox',date:''})}>Capture an idea or task</TextButton>}
   </div>;

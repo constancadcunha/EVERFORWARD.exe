@@ -14,7 +14,7 @@ describe('carrying',{concurrency:3},()=>{
     const choose=async file=>{await open();await dialog.getByLabel('Choose a file to read').setInputFiles(file);};
     const paste=async(words,format)=>{await open();await dialog.getByLabel('Or paste text').fill(words);await dialog.getByRole('button',{name:'Continue with this text'}).click();await dialog.getByLabel('Text format').selectOption(format);};
     const preview=()=>dialog.getByRole('button',{name:'Preview'}).click();
-    const keep=async()=>{await dialog.getByRole('button',{name:/^Save \d+ record/}).click();await dialog.getByText('All in.').waitFor();};
+    const keep=async()=>{await dialog.getByRole('button',{name:/^Save \d+ record/}).click();await dialog.getByText('Everything is in.').waitFor();};
     return {open,choose,paste,preview,keep};
   };
   test('pasted text becomes the right kind of record, shown first and saved after a yes',async t=>{
@@ -70,7 +70,7 @@ describe('carrying',{concurrency:3},()=>{
   test('a full backup and a JSON export hold everything, and another account can restore it with files and links',async t=>{
     const {person}=await visit(t);const first=await person('Keeper');const {page,dialog,add,reload,records}=first;
     const book=await add('book','Middlemarch',{creator:'George Eliot'});await add('journal','A page',{date:today(),notes:'Kept',links:[book.id]});
-    const {open}=await importer(first);await open();await dialog.locator('label.file-picker input').setInputFiles([picture('lamp.png'),text('letter.txt','Dear you')]);await dialog.getByText('All in.').waitFor();assert.deepEqual((await records()).map(row=>row.kind).sort(),['attachment','book','journal','memory']);
+    const {open}=await importer(first);await open();await dialog.locator('label.file-picker input').setInputFiles([picture('lamp.png'),text('letter.txt','Dear you')]);await dialog.getByText('Everything is in.').waitFor();assert.deepEqual((await records()).map(row=>row.kind).sort(),['attachment','book','journal','memory']);
     await reload('home');await page.locator('.sidebar').getByRole('button',{name:'Settings'}).click();await dialog.locator('.tabs').getByRole('button',{name:'Privacy and data'}).click();
     const save=async name=>{const [file]=await Promise.all([page.waitForEvent('download'),dialog.getByRole('link',{name}).click()]);return {name:file.suggestedFilename(),bytes:await readFile(await file.path())};};
     const whole=await save('Full backup');const json=JSON.parse((await save('JSON export')).bytes);assert.equal(json.records.length,4);

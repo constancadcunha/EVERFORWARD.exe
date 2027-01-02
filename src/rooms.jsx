@@ -1,4 +1,5 @@
 import React,{ useEffect,useState } from 'react';
+import { DeskFirst } from './today';
 import { PenLine } from './glyphs.js';
 import { datedTasks,fileUrl,fullDate,localDate,money,plural,shortDate } from './model';
 import { useDesk } from './desk';
@@ -28,7 +29,7 @@ export function PlannerRoom({go:tab}) {
   const tasks=datedTasks(records,addDays(today,-60),today).filter(entry=>!entry.done&&entry.state!=='archived'&&(entry.occurrence||entry.date)<=today&&(!entry.recurrence||(entry.occurrence||entry.date)===today));
   const events=upcoming.filter(entry=>entry.occurrence===today),inbox=records.filter(unsorted),projects=of(records,'project').filter(entry=>!entry.done);
   const busy=new Set(upcoming.map(entry=>entry.occurrence));
-  return <Scene room="planner" label="Planner room" spots={[
+  return <Scene room="planner" label="Planner room" below={<DeskFirst/>} spots={[
     {place:'planner',name:'Today',detail:events.length||tasks.length?'The notebook: '+plural(events.length,'appointment')+', '+plural(tasks.length,'task'):'The notebook. The day is open',act:()=>tab('today')},{place:'calendar',name:'Calendar',detail:'The whole month',act:()=>tab('month')},
     {place:'board',name:'Tasks',detail:tasks.length?plural(tasks.length,'note')+' pinned for today':'Nothing pinned for today',act:()=>tab('tasks')},{place:'clock',name:'Focus',detail:'It’s '+clock,act:()=>tab('focus')},{place:'folders',name:'Projects',detail:plural(projects.length,'open folder'),act:()=>tab('projects')},
     {place:'notebooks',name:'Review',detail:'The diaries: looking back and routines',act:()=>tab('reviews')},{place:'inbox',name:'Inbox',detail:plural(inbox.length,'loose thought'),act:()=>tab('inbox')},{place:'computer',name:'Help me plan my day',detail:'One step at a time',act:()=>open('planDay')}]}>

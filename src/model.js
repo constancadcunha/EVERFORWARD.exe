@@ -1,4 +1,4 @@
-import { Archive, Bell, BookOpen, Brain, Camera, Coins, Dumbbell, Film, Gift, GraduationCap, Image, ListChecks, MapPin, CalendarDays, CloudSun, Folder, Heart, House, Lightbulb, Mail, Music, Newspaper, NotebookPen, Paperclip, Quote, Rss, Shirt, ShoppingBasket, Sparkles, Trophy, Tv, UserRound, Utensils, Wallet,SquareCheck,Timer,GlassWater } from './glyphs.js';
+import { Archive,Bell,BookOpen,Brain,Camera,Coins,Dumbbell,Film,Gift,GraduationCap,Image,ListChecks,MapPin,CalendarDays,CloudSun,Folder,Heart,House,Lightbulb,Mail,Music,Newspaper,NotebookPen,Paperclip,Quote,Rss,Shirt,ShoppingBasket,Trophy,Tv,UserRound,Utensils,Wallet,SquareCheck,Timer,GlassWater,PenLine,Star } from './glyphs.js';
 import { currentRegion,dateKey,eventOnDate,localDate } from './dates.js';
 import { calendarText } from './calendar-export.js';
 export { dateKey,eventOnDate,localDate };
@@ -6,7 +6,7 @@ export { dateKey,eventOnDate,localDate };
 export const spaces = [
   ['home','Home',House,'My personal desktop.'],
   ['planner','Planner',CalendarDays,'Make room for what matters.',['task','event','project','reminder','planNote','focus']],
-  ['future','Future',Sparkles,'Give the future somewhere to begin.',['goal','milestone','vision']],
+  ['future','Future',MapPin,'Give the future somewhere to begin.',['goal','milestone','vision']],
   ['journal','Journal',NotebookPen,'A place to put the things on your mind.',['journal','reflection','intention']],
   ['wellness','Wellness',Heart,'Notice how you feel and what helps.',['habit','water','sleep','workout','meal','challenge','checkin','collection']],
   ['budget','Budget',Wallet,'Keep a record of what comes in and what goes out.',['transaction','budgetLimit','saving']],
@@ -28,7 +28,7 @@ export const pictureFor=(space,tab)=>pictures[space+'/'+tab]||space;
 
 export const kinds = {
   task:['Task','planner',SquareCheck],event:['Event','planner',CalendarDays],
-  goal:['Goal','future',Sparkles],milestone:['Milestone','future',Folder],
+  goal:['Goal','future',Trophy],milestone:['Milestone','future',Folder],
   journal:['Journal entry','journal',NotebookPen],habit:['Habit','wellness',Heart],
   habitLog:['Habit check-in','wellness',Heart],water:['Water log','wellness',GlassWater],
   sleep:['Sleep log','wellness',CloudSun],transaction:['Transaction','budget',Wallet],
@@ -37,24 +37,24 @@ export const kinds = {
   taskLog:['Task completion','planner',CalendarDays],
   focus:['Focus session','planner',Timer],planNote:['Planning note','planner',NotebookPen],
   project:['Project','planner',Folder],reminder:['Reminder','planner',Bell],
-  vision:['Vision card','future',Image],reflection:['Reflection','journal',NotebookPen],intention:['Intention','journal',Sparkles],
-  workout:['Workout','wellness',Dumbbell],meal:['Meal','wellness',Heart],challenge:['Challenge','wellness',Sparkles],checkin:['Mood check-in','wellness',Heart],
+  vision:['Vision card','future',Image],reflection:['Reflection','journal',NotebookPen],intention:['Intention','journal',PenLine],
+  workout:['Workout','wellness',Dumbbell],meal:['Meal','wellness',Heart],challenge:['Challenge','wellness',Trophy],checkin:['Mood check-in','wellness',Heart],
   budgetLimit:['Category budget','budget',Wallet],saving:['Savings goal','budget',Wallet],
-  book:['Book','library',BookOpen],movie:['Movie','library',Film],favorite:['Favorite','library',Sparkles],hobby:['Hobby','library',Heart],
+  book:['Book','library',BookOpen],movie:['Movie','library',Film],favorite:['Favorite','library',Star],hobby:['Hobby','library',Heart],
   trip:['Trip','archive',MapPin],photostrip:['Photo strip','archive',Camera],
   companionMemory:['Companion memory','identity',Heart],companionChat:['Conversation turn','identity',Heart],
   identity:['Personal entry','identity',NotebookPen],lifeArea:['Life area','identity',Heart],
-  careerRole:['Target role','future',Folder],careerItem:['Career record','future',Folder],skill:['Skill','future',Sparkles],
-  reset:['Reset','planner',Sparkles],
+  careerRole:['Target role','future',Folder],careerItem:['Career record','future',Folder],skill:['Skill','future',GraduationCap],
+  reset:['Reset','planner',CloudSun],
   idealBlock:['Ideal week block','planner',CalendarDays],calendarFeed:['Subscribed calendar','planner',Rss],
-  affirmation:['Intention note','future',Sparkles],evidence:['Evidence of progress','future',Trophy],collage:['Collage page','archive',Image],yearbook:['Yearbook','archive',BookOpen],
+  affirmation:['Intention note','future',Quote],evidence:['Evidence of progress','future',Trophy],collage:['Collage page','archive',Image],yearbook:['Yearbook','archive',BookOpen],
   subject:['Subject','study',GraduationCap],course:['Course','study',GraduationCap],assignment:['Assignment','study',NotebookPen],exam:['Exam','study',CalendarDays],studyNote:['Study note','study',NotebookPen],flashcard:['Flashcard','study',Brain],
   letter:['Letter to the future','journal',Mail],
   workoutPlan:['Workout plan','wellness',Dumbbell],exercise:['Exercise','wellness',Dumbbell],recipe:['Recipe','wellness',Utensils],pantry:['Pantry item','wellness',ShoppingBasket],grocery:['Grocery item','wellness',ShoppingBasket],cycleLog:['Period or cycle note','wellness',Heart],healthNote:['Health note','wellness',NotebookPen],screenTime:['Screen-time log','wellness',CloudSun],calm:['Calm session','wellness',CloudSun],
   account:['Account','budget',Wallet],transfer:['Transfer','budget',Coins],recurring:['Recurring payment','budget',CalendarDays],contribution:['Savings contribution','budget',Coins],wish:['Wishlist item','budget',Gift],debt:['Debt','budget',Wallet],debtPayment:['Debt payment','budget',Coins],
   readingSession:['Reading session','library',BookOpen],passage:['Favorite passage','library',Quote],mediaGoal:['Reading or film goal','library',Trophy],series:['TV series','library',Tv],album:['Album','library',Music],song:['Song','library',Music],artist:['Artist','library',Music],playlist:['Playlist link','library',Music],concert:['Concert','library',Music],culture:['Culture and ideas entry','library',Lightbulb],hobbyEntry:['Hobby entry','library',Heart],
   tripItem:['Trip item','archive',MapPin],feedSource:['News feed','gazette',Rss],
-  contact:['Contact','admin',UserRound],importantDate:['Important date','admin',CalendarDays],gift:['Gift idea','admin',Gift],chore:['Home task','admin',House],shopping:['Shopping item','admin',ShoppingBasket],garment:['Garment','admin',Shirt],outfit:['Outfit','admin',Shirt],belonging:['Belonging','admin',Archive],document:['Document','admin',Paperclip],bookmark:['Bookmark','admin',Folder],decision:['Decision','admin',Lightbulb],bucket:['Bucket list item','admin',Sparkles],idea:['Idea','admin',Lightbulb],resource:['Resource','admin',Folder],
+  contact:['Contact','admin',UserRound],importantDate:['Important date','admin',CalendarDays],gift:['Gift idea','admin',Gift],chore:['Home task','admin',House],shopping:['Shopping item','admin',ShoppingBasket],garment:['Garment','admin',Shirt],outfit:['Outfit','admin',Shirt],belonging:['Belonging','admin',Archive],document:['Document','admin',Paperclip],bookmark:['Bookmark','admin',Folder],decision:['Decision','admin',Lightbulb],bucket:['Bucket list item','admin',ListChecks],idea:['Idea','admin',Lightbulb],resource:['Resource','admin',Folder],
   insightNote:['Insight response','identity',Brain],
   article:['Saved article','gazette',Newspaper],attachment:['Attachment','archive',Paperclip],
 };

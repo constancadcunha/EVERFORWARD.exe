@@ -1,0 +1,205 @@
+/* The parts every page is built from, and the only place that says how they look: type, buttons, rows of choices, menus,
+   fields, windows, the bar with the places, and the sizes a page can have. This layer comes last, see styles.css.
+   A page says what it shows and in which order. It never gives one of these parts a size or a selected state of its own. */
+/* Worked out again wherever a part has a paper of its own, so a light note in a dark room keeps light buttons. */
+.shell,.shell :where([data-surface],.slip,.pinned,.workbook,.task-card,.still-yours,.note-wall article,.today-step) {
+  --edge:color-mix(in srgb,var(--line) 78%,var(--ink)); --hair:color-mix(in srgb,var(--line) 45%,transparent);
+  /* One way to show what is chosen: this fill, and the words in full ink. */
+  --selected:color-mix(in srgb,var(--blue) 52%,var(--paper)); --hover:color-mix(in srgb,var(--blue) 20%,var(--paper));
+}
+.shell {
+  --ring:#2d6691; --raise:0 1px 2px #2b211a1f; --float:0 2px 6px #2b211a24,0 12px 32px #2b211a38;
+  --key-face:var(--navy); --key-ink:var(--on-accent,#fdf9ef);
+  font-variant-numeric:tabular-nums;
+}
+.shell:is([data-theme=library],[data-theme=terminal],[data-theme=observatory]) { --ring:var(--focus); }
+.shell :is([data-surface=chalk],[data-surface=night],[data-surface=album]) { --ring:var(--focus,#ffe08f); --selected:color-mix(in srgb,var(--paper),#fff 17%); --hover:color-mix(in srgb,var(--paper),#fff 9%); --edge:var(--line); }
+
+/* ---------- Type ---------- */
+.shell { font-family:var(--ui); font-size:var(--t-md); line-height:1.5; }
+.shell :is(h1,h2,h3,h4) { font-weight:var(--w-title); letter-spacing:0; }
+.shell :is(strong,b) { font-weight:var(--w-strong); } .shell :is(h1,h2,h3,h4) strong { font-weight:inherit; }
+.shell :is(h2,h3,h4) a { color:inherit; text-decoration:none; } .shell :is(h2,h3,h4) a:hover { text-decoration:underline; text-decoration-thickness:1px; }
+.shell :is(.card-title,.task-name) { font-weight:var(--w-label); }
+.shell :is(input,textarea,select)::placeholder { font-family:var(--ui); font-style:normal; color:var(--muted); opacity:1; }
+.shell label:not(.inline) { font-weight:var(--w-label); } .shell label.inline { font-weight:var(--w-body); }
+
+/* The name of a month or a folder is a heading, also where it stands in a row of buttons. */
+.shell :is(.calendar-head,.manila) > strong,.shell .manila :is(.card-title,strong):first-of-type,.shell .calendar-head strong { font-weight:var(--w-title); }
+
+/* ---------- Focus: the same ring for everything that takes the keyboard ---------- */
+.shell :focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
+.shell :is(.segmented,.place-group,.desk-tabs,.toolbox-tabs,.drop-panel,.context-menu) :focus-visible { outline-offset:-2px; }
+
+/* ---------- Buttons ---------- */
+/* How they are laid out is in style.css, so a page can still leave one out on a small screen. */
+/* primary, button, danger, square and text-button. All but the last share one height, so a row of them is level. */
+.shell :is(.button,.primary,.danger,.file-picker,.square):not(.volumes *,.rich-tools *,.scene-room *,.room-editor *) { align-items:center; justify-content:center; gap:var(--s-2); min-height:var(--control); padding:0 14px; font:var(--w-label) var(--t-md)/1.25 var(--ui); letter-spacing:0; border:1px solid var(--edge); border-radius:var(--r-md); transition:background-color var(--quick),border-color var(--quick); transform:none; filter:none; }
+.shell :is(.button,.file-picker,.square):not(.primary,.danger,.volumes *,.rich-tools *,.scene-room *,.room-editor *) { color:var(--ink); background:var(--paper); box-shadow:var(--raise); }
+.shell :is(.button,.file-picker,.square):not(.primary,.danger,.volumes *,.rich-tools *,.scene-room *,.room-editor *):hover:not(:disabled) { background:var(--hover); filter:none; }
+.shell :is(.button,.square):not(.volumes *,.rich-tools *,.scene-room *):is([aria-pressed=true],[aria-expanded=true]),.shell .chosen > .button { background:var(--selected); border-color:var(--edge); box-shadow:none; }
+.shell .primary:not(.volumes *) { color:var(--on-accent,#fdf9ef); background:var(--navy); border-color:color-mix(in srgb,var(--navy),#000 20%); box-shadow:var(--raise); }
+.shell .primary:hover:not(:disabled) { background:color-mix(in srgb,var(--navy),#fff 12%); filter:none; }
+.shell .danger { color:#fff8f2; background:#8b3d33; border-color:#70302a; box-shadow:var(--raise); } .shell .danger:hover:not(:disabled) { background:#9b4a3f; }
+.shell :is(.button,.square,.primary,.danger):active:not(:disabled,.volumes *,.scene-room *) { box-shadow:inset 0 1px 3px #0003; transform:none; }
+.shell :is(.button,.square,.primary,.danger):disabled { opacity:.5; box-shadow:none; }
+.shell .square:not(.volumes *,.rich-tools *,.scene-room *,.room-editor *) { flex:none; width:var(--control); padding:0; }
+.shell :is(.button,.square).plain:not(.scene-foot *) { background:none; border-color:transparent; box-shadow:none; } .shell :is(.button,.square).plain:not(.scene-foot *):hover:not(:disabled) { background:var(--hover); }
+.shell :is(.button,.primary,.danger,.square) > svg { width:var(--icon); height:var(--icon); flex:none; }
+.shell .text-button { align-items:center; gap:6px; min-height:28px; padding:0; font:var(--w-label) var(--t-md)/1.35 var(--ui); text-align:left; text-decoration:none; color:var(--ink); background:none; border:0; box-shadow:none; } .shell .text-button:hover { text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
+.shell .danger-text { color:var(--brick); }
+/* Small ones, for the tools at the end of a line. They stay out of the way until the line is used. */
+.shell :is(.row-keys,.plain-task,.matrix-block,.task-card) .square.square { width:var(--control-sm); min-height:var(--control-sm); background:none; border-color:transparent; box-shadow:none; } .shell :is(.row-keys,.plain-task,.task-card) .square.square:is(:hover,[aria-expanded=true]):not(:disabled) { background:var(--hover); }
+/* The companion is an ordinary button with a face. */
+.shell .help-plan.help-plan { display:inline-flex; align-items:center; gap:var(--s-2); min-height:var(--control); padding:0 14px 0 8px; font:var(--w-label) var(--t-md)/1.25 var(--ui); color:var(--ink); background:var(--paper); border:1px solid var(--edge); border-radius:var(--r-md); box-shadow:var(--raise); } .shell .help-plan.help-plan:hover { background:var(--hover); } .shell .help-plan .mascot { flex:none; display:grid; place-items:center; width:26px; height:26px; margin:0; }
+
+/* The toolbox is narrow, so its last row is set a little closer. */
+.shell .decorating > footer { gap:6px; } .shell .decorating > footer :is(.button,.primary) { padding:0 10px; font-size:var(--t-sm); }
+
+/* ---------- Rows of choices ---------- */
+.shell .toolbox-tabs.toolbox-tabs.toolbox-tabs { display:grid; }
+.shell :is(.segmented,.tabs:not(.sub),.toolbox-tabs,.look-keys) { display:inline-flex; gap:2px; padding:2px; overflow:visible; background:color-mix(in srgb,var(--paper),var(--wash) 50%); border:1px solid var(--edge); border-radius:var(--r-md); box-shadow:none; }
+.shell :is(.tabs,.filters,.toolbox-tabs) { flex-wrap:wrap; }
+.shell :is(.segmented,.tabs,.toolbox-tabs,.look-keys) button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:var(--control-sm); margin:0; padding:0 12px; font:var(--w-label) var(--t-md)/1.2 var(--ui); white-space:nowrap; color:var(--ink); background:none; border:0; border-radius:var(--r-sm); box-shadow:none; transform:none; }
+.shell :is(.segmented,.tabs,.toolbox-tabs,.look-keys) button:hover { background:var(--hover); }
+.shell :is(.segmented,.tabs,.toolbox-tabs,.look-keys) button:is(.active,[aria-pressed=true],[aria-selected=true]) { color:var(--ink); background:var(--selected); border:0; box-shadow:none; text-decoration:none; }
+.shell .filters button { min-height:var(--control-sm); padding:0 12px; font:var(--w-label) var(--t-sm)/1.2 var(--ui); color:var(--ink); background:var(--paper); border:1px solid var(--hair); border-radius:var(--r-md); box-shadow:none; } .shell .filters button:hover { background:var(--hover); } .shell .filters button:is(.active,[aria-pressed=true]) { background:var(--selected); border-color:var(--edge); box-shadow:none; }
+
+/* What can be added: two even columns, the same in every group. */
+.shell .quick-menu .fold,.shell .quick-menu .fold-inside { display:block; }
+
+/* ---------- Menus ---------- */
+.shell :is(.drop-panel,.context-menu,.floating) { padding:6px; color:var(--ink); background:var(--paper); border:1px solid var(--edge); border-radius:var(--r-lg); box-shadow:var(--float); }
+.shell :is(.drop-panel,.context-menu) :is(button,a):not(.button,.primary,.danger,.square,.segmented *,.launch-folder *,.text-button.keep) { position:relative; display:flex; align-items:center; justify-content:flex-start; gap:10px; width:100%; min-height:var(--control); margin:0; padding:7px 12px; font:var(--w-body) var(--t-md)/1.35 var(--ui); text-align:left; text-decoration:none; color:var(--ink); background:none; border:0; border-radius:var(--r-sm); box-shadow:none; }
+.shell :is(.drop-panel,.context-menu) :is(button,a):not(.button,.primary,.danger,.square,.segmented *,.launch-folder *):is(:hover,:focus-visible):not(:disabled) { background:var(--hover); }
+.shell .drop-panel :is(button,a):not(.button,.primary,.square,.segmented *,.launch-folder *):is([aria-pressed=true],[aria-current],.active) { padding-right:36px; background:var(--selected); }
+.shell .drop-panel :is(button,a):not(.button,.primary,.square,.segmented *,.launch-folder *):is([aria-pressed=true],[aria-current],.active)::after { content:""; position:absolute; right:13px; top:50%; width:9px; height:5px; margin-top:-5px; border:solid var(--ink); border-width:0 0 2px 2px; transform:rotate(-45deg); }
+.shell .drop-panel .become.become { display:grid; gap:1px; } .shell .drop-panel button strong { font-weight:var(--w-label); } .shell .drop-panel small { font-size:var(--t-xs); font-weight:var(--w-body); color:var(--muted); }
+.shell .drop-panel .sheet-title { display:block; padding:6px 12px 4px; font:var(--w-label) var(--t-xs)/1.4 var(--ui); color:var(--muted); }
+.shell .drop-panel label:not(.inline) { display:grid; gap:var(--s-1); padding:6px 12px; font-size:var(--t-sm); } .shell .drop-panel label.inline { display:flex; align-items:center; gap:10px; min-height:var(--control); padding:6px 12px; font-size:var(--t-md); } .shell .drop-panel select { width:100%; }
+.shell .drop-panel .segmented { display:flex; margin:4px 6px 8px; } .shell .drop-panel .segmented button { flex:1; padding:0 8px; } .shell .drop-panel hr { margin:6px 4px; border:0; border-top:1px solid var(--rule); }
+.shell .drop-arrow { margin-left:2px; opacity:.7; }
+
+/* ---------- Fields ---------- */
+.shell :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select:not([multiple],[size])):not(.sheet-view *,.note-title *,.page-title,.page-sheet *,.ink-tools *,.day-card *,.collage *) { min-height:var(--control); padding-block:0; padding-left:12px; font:var(--w-body) var(--t-md)/1.3 var(--ui); color:var(--ink); background-color:color-mix(in srgb,var(--paper),#fff var(--field,55%)); border:1px solid var(--edge); border-radius:var(--r-md); box-shadow:none; }
+.shell:is([data-theme=library],[data-theme=terminal],[data-theme=observatory]),.shell :is([data-surface=chalk],[data-surface=night],[data-surface=album]) { --field:5%; }
+.shell input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],.page-sheet *,.sheet-view *) { padding-right:12px; }
+.shell textarea:not(.scribble *,.page-sheet *,.diary-lines *,.sheet-view *,.note-title *) { padding:10px 12px; font:var(--w-body) var(--t-md)/1.55 var(--ui); color:var(--ink); background:color-mix(in srgb,var(--paper),#fff var(--field,55%)); border:1px solid var(--edge); border-radius:var(--r-md); box-shadow:none; }
+.shell .scribble textarea { font-family:var(--ui); font-size:15px; }
+.shell .checkbox { border:1px solid var(--edge); border-radius:var(--r-sm); box-shadow:none; }
+
+.shell .page-bar .find > svg + input[placeholder] { padding-left:34px; }
+
+/* ---------- Windows ---------- */
+.shell[data-look=painted] .window-title.window-title { min-height:var(--title-bar); padding:0 6px 0 10px; font:400 var(--t-sm)/1 var(--pixel); color:var(--bar-ink); background:var(--bar-face); border:0; border-bottom:1px solid var(--bar-frame); box-shadow:none; }
+.shell .window-lines { opacity:0; }
+.shell .window-title h2 { font:inherit; }
+.shell[data-look=painted] .window-button.window-button { width:20px; height:20px; color:var(--bar-ink); background:var(--bar-paper); border:1px solid var(--bar-frame); border-radius:var(--r-sm); box-shadow:none; } .shell[data-look=painted] .window-button.window-button:hover { background:var(--selected); filter:none; }
+.shell[data-look=painted] :is(.window,.page):not(.in-world *,.section-page *) { box-shadow:0 1px 2px #2b211a29,0 8px 24px #2b211a2e; }
+
+/* ---------- The frame: the bars and the folders ---------- */
+.shell[data-look=painted] .toolbar { background:var(--chrome); box-shadow:none; border-bottom:1px solid var(--bar-frame); } .shell[data-look=painted] .statusbar { background:var(--chrome); box-shadow:none; }
+.shell .sidebar :is(.folders a,.sidebar-lower button) { min-height:34px; font:var(--w-body) var(--t-md)/1.2 var(--ui); border:0; box-shadow:none; } .shell .sidebar .folders a.active { color:var(--ink); font-weight:var(--w-body); background:var(--selected); border:0; box-shadow:none; } .shell .sidebar :is(.folders a,.sidebar-lower button):hover:not(.active) { background:var(--hover); } .shell .sidebar .folders li a { min-height:30px; } .shell .sidebar .folders li a[aria-current] { background:var(--selected); text-decoration:none; box-shadow:none; }
+.shell .side-shelf-name { font:400 var(--t-xs)/1.3 var(--pixel); color:var(--muted); }
+
+/* The places of a section. It is the same strip in the room and on every page: same spot, same height, same words. */
+.shell .section-page { --bar-selected:color-mix(in srgb,var(--blue) 52%,var(--bar-paper,var(--paper))); --bar-hover:color-mix(in srgb,var(--blue) 20%,var(--bar-paper,var(--paper))); }
+@media (min-width:761px) and (min-height:501px) {
+  .shell .section-page > .section-heading.section-heading { position:sticky; top:0; z-index:12; flex:none; display:flex; flex-wrap:nowrap; align-items:center; gap:var(--s-4); box-sizing:border-box; height:var(--place-bar); margin:0; padding:0 var(--work-edge); color:var(--bar-ink,var(--ink)); background:var(--bar-paper,var(--paper)); border:0; border-bottom:1px solid var(--bar-frame,var(--line)); box-shadow:none; }
+  .shell .section-heading .nameplate.nameplate { flex:none; margin:0; padding:0; font:var(--w-title) var(--t-2xl)/1 var(--serif); color:inherit; background:none; border:0; border-radius:0; box-shadow:none; }
+  .shell .section-heading .places.places { display:flex; flex:1 1 auto; align-items:center; gap:var(--s-2); min-width:0; margin:0; }
+  .shell .section-heading :is(.place-group,.place-row).place-group,.shell .section-heading .place-row { display:flex; flex-wrap:nowrap; align-items:center; gap:2px; margin:0; padding:0; background:none; border:0; box-shadow:none; }
+  .shell .section-heading :is(.place-group button,.go-back,.place-drawer > button):not(.drop-panel *) { display:inline-flex; align-items:center; gap:6px; min-height:var(--control-sm); height:32px; margin:0; padding:0 12px; font:var(--w-label) var(--t-md)/1 var(--ui); white-space:nowrap; color:inherit; background:none!important; border:0; border-radius:var(--r-md); box-shadow:none; }
+  .shell .section-heading :is(.place-group button,.go-back,.place-drawer > button):not(.drop-panel *):hover { background:var(--bar-hover)!important; }
+  .shell .section-heading :is(.place-group button,.go-back):not(.drop-panel *):is(.active,[aria-pressed=true]),.shell .section-heading .place-drawer.chosen > button { background:var(--bar-selected)!important; }
+  .shell .section-heading .place-drawer { margin:0; padding:0; background:none; border:0; box-shadow:none; } .shell .section-heading .section-add { margin:0 0 0 auto; }
+}
+@media (max-width:760px),(max-height:500px) and (pointer:coarse) {
+  /* A phone: the name, the way to the room and the add button in one row. A section with a few places that matter most has them in a second one. */
+  .shell .section-page > .section-heading.section-heading { position:sticky; top:0; z-index:12; flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:6px var(--s-2); box-sizing:border-box; min-height:56px; margin:0; padding:6px var(--s-3); color:var(--bar-ink,var(--ink)); background:var(--bar-paper,var(--paper)); border:0; border-bottom:1px solid var(--bar-frame,var(--line)); box-shadow:none; }
+  .shell .section-page > .section-heading:not(:has(.main-places)) { flex-wrap:nowrap; }
+  .shell .section-heading .nameplate.nameplate { flex:none; margin:0; padding:0; font:var(--w-title) var(--t-2xl)/1.2 var(--serif); color:inherit; background:none; border:0; box-shadow:none; }
+  .shell .section-heading .places.places:not(.main-places) { display:flex; flex:1 1 0; align-items:center; gap:var(--s-1); min-width:0; margin:0; } .shell .section-heading .main-places.main-places { display:contents; }
+  .shell .section-heading :is(.place-group button,.go-back,.place-drawer > button):not(.drop-panel *) { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:44px; margin:0; padding:0 10px; font:var(--w-label) var(--t-md)/1 var(--ui); white-space:nowrap; color:inherit; background:none; border:0; border-radius:var(--r-md); box-shadow:none; }
+  .shell .section-page .section-heading.section-heading .main-places .go-back { order:0; margin-left:auto; } .shell .section-heading .section-add { order:1; flex:none; min-height:44px; margin:0; } .shell .section-heading .places:not(.main-places) .place-drawer { flex:0 1 auto; min-width:0; margin:0; }
+  .shell .section-heading .places:not(.main-places) .go-back { flex:none; width:44px; padding:0; } .shell .section-heading .places:not(.main-places) .go-back > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .shell .section-heading .main-places .place-group { order:2; flex:1 0 100%; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:2px; margin:0; padding:0; background:none; border:0; } .shell .section-heading .main-places .place-group button:not(.drop-panel *) { flex-direction:column; gap:4px; min-height:48px; padding:0 1px; font-size:var(--t-xs); }
+  .shell .section-heading :is(.place-group button,.go-back):not(.drop-panel *):is(.active,[aria-pressed=true]) { background:var(--bar-selected); }
+}
+@media (max-width:760px),(max-height:500px) and (pointer:coarse) {
+  /* Everything a finger presses in the bars is at least 42 high, and a row of choices shares the width there is. */
+  .shell .page-bar.page-bar { gap:12px 8px; padding:12px var(--pad,14px); } .shell .page-bar :is(.button,.primary,.square,select) { min-height:42px; } .shell .page-bar .square { width:42px; }
+  .shell .page-bar .bar-group { min-width:0; max-width:100%; } .shell .page-bar .bar-group:has(> .segmented) { flex-wrap:wrap; }
+  .shell :is(.page-bar,.page-sub) .segmented { display:flex; flex:1 1 auto; max-width:100%; min-width:0; } .shell :is(.page-bar,.page-sub) .segmented button { flex:1 1 auto; min-width:0; min-height:40px; padding:0 5px; font-size:var(--t-sm); }
+  .shell .page-bar .bar-date { flex:1 1 100%; } .shell .page-bar .bar-date > :is(h3,.jump) { flex:1 1 0; min-width:0; } .shell .page-bar .bar-date .jump > button { max-width:100%; } .shell .page-bar .bar-date h3 { white-space:normal; font-size:var(--t-lg); line-height:1.25; }
+  .shell .hall-desk.always.always { position:static; width:auto; margin:12px; }
+  .shell .stage { scroll-margin-top:72px; }
+  .shell .page-sub { flex-wrap:wrap; padding-block:8px; } .shell .page-sub .bar-end { flex-wrap:wrap; }
+}
+@media (max-width:360px) { .shell :is(.page-bar,.page-sub) .segmented button { padding:0 2px; font-size:var(--t-xs); } .shell .page-bar h3 { font-size:var(--t-lg); } }
+@media (min-width:761px) and (max-width:900px) { .shell .section-heading .section-add { width:var(--control); padding:0; gap:0; font-size:0; } .shell .section-heading.section-heading { gap:var(--s-2); } .shell .section-heading :is(.place-group button,.go-back,.place-drawer > button):not(.drop-panel *) { padding:0 8px; } }
+@media (min-width:761px) and (orientation:portrait) { .shell { --work-tall:none; } }
+/* The bar belongs to the section, so its button looks the same over the chalkboard and the night. */
+.shell .section-heading > .primary { color:var(--key-ink); background:var(--key-face); } .shell .section-heading > .primary:hover { background:color-mix(in srgb,var(--key-face),#fff 12%); }
+
+/* ---------- The sizes a page can have ---------- */
+/* standard: every page of a section, as wide and as tall as the last one, whatever is on it. immersive: a room, or the focus
+   room, as large as fits. compact: a dialog. expanded: the same window over the whole screen, from its own button. */
+.shell .world-view { animation:none; } .shell .world-picture.world-picture { --w:max(100cqw,calc(100cqh*16/9)); left:calc(50cqw - var(--w)/2); top:calc(50cqh - var(--w)*9/32); animation:none; transform:none; }
+@media (min-width:761px) and (min-height:501px) {
+  .shell .section-page:not(.in-room) > .world-object.world-object { box-sizing:border-box; flex:1 0 auto; width:min(var(--work-wide),calc(100% - 2*var(--work-edge))); max-width:none; min-height:calc(var(--view) - var(--place-bar) - 2*var(--work-edge)); margin:var(--work-edge) auto; }
+  /* The first window of a page is as tall as the space, with room under it for the ones that are closed. So a page that has little
+     on it is as large as one that has a lot, and the closed ones are always in the same spot. */
+  .shell .section-page:not(.in-room,[data-space=planner]) > .world-object :is(.space-content,.workbench) > .window:first-child:not(.folded) { min-height:calc(var(--view) - var(--place-bar) - 2*var(--work-edge) - 54px - 2*var(--rim-height,0px)); }
+  .shell .section-page:not([data-space=planner]) > .world-object { --rim-height:0px; } .shell .section-page:is([data-surface=cork],[data-surface=chalk],[data-surface=night],[data-surface=album],[data-surface=kraft],[data-surface=jars],[data-surface=fridge]) > .world-object { --rim-height:18px; }
+  /* A window that fills its space and scrolls inside. */
+  .shell .main[data-space=planner][data-space]:not(.in-room) { display:flex; flex-direction:column; height:100%; overflow:hidden; }
+  .shell .main[data-space=planner][data-space]:not(.in-room) > .world-object.world-object { display:flex; flex-direction:column; flex:1 1 0; min-height:0; max-height:var(--work-tall); }
+  .shell .main[data-space=planner]:not(.in-room) .workbench { flex:1 1 0; display:flex; flex-direction:column; min-height:0; }
+  .shell .main[data-space=planner] .page.page:not(.maximized) { flex:1 1 0; display:flex; flex-direction:column; width:auto; min-height:0; margin:0; }
+  .shell .main[data-space=planner] .page > .page-body { flex:1 1 0; min-height:0; }
+  .shell .main[data-space=planner] .page:not(.fills,.diary-page) > .page-body { overflow:auto; align-content:start; scrollbar-gutter:stable; }
+  .shell .main[data-space=planner] .diary-page > .spread { flex:1 1 0; min-height:0; }
+}
+.shell .main[data-space=planner] .page.page { background:var(--paper); border:1px solid var(--bar-frame,var(--edge)); border-radius:var(--r-lg); box-shadow:0 1px 2px #2b211a33,0 10px 28px #2b211a40; }
+.shell .page-bar.page-bar { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s-2) var(--s-4); box-sizing:border-box; min-height:var(--tool-bar); padding:8px var(--pad,24px); background:var(--paper); border:0; border-bottom:1px solid var(--rule); box-shadow:none; }
+.shell .page-bar h3 { font:var(--w-title) var(--t-2xl)/1.2 var(--serif); } .shell .page-bar .bar-group { gap:var(--s-2); }
+.shell .page > .page-foot { background:var(--paper); }
+.shell .matrix-block,.shell .day-card.today { background:color-mix(in srgb,var(--paper),#c9a25e 9%); }
+.shell .page-sub { display:flex; flex:none; align-items:center; gap:var(--s-4); min-height:44px; padding:4px var(--pad,24px); border-bottom:1px solid var(--rule); } .shell .page-sub .segmented { padding:0 2px; background:none; border:0; } .shell .page-sub .bar-end { margin-left:auto; }
+.shell .page-body :is(h3,h4) { font-weight:var(--w-title); }
+.shell .first-step h3 { font:var(--w-title) var(--t-2xl)/1.3 var(--serif); }
+/* What matters today: three lines with air between them, and no rules. */
+.shell .top-three > li { padding:0; border:0; } .shell .top-three > li > i { font:400 var(--t-lg)/1 var(--serif); color:var(--muted); }
+.shell .diary-page h4 { color:var(--ink); }
+/* The date keeps one width, so the choice beside it never moves. */
+.shell .page-bar .to-now { padding:0 10px; }
+@media (min-width:761px) and (max-width:1270px) {
+  /* Less width: the date and the buttons first, then the views, on every calendar page alike. */
+  .shell .page-bar:has(.bar-date) .bar-date { flex:1 1 auto; } .shell .page-bar:has(.bar-date) .bar-end { display:contents; } .shell .page-bar:has(.bar-date) .bar-views { order:3; }
+  .shell .page-bar:has(.bar-date)::after { content:""; order:2; flex:1 0 100%; height:0; margin-top:-8px; } .shell .page-bar:has(.bar-date) .bar-end > :not(.calendar-options,.primary) { order:4; margin-left:auto; }
+}
+@media (min-width:1271px) { .shell .page-bar .bar-date { flex:none; width:336px; } .shell .page-bar .bar-date h3 { font-size:var(--t-xl); } }
+@media (min-width:1271px) and (max-width:1340px) { .shell .page-bar .bar-date { width:300px; gap:5px; } .shell .page-bar .bar-date h3 { font-size:var(--t-lg); } .shell .page-bar .bar-views button { padding:0 8px; } .shell .page-bar.page-bar { column-gap:12px; } }
+.shell .page-bar .back-to { margin-left:-8px; padding-inline:8px 12px; }
+/* A page is one window. What used to be a window inside it is a part of the page. */
+.shell .page-body .window.window { margin:0; padding:0; background:none; border:0; box-shadow:none; } .shell .page-body .window::before,.shell .page-body .window::after { content:none; } .shell .page-body .window > .window-title { display:none; } .shell .page-body .window > .window-body { padding:0; }
+/* The volumes of the journal stand on the same paper as its pages, each with the color of its month. */
+.shell[data-look=painted] .notebook-desk .volumes { align-items:center; gap:var(--s-1); min-height:0; margin:0; padding:var(--s-2) var(--s-3); background:var(--paper); border:1px solid var(--bar-frame,var(--edge)); border-bottom:0; border-radius:var(--r-lg) var(--r-lg) 0 0; box-shadow:none; }
+.shell[data-look=painted] .notebook-desk .volumes button { display:flex; align-items:center; gap:var(--s-2); width:auto; height:auto; min-height:var(--control-sm); padding:0 var(--s-3); color:var(--ink); background:none; border:0; border-radius:var(--r-sm); outline:0; transform:none; } .shell[data-look=painted] .notebook-desk .volumes button::before { content:""; width:10px; height:14px; background:var(--hue); border-radius:2px; } .shell[data-look=painted] .notebook-desk .volumes button:hover { background:var(--hover); } .shell[data-look=painted] .notebook-desk .volumes button[aria-pressed=true] { background:var(--selected); } .shell[data-look=painted] .notebook-desk .volumes button:focus-visible { outline:2px solid var(--ring); outline-offset:-2px; }
+.shell[data-look=painted] .notebook-desk .volumes button > span { writing-mode:horizontal-tb; font:var(--w-label) var(--t-md)/1.2 var(--ui); } .shell[data-look=painted] .notebook-desk .volumes small { font:var(--t-xs)/1 var(--ui); color:var(--muted); } .shell[data-look=painted] .notebook-desk .volumes + .notebook-spread > .window { border-radius:0; }
+/* Words and lists that stand on a page without a window get a sheet of their own, so they never lie on the picture of the room. */
+.shell .in-world > .world-object :is(.workbench,.space-content) > :is(.empty,.waiting,p,.skeleton,.opening),.shell .in-world > .world-object > .opening { box-sizing:border-box; max-width:none; margin:0; padding:var(--s-6); background:var(--paper); border:1px solid var(--bar-frame,var(--edge)); border-radius:var(--r-lg); }
+.shell .toolbar-fields { align-items:end; } .shell .toolbar-fields > * { margin-block:0; }
+.shell .two-windows { align-items:stretch; }
+/* Nothing here yet: the same picture and words in the same spot on every page. */
+.shell .page-body .first-step { justify-self:center; box-sizing:border-box; width:min(540px,100%); margin:clamp(8px,5vh,48px) auto 0; } .shell .agenda-list:has(> .first-step) { max-width:none; }
+/* The companion sits on the edge of the bar at the bottom, beside the window and never on top of it. */
+@media (min-width:761px) and (min-height:501px) { .shell .corner { right:22px; bottom:2px; } .shell .corner-friend { width:44px; height:44px; } .shell .corner-friend::before { display:none; } .shell:has(.corner:not([hidden])) .statusbar { padding-right:80px; } .shell .companion-window { margin-bottom:4px; } .shell:has(.corner:not([hidden])) .scene-foot { padding-right:80px; } }
+/* The desk with everything on it stands on the left, so the clock on the right stays in sight. */
+@media (min-width:761px) { .shell:not([data-look=os]) .hall-desk.beside { left:12px; right:auto; } }
+/* A room is as large as the space between the places and its own row of controls. */
+@media (min-width:761px) and (min-height:501px) { .shell:not([data-mode=plain]) .in-room .scene:not(.enlarged,.redecorating) .scene-layers { width:auto; } .shell:not([data-mode=plain]) .in-room .scene:not(.enlarged,.redecorating) .scene-scroll { width:min(100%,calc((var(--view) - var(--place-bar) - 52px)*16/9)); box-shadow:none; } .shell .in-room .scene > .scene-foot { box-sizing:border-box; min-height:52px; padding-block:8px; border-top:1px solid #2f1f19; } }
+/* The old computer keeps its square corners and its own font for names. */
+.shell[data-look=os] .section-page:not(.in-room) > .world-object.world-object { padding:0; background:none; border:0; box-shadow:none; } .shell[data-look=os] .sidebar .folder:has(a.active) .folder-toggle { color:var(--ink); }
+.shell[data-look=os] { --r-sm:0px; --r-md:0px; --r-lg:0px; }

@@ -72,6 +72,8 @@ The counts in the table above cover the three earlier briefs. The newest brief h
 - **K16** A file from each module, printed pages, sharing and deleting a strip, and picture formats: [checks/ending.check.mjs](../checks/ending.check.mjs). Run with `npm run check`.
 - **K17** The Planner: from a full head to a finished task, every page fitting one screen, sorting, planning, routines and projects: [checks/planner.check.mjs](../checks/planner.check.mjs). Run with `npm run check`.
 - **K18** The period calendar, and the wardrobe removed without losing old records: [checks/cycle.check.mjs](../checks/cycle.check.mjs). Run with `npm run check`.
+- **K19** Every menu on every page, near each edge, in small windows, on a phone and by keyboard, and the arrow of every dropdown: [checks/menus.check.mjs](../checks/menus.check.mjs). Run with `npm run check`.
+- **K20** Decorating on five screen sizes, moving, resizing, turning, undoing and keeping, and the window buttons: [checks/decorating.check.mjs](../checks/decorating.check.mjs). Run with `npm run check`.
 - **P1** Every kind of pattern at and below its threshold, wording that never blames, and many people at once: [test/people.test.mjs](../test/people.test.mjs).
 - **W1** Pages as objects in their rooms, daylight and materials: [src/worlds.js](../src/worlds.js), [src/shell.jsx](../src/shell.jsx), [src/daylight.jsx](../src/daylight.jsx), [src/worlds.css](../src/worlds.css).
 - **W2** Home: [src/home.jsx](../src/home.jsx), [src/home.css](../src/home.css).
@@ -88,7 +90,7 @@ The counts in the table above cover the three earlier briefs. The newest brief h
 - **S1–S17** Recorded workflows, listed [below](#the-seventeen-workflows).
 - **X1** Needs something outside this project: see [What needs you](foundation.md#what-needs-you).
 - **X2** The mockups, planner guide and screen recording were not included with any brief.
-- **V1** Rooms, their objects and decorating: [src/scene.jsx](../src/scene.jsx), [src/rooms.jsx](../src/rooms.jsx), [src/scenes.js](../src/scenes.js), [src/vessels.jsx](../src/vessels.jsx).
+- **V1** Rooms, their objects and decorating: [src/scene.jsx](../src/scene.jsx), [src/decorate.jsx](../src/decorate.jsx), [src/rooms.jsx](../src/rooms.jsx), [src/scenes.js](../src/scenes.js), [src/vessels.jsx](../src/vessels.jsx).
 - **V2** Artwork: [art/](../art/), [public/rooms/](../public/rooms/).
 - **V3** Stills and silent recordings of a fictional account: [docs/showcase/](showcase/).
 - **V4** Scripted browser runs of the rooms, under the same conditions as T2.
@@ -128,7 +130,7 @@ This brief asks for five statuses of its own, so they are used here. One row can
 | Section | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
 | 3–4. Identity and shell | Palette, title bars, address bar, room behind every page, compact mode | Fully implemented and tested | W1, K13 |
-| 3–4. Identity and shell | Balance of late-90s web, pixel art and dark academia | Implemented, needs your eye or more visual refinement | V3 — a matter of taste, so it is yours to judge |
+| 3–4. Identity and shell | Balance of late-90s web, pixel art and dark academia | Implemented, needs your eye or more visual refinement | V3: a matter of taste, so it is yours to judge |
 | 5. Living rooms | Every section opens as a room; its pages stay inside the room and lead back to it | Fully implemented and tested | W1, K9, K13 |
 | 5. Living rooms | Light by time of day, weather, lamps, curtains, reduced motion | Fully implemented and tested | W1, V1 |
 | 6. Interactive objects | Hover, focus, press and drag states, and a list of the same objects for keyboards and touch | Fully implemented and tested | K9 |
@@ -141,8 +143,8 @@ This brief asks for five statuses of its own, so they are used here. One row can
 | 13. Budget | Ledger as paper or an editable spreadsheet, receipts, envelopes, savings jars that fill | Fully implemented and tested | W7, K2, K13 |
 | 14. Music | Record leaves the shelf, slides from the sleeve, reaches the platter, arm drops, turns only with sound, returns to its sleeve | Fully implemented and tested | V6, K9, S7 |
 | 14. Music | Whole albums from a streaming service | Partially implemented | Your own files play in full. A linked Spotify album opens Spotify’s player, and playing it was not tried |
-| 15. Cinema | Case, disc, player, television, official trailer, link when a trailer can’t be shown | Fully implemented and tested | V7, S8 — a studio’s own trailer played on 31 December |
-| 15. Cinema | Posters | Dependent on external configuration | X1 — a TMDB key; uploads work |
+| 15. Cinema | Case, disc, player, television, official trailer, link when a trailer can’t be shown | Fully implemented and tested | V7, S8: a studio’s own trailer played on 31 December |
+| 15. Cinema | Posters | Dependent on external configuration | X1: a TMDB key; uploads work |
 | 16. Library | Book leaves the shelf and opens on its reading record; the chair opens the current book | Fully implemented and tested | V8, K9, S9 |
 | 17. Photobooth | Booth, curtain, countdown, retakes, styles, a strip of the real photographs from the printer, every export | Fully implemented and tested | E4, K6, S10 |
 | 17. Photobooth | Phone cameras and paper printing | Dependent on external configuration | X1 |
@@ -151,24 +153,24 @@ This brief asks for five statuses of its own, so they are used here. One row can
 | 20. Who I Am | Room, encyclopedia, Life Wheel, patterns with evidence, changes over time | Fully implemented and tested | C1, K1 |
 | 20. Who I Am | The look of the pages after the room: a shelf of volumes, dictionary entries, a dated album | Fully implemented and tested | W12, K1, K10 |
 | 21. Companion | On every page in its own chat window, permissions, confirmed proposals, memories you can edit, eight animals, six things to wear | Fully implemented and tested | W9, K4, K13 |
-| 21. Companion | AI replies | Dependent on external configuration | X1 — tested against a stand-in |
+| 21. Companion | AI replies | Dependent on external configuration | X1: tested against a stand-in |
 | 22. Newspaper | Morning and evening editions from real sources, clippings, history | Fully implemented and tested | E5, K3, K12 |
 | 23–24. Study, hobbies, life admin | Chalkboard, flashcards, hobby room, address book, papers | Fully implemented and tested | K3 |
 | 23–24. Study, hobbies, life admin | Smaller pages as objects: tickets, decision spreads, a clothes rail, a fridge door, folders, tags, a links page, exercise books, cuttings, passbooks, envelopes | Fully implemented and tested | W12, K1, K2, K3, K10 |
 | 25. Statistics | Charts, year beside year, and a weekly, monthly or yearly review written beside the records | Fully implemented and tested | W10, K4, K13 |
 | 26. Falling Forward | Choose what moves, rests or stays, look at goals again, rebuild routines, see what is still yours | Fully implemented and tested | K1, S17 |
 | 27. Imports | Import from each page with a matching format, preview, repeated rows pointed out, history, undo, dropping and pasting pictures | Fully implemented and tested | K8, K13, S16 |
-| 27. Imports | Any web address | Fully implemented and tested | A9, K15 — a page gives its own title and description; its text is never copied |
+| 27. Imports | Any web address | Fully implemented and tested | A9, K15: a page gives its own title and description; its text is never copied |
 | 28. Connections | Goals, projects, tasks, focus, trips, savings, books and photo strips share records; a reached milestone can be kept as a memory | Fully implemented and tested | B1, D1, D2, K1, K8, K13 |
 | 29. Empty states | Blank frames, folders, jars, cards, envelopes and stamps; a labeled fictional example that saves nothing | Fully implemented and tested | W11, K5, K13 |
-| 30. Every level | Forms on the paper of what they create, settings, import, notices | Implemented, needs your eye or more visual refinement | V3, K5 — checked by eye on the main screens, not on every combination of theme and window |
+| 30. Every level | Forms on the paper of what they create, settings, import, notices | Implemented, needs your eye or more visual refinement | V3, K5: checked by eye on the main screens, not on every combination of theme and window |
 | 31. Customization | Theme, wallpaper, layout, rooms, companion, sections, names, units, currency, quiet hours | Fully implemented and tested | K5 |
 | 31. Customization | Languages | Partially implemented | Formats follow a region; the words are in English |
 | 32. Devices and privacy | Phone, tablet and desktop layouts, keyboard, contrast in seven themes, offline edits, isolated accounts, backup, deletion | Fully implemented and tested | A1, A2, K10, K13 |
 | 32. Devices and privacy | Safari’s engine and Firefox on this computer | Fully implemented and tested | K14 |
 | 32. Devices and privacy | Real phones, a hosted address, push to a closed app, screen readers | Dependent on external configuration | X1 |
 | 33. Scene system | Shared scenes, spots, daylight layers and materials; original artwork drawn by code | Fully implemented and tested | V1, V2, W1 |
-| 33. Scene system | Detail of the rooms beside the homepage painting | Implemented, needs your eye or more visual refinement | V2 — the rooms are simpler than the painting |
+| 33. Scene system | Detail of the rooms beside the homepage painting | Implemented, needs your eye or more visual refinement | V2: the rooms are simpler than the painting |
 | 34. Acceptance | The 17 workflows, filmed in a fictional account | Fully implemented and tested | S1–S17 |
 
 Fully implemented and tested 34 · Implemented, needs your eye or more visual refinement 3 · Partially implemented 2 · Dependent on external configuration 4 · Not yet implemented 0.
@@ -205,29 +207,29 @@ This brief has 37 sections. Each row covers a group of its requirements, and get
 
 | Section | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 1. Review the project and references | Source, README and earlier audits | Fully implemented and tested | V4 — rereading them found missing server backups and passport stamps, both since built |
+| 1. Review the project and references | Source, README and earlier audits | Fully implemented and tested | V4: rereading them found missing server backups and passport stamps, both since built |
 | 1. Review the project and references | Mockups, aesthetic references and screen recording | Blocked by an external dependency or decision | X2 |
-| 2. Creative direction | Palette, powder-blue and cream default | Fully implemented and tested | E6 |
-| 2. Creative direction | A different personality for each section | Implemented but unverified | V1, V3 — whether it matches the vision is Constança’s judgment |
+| 2. Creative direction | Palette, powder-blue default, warm ivory paper | Fully implemented and tested | E6 |
+| 2. Creative direction | A different personality for each section | Implemented but unverified | V1, V3: whether it matches the vision is Constança’s judgment |
 | 3. Pixel-art asset system | Original rooms, objects, mascots and transparent sprites, stored in the project | Fully implemented and tested | V2, V5 |
-| 3. Pixel-art asset system | Detail equal to the homepage painting | Partially implemented | V2 — drawn by code, and simpler than the homepage painting |
+| 3. Pixel-art asset system | Detail equal to the homepage painting | Partially implemented | V2: drawn by code, and simpler than the homepage painting |
 | 3. Pixel-art asset system | Image generation | Blocked by an external dependency or decision | Costs credits, so it needs approval |
 | 4. Interactive rooms | Objects open real functions, with a list of the same records | Fully implemented and tested | V1, V4, V5 |
-| 4. Interactive rooms | Hover, tap, keyboard and an accessible alternative | Fully implemented and tested | V1, V4 — emulated touch only |
+| 4. Interactive rooms | Hover, tap, keyboard and an accessible alternative | Fully implemented and tested | V1, V4: emulated touch only |
 | 5. Homepage | Painting kept; widgets, layouts and quick add | Fully implemented and tested | E6, T2 |
 | 5. Homepage | Shorter, calmer page | Implemented but unverified | E6, V3 |
 | 6. Record room | Shelves of real albums, hover, sleeve, disc, tonearm | Fully implemented and tested | V6, V3 |
-| 6. Record room | Turntable turns only while sound advances | Fully implemented and tested | V6 — also checked with sound stuck |
-| 6. Record room | Actual playback | Partially implemented | V6, K9 — your own audio files play in full, 30-second Apple previews play, and other full albums need another source |
-| 6. Record room | Spotify player and own audio files | Implemented but unverified | V6, K9 — own files tested; a Spotify album opened once, and playing it was not tried |
+| 6. Record room | Turntable turns only while sound advances | Fully implemented and tested | V6: also checked with sound stuck |
+| 6. Record room | Actual playback | Partially implemented | V6, K9: your own audio files play in full, 30-second Apple previews play, and other full albums need another source |
+| 6. Record room | Spotify player and own audio files | Implemented but unverified | V6, K9: own files tested; a Spotify album opened once, and playing it was not tried |
 | 6. Record room | Saved songs, playlists, concerts, history and collections | Fully implemented and tested | V6, E1, K9 |
 | 6. Record room | Room light, pictures and stickers | Fully implemented and tested | V1, V4 |
-| 6. Record room | Room colors | Fully implemented and tested | V1, V5, K9 — walls are repainted, and the furniture keeps its colors |
+| 6. Record room | Room colors | Fully implemented and tested | V1, V5, K9: walls are repainted, and the furniture keeps its colors |
 | 6. Record room | List view | Fully implemented and tested | E1, V4 |
 | 6. Record room | Cassette and CD player | Fully implemented and tested | E1, K9 |
 | 7. Cinema room | Shelf, case, disc, television and official trailer | Fully implemented and tested | V7, V3 |
-| 7. Cinema room | Film facts | Fully implemented and tested | V7 — live Wikidata |
-| 7. Cinema room | Posters from a catalog | Blocked by an external dependency or decision | V7, X1 — a TMDB key; uploads work |
+| 7. Cinema room | Film facts | Fully implemented and tested | V7: live Wikidata |
+| 7. Cinema room | Posters from a catalog | Blocked by an external dependency or decision | V7, X1: a TMDB key; uploads work |
 | 7. Cinema room | Watchlist, ratings, reviews, rewatches, statistics | Fully implemented and tested | V7, E1, K3 |
 | 7. Cinema room | Series, seasons, episodes and progress | Fully implemented and tested | V7, E1, K3 |
 | 7. Cinema room | Collections and Letterboxd import | Fully implemented and tested | V7, G1, K3 |
@@ -253,7 +255,7 @@ This brief has 37 sections. Each row covers a group of its requirements, and get
 | 14. Vision boards | Intentions, scripting, letters and capsules | Fully implemented and tested | B1, C2, K1 |
 | 15. Journal room | Diary that opens on the real editor | Fully implemented and tested | V1, V4 |
 | 15. Journal room | Rich text, photos, voice, tags, letters | Fully implemented and tested | C2, K2 |
-| 15. Journal room | Readable calendar | Implemented but unverified | C2, T2 — fits at three widths; the recording wasn’t attached to compare |
+| 15. Journal room | Readable calendar | Implemented but unverified | C2, T2: fits at three widths; the recording wasn’t attached to compare |
 | 15. Journal room | Reflections and year in pixels | Fully implemented and tested | C2, K2 |
 | 16. Who I Am | Encyclopedia, versions and Life Wheel | Fully implemented and tested | C1 |
 | 16. Who I Am | Early-web homepage look and personal pictures | Implemented but unverified | C1, V1 |
@@ -267,7 +269,7 @@ This brief has 37 sections. Each row covers a group of its requirements, and get
 | 19. Archive room | Memories, captions, people, places, On This Day | Fully implemented and tested | E2, K3, K11 |
 | 19. Archive room | Scrapbook editor | Fully implemented and tested | E3, K6 |
 | 19. Archive room | Illustrated yearbook, PDF and pictures | Fully implemented and tested | E2, V4 |
-| 20. Photobooth | Camera, printer and strips in one booth | Fully implemented and tested | E4, V3, V4 — simulated camera |
+| 20. Photobooth | Camera, printer and strips in one booth | Fully implemented and tested | E4, V3, V4: simulated camera |
 | 20. Photobooth | The real strip emerges from the slot | Fully implemented and tested | E4, V3 |
 | 20. Photobooth | PNG, JPG and PDF in two sizes | Fully implemented and tested | E4, K6 |
 | 20. Photobooth | Saved to the Archive and a scrapbook page without a second copy | Fully implemented and tested | E4, T2 |
@@ -285,7 +287,7 @@ This brief has 37 sections. Each row covers a group of its requirements, and get
 | 25. Mascot | Appears in some other rooms | Implemented but unverified | V1 |
 | 25. Mascot | Phrases become editable suggestions with undo | Fully implemented and tested | C3, S1 |
 | 25. Mascot | Memory, permissions and retention | Fully implemented and tested | C3 |
-| 25. Mascot | AI replies | Blocked by an external dependency or decision | C3, X1 — tested against a stand-in |
+| 25. Mascot | AI replies | Blocked by an external dependency or decision | C3, X1: tested against a stand-in |
 | 26. Insights and statistics | Observatory and charts of recorded data | Fully implemented and tested | F1, V1 |
 | 26. Insights and statistics | Patterns with their evidence | Fully implemented and tested | C4 |
 | 27. Falling Forward | Curtains open, then choose what to move or keep | Fully implemented and tested | B5, V1, V4 |
@@ -296,7 +298,7 @@ This brief has 37 sections. Each row covers a group of its requirements, and get
 | 29. Personalization | Rooms, stickers and own pictures | Fully implemented and tested | V1, V4, V5 |
 | 30. Imports and exports | Files, preview, duplicates, history and undo | Fully implemented and tested | G1, A5 |
 | 30. Imports and exports | Printed scans and screenshots | Fully implemented and tested | V10, V4, V5 |
-| 30. Imports and exports | Handwriting | Blocked by an external dependency or decision | V10, X1 — needs a key; consent and limits are tested |
+| 30. Imports and exports | Handwriting | Blocked by an external dependency or decision | V10, X1: needs a key; consent and limits are tested |
 | 30. Imports and exports | Full backup and restore | Fully implemented and tested | A5 |
 | 30. Imports and exports | Exports for each module | Fully implemented and tested | A5, K16 |
 | 31. Shared records | Rooms and lists use the same records | Fully implemented and tested | V1, V5 |
@@ -304,23 +306,23 @@ This brief has 37 sections. Each row covers a group of its requirements, and get
 | 32. Notices, onboarding and accounts | Quiet hours, snooze, pause, digests, opt-out | Fully implemented and tested | A7 |
 | 32. Notices, onboarding and accounts | Delivery to a closed app | Blocked by an external dependency or decision | A7, X1 |
 | 32. Notices, onboarding and accounts | Onboarding with nothing assumed, separate accounts | Fully implemented and tested | A1, T2 |
-| 32. Notices, onboarding and accounts | Verification and recovery | Partially implemented | A3 — tested with a local mail server, not a real provider |
+| 32. Notices, onboarding and accounts | Verification and recovery | Partially implemented | A3: tested with a local mail server, not a real provider |
 | 33. Hosting and services | Public hosting | Blocked by an external dependency or decision | A4, X1 |
-| 33. Hosting and services | Dockerfile | Implemented but unverified | A4 — its steps were run by hand with Node 24 and answered; no container was built |
+| 33. Hosting and services | Dockerfile | Implemented but unverified | A4: its steps were run by hand with Node 24 and answered; no container was built |
 | 33. Hosting and services | Daily backups and a tested restore | Fully implemented and tested | V11 |
 | 33. Hosting and services | Offline editing, sync and conflicts | Fully implemented and tested | A2, T2 |
 | 33. Hosting and services | Real devices | Blocked by an external dependency or decision | X1 |
-| 33. Hosting and services | Two-way calendar and health sync | Partially implemented | A8, A9, K15 — tested on this computer, not with iCloud or a phone |
+| 33. Hosting and services | Two-way calendar and health sync | Partially implemented | A8, A9, K15: tested on this computer, not with iCloud or a phone |
 | 33. Hosting and services | Table of external services | Fully implemented and tested | A4 |
-| 34. Existing UI problems | Repetitive pages, simple icons, empty space, Add buttons | Implemented but unverified | V1, V2, V3 — reworked from the written list; the recording wasn’t attached |
-| 34. Existing UI problems | Broken responsive layouts | Fully implemented and tested | T2 — three widths |
-| 35. Accessibility and performance | Keyboard, labels, contrast, reduced motion | Partially implemented | T2, K10 — scanned in all seven themes and tried by keyboard; no screen reader has been used |
-| 35. Accessibility and performance | Tablet and phone layouts | Fully implemented and tested | T2, V3 — emulated |
+| 34. Existing UI problems | Repetitive pages, simple icons, empty space, Add buttons | Implemented but unverified | V1, V2, V3: reworked from the written list; the recording wasn’t attached |
+| 34. Existing UI problems | Broken responsive layouts | Fully implemented and tested | T2: three widths |
+| 35. Accessibility and performance | Keyboard, labels, contrast, reduced motion | Partially implemented | T2, K10: scanned in all seven themes and tried by keyboard; no screen reader has been used |
+| 35. Accessibility and performance | Tablet and phone layouts | Fully implemented and tested | T2, V3: emulated |
 | 35. Accessibility and performance | Heavy media loads only when needed | Implemented but unverified | V7, V10 |
-| 35. Accessibility and performance | Years of information | Fully implemented and tested | K8 — 9,000 records, each page measured under a second |
+| 35. Accessibility and performance | Years of information | Fully implemented and tested | K8: 9,000 records, each page measured under a second |
 | 36. Audit | This page | Fully implemented and tested | Sections of this brief are grouped into rows. The first two briefs are audited line by line. |
 | 37. Transformation and final review | Screenshots and recordings of the listed interactions | Fully implemented and tested | V3 |
-| 37. Transformation and final review | Regression tests and versioned migrations | Fully implemented and tested | A5, V5 — the new fields need no new database version |
+| 37. Transformation and final review | Regression tests and versioned migrations | Fully implemented and tested | A5, V5: the new fields need no new database version |
 | 37. Transformation and final review | Declaring the app complete | Direction, not a feature | It isn’t. See the checklist. |
 
 Fully implemented and tested 89 · Implemented but unverified 13 · Partially implemented 5 · Missing 0 · Blocked by an external dependency or decision 9 · Direction, not a feature 1.
@@ -357,7 +359,7 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 51 | The current task management, calendar and focus timer are a foundation, not the finished productivity system. | Direction, not a feature | — |
+| 51 | The current task management, calendar and focus timer are a foundation, not the finished productivity system. | Direction, not a feature | None |
 | 55 | Subtasks. | Fully implemented and tested | B3, K1 |
 | 56 | Recurring tasks. | Fully implemented and tested | B2 |
 | 57 | Task priorities and statuses. | Fully implemented and tested | B3, K1 |
@@ -381,7 +383,7 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 75 | Focus-session summaries. | Fully implemented and tested | B4, K7 |
 | 76 | Productivity graphs and historical patterns. | Fully implemented and tested | F1, K7 |
 | 77 | Planned versus actual time comparisons. | Fully implemented and tested | F1, K7 |
-| 78 | Calendar synchronization with authorized external services. | Partially implemented | A8, K15 — two-way with a real CalDAV server on this computer; iCloud and Fastmail were not tried, and Google needs developer access |
+| 78 | Calendar synchronization with authorized external services. | Partially implemented | A8, K15: two-way with a real CalDAV server on this computer; iCloud and Fastmail were not tried, and Google needs developer access |
 | 79 | Conflict detection and resolution. | Fully implemented and tested | B2 |
 | 81 | Create a genuine Help Me Get Started feature. | Fully implemented and tested | B5, K1, K7 |
 | 83 | When someone feels overwhelmed, help them identify the obstacle, break their task into smaller actions and begin one manageable focus session. | Fully implemented and tested | B5, K1, K7 |
@@ -391,7 +393,7 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 89 | This is one of the most important missing systems. | Direction, not a feature | — |
+| 89 | This is one of the most important missing systems. | Direction, not a feature | None |
 | 91 | Create a dedicated Who I Am space that allows users to understand and document themselves over time. | Fully implemented and tested | C1, K1 |
 | 95 | Personal values. | Fully implemented and tested | C1, K1 |
 | 96 | Personality. | Fully implemented and tested | C1, K1 |
@@ -420,7 +422,7 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 123 | Expand the current basic journal beyond plain text records. | Direction, not a feature | — |
+| 123 | Expand the current basic journal beyond plain text records. | Direction, not a feature | None |
 | 127 | Rich-text journal editing. | Fully implemented and tested | C2, K2 |
 | 128 | Embedded photographs. | Fully implemented and tested | C2, K2 |
 | 129 | Voice notes. | Fully implemented and tested | C2, K2 |
@@ -450,8 +452,8 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 156 | The current mascot is not yet the intelligent, personalized companion I originally requested. | Direction, not a feature | — |
-| 158 | Current limitations include temporary conversations, no persistent personal memory, no awareness of saved workspace records and an unverified external AI connection. | Direction, not a feature | — |
+| 156 | The current mascot is not yet the intelligent, personalized companion I originally requested. | Direction, not a feature | None |
+| 158 | Current limitations include temporary conversations, no persistent personal memory, no awareness of saved workspace records and an unverified external AI connection. | Direction, not a feature | None |
 | 160 | Expand this into a proper companion system. | Fully implemented and tested | C3, K7 |
 | 166 | Persistent conversation history, with user-controlled retention. | Fully implemented and tested | C3, K7 |
 | 167 | Transparent, editable AI memory. | Fully implemented and tested | C3, K7 |
@@ -507,7 +509,7 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 240 | The current statistics are mostly counts and totals. | Direction, not a feature | — |
+| 240 | The current statistics are mostly counts and totals. | Direction, not a feature | None |
 | 242 | I want meaningful, personalized insights based on actual user records. | Fully implemented and tested | C4, K7 |
 | 246 | Productivity patterns. | Fully implemented and tested | C4, P1 |
 | 247 | Focus sessions. | Fully implemented and tested | C4, P1 |
@@ -553,13 +555,13 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 298 | Evidence of progress. | Fully implemented and tested | B1, K1 |
 | 299 | Constructive reframing. | Fully implemented and tested | B1, K1 |
 | 300 | Practical next steps connected to manifestations. | Fully implemented and tested | B1, K1 |
-| 302 | Manifestation should remain a motivational and reflective practice associated with action. | Direction, not a feature | — |
+| 302 | Manifestation should remain a motivational and reflective practice associated with action. | Direction, not a feature | None |
 
 ### 8. Complete the wellness system
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 306 | Expand the basic logs into genuinely structured wellness tools. | Direction, not a feature | — |
+| 306 | Expand the basic logs into genuinely structured wellness tools. | Direction, not a feature | None |
 | 310 | Custom serving sizes. | Fully implemented and tested | D1, K2 |
 | 311 | Milliliters and other appropriate units. | Fully implemented and tested | D1, K2 |
 | 312 | Individual water entries. | Fully implemented and tested | D1, K2 |
@@ -572,7 +574,7 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 322 | Naps. | Fully implemented and tested | D1, K2 |
 | 323 | Morning energy. | Fully implemented and tested | D1, K2 |
 | 324 | Historical patterns. | Fully implemented and tested | D1, K2 |
-| 325 | Authorized device integration where supported. | Partially implemented | A9, K15 — a phone can send readings to a private address; no phone has tried it |
+| 325 | Authorized device integration where supported. | Partially implemented | A9, K15: a phone can send readings to a private address; no phone has tried it |
 | 329 | Custom frequencies. | Fully implemented and tested | D1, K2 |
 | 330 | Weekly habits. | Fully implemented and tested | D1, K2 |
 | 331 | Quantity-based habits. | Fully implemented and tested | D1, K2 |
@@ -592,7 +594,7 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 348 | Screen-time records. | Fully implemented and tested | D1, K11 |
 | 349 | Appointment reminders. | Fully implemented and tested | A7, K5, K11 |
 | 351 | Keep all sensitive data private and optional. | Fully implemented and tested | C3 |
-| 353 | Do not invent health data, provide unsafe recommendations or turn wellness into a punitive scoring system. | Direction, not a feature | — |
+| 353 | Do not invent health data, provide unsafe recommendations or turn wellness into a punitive scoring system. | Direction, not a feature | None |
 
 ### 9. Complete the workout planner
 
@@ -636,8 +638,8 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 396 | Allergy information. | Fully implemented and tested | D1, K2 |
 | 397 | Meal-related notes. | Fully implemented and tested | D1, K2 |
 | 398 | Connection to shopping budgets. | Fully implemented and tested | D1 |
-| 400 | Focus on nourishment, convenience, enjoyment and sustainable routines. | Direction, not a feature | — |
-| 402 | Do not make restrictive calorie tracking or weight-loss goals mandatory. | Direction, not a feature | — |
+| 400 | Focus on nourishment, convenience, enjoyment and sustainable routines. | Direction, not a feature | None |
+| 402 | Do not make restrictive calorie tracking or weight-loss goals mandatory. | Direction, not a feature | None |
 
 ### 11. Complete budgeting and financial management
 
@@ -673,10 +675,10 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 439 | The Library should become a visual, nostalgic personal media collection. | Direction, not a feature | — |
+| 439 | The Library should become a visual, nostalgic personal media collection. | Direction, not a feature | None |
 | 445 | Visual bookshelves. | Fully implemented and tested | E1, K3 |
-| 446 | Authorized book cover retrieval. | Fully implemented and tested | E1, K12 — Open Library was out of reach here, so Apple’s book catalog answered instead |
-| 447 | Automatic metadata lookup where supported. | Fully implemented and tested | E1, K12 — Open Library was out of reach here, so Apple’s book catalog answered instead |
+| 446 | Authorized book cover retrieval. | Fully implemented and tested | E1, K12: Open Library was out of reach here, so Apple’s book catalog answered instead |
+| 447 | Automatic metadata lookup where supported. | Fully implemented and tested | E1, K12: Open Library was out of reach here, so Apple’s book catalog answered instead |
 | 448 | Page-based reading progress. | Fully implemented and tested | E1, K3 |
 | 449 | Reading sessions. | Fully implemented and tested | E1, K3 |
 | 450 | Reading goals. | Fully implemented and tested | E1 |
@@ -810,10 +812,10 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 617 | Print-ready PDF generation. | Fully implemented and tested | E4, K6 |
 | 619 | Most importantly, implement the original animated pastel-blue and cream pixel-art printer. | Fully implemented and tested | E4, T2 |
 | 621 | After a photobooth sequence, the photograph strip should gradually emerge from the printer slot. | Fully implemented and tested | E4, T2 |
-| 623 | I want a delightful digital printing experience, not simply a generated image appearing on screen. | Direction, not a feature | — |
+| 623 | I want a delightful digital printing experience, not simply a generated image appearing on screen. | Direction, not a feature | None |
 | 625 | Allow users to import existing photographs and turn them into strips. | Fully implemented and tested | E4, K6 |
 | 627 | Connect strips to the Archive, Journal and Scrapbook. | Fully implemented and tested | E4, T2 |
-| 629 | Provide actual printing using the device's available print dialogue, while clearly distinguishing the digital animation from physical printing. | Fully implemented and tested | E4, K16 — printed pages were drawn as PDF; no paper was used |
+| 629 | Provide actual printing using the device's available print dialogue, while clearly distinguishing the digital animation from physical printing. | Fully implemented and tested | E4, K16: printed pages were drawn as PDF; no paper was used |
 
 ### 16. Complete travel and experiences
 
@@ -948,7 +950,7 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 777 | Home reset. | Fully implemented and tested | B5, K1, K7 |
 | 778 | Custom resets. | Fully implemented and tested | B5, K1, K7 |
 | 780 | Never erase historical records or penalize people for interrupted routines. | Fully implemented and tested | B5 |
-| 782 | This is central to the application's philosophy. | Direction, not a feature | — |
+| 782 | This is central to the application's philosophy. | Direction, not a feature | None |
 
 ### 21. Complete statistics and reporting
 
@@ -976,14 +978,14 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 808 | Annual personal growth. | Fully implemented and tested | F1, E2, T2 |
 | 810 | Support appropriate daily, weekly, monthly, quarterly, yearly and all-time filters. | Fully implemented and tested | F1, K7 |
 | 812 | Keep missing data distinct from zero. | Fully implemented and tested | F1 |
-| 814 | Do not assign users a universal life score. | Direction, not a feature | — |
+| 814 | Do not assign users a universal life score. | Direction, not a feature | None |
 
 ### 22. Complete universal imports and exports
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 818 | This is particularly important. | Direction, not a feature | — |
-| 820 | The current implementation supports certain structured imports and private attachments. However, uploading a file as an attachment is not the same as extracting and organizing its contents. | Direction, not a feature | — |
+| 818 | This is particularly important. | Direction, not a feature | None |
+| 820 | The current implementation supports certain structured imports and private attachments. However, uploading a file as an attachment is not the same as extracting and organizing its contents. | Direction, not a feature | None |
 | 824 | Excel spreadsheets. | Fully implemented and tested | G1 |
 | 825 | PDFs. | Fully implemented and tested | G1, K8 |
 | 826 | Word documents. | Fully implemented and tested | G1 |
@@ -1025,9 +1027,9 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
 | 871 | Review the actual screenshots of the application against the latest visual mockups. | Blocked by an external dependency or decision | X2 |
-| 875 | 60% old internet. | Direction, not a feature | — |
-| 876 | 25% cozy digital world and pixel art. | Direction, not a feature | — |
-| 877 | 15% dark academia. | Direction, not a feature | — |
+| 875 | 60% old internet. | Direction, not a feature | None |
+| 876 | 25% cozy digital world and pixel art. | Direction, not a feature | None |
+| 877 | 15% dark academia. | Direction, not a feature | None |
 | 879 | Use the light blue-and-cream retro browser-inspired interface as the default. | Implemented but unverified | E6 |
 | 881 | Dark academia should remain an optional theme and visual influence. | Implemented but unverified | E6 |
 | 885 | Custom wallpaper uploads. | Fully implemented and tested | E6, T2 |
@@ -1043,14 +1045,14 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 895 | Customizable mascot rooms. | Fully implemented and tested | E6, K6 |
 | 896 | Decorative plants, books and personal objects. | Fully implemented and tested | E6, K6 |
 | 898 | Make the website feel like a personal internet home. | Implemented but unverified | E6 |
-| 900 | Avoid turning it into a generic corporate dashboard or an exact copy of proprietary software. | Direction, not a feature | — |
+| 900 | Avoid turning it into a generic corporate dashboard or an exact copy of proprietary software. | Direction, not a feature | None |
 | 902 | Maintain readability and accessibility. | Fully implemented and tested | E6, T2 |
 
 ### 24. Complete notifications, installation and synchronization
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 906 | The documentation confirms that several important capabilities are still pending. | Direction, not a feature | — |
+| 906 | The documentation confirms that several important capabilities are still pending. | Direction, not a feature | None |
 | 910 | Secure public HTTPS deployment preparation. | Implemented but unverified | A4 |
 | 911 | Email verification. | Fully implemented and tested | A3 |
 | 912 | Password recovery. | Fully implemented and tested | A3 |
@@ -1061,20 +1063,20 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 917 | Synchronization conflict handling. | Fully implemented and tested | A1, A2 |
 | 918 | Background push notifications where supported. | Implemented but unverified | A7, X1 |
 | 919 | Closed-app reminders where supported. | Implemented but unverified | A7, X1 |
-| 920 | External calendar integrations. | Partially implemented | A8, K15 — two-way with a real CalDAV server on this computer; iCloud and Fastmail were not tried, and Google needs developer access |
-| 921 | Authorized health integrations. | Partially implemented | A9, K15 — a phone can send readings to a private address; no phone has tried it |
+| 920 | External calendar integrations. | Partially implemented | A8, K15: two-way with a real CalDAV server on this computer; iCloud and Fastmail were not tried, and Google needs developer access |
+| 921 | Authorized health integrations. | Partially implemented | A9, K15: a phone can send readings to a private address; no phone has tried it |
 | 922 | Live AI integration verification. | Blocked by an external dependency or decision | C3, X1 |
 | 923 | Appropriate storage expansion. | Fully implemented and tested | A6 |
 | 924 | Backup and restore testing. | Fully implemented and tested | A5 |
 | 926 | Provide clear installation instructions for iPhone, Android, iPad and desktop. | Implemented but unverified | A4 |
 | 928 | Where native mobile functionality is required, provide a concrete implementation plan rather than falsely claiming that the existing web application already supports it. | Implemented but unverified | A4 |
-| 930 | Keep deployment and paid external services subject to explicit approval where required. | Direction, not a feature | — |
+| 930 | Keep deployment and paid external services subject to explicit approval where required. | Direction, not a feature | None |
 
 ### 25. Ensure everything is actually interconnected
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 934 | Review all data relationships. | Direction, not a feature | — |
+| 934 | Review all data relationships. | Direction, not a feature | None |
 | 938 | Completing a book updates reading goals, statistics and yearbook. | Fully implemented and tested | E1 |
 | 939 | Completing a project advances related goals. | Fully implemented and tested | B1, K1 |
 | 940 | Career courses update the skills tracker. | Fully implemented and tested | B1 |
@@ -1092,7 +1094,7 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 956 | Review the existing architecture. | Direction, not a feature | — |
+| 956 | Review the existing architecture. | Direction, not a feature | None |
 | 957 | Create appropriate versioned database migrations. | Fully implemented and tested | A5 |
 | 958 | Preserve user records. | Fully implemented and tested | A5 |
 | 959 | Preserve existing authentication and access restrictions. | Fully implemented and tested | A5 |
@@ -1101,32 +1103,32 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 962 | Retain compatibility with existing saved data. | Fully implemented and tested | A5 |
 | 963 | Keep secrets on the server. | Implemented but unverified | A4 |
 | 964 | Add appropriate tests. | Fully implemented and tested | A5 |
-| 966 | Do not introduce a new implementation that breaks what is already working. | Direction, not a feature | — |
+| 966 | Do not introduce a new implementation that breaks what is already working. | Direction, not a feature | None |
 
 ### 27. Make a real implementation checklist
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 972 | My original 35-section specification. | Direction, not a feature | — |
-| 973 | The current README. | Direction, not a feature | — |
-| 974 | The current source code. | Direction, not a feature | — |
-| 975 | The current feature checklist. | Direction, not a feature | — |
-| 976 | This missing-functionality specification. | Direction, not a feature | — |
+| 972 | My original 35-section specification. | Direction, not a feature | None |
+| 973 | The current README. | Direction, not a feature | None |
+| 974 | The current source code. | Direction, not a feature | None |
+| 975 | The current feature checklist. | Direction, not a feature | None |
+| 976 | This missing-functionality specification. | Direction, not a feature | None |
 | 977 | The supplied visual references. | Blocked by an external dependency or decision | X2 |
-| 981 | Fully implemented and tested. | Direction, not a feature | — |
-| 982 | Implemented but unverified. | Direction, not a feature | — |
-| 983 | Partially implemented. | Direction, not a feature | — |
-| 984 | Missing. | Direction, not a feature | — |
-| 985 | Blocked by an external dependency or decision. | Direction, not a feature | — |
-| 987 | Record concrete evidence of functionality, such as the relevant screen, source file, API route or passing test. | Direction, not a feature | — |
-| 989 | Do not mark features complete merely because their names appear in the documentation. | Direction, not a feature | — |
+| 981 | Fully implemented and tested. | Direction, not a feature | None |
+| 982 | Implemented but unverified. | Direction, not a feature | None |
+| 983 | Partially implemented. | Direction, not a feature | None |
+| 984 | Missing. | Direction, not a feature | None |
+| 985 | Blocked by an external dependency or decision. | Direction, not a feature | None |
+| 987 | Record concrete evidence of functionality, such as the relevant screen, source file, API route or passing test. | Direction, not a feature | None |
+| 989 | Do not mark features complete merely because their names appear in the documentation. | Direction, not a feature | None |
 
-### 28. Continue implementation — do not just describe it
+### 28. Continue implementation: do not just describe it
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 993 | After auditing the current project, proceed with implementation. | Direction, not a feature | — |
-| 997 | Phase A: Foundation and reliability | Direction, not a feature | — |
+| 993 | After auditing the current project, proceed with implementation. | Direction, not a feature | None |
+| 997 | Phase A: Foundation and reliability | Direction, not a feature | None |
 | 999 | Hosting readiness. | Implemented but unverified | A4 |
 | 1000 | Account recovery. | Fully implemented and tested | A3 |
 | 1001 | Synchronization. | Fully implemented and tested | A2 |
@@ -1134,27 +1136,27 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 1003 | Storage. | Fully implemented and tested | A6 |
 | 1004 | Security. | Fully implemented and tested | A1 |
 | 1005 | Notifications. | Fully implemented and tested | A7, K5, K11 |
-| 1007 | Phase B: My future and productivity | Direction, not a feature | — |
+| 1007 | Phase B: My future and productivity | Direction, not a feature | None |
 | 1009 | Five-year goal hierarchy. | Fully implemented and tested | B1 |
 | 1010 | Career roadmap. | Fully implemented and tested | B1, K1 |
 | 1011 | Learning workspace. | Fully implemented and tested | B6, K3 |
 | 1012 | Advanced productivity. | Fully implemented and tested | B2, B3, K1 |
 | 1013 | Project management. | Fully implemented and tested | B2, K1 |
 | 1014 | Falling Forward system. | Fully implemented and tested | B5, K1, K7 |
-| 1016 | Phase C: Understanding myself | Direction, not a feature | — |
+| 1016 | Phase C: Understanding myself | Direction, not a feature | None |
 | 1018 | Personal encyclopedia. | Fully implemented and tested | C1, K1 |
 | 1019 | Complete journal. | Fully implemented and tested | C2, K2 |
 | 1020 | Intelligent companion. | Fully implemented and tested | C3, K7 |
 | 1021 | Personal memory. | Fully implemented and tested | C3, K7 |
 | 1022 | Permission-controlled insights. | Fully implemented and tested | C4 |
-| 1024 | Phase D: Everyday life | Direction, not a feature | — |
+| 1024 | Phase D: Everyday life | Direction, not a feature | None |
 | 1026 | Wellness. | Fully implemented and tested | D1, K2 |
 | 1027 | Workouts. | Fully implemented and tested | D1, K2 |
 | 1028 | Meals. | Fully implemented and tested | D1, K2 |
 | 1029 | Budgeting. | Fully implemented and tested | D2 |
 | 1030 | Life administration. | Fully implemented and tested | D3, K3 |
 | 1031 | Universal imports. | Fully implemented and tested | G1 |
-| 1033 | Phase E: My personal world | Direction, not a feature | — |
+| 1033 | Phase E: My personal world | Direction, not a feature | None |
 | 1035 | Media library. | Fully implemented and tested | E1, K3 |
 | 1036 | Hobbies. | Fully implemented and tested | E1, K3 |
 | 1037 | Favorites. | Fully implemented and tested | E1, K3 |
@@ -1165,28 +1167,28 @@ Fully implemented and tested 89 · Implemented but unverified 13 · Partially im
 | 1042 | Gazette. | Fully implemented and tested | E5, K3 |
 | 1043 | Yearbook. | Fully implemented and tested | E2, K3, K11 |
 | 1044 | Visual personalization. | Fully implemented and tested | E6, K5 |
-| 1046 | Phase F: Final testing and polish | Direction, not a feature | — |
+| 1046 | Phase F: Final testing and polish | Direction, not a feature | None |
 | 1048 | Functional testing. | Fully implemented and tested | T2 |
 | 1049 | Regression testing. | Fully implemented and tested | T2 |
 | 1050 | Security testing. | Implemented but unverified | A1, E7 |
-| 1051 | Accessibility testing. | Partially implemented | T2, K10 — no screen reader has been used |
+| 1051 | Accessibility testing. | Partially implemented | T2, K10: no screen reader has been used |
 | 1052 | Cross-device testing. | Blocked by an external dependency or decision | X1 |
 | 1053 | Import and export testing. | Fully implemented and tested | A5, G1 |
 | 1054 | Responsive layout review. | Fully implemented and tested | T2 |
 | 1055 | Visual comparison with the mockups. | Blocked by an external dependency or decision | X2 |
-| 1057 | Continue through these phases without stopping unnecessarily. | Direction, not a feature | — |
-| 1059 | If a feature genuinely requires credentials, paid services or a decision that only I can make, explain the blocker clearly and continue with other independent features. | Direction, not a feature | — |
-| 1061 | At each milestone, update the README and master checklist to reflect what actually works. | Direction, not a feature | — |
-| 1063 | Do not spend the entire development session writing another specification instead of implementing functionality. | Direction, not a feature | — |
-| 1067 | I am not asking for a basic planner that contains lots of categories. | Direction, not a feature | — |
-| 1069 | I am asking for a complete personal life operating system. | Direction, not a feature | — |
-| 1071 | It needs to help me organize my life, understand myself, become more productive, pursue my five-year goals, manage my finances, stay informed, develop my interests and preserve my memories. | Direction, not a feature | — |
-| 1073 | It needs to feel like my own little corner of the old internet. | Direction, not a feature | — |
-| 1075 | Beautiful, functional, personal, nostalgic, intelligent and genuinely interconnected. | Direction, not a feature | — |
-| 1077 | Preserve what you have built, finish what is incomplete and implement every remaining feature of my original vision. | Direction, not a feature | — |
-| 1079 | EVERFORWARD.exe | Direction, not a feature | — |
-| 1081 | My life. My archive. My becoming. | Direction, not a feature | — |
-| 1083 | No falling behind. Only falling forward. | Direction, not a feature | — |
+| 1057 | Continue through these phases without stopping unnecessarily. | Direction, not a feature | None |
+| 1059 | If a feature genuinely requires credentials, paid services or a decision that only I can make, explain the blocker clearly and continue with other independent features. | Direction, not a feature | None |
+| 1061 | At each milestone, update the README and master checklist to reflect what actually works. | Direction, not a feature | None |
+| 1063 | Do not spend the entire development session writing another specification instead of implementing functionality. | Direction, not a feature | None |
+| 1067 | I am not asking for a basic planner that contains lots of categories. | Direction, not a feature | None |
+| 1069 | I am asking for a complete personal life operating system. | Direction, not a feature | None |
+| 1071 | It needs to help me organize my life, understand myself, become more productive, pursue my five-year goals, manage my finances, stay informed, develop my interests and preserve my memories. | Direction, not a feature | None |
+| 1073 | It needs to feel like my own little corner of the old internet. | Direction, not a feature | None |
+| 1075 | Beautiful, functional, personal, nostalgic, intelligent and genuinely interconnected. | Direction, not a feature | None |
+| 1077 | Preserve what you have built, finish what is incomplete and implement every remaining feature of my original vision. | Direction, not a feature | None |
+| 1079 | EVERFORWARD.exe | Direction, not a feature | None |
+| 1081 | My life. My archive. My becoming. | Direction, not a feature | None |
+| 1083 | No falling behind. Only falling forward. | Direction, not a feature | None |
 
 Fully implemented and tested 600 · Implemented but unverified 49 · Partially implemented 5 · Missing 0 · Blocked by an external dependency or decision 9 · Direction, not a feature 58.
 
@@ -1196,18 +1198,18 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 26 | Who am I? | Direction, not a feature | — |
-| 27 | Where am I now? | Direction, not a feature | — |
-| 28 | Where do I want to go? | Direction, not a feature | — |
-| 29 | What can I do today to get there? | Direction, not a feature | — |
-| 30 | What beautiful things have I experienced along the way? | Direction, not a feature | — |
-| 32 | The application must serve three equally important purposes. | Direction, not a feature | — |
-| 36 | Help me pursue ambitious goals, plan my career, develop skills, manage projects, improve my productivity, build routines and create my ideal life. | Direction, not a feature | — |
-| 40 | Help me understand my personality, emotions, habits, energy, interests, values, struggles, patterns and changing priorities. | Direction, not a feature | — |
-| 44 | Help me remember my experiences, favorite moments, trips, photographs, books, movies, hobbies and personal evolution. | Direction, not a feature | — |
+| 26 | Who am I? | Direction, not a feature | None |
+| 27 | Where am I now? | Direction, not a feature | None |
+| 28 | Where do I want to go? | Direction, not a feature | None |
+| 29 | What can I do today to get there? | Direction, not a feature | None |
+| 30 | What beautiful things have I experienced along the way? | Direction, not a feature | None |
+| 32 | The application must serve three equally important purposes. | Direction, not a feature | None |
+| 36 | Help me pursue ambitious goals, plan my career, develop skills, manage projects, improve my productivity, build routines and create my ideal life. | Direction, not a feature | None |
+| 40 | Help me understand my personality, emotions, habits, energy, interests, values, struggles, patterns and changing priorities. | Direction, not a feature | None |
+| 44 | Help me remember my experiences, favorite moments, trips, photographs, books, movies, hobbies and personal evolution. | Direction, not a feature | None |
 | 46 | I personally have the ambition of working at Apple within five years. I want this application to help turn that ambition into a structured, actionable roadmap. | Implemented but unverified | B1 |
 | 48 | However, I also want to share the application with my friends and potentially other people. Therefore, do not hardcode my ambitions, occupation, interests or personal circumstances into everyone's experience. | Fully implemented and tested | B1, K1 |
-| 50 | Every user should be able to create a completely individual version of this digital world. | Direction, not a feature | — |
+| 50 | Every user should be able to create a completely individual version of this digital world. | Direction, not a feature | None |
 
 ### 2. NON-NEGOTIABLE REQUIREMENTS
 
@@ -1224,12 +1226,12 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 62 | Allow personalization of the interface, goals, routines and companion. | Fully implemented and tested | E6, K5 |
 | 63 | Make all modules interconnected. | Implemented but unverified | R1 |
 | 64 | Never require a user to enter the same information twice. | Implemented but unverified | R1 |
-| 65 | Avoid unnecessary clutter. | Direction, not a feature | — |
-| 66 | Make every important interaction simple and intuitive. | Direction, not a feature | — |
-| 67 | Use progressive disclosure so advanced features are available without overwhelming the homepage. | Direction, not a feature | — |
-| 68 | Make the application welcoming even after long periods of inactivity. | Direction, not a feature | — |
+| 65 | Avoid unnecessary clutter. | Direction, not a feature | None |
+| 66 | Make every important interaction simple and intuitive. | Direction, not a feature | None |
+| 67 | Use progressive disclosure so advanced features are available without overwhelming the homepage. | Direction, not a feature | None |
+| 68 | Make the application welcoming even after long periods of inactivity. | Direction, not a feature | None |
 | 69 | Do not use fake statistics, fake buttons, fake integrations or functionality that only appears to work. | Implemented but unverified | T2 |
-| 70 | Do not remove any requested feature because it is difficult. Place complex features in appropriate development phases. | Direction, not a feature | — |
+| 70 | Do not remove any requested feature because it is difficult. Place complex features in appropriate development phases. | Direction, not a feature | None |
 
 ### 3. VISUAL REFERENCES
 
@@ -1239,56 +1241,56 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 78 | The blue-and-cream retro browser-inspired homepage. | Blocked by an external dependency or decision | X2 |
 | 79 | The five-year roadmap with folders, vision board and import window. | Blocked by an external dependency or decision | X2 |
 | 80 | The vintage digital photobooth with a pixel-art printer ejecting a photograph strip. | Blocked by an external dependency or decision | X2 |
-| 82 | The older dark academia references are secondary inspiration. | Direction, not a feature | — |
-| 86 | https://klaudiakobieladigital.com/ | Direction, not a feature | — |
-| 87 | https://stan.store/KlaudiaKobiela/ | Direction, not a feature | — |
-| 88 | https://yanny.space/planner/ | Direction, not a feature | — |
+| 82 | The older dark academia references are secondary inspiration. | Direction, not a feature | None |
+| 86 | https://klaudiakobieladigital.com/ | Direction, not a feature | None |
+| 87 | https://stan.store/KlaudiaKobiela/ | Direction, not a feature | None |
+| 88 | https://yanny.space/planner/ | Direction, not a feature | None |
 | 89 | The attached interactive planner guide. | Blocked by an external dependency or decision | X2 |
-| 93 | https://pt.pinterest.com/pin/895160863454299241/ | Direction, not a feature | — |
-| 94 | https://pt.pinterest.com/pin/1086845322616526367/ | Direction, not a feature | — |
-| 95 | https://pt.pinterest.com/pin/949626271451055185/ | Direction, not a feature | — |
-| 96 | https://pt.pinterest.com/pin/279152876900024902/ | Direction, not a feature | — |
-| 97 | https://pt.pinterest.com/pin/1101341283917965874/ | Direction, not a feature | — |
-| 98 | https://www.instagram.com/reels/DhWAKJoBiA5/ | Direction, not a feature | — |
-| 100 | Use these references to understand the artistic direction and requested functionality. Create an original design rather than copying existing products, interfaces or protected artwork. | Direction, not a feature | — |
-| 102 | If a link is unavailable, use my attached references and this specification rather than guessing what the linked content contains. | Direction, not a feature | — |
+| 93 | https://pt.pinterest.com/pin/895160863454299241/ | Direction, not a feature | None |
+| 94 | https://pt.pinterest.com/pin/1086845322616526367/ | Direction, not a feature | None |
+| 95 | https://pt.pinterest.com/pin/949626271451055185/ | Direction, not a feature | None |
+| 96 | https://pt.pinterest.com/pin/279152876900024902/ | Direction, not a feature | None |
+| 97 | https://pt.pinterest.com/pin/1101341283917965874/ | Direction, not a feature | None |
+| 98 | https://www.instagram.com/reels/DhWAKJoBiA5/ | Direction, not a feature | None |
+| 100 | Use these references to understand the artistic direction and requested functionality. Create an original design rather than copying existing products, interfaces or protected artwork. | Direction, not a feature | None |
+| 102 | If a link is unavailable, use my attached references and this specification rather than guessing what the linked content contains. | Direction, not a feature | None |
 
-### 4. ART DIRECTION — THE OLD INTERNET FIRST
+### 4. ART DIRECTION: THE OLD INTERNET FIRST
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 106 | This is extremely important. | Direction, not a feature | — |
-| 108 | I DO NOT want the entire application to look like a dark academia Notion dashboard. | Direction, not a feature | — |
-| 112 | 60% nostalgic retro internet. | Direction, not a feature | — |
-| 113 | 25% cozy digital world and pixel art. | Direction, not a feature | — |
-| 114 | 15% dark academia and vintage editorial design. | Direction, not a feature | — |
-| 116 | Imagine an adorable, highly personalized website from the early 2000s, with all the functionality and usability of a modern application. | Direction, not a feature | — |
-| 120 | Early internet browsers. | Direction, not a feature | — |
-| 121 | Old personal websites. | Direction, not a feature | — |
-| 122 | Retro desktop environments. | Direction, not a feature | — |
-| 123 | Early 2000s internet culture. | Direction, not a feature | — |
-| 124 | Digital diaries and personal homepages. | Direction, not a feature | — |
-| 125 | Cozy pixel-art worlds. | Direction, not a feature | — |
-| 126 | Miniature virtual rooms. | Direction, not a feature | — |
-| 127 | Handwritten journals. | Direction, not a feature | — |
-| 128 | Analog film photography. | Direction, not a feature | — |
-| 129 | Antique stationery. | Direction, not a feature | — |
-| 130 | Intellectual and literary aesthetics. | Direction, not a feature | — |
-| 131 | Vintage newspapers. | Direction, not a feature | — |
-| 132 | Carefully selected classical art. | Direction, not a feature | — |
-| 133 | Scrapbooks. | Direction, not a feature | — |
-| 134 | Old computer folders, menus and little utility windows. | Direction, not a feature | — |
-| 136 | The application should feel nostalgic, sophisticated, playful, comforting and individual. | Direction, not a feature | — |
-| 138 | It should never feel like corporate productivity software. | Direction, not a feature | — |
-| 144 | Powder blue `#AFC7D9` | Fully implemented and tested | E6 — the color is in the stylesheet |
-| 145 | Cream paper `#F7F1E5` | Fully implemented and tested | E6 — the color is in the stylesheet |
-| 146 | Ink navy `#26394A` | Fully implemented and tested | E6 — the color is in the stylesheet |
-| 147 | Sage green `#B4BCA2` | Fully implemented and tested | E6 — the color is in the stylesheet |
-| 148 | Muted brick red `#A56151` | Fully implemented and tested | E6 — the color is in the stylesheet |
-| 149 | Butter yellow `#F2DFB2` | Fully implemented and tested | E6 — the color is in the stylesheet |
-| 150 | Warm oatmeal `#E5D9C5` | Implemented but unverified | E6 — neighboring tones are used, not this exact value |
-| 152 | Use these colors consistently across the homepage, navigation, widgets, windows, folders and interactive elements. | Direction, not a feature | — |
-| 154 | Avoid excessively dark backgrounds, heavy brass ornamentation, overwhelming paper textures, unnecessary visual decoration and neon colors. | Direction, not a feature | — |
+| 106 | This is extremely important. | Direction, not a feature | None |
+| 108 | I DO NOT want the entire application to look like a dark academia Notion dashboard. | Direction, not a feature | None |
+| 112 | 60% nostalgic retro internet. | Direction, not a feature | None |
+| 113 | 25% cozy digital world and pixel art. | Direction, not a feature | None |
+| 114 | 15% dark academia and vintage editorial design. | Direction, not a feature | None |
+| 116 | Imagine an adorable, highly personalized website from the early 2000s, with all the functionality and usability of a modern application. | Direction, not a feature | None |
+| 120 | Early internet browsers. | Direction, not a feature | None |
+| 121 | Old personal websites. | Direction, not a feature | None |
+| 122 | Retro desktop environments. | Direction, not a feature | None |
+| 123 | Early 2000s internet culture. | Direction, not a feature | None |
+| 124 | Digital diaries and personal homepages. | Direction, not a feature | None |
+| 125 | Cozy pixel-art worlds. | Direction, not a feature | None |
+| 126 | Miniature virtual rooms. | Direction, not a feature | None |
+| 127 | Handwritten journals. | Direction, not a feature | None |
+| 128 | Analog film photography. | Direction, not a feature | None |
+| 129 | Antique stationery. | Direction, not a feature | None |
+| 130 | Intellectual and literary aesthetics. | Direction, not a feature | None |
+| 131 | Vintage newspapers. | Direction, not a feature | None |
+| 132 | Carefully selected classical art. | Direction, not a feature | None |
+| 133 | Scrapbooks. | Direction, not a feature | None |
+| 134 | Old computer folders, menus and little utility windows. | Direction, not a feature | None |
+| 136 | The application should feel nostalgic, sophisticated, playful, comforting and individual. | Direction, not a feature | None |
+| 138 | It should never feel like corporate productivity software. | Direction, not a feature | None |
+| 144 | Powder blue `#AFC7D9` | Fully implemented and tested | E6: the color is in the stylesheet |
+| 145 | Cream paper `#F7F1E5` | Fully implemented and tested | E6: the paper is a lighter warm ivory |
+| 146 | Ink navy `#26394A` | Fully implemented and tested | E6: the color is in the stylesheet |
+| 147 | Sage green `#B4BCA2` | Fully implemented and tested | E6: the color is in the stylesheet |
+| 148 | Muted brick red `#A56151` | Fully implemented and tested | E6: the color is in the stylesheet |
+| 149 | Butter yellow `#F2DFB2` | Fully implemented and tested | E6: the color is in the stylesheet |
+| 150 | Warm oatmeal `#E5D9C5` | Implemented but unverified | E6: neighboring tones are used, not this exact value |
+| 152 | Use these colors consistently across the homepage, navigation, widgets, windows, folders and interactive elements. | Direction, not a feature | None |
+| 154 | Avoid excessively dark backgrounds, heavy brass ornamentation, overwhelming paper textures, unnecessary visual decoration and neon colors. | Direction, not a feature | None |
 | 160 | A top application title bar. | Implemented but unverified | E6 |
 | 161 | Back, forward and home navigation. | Implemented but unverified | E6 |
 | 162 | An optional address-style navigation field displaying paths such as `my.life / home`, `my.life / future` and `my.life / archive`. | Implemented but unverified | E6 |
@@ -1307,13 +1309,13 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 175 | A universal New button. | Implemented but unverified | E6 |
 | 176 | Search. | Fully implemented and tested | E6, K5 |
 | 177 | A discreet synchronization indicator. | Implemented but unverified | E6 |
-| 179 | Do not create a literal clone of Internet Explorer, Windows, macOS or another proprietary operating system. | Direction, not a feature | — |
+| 179 | Do not create a literal clone of Internet Explorer, Windows, macOS or another proprietary operating system. | Direction, not a feature | None |
 | 185 | A readable monospaced font for retro labels and window headers. | Implemented but unverified | E6 |
 | 186 | A friendly, clean sans-serif for everyday functionality. | Implemented but unverified | E6 |
 | 187 | An elegant serif font for literary headings, newspapers and selected personal pages. | Implemented but unverified | E6 |
 | 188 | Optional handwritten accents for notes and scrapbook captions. | Implemented but unverified | E6 |
-| 190 | Do not use difficult-to-read pixel fonts for long text. | Direction, not a feature | — |
-| 194 | Use original illustrations and appropriately licensed or user-provided imagery. | Direction, not a feature | — |
+| 190 | Do not use difficult-to-read pixel fonts for long text. | Direction, not a feature | None |
+| 194 | Use original illustrations and appropriately licensed or user-provided imagery. | Direction, not a feature | None |
 | 198 | Computers. | Implemented but unverified | E6 |
 | 199 | Books. | Implemented but unverified | E6 |
 | 200 | Cameras. | Implemented but unverified | E6 |
@@ -1343,7 +1345,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 233 | Allow users to import wallpapers, profile pictures, custom icons and personal illustrations. | Fully implemented and tested | E6, T2 |
 | 235 | Users should be able to personalize their homepage, widget arrangement, accent colors and mascot. | Fully implemented and tested | E6, K5 |
 
-### 5. ONBOARDING — GETTING TO KNOW THE USER
+### 5. ONBOARDING: GETTING TO KNOW THE USER
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
@@ -1380,23 +1382,23 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 279 | Home — Personal desktop and daily overview. | Fully implemented and tested | E6, K5 |
-| 280 | Planner — Calendar, tasks, productivity, focus and projects. | Fully implemented and tested | E6, K5 |
-| 281 | Future — Five-year plan, goals, career and vision boards. | Fully implemented and tested | E6, K5 |
-| 282 | Journal — The self, reflections, emotions and identity. | Fully implemented and tested | E6, K5 |
-| 283 | Wellness — Health-related logs, habits, workouts and meals. | Fully implemented and tested | E6, K5 |
-| 284 | Budget — Finances, savings and expenses. | Fully implemented and tested | E6, K5 |
-| 285 | Library — Books, movies, music, hobbies and learning. | Fully implemented and tested | E6, K5 |
-| 286 | Archive — Memories, photographs, photobooth, travels and yearbooks. | Fully implemented and tested | E6, K5 |
-| 287 | Gazette — Personal newspaper, articles and world news. | Fully implemented and tested | E6, K5 |
+| 279 | Home: Personal desktop and daily overview. | Fully implemented and tested | E6, K5 |
+| 280 | Planner: Calendar, tasks, productivity, focus and projects. | Fully implemented and tested | E6, K5 |
+| 281 | Future: Five-year plan, goals, career and vision boards. | Fully implemented and tested | E6, K5 |
+| 282 | Journal: The self, reflections, emotions and identity. | Fully implemented and tested | E6, K5 |
+| 283 | Wellness: Health-related logs, habits, workouts and meals. | Fully implemented and tested | E6, K5 |
+| 284 | Budget: Finances, savings and expenses. | Fully implemented and tested | E6, K5 |
+| 285 | Library: Books, movies, music, hobbies and learning. | Fully implemented and tested | E6, K5 |
+| 286 | Archive: Memories, photographs, photobooth, travels and yearbooks. | Fully implemented and tested | E6, K5 |
+| 287 | Gazette: Personal newspaper, articles and world news. | Fully implemented and tested | E6, K5 |
 | 289 | Allow users to rename these spaces. | Fully implemented and tested | E6, K5 |
 | 291 | Also include a global companion, search, notifications, settings, statistics, imports, quick capture and custom collections. | Fully implemented and tested | E6, K5, K9 |
 | 293 | Desktop should have an elegant retro folder sidebar. | Implemented but unverified | E6 |
 | 295 | Mobile should have compact bottom navigation and an accessible menu for the remaining modules. | Fully implemented and tested | E6, K9 |
 | 297 | Tablet should support comfortable split-pane layouts. | Implemented but unverified | E6 |
-| 299 | All information must be easy to find without overwhelming the screen with excessive navigation. | Direction, not a feature | — |
+| 299 | All information must be easy to find without overwhelming the screen with excessive navigation. | Direction, not a feature | None |
 
-### 7. HOME — MY PERSONAL DIGITAL DESKTOP
+### 7. HOME: MY PERSONAL DIGITAL DESKTOP
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
@@ -1453,7 +1455,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 374 | This must be a powerful, genuinely useful productivity system. | Direction, not a feature | — |
+| 374 | This must be a powerful, genuinely useful productivity system. | Direction, not a feature | None |
 | 380 | Daily, weekly, monthly and yearly views. | Fully implemented and tested | B2, K1 |
 | 381 | Agenda view. | Fully implemented and tested | B2, K1 |
 | 382 | Time blocking. | Fully implemented and tested | B2, K1 |
@@ -1467,7 +1469,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 390 | Drag-and-drop scheduling. | Fully implemented and tested | B2, K1 |
 | 391 | Editing and rescheduling. | Fully implemented and tested | B2, K1 |
 | 392 | Calendar import and export. | Fully implemented and tested | B2, G1 |
-| 393 | Authorized external calendar integrations. | Partially implemented | A8, K15 — two-way with a real CalDAV server on this computer; iCloud and Fastmail were not tried, and Google needs developer access |
+| 393 | Authorized external calendar integrations. | Partially implemented | A8, K15: two-way with a real CalDAV server on this computer; iCloud and Fastmail were not tried, and Google needs developer access |
 | 394 | Conflict detection. | Fully implemented and tested | B2 |
 | 395 | Time zone support. | Fully implemented and tested | B2 |
 | 396 | Countdown widgets. | Fully implemented and tested | E6, K5 |
@@ -1522,7 +1524,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 468 | Getting Things Done-style processing. | Implemented but unverified | B3 |
 | 469 | Breaking tasks into small actions. | Fully implemented and tested | B3, K1 |
 | 470 | Two-minute tasks. | Fully implemented and tested | B5, K1, K7 |
-| 472 | Users should choose the methods that suit them. | Direction, not a feature | — |
+| 472 | Users should choose the methods that suit them. | Direction, not a feature | None |
 | 478 | Pomodoro timer. | Fully implemented and tested | B4, K7 |
 | 479 | Stopwatch. | Fully implemented and tested | B4, T2 |
 | 480 | Custom focus intervals. | Fully implemented and tested | B4, K7 |
@@ -1546,16 +1548,16 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 505 | Progress toward goals. | Fully implemented and tested | F1, K7 |
 | 506 | Most productive periods based on available data. | Fully implemented and tested | C4, P1 |
 | 507 | Balance between work, hobbies and rest. | Implemented but unverified | F1 |
-| 509 | Do not treat rest as wasted time or measure someone's worth through productivity. | Direction, not a feature | — |
+| 509 | Do not treat rest as wasted time or measure someone's worth through productivity. | Direction, not a feature | None |
 | 513 | Create a button for moments of procrastination or overwhelm. | Fully implemented and tested | B5, K1, K7 |
 | 515 | Ask whether the user is tired, distracted, uncertain, intimidated by the task or dealing with too much at once. | Fully implemented and tested | B5, K1, K7 |
 | 517 | Offer one manageable next action and an optional short focus session. | Fully implemented and tested | B5, K1, K7 |
 
-### 9. FUTURE — THE FIVE-YEAR PLAN
+### 9. FUTURE: THE FIVE-YEAR PLAN
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 521 | This is one of the application's central features. | Direction, not a feature | — |
+| 521 | This is one of the application's central features. | Direction, not a feature | None |
 | 523 | Design it like the attached roadmap mockup, with a row of retro folders representing each year. | Implemented but unverified | B1 |
 | 525 | Allow a rolling five-year plan with any chosen starting year. | Fully implemented and tested | B1, K1 |
 | 529 | Vision. | Fully implemented and tested | B1, K1 |
@@ -1655,7 +1657,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 657 | Constructive reframing. | Fully implemented and tested | B1, K1 |
 | 658 | Evidence of progress. | Fully implemented and tested | B1, K1 |
 | 659 | Action steps associated with each dream. | Fully implemented and tested | B1, K1 |
-| 661 | Present manifestation as a motivational and reflective practice connected to practical action, not as a guarantee of external outcomes. | Direction, not a feature | — |
+| 661 | Present manifestation as a motivational and reflective practice connected to practical action, not as a guarantee of external outcomes. | Direction, not a feature | None |
 | 665 | Allow users to write letters to themselves and select a future date when they can open them. | Fully implemented and tested | C2, K2 |
 | 667 | Include annual time capsules and reminders to revisit old dreams. | Implemented but unverified | C2 |
 
@@ -1697,11 +1699,11 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 710 | Allow importing course plans, study materials, documents and notes. | Fully implemented and tested | G1, K8 |
 | 712 | Connect learning and projects directly to career objectives, focus sessions and the planner. | Fully implemented and tested | B6, K3 |
 
-### 12. JOURNAL — UNDERSTANDING MYSELF
+### 12. JOURNAL: UNDERSTANDING MYSELF
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 716 | The application must not only help someone control their schedule. It must help them understand themselves. | Direction, not a feature | — |
+| 716 | The application must not only help someone control their schedule. It must help them understand themselves. | Direction, not a feature | None |
 | 720 | Create a beautiful writing experience inspired by retro online diaries. | Implemented but unverified | C2 |
 | 724 | Free-form entries. | Fully implemented and tested | C2, K2 |
 | 725 | Daily journaling. | Fully implemented and tested | C2, K2 |
@@ -1778,7 +1780,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 830 | Create a gentle, practical and customizable wellness workspace. | Direction, not a feature | — |
+| 830 | Create a gentle, practical and customizable wellness workspace. | Direction, not a feature | None |
 | 834 | Create a satisfying pixel-art water glass, bottle or watering can. | Implemented but unverified | D1 |
 | 838 | Tap to log water. | Fully implemented and tested | D1, K2 |
 | 839 | Choose serving sizes. | Fully implemented and tested | D1, K2 |
@@ -1795,7 +1797,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 856 | Naps. | Fully implemented and tested | D1, K2 |
 | 857 | Notes. | Fully implemented and tested | D1, K2 |
 | 858 | Weekly and monthly patterns. | Fully implemented and tested | D1, K2 |
-| 859 | Optional authorized device imports. | Partially implemented | A9, K15 — a phone can send readings to a private address; no phone has tried it |
+| 859 | Optional authorized device imports. | Partially implemented | A9, K15: a phone can send readings to a private address; no phone has tried it |
 | 865 | Custom exercise plans. | Fully implemented and tested | D1, K2 |
 | 866 | Weekly workout schedule. | Fully implemented and tested | D1, K2 |
 | 867 | Gym and home workouts. | Fully implemented and tested | D1, K2 |
@@ -1816,7 +1818,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 882 | Timers. | Fully implemented and tested | D1, K2 |
 | 883 | Workout history. | Fully implemented and tested | D1, K2 |
 | 885 | Allow importing existing workout plans. | Fully implemented and tested | G1, K8 |
-| 887 | Make exercise flexible and appropriate to the user's preferences and abilities. | Direction, not a feature | — |
+| 887 | Make exercise flexible and appropriate to the user's preferences and abilities. | Direction, not a feature | None |
 | 893 | Weekly meal planner. | Fully implemented and tested | D1, K2 |
 | 894 | Breakfast, lunch, dinner and snacks. | Fully implemented and tested | D1, K2 |
 | 895 | Meal diary. | Fully implemented and tested | D1, K2 |
@@ -1829,8 +1831,8 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 902 | Dietary preferences. | Fully implemented and tested | D1, K2 |
 | 903 | Allergies. | Fully implemented and tested | D1, K2 |
 | 904 | Shopping budget integration. | Fully implemented and tested | D1 |
-| 906 | Focus on nourishment, convenience, enjoyment and sustainable routines. | Direction, not a feature | — |
-| 908 | Do not enforce restrictive diets or weight-loss targets. | Direction, not a feature | — |
+| 906 | Focus on nourishment, convenience, enjoyment and sustainable routines. | Direction, not a feature | None |
+| 908 | Do not enforce restrictive diets or weight-loss targets. | Direction, not a feature | None |
 | 914 | Daily habits. | Fully implemented and tested | D1, K2 |
 | 915 | Weekly habits. | Fully implemented and tested | D1, K2 |
 | 916 | Custom frequencies. | Fully implemented and tested | D1, K2 |
@@ -1856,7 +1858,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 942 | Digital decluttering. | Implemented but unverified | D1 |
 | 943 | Routine challenges. | Fully implemented and tested | D1 |
 | 945 | Include optional gentle rewards, original pixel-art achievements and completion certificates. | Fully implemented and tested | D1, T2 |
-| 947 | Do not punish people for missed days. | Direction, not a feature | — |
+| 947 | Do not punish people for missed days. | Direction, not a feature | None |
 | 951 | Menstrual cycle. | Fully implemented and tested | D1, K2 |
 | 952 | Personal health notes. | Fully implemented and tested | D1, K11 |
 | 953 | Symptoms. | Fully implemented and tested | D1, K2 |
@@ -1867,9 +1869,9 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 958 | Screen-time records. | Fully implemented and tested | D1, K11 |
 | 959 | Digital wellbeing. | Implemented but unverified | D1 |
 | 961 | Keep sensitive information optional, private and excluded from AI analysis by default. | Fully implemented and tested | C3 |
-| 963 | This is an organizer, not a medical diagnostic tool. | Direction, not a feature | — |
+| 963 | This is an organizer, not a medical diagnostic tool. | Direction, not a feature | None |
 
-### 14. BUDGET — PERSONAL FINANCIAL MANAGEMENT
+### 14. BUDGET: PERSONAL FINANCIAL MANAGEMENT
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
@@ -1916,13 +1918,13 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1031 | Optional authorized bank integrations in later phases. | Blocked by an external dependency or decision | X1 |
 | 1033 | Use transparent calculations. | Fully implemented and tested | D2 |
 | 1035 | Never request bank passwords. | Implemented but unverified | D2 |
-| 1037 | Do not make unqualified investment, tax or legal recommendations. | Direction, not a feature | — |
+| 1037 | Do not make unqualified investment, tax or legal recommendations. | Direction, not a feature | None |
 
-### 15. LIBRARY — BOOKS, MOVIES, MUSIC AND CULTURE
+### 15. LIBRARY: BOOKS, MOVIES, MUSIC AND CULTURE
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 1041 | Create a personal collection space inspired by early internet fandom pages, digital bookshelves and media directories. | Direction, not a feature | — |
+| 1041 | Create a personal collection space inspired by early internet fandom pages, digital bookshelves and media directories. | Direction, not a feature | None |
 | 1047 | Currently reading. | Fully implemented and tested | E1, K3 |
 | 1048 | Want to read. | Fully implemented and tested | E1, K3 |
 | 1049 | Finished. | Fully implemented and tested | E1, K3 |
@@ -2010,11 +2012,11 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1164 | Things to look forward to. | Fully implemented and tested | E1, K3 |
 | 1166 | Archive previous favorites so the user can see how their tastes change over time. | Fully implemented and tested | E1, K3 |
 
-### 16. ARCHIVE — MY LIFE AND MEMORIES
+### 16. ARCHIVE: MY LIFE AND MEMORIES
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 1170 | This should be one of the most emotionally meaningful sections. | Direction, not a feature | — |
+| 1170 | This should be one of the most emotionally meaningful sections. | Direction, not a feature | None |
 | 1174 | Best memories. | Fully implemented and tested | E2, K3, K11 |
 | 1175 | Small happy moments. | Fully implemented and tested | E2, K3, K11 |
 | 1176 | Achievements. | Fully implemented and tested | E2, K3, K11 |
@@ -2090,7 +2092,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1273 | Captions. | Fully implemented and tested | E4, K6 |
 | 1277 | After the photograph sequence, create an original animated pastel-blue and cream pixel-art printer. | Fully implemented and tested | E4, T2 |
 | 1279 | The photograph strip should gradually emerge from the printer slot, as though it is being physically printed. | Fully implemented and tested | E4, T2 |
-| 1281 | Make this tactile, satisfying and delightful. | Direction, not a feature | — |
+| 1281 | Make this tactile, satisfying and delightful. | Direction, not a feature | None |
 | 1285 | Classic vertical three-photo strips. | Fully implemented and tested | E4, K6 |
 | 1286 | Four-photo strips. | Fully implemented and tested | E4, K6 |
 | 1287 | Custom borders. | Fully implemented and tested | E4, K6 |
@@ -2103,18 +2105,18 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1297 | Adding it to a scrapbook. | Fully implemented and tested | E4, T2 |
 | 1298 | Downloading high-resolution JPG or PNG. | Fully implemented and tested | E4, K6 |
 | 1299 | Exporting a print-ready PDF. | Fully implemented and tested | E4, K6 |
-| 1300 | Printing through the device's available print dialog. | Fully implemented and tested | E4, K16 — printed pages were drawn as PDF; no paper was used |
-| 1301 | Sharing a selected strip. | Fully implemented and tested | E4, K16 — with a stand-in for the share menu |
+| 1300 | Printing through the device's available print dialog. | Fully implemented and tested | E4, K16: printed pages were drawn as PDF; no paper was used |
+| 1301 | Sharing a selected strip. | Fully implemented and tested | E4, K16: with a stand-in for the share menu |
 | 1302 | Deleting unwanted images. | Fully implemented and tested | E4, K16 |
 | 1304 | Users should also be able to import existing photographs and turn them into a photobooth strip without using the camera. | Fully implemented and tested | E4, K6 |
 | 1306 | Do not upload captured photos until the user chooses to save them. | Fully implemented and tested | E4, K6 |
-| 1308 | The printer animation is digital. Actual paper printing requires a compatible connected printer. | Direction, not a feature | — |
+| 1308 | The printer animation is digital. Actual paper printing requires a compatible connected printer. | Direction, not a feature | None |
 
 ### 18. TRAVEL AND ADVENTURES
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 1312 | Create a travel planner and personal travel journal. | Direction, not a feature | — |
+| 1312 | Create a travel planner and personal travel journal. | Direction, not a feature | None |
 | 1316 | Travel wishlist. | Fully implemented and tested | E2, K3, K11 |
 | 1317 | Upcoming trips. | Fully implemented and tested | E2, K3, K11 |
 | 1318 | Past trips. | Fully implemented and tested | E2, K3, K11 |
@@ -2137,12 +2139,12 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1336 | Allow importing itineraries, packing lists, reservation documents, trip plans and photographs. | Fully implemented and tested | G1, K8 |
 | 1338 | Connect trips to the calendar, budget, vision boards, journal and archive. | Fully implemented and tested | E2, K3, K11 |
 
-### 19. THE GAZETTE — MY PERSONAL NEWSPAPER
+### 19. THE GAZETTE: MY PERSONAL NEWSPAPER
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 1342 | Create a newspaper inspired by old internet portals combined with vintage editorial layouts. | Direction, not a feature | — |
-| 1344 | The experience should help users stay informed without doomscrolling. | Direction, not a feature | — |
+| 1342 | Create a newspaper inspired by old internet portals combined with vintage editorial layouts. | Direction, not a feature | None |
+| 1344 | The experience should help users stay informed without doomscrolling. | Direction, not a feature | None |
 | 1348 | World news. | Fully implemented and tested | E5, K3, K12 |
 | 1349 | Local news. | Fully implemented and tested | E5, K3, K12 |
 | 1350 | Politics. | Fully implemented and tested | E5, K3, K12 |
@@ -2183,7 +2185,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1397 | A short companion message. | Implemented but unverified | E5 |
 | 1399 | Keep the amount of information manageable. | Implemented but unverified | E5 |
 
-### 20. THE MASCOT — MY DIGITAL COMPANION
+### 20. THE MASCOT: MY DIGITAL COMPANION
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
@@ -2215,7 +2217,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1441 | Keeping the user company. | Implemented but unverified | E6 |
 | 1443 | Give the mascot a customizable miniature digital room inspired by nostalgic personal websites. | Fully implemented and tested | E6, K6 |
 | 1445 | Allow users to decorate the room with original pixel-art furniture, books, plants, posters and personal objects. | Fully implemented and tested | E6, K6 |
-| 1447 | Do not make the mascot appear sick, neglected or upset when users miss tasks. | Direction, not a feature | — |
+| 1447 | Do not make the mascot appear sick, neglected or upset when users miss tasks. | Direction, not a feature | None |
 | 1451 | Allow users to speak to the mascot through an AI chat interface. | Implemented but unverified | C3, X1 |
 | 1455 | Daily organization. | Fully implemented and tested | C3 |
 | 1456 | Goal-setting. | Fully implemented and tested | C3, K7 |
@@ -2282,7 +2284,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1537 | Full opt-out. | Fully implemented and tested | A7, K5, K11 |
 | 1538 | Privacy-safe lock-screen text. | Fully implemented and tested | A7 |
 | 1540 | Use actual device or browser capabilities. Where push notifications are unavailable, provide in-app reminders and explain the limitation. | Implemented but unverified | A7 |
-| 1542 | Notifications should be useful, not overwhelming. | Direction, not a feature | — |
+| 1542 | Notifications should be useful, not overwhelming. | Direction, not a feature | None |
 
 ### 22. STATISTICS AND LIFE INSIGHTS
 
@@ -2325,9 +2327,9 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1601 | Support daily, weekly, monthly, quarterly, annual and all-time filters. | Fully implemented and tested | F1, K7 |
 | 1603 | Use actual logged information and clear calculation methods. | Fully implemented and tested | F1, K7 |
 | 1605 | Missing data is not zero data. | Fully implemented and tested | F1 |
-| 1607 | Do not calculate a universal life score or measure a person's worth through their output. | Direction, not a feature | — |
+| 1607 | Do not calculate a universal life score or measure a person's worth through their output. | Direction, not a feature | None |
 
-### 23. FALLING FORWARD — THE RESET SYSTEM
+### 23. FALLING FORWARD: THE RESET SYSTEM
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
@@ -2351,7 +2353,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1635 | Home reset. | Fully implemented and tested | B5, K1, K7 |
 | 1636 | Custom resets. | Fully implemented and tested | B5, K1, K7 |
 | 1638 | Never erase historical records or falsely mark missed habits as completed. | Fully implemented and tested | B5 |
-| 1640 | Celebrate returning rather than perfection. | Direction, not a feature | — |
+| 1640 | Celebrate returning rather than perfection. | Direction, not a feature | None |
 
 ### 24. LIFE ADMINISTRATION AND CUSTOM MODULES
 
@@ -2391,15 +2393,15 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1681 | Progress targets. | Fully implemented and tested | D4, K6 |
 | 1682 | Custom views. | Fully implemented and tested | D4, K6 |
 | 1683 | Reminders. | Fully implemented and tested | A7, K5, K11 |
-| 1685 | The application needs to grow with its users and support interests that were not anticipated during development. | Direction, not a feature | — |
-| 1687 | Do not make it an insecure password manager or encourage unnecessary storage of sensitive identity documents. | Direction, not a feature | — |
+| 1685 | The application needs to grow with its users and support interests that were not anticipated during development. | Direction, not a feature | None |
+| 1687 | Do not make it an insecure password manager or encourage unnecessary storage of sensitive identity documents. | Direction, not a feature | None |
 
 ### 25. UNIVERSAL IMPORT SYSTEM
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 1691 | This is non-negotiable. | Direction, not a feature | — |
-| 1693 | I do not want people to have to rebuild their existing lives manually inside the application. | Direction, not a feature | — |
+| 1691 | This is non-negotiable. | Direction, not a feature | None |
+| 1693 | I do not want people to have to rebuild their existing lives manually inside the application. | Direction, not a feature | None |
 | 1695 | Include a universal Import button in the main toolbar and context-specific import buttons wherever appropriate. | Fully implemented and tested | G1, K8 |
 | 1697 | Support file selection, drag-and-drop, copy-and-paste and mobile camera or photo-library access. | Implemented but unverified | G1 |
 | 1701 | JPG. | Fully implemented and tested | G1, K16 |
@@ -2448,7 +2450,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1768 | Do not invent missing information. | Fully implemented and tested | G1 |
 | 1770 | Allow users to import files simply as attachments if structured extraction is not available. | Fully implemented and tested | G1, K8 |
 | 1772 | Never silently overwrite data. | Fully implemented and tested | A5 |
-| 1774 | Do not claim to support a file type until its actual import process works. | Direction, not a feature | — |
+| 1774 | Do not claim to support a file type until its actual import process works. | Direction, not a feature | None |
 | 1776 | Only retrieve material from authorized sources. If automatic importing from an external website is unavailable, allow users to save links or upload their own authorized copies. | Implemented but unverified | G1 |
 | 1780 | Allow users to export their records, collections, journals, goals, budgets, media libraries, vision boards, photobooth strips and memories into appropriate formats. | Fully implemented and tested | A5, K8 |
 | 1782 | Include full-account data export and backup options. | Fully implemented and tested | A5 |
@@ -2549,12 +2551,12 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 1894 | Use a modern, maintainable and scalable architecture. | Direction, not a feature | — |
+| 1894 | Use a modern, maintainable and scalable architecture. | Direction, not a feature | None |
 | 1898 | React. | Implemented but unverified | A4 |
-| 1899 | TypeScript. | Direction, not a feature | — |
-| 1900 | Next.js or an appropriate equivalent. | Direction, not a feature | — |
-| 1901 | PostgreSQL. | Direction, not a feature | — |
-| 1902 | Supabase or an equivalent managed backend. | Direction, not a feature | — |
+| 1899 | TypeScript. | Direction, not a feature | None |
+| 1900 | Next.js or an appropriate equivalent. | Direction, not a feature | None |
+| 1901 | PostgreSQL. | Direction, not a feature | None |
+| 1902 | Supabase or an equivalent managed backend. | Direction, not a feature | None |
 | 1903 | Secure private file storage. | Fully implemented and tested | A6 |
 | 1904 | Reusable components. | Implemented but unverified | E6 |
 | 1905 | Accessible calendar tools. | Fully implemented and tested | B2, K1 |
@@ -2562,8 +2564,8 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1907 | Reliable data visualizations. | Implemented but unverified | F1 |
 | 1908 | Server-side API integrations. | Fully implemented and tested | E5 |
 | 1909 | Progressive Web App functionality. | Implemented but unverified | A4 |
-| 1911 | Adapt these decisions to the available environment. | Direction, not a feature | — |
-| 1913 | Do not unnecessarily replace an existing functional stack. | Direction, not a feature | — |
+| 1911 | Adapt these decisions to the available environment. | Direction, not a feature | None |
+| 1913 | Do not unnecessarily replace an existing functional stack. | Direction, not a feature | None |
 | 1917 | Start with a responsive installable Progressive Web App supporting phones, tablets and computers. | Implemented but unverified | A4 |
 | 1921 | Application manifest. | Implemented but unverified | A4 |
 | 1922 | Original app icons. | Implemented but unverified | A4 |
@@ -2575,10 +2577,10 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1928 | Camera permissions. | Implemented but unverified | E4 |
 | 1929 | Supported notifications. | Implemented but unverified | A7 |
 | 1931 | Plan for native iOS and Android versions or wrappers where native capabilities are required. | Implemented but unverified | A4 |
-| 1933 | Do not claim a web app has every native mobile capability. | Direction, not a feature | — |
+| 1933 | Do not claim a web app has every native mobile capability. | Direction, not a feature | None |
 | 1937 | Real persistence and synchronization are essential. | Fully implemented and tested | A2 |
 | 1939 | Do not use localStorage as the sole database for an application intended to sync across multiple devices and accounts. | Fully implemented and tested | A1 |
-| 1941 | Local storage may be used for appropriate caching and offline functionality. | Direction, not a feature | — |
+| 1941 | Local storage may be used for appropriate caching and offline functionality. | Direction, not a feature | None |
 | 1943 | Preserve drafts. | Fully implemented and tested | A2, K2 |
 | 1945 | Use stable record identifiers, timestamps, database migrations and reliable data relationships. | Fully implemented and tested | A5 |
 | 1947 | Never erase existing user data when implementing new features. | Fully implemented and tested | A5 |
@@ -2619,12 +2621,12 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 1987 | Saved articles. | Fully implemented and tested | R1, K4 |
 | 1989 | Ensure appropriate ownership and access restrictions throughout. | Fully implemented and tested | A1 |
 | 1993 | Treat integrations as independent, configurable services. | Implemented but unverified | A4 |
-| 1997 | Authorized calendars. | Partially implemented | A8, K15 — two-way with a real CalDAV server on this computer; iCloud and Fastmail were not tried, and Google needs developer access |
-| 1998 | Book metadata. | Fully implemented and tested | E1, K12 — Open Library was out of reach here, so Apple’s book catalog answered instead |
+| 1997 | Authorized calendars. | Partially implemented | A8, K15: two-way with a real CalDAV server on this computer; iCloud and Fastmail were not tried, and Google needs developer access |
+| 1998 | Book metadata. | Fully implemented and tested | E1, K12: Open Library was out of reach here, so Apple’s book catalog answered instead |
 | 1999 | Movie metadata. | Fully implemented and tested | V7 |
 | 2000 | News feeds. | Fully implemented and tested | E5 |
 | 2001 | Weather. | Fully implemented and tested | E5, K12 |
-| 2002 | Authorized health platforms. | Partially implemented | A9, K15 — a phone can send readings to a private address; no phone has tried it |
+| 2002 | Authorized health platforms. | Partially implemented | A9, K15: a phone can send readings to a private address; no phone has tried it |
 | 2003 | AI chat. | Blocked by an external dependency or decision | C3, X1 |
 | 2004 | Voice transcription. | Blocked by an external dependency or decision | X1 |
 | 2005 | Financial imports. | Fully implemented and tested | G1 |
@@ -2650,24 +2652,24 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 2028 | Provide understandable errors. | Implemented but unverified | T2 |
 | 2029 | Ask for confirmation before destructive actions. | Fully implemented and tested | T2, K11 |
 | 2030 | Offer undo where practical. | Fully implemented and tested | T2 |
-| 2032 | The nostalgic style must never make the application difficult to use. | Direction, not a feature | — |
-| 2036 | Endless rows of cards. | Direction, not a feature | — |
-| 2037 | Overly dense information. | Direction, not a feature | — |
-| 2038 | Tiny unreadable fonts. | Direction, not a feature | — |
-| 2039 | Excessive popups. | Direction, not a feature | — |
-| 2040 | Decorative buttons without purpose. | Direction, not a feature | — |
-| 2041 | Overlapping layouts. | Direction, not a feature | — |
-| 2042 | Fake progress. | Direction, not a feature | — |
-| 2043 | Punitive notifications. | Direction, not a feature | — |
-| 2044 | Unnecessary dashboards. | Direction, not a feature | — |
-| 2046 | The most important information should be immediately visible, while everything else remains easy to access. | Direction, not a feature | — |
+| 2032 | The nostalgic style must never make the application difficult to use. | Direction, not a feature | None |
+| 2036 | Endless rows of cards. | Direction, not a feature | None |
+| 2037 | Overly dense information. | Direction, not a feature | None |
+| 2038 | Tiny unreadable fonts. | Direction, not a feature | None |
+| 2039 | Excessive popups. | Direction, not a feature | None |
+| 2040 | Decorative buttons without purpose. | Direction, not a feature | None |
+| 2041 | Overlapping layouts. | Direction, not a feature | None |
+| 2042 | Fake progress. | Direction, not a feature | None |
+| 2043 | Punitive notifications. | Direction, not a feature | None |
+| 2044 | Unnecessary dashboards. | Direction, not a feature | None |
+| 2046 | The most important information should be immediately visible, while everything else remains easy to access. | Direction, not a feature | None |
 
 ### 32. DEVELOPMENT ROADMAP
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 2050 | Do not attempt to superficially generate the entire product in one implementation. | Direction, not a feature | — |
-| 2052 | Treat this specification as the complete product roadmap. | Direction, not a feature | — |
+| 2050 | Do not attempt to superficially generate the entire product in one implementation. | Direction, not a feature | None |
+| 2052 | Treat this specification as the complete product roadmap. | Direction, not a feature | None |
 | 2058 | Authentication. | Fully implemented and tested | A1 |
 | 2059 | User profiles. | Fully implemented and tested | E6, K5 |
 | 2060 | Database. | Fully implemented and tested | A5 |
@@ -2741,22 +2743,22 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 2151 | Security review. | Implemented but unverified | A1, E7 |
 | 2152 | Privacy review. | Implemented but unverified | A1, E7 |
 | 2153 | Import and export testing. | Fully implemented and tested | A5, G1 |
-| 2154 | Notification testing. | Partially implemented | A7, K5, K11 — a real push has not been delivered |
-| 2155 | Accessibility review. | Partially implemented | T2, K10 — no screen reader has been used |
+| 2154 | Notification testing. | Partially implemented | A7, K5, K11: a real push has not been delivered |
+| 2155 | Accessibility review. | Partially implemented | T2, K10: no screen reader has been used |
 | 2156 | Performance improvements. | Fully implemented and tested | E6, K8 |
 | 2157 | Responsive layout review. | Fully implemented and tested | T2 |
-| 2158 | Bug fixes. | Direction, not a feature | — |
+| 2158 | Bug fixes. | Direction, not a feature | None |
 | 2159 | Final visual consistency. | Blocked by an external dependency or decision | X2 |
 | 2160 | Deployment. | Blocked by an external dependency or decision | X1 |
 | 2161 | Installation instructions. | Implemented but unverified | A4 |
-| 2163 | Maintain a master feature checklist distinguishing completed, in progress, planned and blocked functionality. | Direction, not a feature | — |
-| 2165 | Preserve all previously functioning features between phases. | Direction, not a feature | — |
+| 2163 | Maintain a master feature checklist distinguishing completed, in progress, planned and blocked functionality. | Direction, not a feature | None |
+| 2165 | Preserve all previously functioning features between phases. | Direction, not a feature | None |
 
 ### 33. QUALITY AND ACCEPTANCE CRITERIA
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 2169 | A feature is not complete simply because its page exists. | Direction, not a feature | — |
+| 2169 | A feature is not complete simply because its page exists. | Direction, not a feature | None |
 | 2173 | Creating a goal, breaking it into milestones and linking it to daily tasks. | Fully implemented and tested | B1, D1 |
 | 2174 | Completing tasks and updating relevant goal progress. | Fully implemented and tested | B1, D1 |
 | 2175 | Saving water, sleep, habit and journal records after closing and reopening the application. | Fully implemented and tested | B1, D1 |
@@ -2781,7 +2783,7 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | 2194 | Changing themes without breaking readability. | Fully implemented and tested | T2 |
 | 2195 | Maintaining functional features during updates. | Fully implemented and tested | A5 |
 | 2197 | Do not use invented demonstration statistics as real user data. | Fully implemented and tested | E6, K5 |
-| 2199 | If a sample workspace is provided, mark it clearly as fictional and make it removable. | Direction, not a feature | — |
+| 2199 | If a sample workspace is provided, mark it clearly as fictional and make it removable. | Direction, not a feature | None |
 
 ### 34. WHAT I WANT YOU TO DO FIRST
 
@@ -2789,38 +2791,38 @@ Fully implemented and tested 600 · Implemented but unverified 49 · Partially i
 | --- | --- | --- | --- |
 | 2205 | Review the attached visuals. | Blocked by an external dependency or decision | X2 |
 | 2206 | Use the newest retro blue-and-cream mockups as the main design references. | Blocked by an external dependency or decision | X2 |
-| 2207 | Understand the product's emotional and functional identity. | Direction, not a feature | — |
+| 2207 | Understand the product's emotional and functional identity. | Direction, not a feature | None |
 | 2208 | Define the complete navigation hierarchy. | Implemented but unverified | A4 |
 | 2209 | Define the underlying data architecture. | Implemented but unverified | A4 |
 | 2210 | Establish the design system. | Implemented but unverified | A4 |
-| 2211 | Create the complete master feature checklist. | Direction, not a feature | — |
+| 2211 | Create the complete master feature checklist. | Direction, not a feature | None |
 | 2212 | Identify necessary external services and estimated ongoing costs. | Implemented but unverified | A4 |
 | 2213 | Determine which functionality is available immediately and which requires additional integrations. | Implemented but unverified | A4 |
-| 2214 | Identify essential architectural decisions. | Direction, not a feature | — |
-| 2215 | Begin implementing Phase 1. | Direction, not a feature | — |
-| 2217 | Do not stop after making a plan. | Direction, not a feature | — |
-| 2219 | Do not stop after making a beautiful homepage. | Direction, not a feature | — |
-| 2221 | Do not reduce this into a generic productivity app. | Direction, not a feature | — |
-| 2223 | Do not ask me to make every small design or technical decision. | Direction, not a feature | — |
-| 2225 | Make thoughtful decisions independently, explain important assumptions and ask me only when a choice materially affects security, cost, architecture or the product's identity. | Direction, not a feature | — |
+| 2214 | Identify essential architectural decisions. | Direction, not a feature | None |
+| 2215 | Begin implementing Phase 1. | Direction, not a feature | None |
+| 2217 | Do not stop after making a plan. | Direction, not a feature | None |
+| 2219 | Do not stop after making a beautiful homepage. | Direction, not a feature | None |
+| 2221 | Do not reduce this into a generic productivity app. | Direction, not a feature | None |
+| 2223 | Do not ask me to make every small design or technical decision. | Direction, not a feature | None |
+| 2225 | Make thoughtful decisions independently, explain important assumptions and ask me only when a choice materially affects security, cost, architecture or the product's identity. | Direction, not a feature | None |
 
 ### 35. THE ULTIMATE EXPERIENCE
 
 | Line | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 2229 | I want this application to feel like the home of someone's entire personal universe. | Direction, not a feature | — |
-| 2231 | A nostalgic little internet world that belongs to them. | Direction, not a feature | — |
-| 2233 | A place to plan a future career, become more productive, finish projects, save money, build habits, take care of themselves, learn about the world, explore hobbies, understand emotions, collect favorite books and films, take photographs and remember the little moments. | Direction, not a feature | — |
-| 2235 | Something beautiful enough to inspire them. | Direction, not a feature | — |
-| 2237 | Practical enough to rely on every day. | Direction, not a feature | — |
-| 2239 | Intelligent enough to help them recognize their patterns. | Direction, not a feature | — |
-| 2241 | Flexible enough to change as they change. | Direction, not a feature | — |
-| 2243 | Personal enough to feel like home. | Direction, not a feature | — |
-| 2245 | I am ambitious, and I want this application to support that ambition without making my life feel like an endless list of things I have failed to accomplish. | Direction, not a feature | — |
-| 2247 | It should hold both my aspirations and the ordinary, imperfect, beautiful experience of being human. | Direction, not a feature | — |
-| 2249 | Build a personal corner of the internet that makes life feel exciting again. | Direction, not a feature | — |
-| 2251 | EVERFORWARD.exe | Direction, not a feature | — |
-| 2253 | MY LIFE. MY ARCHIVE. MY BECOMING. | Direction, not a feature | — |
-| 2255 | NO FALLING BEHIND. ONLY FALLING FORWARD. | Direction, not a feature | — |
+| 2229 | I want this application to feel like the home of someone's entire personal universe. | Direction, not a feature | None |
+| 2231 | A nostalgic little internet world that belongs to them. | Direction, not a feature | None |
+| 2233 | A place to plan a future career, become more productive, finish projects, save money, build habits, take care of themselves, learn about the world, explore hobbies, understand emotions, collect favorite books and films, take photographs and remember the little moments. | Direction, not a feature | None |
+| 2235 | Something beautiful enough to inspire them. | Direction, not a feature | None |
+| 2237 | Practical enough to rely on every day. | Direction, not a feature | None |
+| 2239 | Intelligent enough to help them recognize their patterns. | Direction, not a feature | None |
+| 2241 | Flexible enough to change as they change. | Direction, not a feature | None |
+| 2243 | Personal enough to feel like home. | Direction, not a feature | None |
+| 2245 | I am ambitious, and I want this application to support that ambition without making my life feel like an endless list of things I have failed to accomplish. | Direction, not a feature | None |
+| 2247 | It should hold both my aspirations and the ordinary, imperfect, beautiful experience of being human. | Direction, not a feature | None |
+| 2249 | Build a personal corner of the internet that makes life feel exciting again. | Direction, not a feature | None |
+| 2251 | EVERFORWARD.exe | Direction, not a feature | None |
+| 2253 | MY LIFE. MY ARCHIVE. MY BECOMING. | Direction, not a feature | None |
+| 2255 | NO FALLING BEHIND. ONLY FALLING FORWARD. | Direction, not a feature | None |
 
 Fully implemented and tested 1145 · Implemented but unverified 150 · Partially implemented 10 · Missing 0 · Blocked by an external dependency or decision 16 · Direction, not a feature 135.

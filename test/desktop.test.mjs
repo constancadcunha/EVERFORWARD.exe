@@ -43,7 +43,7 @@ test('a desktop can suit the hour, be renamed, and lead to any page',()=>{
 });
 
 test('the greeting follows the hour, and a note never mentions what was missed or reads the calendar without permission',()=>{
-  assert.equal(greetingFor('Ada','08:10'),'Good morning, Ada.');assert.equal(greetingFor('Ada','13:00'),'Good afternoon, Ada.');assert.equal(greetingFor('','19:00'),'Good evening.');assert.equal(greetingFor('Ada','02:00'),'It’s quiet out, Ada.');
+  assert.equal(greetingFor('Ada','08:10'),'Good morning, Ada.');assert.equal(greetingFor('Ada','13:00'),'Good afternoon, Ada.');assert.equal(greetingFor('','19:00'),'Good evening.');assert.equal(greetingFor('Ada','02:00'),'It’s late, Ada.');
   const upcoming=[{title:'Dentist',occurrence:'2027-01-01',time:'15:00'}],note=topics=>littleNote({profile:{companion:{topics}},clock:'10:00',today:'2027-01-01',upcoming});
   assert.match(note(['schedule']),/Dentist/);assert.doesNotMatch(note([]),/Dentist/);
   for(let hour=0;hour<24;hour++)assert.doesNotMatch(littleNote({profile:{},clock:String(hour).padStart(2,'0')+':00',today:'2027-01-02'}),/miss|forgot|streak|haven’t|should/i);

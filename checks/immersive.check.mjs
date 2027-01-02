@@ -81,7 +81,7 @@ describe('looking back',{concurrency:2},()=>{
   test('a weekly review is written beside the records, kept as one reflection, and never counts silence as zero',async t=>{
     const {person}=await visit(t);const {page,main,records,reload,add}=await person('Reviewer',{motion:false});
     await add('focus','Drawing',{date:today(),amount:90});await reload('stats/review');
-    const spread=main.locator('.review-spread');await spread.getByRole('row',{name:/Focus 1\.5 h —/}).waitFor();
+    const spread=main.locator('.review-spread');await spread.getByRole('row',{name:/Focus 1\.5 h No data/}).waitFor();
     assert.equal(await spread.getByRole('row',{name:/Sleep/}).count(),0,'a measure with nothing in either week is left out');
     await spread.getByLabel('What worked').fill('Mornings');await spread.getByLabel('What was difficult').fill('The rain');await spread.getByLabel('What was difficult').blur();
     await spread.getByRole('button',{name:'Open it as a journal page'}).waitFor();await page.waitForTimeout(400);

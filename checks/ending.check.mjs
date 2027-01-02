@@ -44,7 +44,7 @@ describe('ending',{concurrency:2},()=>{
       const pdf=await page.pdf({format:'A4',path:shots&&shots+'/strip.pdf'});assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,'one sheet');await page.emulateMedia({media:null});
     }
     await dialog.getByRole('button',{name:'Save to Archive'}).click();await dialog.waitFor({state:'detached'});assert.equal((await api('storage')).count,1);
-    await reload('archive/photobooth');await main.getByRole('button',{name:/Photo strip/}).first().click();await dialog.getByRole('button',{name:/^Delete/}).click();await dialog.getByRole('button',{name:/^(Yes|Delete)/}).last().click();await dialog.waitFor({state:'detached'});
+    await reload('archive/photobooth');await main.getByRole('button',{name:/Photo strip/}).first().click();await dialog.getByRole('button',{name:/^Delete/}).click();await dialog.getByRole('button',{name:/^Hold to delete/}).click({delay:750});await dialog.waitFor({state:'detached'});
     for(let i=0;i<40&&((await records('photostrip')).length||(await api('storage')).count);i++)await page.waitForTimeout(200);
     assert.equal((await records('photostrip')).length,0);assert.equal((await api('storage')).count,0,'the picture is gone too');
   });

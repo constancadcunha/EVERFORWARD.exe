@@ -9,7 +9,7 @@ export const worlds={
   planner:{room:'the planning desk',pages:{
     room:['The Desk'],today:['Today','agenda','planner','The book, open at today'],day:['Day','agenda','planner','Your agenda, open at the day'],week:['Week','spread','planner','Seven days across two pages'],month:['Month','wall','calendar','The calendar on the wall'],year:['Year','wall','calendar','The whole year, pinned up'],agenda:['Agenda','cards','notebooks','What is coming, card by card'],
     tasks:['Tasks','clipboard','board','The list on the clipboard'],inbox:['Inbox','tray','inbox','Loose papers, waiting to be sorted'],projects:['Projects','folder','folders','One folder for each thing you’re making'],focus:['Focus','desk','clock','Lamp on, door closed'],
-    reviews:['Review','notebook','notebooks','Looking back, routines and what they show'],ideal:['Ideal week','grid','board','A pattern to lean on, in pencil'],notes:['Planning notes','notebook','notebooks','What a day, a week or a month is for'],reminders:['Reminders','sticky','board','Little notes stuck where you’ll see them'],calendars:['Calendars','screen','computer','Calendars you follow'],resets:['Falling Forward','letter','window','Every time you began again']},
+    reviews:['Review','notebook','notebooks','Looking back, routines and what they show'],ideal:['Ideal week','notebook','board','A pattern to lean on, in pencil'],notes:['Planning notes','notebook','notebooks','What a day, a week or a month is for'],reminders:['Reminders','wall','board','Little notes stuck where you’ll see them'],calendars:['Calendars','wall','computer','Calendars you follow'],resets:['Falling Forward','notebook','window','Every time you began again']},
     // Six places that are always there, whatever is open. Each opens on its first page.
     opens:'today',main:{Today:['today'],Calendar:['month','day','week','year','agenda','calendars','reminders'],Tasks:['tasks','inbox'],Projects:['projects'],Focus:['focus'],Review:['reviews','ideal','notes','resets']}},
   future:{room:'the drawing table',pages:{
@@ -28,10 +28,10 @@ export const worlds={
   library:{room:'the shelves',pages:{
     books:['Books','catalogue','shelf1','The card catalogue'],screen:['Films and TV','catalogue','shelf1','The card catalogue'],music:['Music','catalogue','shelf1','The card catalogue'],hobbies:['Hobbies','folder','books','Projects and sessions'],ideas:['Culture and ideas','notebook','table','A commonplace book'],favorites:['My favorites right now','web','computer','A page of your own']},
     groups:{Shelves:['books','screen','music'],More:['hobbies','ideas','favorites']}},
-  archive:{room:'the archive',pages:{
+  archive:{room:'the archive room',pages:{
     room:['The room'],memories:['Memories','album','albums','The photo albums'],jar:['Memory jar','jars','jar','Reach in'],scrapbook:['Scrapbook','kraft','boxes','Paper, scissors, glue'],photobooth:['Photobooth','booth','booth','Every strip so far'],trips:['Travel','map','suitcase','Where you’ve been and where you’re going'],yearbook:['Yearbook','album','trunk','A year, bound'],files:['Files','drawer','drawers','The filing drawers']},
     groups:{Kept:['memories','jar','trips','files'],Made:['scrapbook','photobooth','yearbook']}},
-  study:{room:'the study',pages:{
+  study:{room:'the study room',pages:{
     room:['The room'],desk:['Study desk','chalk','board','What’s on the chalkboard'],cards:['Flashcards','cards','cards','One question at a time'],notes:['Notes','notebook','folders','Lectures, readings and questions'],subjects:['Subjects and skills','folder','subjects','What you’re learning']}},
   admin:{room:'the hallway',pages:{
     room:['The room'],people:['People and dates','address','phone','The address book'],home:['Home and shopping','fridge','cleaning','The list on the fridge'],papers:['Documents and things','drawer','drawers','The filing cabinet'],decisions:['Decisions and ideas','notebook','keys','Thinking it through'],bucket:['Bucket list','cards','shelf','Someday, and why'],links:['Bookmarks','screen','books','Places on the internet worth keeping']},
@@ -42,7 +42,7 @@ export const worlds={
   identity:{room:'your room',pages:{
     room:['My room'],topics:['Personal encyclopedia','notebook','books','You, from A to Z'],wheel:['Life Wheel','grid','chair','How each part of life feels'],insights:['Patterns','printout','computer','What your own records show'],timeline:['How I’ve changed','album','gallery','Your own words, over time']}},
   stats:{room:'the observatory',pages:{
-    room:['The observatory'],numbers:['In numbers','notebook','records','The period in a few sentences'],review:['Looking back','notebook','globe','A week, a month or a year, in your own words'],charts:['Charts','printout','charts','How things moved over time'],lists:['Breakdowns','printout','scrolls','Where time and money went'],goals:['Where things stand','map','telescope','Open goals and skills'],years:['Year beside year','ledger','records','The same dates, compared fairly']},
+    room:['The observatory'],numbers:['In numbers','notebook','records','The period in a few sentences'],review:['Looking back','notebook','globe','A week, a month or a year, in your own words'],charts:['Charts','printout','charts','How things moved over time'],lists:['Breakdowns','printout','scrolls','Where time and money went'],goals:['Where things stand','printout','telescope','Open goals and skills'],years:['Year beside year','ledger','records','The same dates, compared fairly']},
     groups:{Reports:['numbers','review','charts'],Compare:['lists','goals','years']}},
 };
 export const kept=(key,fallback='')=>{try{return localStorage.getItem(key)??fallback;}catch{return fallback;}};

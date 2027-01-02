@@ -45,7 +45,7 @@ export function CalendarPartner() {
       {state.left>0&&<p className="muted">{state.left===1?'1 event stays':state.left+' events stay'} only in that calendar, because {state.left===1?'it has':'they have'} guests or a repeat this app can’t edit safely. Subscribe to its address below to see {state.left===1?'it':'them'} here too.</p>}
       {!!state.waiting.length&&<><h4>Your choice</h4><ul className="sync-choices">{state.waiting.slice(0,20).map(item=><Decision key={item.id} {...{item,busy,decide}}/>)}</ul>
         {removed.length>1&&<div className="button-group"><button type="button" className="button" disabled={busy} onClick={()=>decide(removed.map(item=>item.id),'there')}>Bring back all {removed.length}</button><button type="button" className="button" disabled={busy} onClick={()=>decide(removed.map(item=>item.id),'here')}>Delete all {removed.length} there too</button></div>}</>}
-      <div className="form-actions"><button type="button" className="primary" disabled={busy} onClick={()=>run(async()=>{const next=await api('calendar-account/sync','POST',{});setState(next);await refresh();say(next.count.received+next.count.sent?plural(next.count.received,'change')+' came in, '+next.count.sent+' went out.':'Both calendars already match.');})}><RefreshCw size={14}/>{busy?'Checking…':'Sync now'}</button><button type="button" className="button" disabled={busy} onClick={()=>run(async()=>{await api('calendar-account','DELETE');setState({connected:false});say('Disconnected. Your events stay in both places.');})}>Disconnect</button></div>
+      <div className="form-actions"><button data-busy={busy||undefined} type="button" className="primary" disabled={busy} onClick={()=>run(async()=>{const next=await api('calendar-account/sync','POST',{});setState(next);await refresh();say(next.count.received+next.count.sent?plural(next.count.received,'change')+' came in, '+next.count.sent+' went out.':'Both calendars already match.');})}><RefreshCw size={14}/>{busy?'Checking…':'Sync now'}</button><button type="button" className="button" disabled={busy} onClick={()=>run(async()=>{await api('calendar-account','DELETE');setState({connected:false});say('Disconnected. Your events stay in both places.');})}>Disconnect</button></div>
     </>:<>
       <p className="muted">Events you add or change here appear in the other calendar, and the other way round. Notes stay here unless you say otherwise, and meetings with guests are never touched.</p>
       {!open?<button type="button" className="button" onClick={()=>setOpen(true)}><CalendarSync size={14}/>Connect a calendar</button>:<form className="form" onSubmit={event=>{event.preventDefault();run(async()=>{
@@ -61,7 +61,7 @@ export function CalendarPartner() {
         {found&&(found.length?<><label>Which calendar<select value={calendar} onChange={event=>setCalendar(event.target.value)}>{found.map(item=><option key={item.url} value={item.url}>{item.name}</option>)}</select></label>
           <label className="inline"><input type="checkbox" checked={notes} onChange={event=>setNotes(event.target.checked)}/>Share event notes too</label>
           <p className="muted">Your events from the last month onward go to this calendar, and its events come here. Anyone who shares that calendar will see them.</p></>:<p role="status">This account has no calendar you can change.</p>)}
-        <div className="form-actions"><button className="primary" disabled={busy||found&&!found.length}>{busy?'One moment…':found?'Connect':'Find my calendars'}</button><button type="button" className="button plain" onClick={()=>{setOpen(false);setFound(null);setLogin({url:'',username:'',password:''});}}>Cancel</button></div>
+        <div className="form-actions"><button data-busy={busy||undefined} className="primary" disabled={busy||found&&!found.length}>{busy?'One moment…':found?'Connect':'Find my calendars'}</button><button type="button" className="button plain" onClick={()=>{setOpen(false);setFound(null);setLogin({url:'',username:'',password:''});}}>Cancel</button></div>
       </form>}
     </>}
     <Failure text={error}/>
@@ -89,7 +89,7 @@ export function PageDetails({url,draft,update,author}) {
   const [busy,setBusy]=useState(false);
   const [note,setNote]=useState('');
   if(!/^https?:\/\/[^\s/]+\.[^\s]+/.test(url||''))return null;
-  return <div className="form-inline"><button type="button" className="button" disabled={busy} onClick={async()=>{
+  return <div className="form-inline"><button data-busy={busy||undefined} type="button" className="button" disabled={busy} onClick={async()=>{
     setBusy(true);setNote('');
     try{
       const page=await api('page?'+new URLSearchParams({url}));

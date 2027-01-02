@@ -1,12 +1,13 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, Bell, House, Import, Menu, Monitor, PanelLeft, Plus, Search, UserRound, X } from './glyphs.js';
+import { Lock, ArrowDownToLine, ArrowLeft, ArrowRight, Bell, House, Import, Menu, Monitor, PanelLeft, Plus, Search, UserRound, X } from './glyphs.js';
 import { additionFor,api,calendarEntries,dateKey,datedTasks,example,fileUrl,fullDate,hiddenFromSearch,kinds,pictureFor,retired,route,spaces } from './model';
 import { Dialog, Empty, Places, useLayout, usePhone, useUpright } from './components';
 import { arrange,currentTab,modes,roomStore,sheets,tabsOf,worlds } from './worlds';
-import { ContextMenu,FocusBar,Folders,Lifted,ModeMenu,SaveLight,StartMenu,WorldView,setMode } from './shell';
+import { ContextMenu,FocusBar,Folders,stayOn,ModeMenu,SaveLight,StartMenu,WorldView,setMode } from './shell';
 import { CallBack,CompanionCorner } from './corner';
 import { SearchBox } from './search';
+import { Tips } from './tips';
 import { LockScreen,forgetLock,lockNow,useLock } from './lock';
 import { stopAmbience } from './ambience';
 import { AccountRecovery,AuthForm,EntryForm,ImportHistory,NewMenu,RestoreForm,SyncPanel } from './forms';
@@ -18,12 +19,8 @@ import { dueNotices,goalProgress,quietNow } from './engine';
 import { FocusRoom,FocusStatus,Notices,chime,elapsedOf,initialFocus,isRunning } from './focus';
 import { Dashboard } from './home';
 import { Pixel,PixelIcon } from './pixels';
-import './painted.css';
-import './os.css';
-import './soft.css';
-import './desktop.css';
-import './planner.css';
-import './cycle.css';
+import './styles.css';
+import { Motion,Skeleton } from './motion';
 
 // Safari doesn't focus a button that is clicked, so a dialog wouldn't know where to send the keyboard when it closes.
 document.addEventListener('click',event=>{
@@ -204,7 +201,7 @@ function App() {
     for(const [key,value] of Object.entries({title,date,category}))if(value)params.set(key,value);
     const record=await api('assets?'+params,'POST',file);
     setWorkspace(current=>({...current,records:[record,...current.records]}));
-    say(kinds[kind][0]+' saved.');
+    say('Your '+kinds[kind][0].toLowerCase()+' is saved.');
   }
   function open(type,fields={}) {
     if(!type){close();return;}
@@ -258,13 +255,13 @@ function App() {
           try{state=await refreshWorkspace();setWorkspace(state);saved=state.records.find(record=>record.id===saved.id)||saved;}
           catch(error){if(error.status)throw error;}
         }
-        if(!quiet)say(state.pending?.length ? 'Saved on this device. Review sync status for pending edits.' : kinds[entry.kind][0]+' saved.');
+        if(!quiet)say(state.pending?.length ? 'Saved on this device. Review sync status for pending edits.' : 'Your '+kinds[entry.kind][0].toLowerCase()+' is saved.');
       }else{
         saved=await api('records','POST',entry);
         setWorkspace(current=>({...current,records:[saved,...current.records.filter(record=>record.id!==saved.id)]}));
         // Finishing one of these can also update a habit, a skill or the budget.
         if(['workout','meal','course','careerItem'].includes(saved.kind))setWorkspace(await refreshWorkspace());
-        if(!quiet)say(kinds[saved.kind][0]+' saved.',withoutUndo.includes(saved.kind)?undefined:async()=>{
+        if(!quiet)say('Your '+kinds[saved.kind][0].toLowerCase()+' is saved.',withoutUndo.includes(saved.kind)?undefined:async()=>{
           return previous?Boolean(await save({...previous,version:saved.version},true,true)):remove(saved,true,true);
         });
       }
@@ -297,7 +294,7 @@ function App() {
       const linked=records.filter(record=>record.id!==entry.id&&JSON.stringify(record).includes(entry.id));
       await api('records/'+entry.id+'?version='+entry.version,'DELETE');
       setWorkspace(await refreshWorkspace());
-      if(!quiet)say(kinds[entry.kind][0]+' deleted.',assetIds(entry).length?undefined:()=>restore(entry,linked));
+      if(!quiet)say('Your '+kinds[entry.kind][0].toLowerCase()+' is deleted.',assetIds(entry).length?undefined:()=>restore(entry,linked));
       if(!keepOpen)close();
       return true;
     }catch(error){if(!keepOpen)throw error;say(error.message);return false;}
@@ -350,7 +347,7 @@ function App() {
     refreshWorkspace().then(setWorkspace).catch(()=>{});
     const next=modal.after||null;
     setModal(isNew?{type:'onboarding',after:next}:next);
-    say(isNew?'Your private workspace is ready.':'Signed in.');
+    say(isNew?'Your private workspace is ready.':'You’re signed in.');
   }
   const begun=useRef(0);
   async function saveProfile(value,first=[]){
@@ -365,7 +362,7 @@ function App() {
     }
     begun.current=0;
     if(offlineEnabled)setWorkspace(await refreshWorkspace());
-    setModal(modal.after||null);say('Settings saved.');
+    setModal(modal.after||null);say('Your settings are saved.');
   }
   async function signOut(password){
     if(password)await api('account','DELETE',{password});else await api('logout','POST');
@@ -373,7 +370,7 @@ function App() {
     try{for(const key of Object.keys(sessionStorage))if(key.startsWith('everforward-draft:'+draftScope+':'))sessionStorage.removeItem(key);}catch{}
     store('everforward-focus:'+draftScope,null);if(password){store('everforward-dismissed:'+draftScope,null);store('everforward-read:'+draftScope,null);}
     forgetLock(draftScope);stopAmbience();
-    setWorkspace(guest);setFocus(initialFocus);setDismissed([]);notified.current.clear();setPicked('');close();go('home');say(password?'Account deleted.':pending.length?'Signed out. Unsent edits stay on this device until you sign back in.':'Signed out.');
+    setWorkspace(guest);setFocus(initialFocus);setDismissed([]);notified.current.clear();setPicked('');close();go('home');say(password?'Your account is deleted.':pending.length?'Signed out. Unsent edits stay on this device until you sign back in.':'You’re signed out.');
   }
   function toggle(entry){
     if(entry.kind==='task'&&entry.recurrence){
@@ -421,7 +418,7 @@ function App() {
   ];
   const accent=profile?.accent;
   if(locked&&profile)return <div className="shell" data-theme={profile.theme}><LockScreen name={profile.name} unlock={unlock} signOut={()=>signOut()}/></div>;
-  const add=addition&&!(screen==='planner'&&!inRoom)&&<button className="primary section-add" onClick={()=>edit(addition,null,screen==='planner'&&['task','event'].includes(addition)?tab==='inbox'?{state:'inbox'}:tab==='tasks'?{}:{date:tab==='today'?today:selected}:{})}><Plus size={16}/>{kinds[addition][0]}</button>;
+  const add=addition&&!(screen==='planner'&&(mode!=='room'||tab!=='room'))&&<button className="primary section-add" onClick={()=>edit(addition,null,screen==='planner'&&['task','event'].includes(addition)?tab==='inbox'?{state:'inbox'}:tab==='tasks'?{}:{date:tab==='today'?today:selected}:{})}><Plus size={16}/>{kinds[addition][0]}</button>;
   const pageName=tabsOf(screen,clock)[tab],find=()=>{setQuery('');setModal({type:'search'});};
   const account=<button className="account-button" title={profile&&!demo?profile.name:own?'Back to my own':'Sign in'} onClick={()=>demo?leaveExample({type:'auth',initial:'login'}):profile?setModal({type:'settings'}):setModal({type:'auth',initial:'login'})}>{profile?.avatar?<img className="avatar" src={fileUrl(profile.avatar)} alt=""/>:<UserRound size={16}/>}<span>{profile&&!demo?profile.name:own?'Back to my own':'Sign in'}</span></button>;
   return <Desk.Provider value={desk}><div className="shell" data-theme={profile?.theme||'dear'} data-motion={profile?.motion??true} data-mode={mode} data-look={look} data-backdrop={os?backdrop:undefined} data-rail={rail||undefined} data-panels={panels} data-status={status} data-example={demo||undefined} data-compact={compact||undefined} style={accent?{'--navy':accent,'--on-accent':readableOn(accent)}:undefined}>
@@ -429,7 +426,7 @@ function App() {
     {focused?<FocusBar place={pageName?currentLabel+' · '+pageName:currentLabel}>{add}<button className="square" aria-label="Search" title="Search" onClick={find}><Search size={16}/></button></FocusBar>:<header className="toolbar" aria-label="Toolbar">
       <button className="square rail-toggle" aria-label="Folders" title="Folders" aria-expanded={rail!=='icons'} onClick={()=>arrange({rail:rail==='icons'?'open':'icons'})}><PanelLeft size={17}/></button>
       <a className="wordmark" href="#home" aria-label="EVERFORWARD.exe, home"><span className="app-icon">{profile?.iconImage?<img src={fileUrl(profile.iconImage)} alt=""/>:profile?.icon?<Pixel name={profile.icon} size={20}/>:<><Monitor size={17}/><i/></>}</span><strong>EVERFORWARD<span>.exe</span></strong></a>
-      <div className="history-buttons"><button className="square" title="Go back" aria-label="Go back" disabled={historyIndex===0} onClick={()=>history.back()}><ArrowLeft size={17}/></button><button className="square go-forward" title="Go forward" aria-label="Go forward" disabled={historyIndex>=historyMax} onClick={()=>history.forward()}><ArrowRight size={17}/></button><a className="square go-home" aria-label="Go home" title="Home" href="#home"><House size={16}/></a></div>
+      <div className="history-buttons"><button className="square" title="Go back" aria-label="Go back" disabled={historyIndex===0} onClick={()=>history.back()}><ArrowLeft size={17}/></button><button className="square go-forward" title="Go forward" aria-label="Go forward" disabled={historyIndex>=historyMax} onClick={()=>history.forward()}><ArrowRight size={17}/></button><a className="square go-home" aria-label="Go home" title="Home" href="#home" onClick={stayOn(screen==='home')}><House size={16}/></a></div>
       <button className="address" onClick={find}><Search size={15}/><span className="visually-hidden">Search. You are at </span><span className="address-root">my.life</span><span className="slash">/</span><strong>{currentLabel.toLowerCase()}</strong>{pageName&&<><span className="slash">/</span><span className="path-page">{pageName.toLowerCase()}</span></>}<kbd aria-hidden="true" data-keys={/Mac|iP/.test(navigator.platform)?'⌘ K':'Ctrl K'}/></button>
       <ModeMenu/>
       <button className="square toolbar-import" aria-label="Import" title="Import" onClick={()=>gated({type:'import'})}><Import size={16}/></button>
@@ -437,7 +434,7 @@ function App() {
       <button className="primary toolbar-new" aria-label="New" onClick={()=>setModal({type:'new'})}><Plus size={17}/><span>New</span></button>
       {account}
     </header>}
-    {demo&&<section className="example-bar" aria-label="Fictional example"><p><strong>Fictional example.</strong> {own?'Your own workspace is untouched, and nothing here is saved.':'Nothing here is real or saved, so try anything.'}</p>{own?<button className="primary" onClick={()=>leaveExample()}>Back to my own</button>:<><button className="primary" onClick={()=>leaveExample({type:'auth',initial:'signup'})}>Make my own</button><button className="button" onClick={()=>leaveExample()}>Leave</button></>}</section>}
+    {demo&&<section className="example-bar" aria-label="Fictional example"><p><strong>This is a fictional example.</strong> {own?'Your own workspace is untouched, and nothing here is saved.':'Nothing here is real or saved, so try anything.'}</p>{own?<button className="primary" onClick={()=>leaveExample()}>Back to my own</button>:<><button className="primary" onClick={()=>leaveExample({type:'auth',initial:'signup'})}>Make my own</button><button className="button" onClick={()=>leaveExample()}>Leave</button></>}</section>}
 
     <div className="layout">
       {!focused&&<>{menu&&<div className="sheet-shade" onClick={()=>setMenu(false)}/>}<aside className={'sidebar '+(menu?'mobile-open':'')} aria-label="Workspace folders">
@@ -455,28 +452,29 @@ function App() {
       {screen==='home'?<main id="page" ref={ground} onScroll={event=>places.current.set(historyIndex+screen+tab,event.currentTarget.scrollTop)} tabIndex={-1} className={'main home'+(ownPicture?' has-wallpaper':'')} style={ownPicture?{backgroundImage:`url("${fileUrl(profile.wallpaper)}")`}:undefined}>
         <Dashboard ownPicture={ownPicture} date={fullDate(now,zone,{weekday:'long',day:'numeric',month:'long'})} time={fullDate(now,zone,{hour:'2-digit',minute:'2-digit'})} away={away} guest={!profile&&ready} setSpot={setSpot} start={()=>setModal({type:'auth'})} enter={()=>setModal({type:'auth',initial:'login'})} example={()=>enterExample().catch(error=>say(error.message))}/>
       </main>:<main id="page" ref={ground} onScroll={event=>{if(event.target===event.currentTarget)places.current.set(historyIndex+screen+tab,event.currentTarget.scrollTop);}} tabIndex={-1} className={'main section-page'+(focused?' focus-page':compact?' plain-page':inWorld?' in-world':' in-room')+(inRoom?' has-room':'')} data-space={screen} data-surface={!os&&mode!=='plain'&&!inRoom&&page?page[1]:undefined}>
-        {inWorld&&!os&&<WorldView picture={pictureFor(screen,tab)} spot={page[2]}/>}
+        {inWorld&&!os&&<WorldView picture={pictureFor(screen,screen==='planner'?'':tab)}/>}
         {!focused&&<header className="section-heading"><h1 className="nameplate">{os&&<PixelIcon name={screen} size={phone?16:20}/>}{currentLabel}</h1><Places {...{space:screen,tab,inRoom,clock}}/>{add}</header>}
-        <Lifted watch={screen+tab} off={!inWorld}><Suspense fallback={<div className="opening"><Empty>Opening the folder…</Empty></div>}><Section key={screen} {...desk}/></Suspense></Lifted>
+        <div className="world-object"><Suspense fallback={<div className="opening"><Skeleton/></div>}><Section key={screen} {...desk}/></Suspense></div>
         {phone&&!focused&&<div className="friend-spot" ref={setSpot}/>}
       </main>}
     </div>
-    {!focused&&<nav className="mobile-tabs" aria-label="Quick navigation">{['home',...new Set([...pins,'planner','journal','wellness'])].slice(0,4).map(id=>spaces.find(space=>space[0]===id)).map(([id,label])=><a key={id} href={'#'+id} aria-current={screen===id?'page':undefined} className={screen===id?'active':''}><PixelIcon name={id}/>{profile?.labels[id]||label}</a>)}<button aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X size={19}/>:<Menu size={19}/>}More</button></nav>}
-    {(status!=='off'&&!focused||focus.started)&&<footer className="statusbar">{os&&<StartMenu order={order} profile={profile} add={()=>setModal({type:'new'})} settings={()=>gated({type:'settings'})}/>}<span><i className={online?'':'offline'}/>{!ready?'Opening workspace':!online?'Offline':demo?'Fictional example':profile?'Private workspace':'Guest preview'}{profile&&!demo&&<button onClick={()=>open('sync')}>{pending.length?pending.length+' pending · Sync status':'Sync settings'}</button>}<SaveLight/><CallBack/></span>{focus.started?<FocusStatus session={focus} setSession={setFocus} pause={minutes=>{chime(profile?.sounds);say('You’ve been at it for '+minutes+' minutes. Stand up, drink something, rest your eyes.');}} finished={()=>{chime(profile?.sounds);say(focus.rest?'Rest is over. Come back when you’re ready.':'Time’s up. Save your session, then take a few minutes away from it.');}}/>:<button onClick={()=>setModal({type:'about'})}>EVERFORWARD.exe · Constança Cunha</button>}{os&&<time className="tray-clock">{clock}</time>}</footer>}
+    {!focused&&<nav className="mobile-tabs" aria-label="Quick navigation">{['home',...new Set([...pins,'planner','journal','wellness'])].slice(0,4).map(id=>spaces.find(space=>space[0]===id)).map(([id,label])=><a key={id} href={'#'+id} onClick={stayOn(screen===id)} aria-current={screen===id?'page':undefined} className={screen===id?'active':''}><PixelIcon name={id}/>{profile?.labels[id]||label}</a>)}<button aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X size={19}/>:<Menu size={19}/>}More</button></nav>}
+    {(status!=='off'&&!focused||focus.started)&&<footer className="statusbar">{os&&<StartMenu order={order} profile={profile} add={()=>setModal({type:'new'})} settings={()=>gated({type:'settings'})}/>}<span><Lock size={12} className="status-lock"/>{!ready?'Opening workspace':!online?'Offline':demo?'Fictional example':profile?'Private workspace':'Guest preview'}{profile&&!demo&&<button onClick={()=>open('sync')}>{pending.length?pending.length+' pending · Sync status':'Sync settings'}</button>}<SaveLight/><CallBack/></span>{focus.started?<FocusStatus session={focus} setSession={setFocus} pause={minutes=>{chime(profile?.sounds);say('You’ve been at it for '+minutes+' minutes. Stand up, drink something, rest your eyes.');}} finished={()=>{chime(profile?.sounds);say(focus.rest?'Rest is over. Come back when you’re ready.':'Time’s up. Save your session, then take a few minutes away from it.');}}/>:<button onClick={()=>setModal({type:'about'})}>EVERFORWARD.exe · Constança Cunha</button>}{os&&<time className="tray-clock">{clock}</time>}</footer>}
+    <Tips/><Motion/>
     <ContextMenu startNew={()=>setModal({type:'new'})} find={find}/>
     {ready&&!focused&&<CompanionCorner resting={Boolean(modal)} spot={phone?spot:null}/>}
     {message&&!modal&&<div className="toast" role="status">{message.text}{message.undo&&<button className="undo" onClick={undo}>Undo</button>}<button aria-label="Dismiss message" onClick={()=>say('')}><X size={15}/></button></div>}
-    {modal&&<Dialog key={modal.type+(modal.entry?.id||modal.kind||'')} title={dialogTitle[modal.type]} close={close} className={screen==='planner'&&modal.type==='entry'?'side':undefined} sheet={!os&&mode==='room'&&modal.type==='entry'?sheets[modal.kind]:undefined}><Suspense fallback={<Empty>One moment…</Empty>}>
+    {modal&&<Dialog key={modal.type+(modal.entry?.id||modal.kind||'')} title={dialogTitle[modal.type]} close={close} className={screen==='planner'&&modal.type==='entry'?'side':undefined} sheet={!os&&mode==='room'&&modal.type==='entry'?sheets[modal.kind]:undefined}><Suspense fallback={<Skeleton lines={3}>One moment…</Skeleton>}>
       {modal.type==='auth'&&<AuthForm initial={modal.initial||(modal.after?'login':'signup')} complete={setAuth} onForgot={emailStatus?.enabled?()=>setModal({type:'accountRecovery',mode:'request'}):undefined}/>}
       {modal.type==='accountRecovery'&&<AccountRecovery {...modal} close={()=>setModal({type:'auth',initial:'login'})} complete={async mode=>{
         const state=await refreshWorkspace();
         setWorkspace(state);setModal(state.profile?null:{type:'auth',initial:'login'});
-        say(mode==='verify'?'Email verified.':'Password reset. Sign in with your new password.');
+        say(mode==='verify'?'Your email is verified.':'Password reset. Sign in with your new password.');
       }}/>}
       {['settings','onboarding'].includes(modal.type)&&profile&&<ProfileForm profile={profile} emailStatus={emailStatus} onSave={saveProfile} onSkip={()=>setModal(modal.after||null)} onLogout={()=>signOut()} onDelete={signOut} onRestore={()=>open('restore')} start={modal.start} onboarding={modal.type==='onboarding'}/>}
       {modal.type==='entry'&&<EntryForm {...modal} records={records} draftScope={draftScope} onSave={save} onDelete={remove} onHistory={entry=>open('history',{entry})} onShare={entry=>open('share',{title:entry.title,items:[entry]})}/>}
       {modal.type==='history'&&<RevisionHistory entry={modal.entry} edit={edit}/>}
-      {modal.type==='reset'&&<ResetPanel {...{records,today}} complete={async()=>{setWorkspace(await refreshWorkspace());close();say('Reset saved.');}}/>}
+      {modal.type==='reset'&&<ResetPanel {...{records,today}} complete={async()=>{setWorkspace(await refreshWorkspace());close();say('Your fresh start is saved.');}}/>}
       {modal.type==='share'&&<ShareForm {...{title:modal.title,items:modal.items,picture:modal.picture}}/>}
       {modal.type==='getStarted'&&<GetStarted/>}
       {modal.type==='catchUp'&&<CatchUp close={close}/>}
@@ -489,7 +487,7 @@ function App() {
       {modal.type==='restore'&&<RestoreForm complete={async({added,skipped})=>{setWorkspace(await refreshWorkspace());say(added+' restored · '+skipped+' already in this workspace.');close();}}/>}
       {modal.type==='import'&&<ImportForm space={screen} timeZone={zone} seed={modal.seed} history={()=>open('importHistory')} complete={async()=>setWorkspace(await refreshWorkspace())}/>}
       {modal.type==='importHistory'&&<ImportHistory changed={async()=>setWorkspace(await refreshWorkspace())}/>}
-      {modal.type==='about'&&<div className="form"><h2>EVERFORWARD.exe</h2><p>My life. My archive. My becoming.</p><p>A personal life operating system by <strong>Constança Cunha</strong>.</p><blockquote>No falling behind. Only falling forward.</blockquote></div>}
+      {modal.type==='about'&&<div className="form"><h2>EVERFORWARD.exe</h2><p>My life, my archive and my becoming.</p><p>A personal life operating system by <strong>Constança Cunha</strong>.</p><blockquote>No falling behind. Only falling forward.</blockquote></div>}
       {modal.type==='companion'&&<Companion/>}
       {modal.type==='visionPhoto'&&<VisionPhoto category={modal.category} upload={upload} complete={close}/>}
       {modal.type==='photobooth'&&<Photobooth complete={close}/>}

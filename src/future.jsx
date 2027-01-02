@@ -1,5 +1,5 @@
 import React,{ useState } from 'react';
-import { Plus,Sparkles,Trophy } from './glyphs.js';
+import { Plus,Trophy,PenLine } from './glyphs.js';
 import { api } from './model';
 import { Empty,RecordList,Tabs,TextButton,Waiting,Window,useTab } from './components';
 import { Failure } from './forms';
@@ -18,7 +18,7 @@ function Intentions() {
   const notes=of(records,'affirmation').filter(entry=>(entry.data?.type||'Affirmation')===type);
   const proof=of(records,'evidence');
   const goals=of(records,'goal');
-  return <div className="two-windows"><Window title="intentions.diary" icon={Sparkles} collapsible={false}><div className="window-body">
+  return <div className="two-windows"><Window title="intentions.diary" icon={PenLine} collapsible={false}><div className="window-body">
     <Tabs items={Object.fromEntries(Object.entries(practices).map(([id,[label]])=>[id,label]))} value={type} onChange={setType} label="Practice"/>
     <p className="muted">{practices[type][1]}</p><TextButton icon={Plus} onClick={()=>edit('affirmation',null,{date:today,data:{type}})}>Write one</TextButton>
     <div className="note-wall">{notes.map(entry=>{const goal=goals.find(item=>item.id===entry.data?.goal);return <article key={entry.id}><button className="card-title" onClick={()=>edit('affirmation',entry)}>{entry.title}</button>{entry.data?.oldThought&&<p className="muted"><s>{entry.data.oldThought}</s></p>}{entry.notes&&<p>{entry.notes.slice(0,400)}</p>}{goal&&<small>For {goal.title}</small>}{entry.data?.step&&<TextButton icon={Plus} onClick={()=>save({kind:'task',title:entry.data.step,parent:goal?.id||'',date:today,links:[entry.id]},true)}>{entry.data.step}</TextButton>}</article>;})}</div>{!notes.length&&<Waiting as="notes">Say it the way you’d like to hear it.</Waiting>}

@@ -1,0 +1,16 @@
+/* The measures everything is made with. Colors are in style.css, because each theme has its own. */
+:root {
+  /* Three typefaces: one to read and press, one for headings, and one for the computer itself (file names, clocks, the address). */
+  --ui:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif; --serif:Georgia,"Times New Roman",serif; --pixel:"Everforward Pixel","Courier New",monospace; --mono:var(--ui);
+  /* The one exception: a journal page someone chose to keep in handwriting. */
+  --hand:"Bradley Hand","Segoe Print","Noteworthy",cursive;
+  --t-xs:12px; --t-sm:13px; --t-md:14px; --t-lg:16px; --t-xl:18px; --t-2xl:20px; --t-3xl:24px; --t-4xl:28px;
+  --w-body:400; --w-label:500; --w-strong:600; --w-title:400;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-6:24px; --s-8:32px;
+  --r-sm:3px; --r-md:5px; --r-lg:7px;
+  /* Controls: small ones sit inside a row, large ones are for a finger. */
+  --control:36px; --control-sm:30px; --control-lg:44px; --icon:16px;
+  /* Windows: a title, a row of tools, and the space around. */
+  --title-bar:30px; --tool-bar:53px; --place-bar:52px; --work-wide:1180px; --work-tall:820px; --work-edge:24px;
+  --quick:.1s; --calm:.16s;
+}

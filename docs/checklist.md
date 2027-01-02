@@ -77,6 +77,44 @@ Recordings of a first visit, from a full head to a finished task: [on a laptop](
 - [x] **Review** has the day, week, month and year, **Routines** has your routines and the ideal week, and **Insights** has patterns and planning notes. Routines can be put in another order.
 - [x] **Falling Forward** asks five questions, one at a time, and can stop at any of them.
 
+## The Planner as part of the same computer
+
+Every screen before and after: [with things in it](planner/own-computer.jpg), [new and empty](planner/own-computer-empty.jpg). Menus open on every main page: [laptop](planner/menus-open.jpg), [phone](planner/menus-open-phone.jpg). Decorating: [picture](planner/decorating.jpg), [recording](planner/decorating.mp4).
+
+- [x] Planner pages are windows like the ones on Home, with the same title bars, buttons and paper. The thick colored frames around them are gone. The window buttons on every page work: one enlarges it, the other goes back to the room.
+- [x] Menus open above everything, turn to the side that has room, scroll inside when they are long, and never make the page longer. Escape or a press outside closes them, and the keyboard returns to the button. On a phone they come up from the bottom. This holds in every room.
+- [x] The arrow of every dropdown keeps its distance from the edge, on all pages and in both looks.
+- [x] Lists, checkboxes, sliders, scrollbars and small hints share one style.
+- [x] **Decorate** opens a toolbox beside the room, or under it on a phone or an upright tablet. It has light, weather, walls, furniture, photos and stickers. Things can be dragged, resized, turned, framed and brought to the front, by mouse, touch or keyboard. **Undo**, **Cancel** and **Keep** are always in reach, and the page never scrolls.
+- [x] Projects can be folders or a plain list, and the choice is remembered on that device.
+- [x] Focus is a small program of its own, with the clock, the task and its buttons together. It also works in the practical layout and without distractions.
+- [x] Empty pages have a small drawing and one thing to do.
+
+## One design system
+
+Every Planner screen before and after: [with things in it](planner/system.jpg), [new and empty](planner/system-empty.jpg). [The other folders](planner/system-folders.jpg). [Phone and tablet](planner/system-small.jpg).
+
+- [x] One set of measures in [src/tokens.css](../src/tokens.css) and one set of parts in [src/system.css](../src/system.css). Both are used by every folder, every theme and both looks. Before, 15 stylesheets overruled each other with 38 letter sizes and more than 40 heights for buttons.
+- [x] Warm ivory paper is back, on pages, windows and bars.
+- [x] Three typefaces: a sans serif to read and press, a serif for headings, and the pixel letters for file names and clocks. Handwriting is only for journal pages someone chose to keep that way. No letter is smaller than 12 pixels.
+- [x] The bar with the places is the same on every page of a folder, with the same words in the same spot.
+- [x] All Planner pages share one window, the same size and in the same place, empty or full. In the other folders the first window is at least as tall as the space.
+- [x] Pressing the page you are on does nothing: nothing moves, nothing is built again, and words you were typing stay.
+- [x] The picture behind a folder is one picture, and it doesn’t zoom or move between pages.
+- [x] Buttons in a row are level. What is chosen has one look everywhere: a soft fill, and a check mark in menus. Stripes, underlines, red lines and folder tabs on chosen things are gone.
+- [x] The thick frames around pages (clipboard, punched calendar, ledger, cabinet and others) are gone, so the room shows around the paper. Cork, chalk, kraft, the album, the jars, the night sky and the fridge stay, because those pages are made of them.
+- [x] Focus is the whole room, with one row of controls under it. The clock stays in sight when the desk beside it is open.
+- [x] In a narrow window the places wait in menus, instead of running under the button beside them. Nothing is cut off at 125, 150 and 200 percent zoom.
+- [x] A light note keeps light buttons in a dark theme, also under the pointer.
+- [x] Every empty page says what belongs there and has a way to begin.
+- [x] The companion sits on the bar at the bottom, and never covers a page.
+
+Small things that stay out: sparkle icons, emoji used as icons, blinking status dots, purple gradients, frosted glass, em dashes, and the word “quiet” as a description.
+
+Small movements, each of which answers a hand: a tick squashes, a heart fills, a carried window tilts, and the color of a tab slides over in a sixth of a second. Menus grow from their button, and deleting needs the button to be held. On an empty page the button leans a little to the pointer. Nothing in a bar moves, the search keeps its size, and so does a button that is saving. All of it stops when animations are off, in Settings or on the device.
+
+Two things were left as they are, because the rooms and Home are the look the Planner was asked to follow: the countryside behind Home was made with an image generator, and the rooms are drawn by [art/build.mjs](../art/build.mjs).
+
 ## Period calendar, and the wardrobe removed
 
 Pictures: [period calendar](planner/period.jpg), [on a phone](planner/period-phone.jpg). They use the fictional example.
@@ -155,7 +193,7 @@ These are explained in [What needs you](foundation.md#what-needs-you).
 
 ### By automated tests
 
-`npm test` runs 83 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, twelve people writing at once, and how Home places its windows.
+`npm test` runs 88 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, twelve people writing at once, and how Home places its windows.
 
 ### What was checked in a browser
 
@@ -184,11 +222,13 @@ Those early scripts weren’t kept. The checks below are part of the project, so
 
 ### By repeatable browser checks
 
-The browser checks hold 158 tests, which use the whole app against a real server and a temporary database. They need about fifteen minutes in each browser. Run on 1 January 2027, with the new Planner. The last fixes for the narrowest phones came after these full runs, and were checked with all 13 Planner tests in Chrome and the narrow phone test in Chrome and Firefox.
+The browser checks hold 193 tests, which use the whole app against a real server and a temporary database. They need about fifteen minutes in each browser. Run on 1 January 2027, after the work on one design system. The tests that failed were run again on the final version, together with the tests for menus, phones, decorating, the focus room, Home, small movements and steady windows. All of them passed.
 
-- **Chrome** (`npm run check`): 157 passed. The other one, a handwriting test, began before the page had finished turning. The test now waits for it, and passed six times out of six.
-- **WebKit, the engine inside Safari** (`npm run check:safari`): 156 passed and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page. This run was made before the last changes to messages and the focus clock on phones.
-- **Firefox** (`npm run check:firefox`): 149 passed and 2 are skipped, because only Chrome can draw the printed page here, and Firefox can’t pretend to be a phone on its side. Six waited too long and passed when run again. One found Today too wide on a phone of 320 pixels. That is fixed, and the test passes.
+- **Chrome** (`npm run check`): 191 passed. One found a real fault, a panel over a button on a phone when every window starts open. That is fixed. One waited too long while recording a sound, and passed when run again.
+- **WebKit, the engine inside Safari** (`npm run check:safari`): 186 passed and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page. Five failed: the fault above, two tests that looked too late, one that waited too long, and the plan for a day.
+- **Firefox** (`npm run check:firefox`): 188 passed and 2 are skipped, because only Chrome can draw the printed page here, and Firefox can’t pretend to be a phone on its side. Three failed: one picture was lost while it was loading, one test looked too late, and the plan for a day.
+
+The plan for a day is made with the real clock, so that test needs about forty minutes left before midnight. It was run again the next day.
 
 The rooms are checked in both looks.
 
@@ -196,6 +236,11 @@ Each file in [checks/](../checks/) covers one part of the app:
 
 - [x] Tasks, days, projects, goals, career, resets and Who I Am.
 - [x] The Planner for a beginner: a full head, a project, a goal, a plan, a focus session and the evening, with nothing typed twice. Also the six places on every page, priorities, plans, coming back after a while, heavy days, the hours and the example.
+- [x] Every menu on every page: whole, on top, inside the screen and usable by keyboard, near each edge, in a small window and on a phone. Also the arrow of every dropdown.
+- [x] That every Planner page is the same window under the same bar, empty and full, that pressing the page you are on changes nothing, that buttons are level, and that nothing is wider than the screen in six sizes, from a phone to 1920 × 1080.
+- [x] That the bar with the places never runs into its own button, at eleven widths. That a focus session outlives a reload, another page and a pause, and that reviews of a day, week, month and year keep their words.
+- [x] The small movements, and that none of them runs when animations are off.
+- [x] Decorating on five screen sizes, and the buttons of every planner window.
 - [x] The period calendar, and that the wardrobe is gone without losing anything saved in it.
 - [x] Journal, letters, water, habits, sleep, movement, meals, calm, challenges and money.
 - [x] Library, hobbies, favorites, memories, travel, study, life admin and the Gazette.
@@ -223,6 +268,9 @@ Each workflow in the newest brief was carried out by a script and recorded. They
 
 ### Problems these checks found, now fixed
 
+- The menu on the Agenda was cut off by the window it belonged to.
+- In a small window, **Take it down** slid under the buttons of the decorating toolbox.
+- In the practical layout the Focus clock had disappeared, and without distractions its buttons were cut off.
 - On the painted date in the planner, the arrows to the day before and after couldn’t be clicked, because the sky lay over them.
 - The clock on the wall of the focus room stood still while the small one counted.
 - A printed vision board came out as two almost empty sheets, a photo strip wasted a second sheet, and the yearbook printed in pale gray with a stray link on its cover.

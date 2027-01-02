@@ -51,7 +51,7 @@ describe('living',{concurrency:3},()=>{
     await main.getByRole('button',{name:/To me in spring/}).click();await sees('Did you plant the garden?');
     await main.getByRole('button',{name:'Annual capsule'}).click();
     assert.equal(await dialog.getByLabel('Opens on').inputValue(),String(Number(today().slice(0,4))+1)+today().slice(4).replace('02-29','02-28'));
-    await go('journal/reflections');await sees('Happy birthday.');
+    await go('journal/reflections');await sees('Happy birthday to you.');
     for(const type of ['Morning check-in','Evening reflection','Weekly review','Monthly review','Quarterly review','Annual review','Birthday reflection','Five-year reflection','Goal completion','Project completion'])await main.locator('.tag-list').getByRole('button',{name:type,exact:true}).waitFor();
     await main.locator('.tag-list').getByRole('button',{name:'Five-year reflection'}).click();assert.equal(await dialog.getByLabel('Reflection',{exact:true}).inputValue(),'Five-year reflection');
     await go('journal/intentions');await sees('Instead of: I freeze on stage');

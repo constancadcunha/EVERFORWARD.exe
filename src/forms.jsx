@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { HoldButton } from './motion';
 import { ArrowDownToLine, ArrowRight, Droplets, Link2, Plus, Timer, Trash2 } from './glyphs.js';
 import { api,careerCategories,eventOnDate,identityTopics,kinds,planningPeriods,retired,taskStates } from './model';
 import { handwritten,assetIds,details,forms,mealTypes } from './catalogue';
@@ -24,14 +25,14 @@ export function AuthForm({initial,complete,onForgot}) {
     finally {setBusy(false);}
   }
   return <form className="form" onSubmit={submit}>
-    <h2>{signup?'Make this place yours.':'Welcome back.'}</h2>
+    <h2>{signup?'Make this place yours.':'Good to see you again.'}</h2>
     <p>{signup?'Create a private workspace for your plans, notes, and memories.':'Open your private workspace.'}</p>
     {signup&&<label>Preferred name<input name="name" required maxLength={80} autoComplete="given-name" autoFocus/></label>}
     <label>Email<input name="email" type="email" required autoComplete="email" maxLength={254} autoFocus={!signup}/></label>
     <label>Password<input name="password" type="password" required minLength={12} maxLength={128} autoComplete={signup?'new-password':'current-password'}/>{signup&&<small>Use at least 12 characters.</small>}</label>
     {!signup&&onForgot&&<button type="button" className="button plain" onClick={onForgot}>Forgot password?</button>}
     <Failure text={error}/>
-    <div className="form-actions"><button className="primary" disabled={busy}>{busy?'Opening…':signup?'Create workspace':'Sign in'}<ArrowRight size={16}/></button><button type="button" className="button plain" disabled={busy} onClick={()=>{setSignup(!signup);setError('');}}>{signup?'I already have an account':'Create an account'}</button></div>
+    <div className="form-actions"><button data-busy={busy||undefined} className="primary" disabled={busy}>{busy?'Opening…':signup?'Create workspace':'Sign in'}<ArrowRight size={16}/></button><button type="button" className="button plain" disabled={busy} onClick={()=>{setSignup(!signup);setError('');}}>{signup?'I already have an account':'Create an account'}</button></div>
   </form>;
 }
 
@@ -172,7 +173,7 @@ export function EntryForm({kind,entry,defaults,records,onSave,onDelete,draftScop
     {entry&&onHistory&&['goal','task','identity','lifeArea'].includes(kind)&&<button type="button" className="button" onClick={()=>onHistory(entry)}>View revision history</button>}
     {entry&&onShare&&kind==='recipe'&&!entry.data?.private&&<button type="button" className="button" onClick={()=>onShare(entry)}><Link2 size={14}/>Share a link</button>}
     <Failure text={error}/>
-    {confirm?<div className="form-actions"><span>{assetIds(entry).length?'Delete this record and its files? Files kept only here can’t be brought back.':'Delete this record?'}</span><button type="button" className="button" onClick={()=>setConfirm(false)} disabled={busy}>Cancel</button><button type="button" className="danger" onClick={()=>run(async()=>{await onDelete(entry);clearDraft();})} disabled={busy}>Delete</button></div>:<div className="form-actions"><button className="primary" disabled={busy}>{busy?'Saving…':'Save '+label.toLowerCase()}</button>{entry&&<button type="button" className="button plain danger-text" onClick={()=>setConfirm(true)}><Trash2 size={15}/>Delete</button>}</div>}
+    {confirm?<div className="form-actions"><span>{assetIds(entry).length?'Delete this record and its files? Files kept only here can’t be brought back.':'Delete this record?'}</span><button type="button" className="button" onClick={()=>setConfirm(false)} disabled={busy}>Cancel</button><HoldButton onConfirm={()=>run(async()=>{await onDelete(entry);clearDraft();})} disabled={busy}>Hold to delete</HoldButton></div>:<div className="form-actions"><button data-busy={busy||undefined} className="primary" disabled={busy}>{busy?'Saving…':'Save '+label.toLowerCase()}</button>{entry&&<button type="button" className="button plain danger-text" onClick={()=>setConfirm(true)}><Trash2 size={15}/>Delete</button>}</div>}
   </form>;
 }
 
@@ -216,7 +217,7 @@ export function RestoreForm({complete}) {
     <label>Backup file<input type="file" accept=".everforward,.json,application/json" onChange={pick} disabled={busy}/></label>
     {backup&&<p>{backup.records} records and {backup.files} files in this backup.</p>}
     <Failure text={error}/>
-    <button className="primary" disabled={!backup||busy} onClick={async()=>{
+    <button data-busy={busy||undefined} className="primary" disabled={!backup||busy} onClick={async()=>{
       setBusy(true);setError('');
       try{await complete(backup.file?await api('restore-backup','POST',backup.file):await api('restore','POST',backup.document));}
       catch(failure){setError(failure.message);}

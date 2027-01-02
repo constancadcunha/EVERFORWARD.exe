@@ -1,7 +1,7 @@
 import React,{ useEffect,useRef,useState } from 'react';
 import { ChevronLeft,ChevronRight,ListChecks,X } from './glyphs.js';
 import { datedTasks,fullDate,localDate } from './model';
-import { Drop,TaskRow } from './components';
+import { Drop,Floating,TaskRow } from './components';
 import { useDesk } from './desk';
 import { addDays,minutesOf } from './dates';
 import { dayBlocks,rankTasks } from './engine';
@@ -32,12 +32,12 @@ export function usePlanNote(category,date,matches) {
 /* Three places, and each can be written in. Typing finds a task that is already there, so nothing is written down twice. */
 export const prioritiesOf=(records,day)=>datedTasks(records,day,day).filter(entry=>entry.priority&&entry.state!=='archived').slice(0,3);
 function EmptySlot({slot,day,choices}) {
-  const {save,edit,profile}=useDesk(),[text,setText]=useState(''),box=useRef();
+  const {save,edit,profile}=useDesk(),[text,setText]=useState(''),[away,setAway]=useState(false),field=useRef();
   const words=text.trim().toLowerCase(),found=words.length>1?choices.filter(({task})=>task.title.toLowerCase().includes(words)).slice(0,4):[];
   const choose=async task=>{if(await save({...task,date:day,time:task.date===day?task.time:'',priority:true,state:task.state==='in progress'?task.state:'planned'},true,true))setText('');};
-  return <form className="slot" ref={box} onSubmit={async event=>{event.preventDefault();if(!text.trim())return;if(!profile){edit('task');return;}const same=choices.find(({task})=>task.title.trim().toLowerCase()===words);if(same){choose(same.task);return;}if(await save({kind:'task',title:text.trim(),date:day,state:'planned',priority:true},true,true))setText('');}}>
-    <input aria-label={'Priority '+(slot+1)} placeholder={['What matters most?','And then?','And maybe'][slot]} maxLength={500} autoComplete="off" value={text} onChange={event=>setText(event.target.value)}/>{text.trim()?<button className="text-button">Keep</button>:choices.length>0&&<Drop arrow={false} icon={ListChecks} className="from-tasks" name={'Choose priority '+(slot+1)+' from my tasks'}><span className="sheet-title">From my tasks</span>{choices.slice(0,12).map(({task})=><button type="button" key={task.id} onClick={()=>choose(task)}>{task.title}</button>)}</Drop>}
-    {!!found.length&&<span className="slot-found" role="group" aria-label="Already in your tasks"><small>Already in your tasks</small>{found.map(({task})=><button type="button" key={task.id} onClick={()=>choose(task)}>{task.title}</button>)}</span>}</form>;
+  return <form className="slot" onSubmit={async event=>{event.preventDefault();if(!text.trim())return;if(!profile){edit('task');return;}const same=choices.find(({task})=>task.title.trim().toLowerCase()===words);if(same){choose(same.task);return;}if(await save({kind:'task',title:text.trim(),date:day,state:'planned',priority:true},true,true))setText('');}}>
+    <input aria-label={'Priority '+(slot+1)} placeholder={['What matters most?','And then?','And maybe'][slot]} maxLength={500} autoComplete="off" ref={field} value={text} onChange={event=>{setText(event.target.value);setAway(false);}}/>{text.trim()?<button className="text-button">Keep</button>:choices.length>0&&<Drop arrow={false} icon={ListChecks} className="from-tasks" name={'Choose priority '+(slot+1)+' from my tasks'}><span className="sheet-title">From my tasks</span>{choices.slice(0,12).map(({task})=><button type="button" key={task.id} onClick={()=>choose(task)}>{task.title}</button>)}</Drop>}
+    {!!found.length&&!away&&<Floating anchor={field} close={()=>setAway(true)} className="slot-found" label="Already in your tasks" match><small>Already in your tasks</small>{found.map(({task})=><button type="button" key={task.id} onClick={()=>choose(task)}>{task.title}</button>)}</Floating>}</form>;
 }
 export function Priorities({day}) {
   const {records,save,edit,toggle}=useDesk(),chosen=prioritiesOf(records,day),taken=new Set(chosen.map(entry=>entry.id)),choices=rankTasks(records,day).filter(({task})=>!taken.has(task.id));

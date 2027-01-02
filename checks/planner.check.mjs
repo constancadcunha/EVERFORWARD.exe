@@ -43,8 +43,8 @@ describe('the planner',{concurrency:3},()=>{
     for(const size of [{width:1280,height:720},{width:390,height:844}]){
       const {person}=await visit(t,size);const {page,main,go,reload}=await person('Nav'+size.width),nav=main.getByRole('navigation',{name:'Pages in this section'});await reload('planner');
       for(const tab of ['today','day','week','month','year','agenda','calendars','reminders','tasks','inbox','projects','focus','reviews','ideal','notes','resets','room']){await go('planner/'+tab);await page.waitForTimeout(150);
-        assert.deepEqual((await nav.locator('.place-group button').allInnerTexts()).map(text=>text.trim()),places,tab);
-        assert.equal(await nav.locator('.place-group button.active').count(),tab==='room'?0:1,tab);const desk=nav.getByRole('button',{name:'The Desk'});assert.ok(await desk.isVisible(),tab);
+        assert.deepEqual((await nav.locator('.place-group button').allInnerTexts()).map(text=>text.trim()),size.width>760?['The Desk',...places]:places,tab);
+        assert.equal(await nav.locator('button[aria-pressed=true]').count(),1,tab);const desk=nav.getByRole('button',{name:'The Desk'});assert.ok(await desk.isVisible(),tab);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&document.querySelector('main').scrollWidth<=document.querySelector('main').clientWidth+1),tab+' scrolls sideways');
         const boxes=await nav.getByRole('button').evaluateAll(all=>all.map(item=>item.getBoundingClientRect()).map(({left,top,right,bottom})=>({left,top,right,bottom})));
         boxes.forEach((a,i)=>boxes.slice(i+1).forEach(b=>assert.ok(a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1,tab+': two places overlap')));}
@@ -140,8 +140,8 @@ describe('the planner',{concurrency:3},()=>{
     assert.equal(find('task','Lemons').date,shift(0));assert.ok(find('idea','A print of the sea'));assert.equal(find('task','Someday').state,'inbox');const set=all.find(entry=>['event','reminder'].includes(entry.kind));assert.deepEqual([set.date,set.time],[shift(1),'11:00']);
   });
   test('routines can be begun, put in another order, renamed and taken into the calendar',async t=>{
-    const {person}=await visit(t,{width:1366,height:768,open:false,list:false});const {page,main,dialog,records,reload,sees}=await person('Rout');await reload('planner/reviews/routines');await sees('No routines yet.');
-    await main.getByRole('button',{name:/New routine/}).click();await main.getByRole('button',{name:/^Slow morning/}).click();await dialog.getByLabel('Make the bed').uncheck();await dialog.getByRole('button',{name:'Add 3 steps'}).click();await sees('Morning routine','A glass of water');
+    const {person}=await visit(t,{width:1366,height:768,open:false,list:false});const {page,main,dialog,records,reload,sees}=await person('Rout');await reload('planner/reviews/routines');await sees('Your first routine.');
+    await main.getByRole('button',{name:/^Slow morning/}).click();await dialog.getByLabel('Make the bed').uncheck();await dialog.getByRole('button',{name:'Add 3 steps'}).click();await sees('Morning routine','A glass of water');
     const order=()=>main.locator('.routine-step').evaluateAll(all=>all.map(item=>item.innerText.split('\n')[0].trim()));assert.deepEqual(await order(),['Open the window','A glass of water','Look at today']);
     await main.getByRole('button',{name:'Move Look at today up'}).click();await page.waitForTimeout(700);assert.deepEqual(await order(),['Open the window','Look at today','A glass of water']);await reload('planner/reviews/routines');assert.deepEqual(await order(),['Open the window','Look at today','A glass of water']);
     await main.getByLabel('Add a step to Morning routine').fill('Feed the cat');await page.keyboard.press('Enter');await sees('Feed the cat');

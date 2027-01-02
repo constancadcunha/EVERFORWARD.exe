@@ -1,13 +1,18 @@
 import React,{ useEffect,useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft } from './glyphs.js';
-import { Dialog,Window,usePhone } from './components';
+import { Dialog,Window,useLayout,usePhone } from './components';
+import { Pixel } from './pixels';
 import { keep,kept } from './worlds';
 
-/* One page of the planner: a window, one row of tools, and what it is about. Only the inside scrolls, so the tools
+// Closing one of these windows is the same as getting up from it: back to the desk it lies on.
+export const useLeave=()=>useLayout().mode==='room'?{name:'Close and go back to The Desk',act:()=>{location.hash='planner/room';}}:undefined;
+/* A page with nothing on it yet: a small drawing of what it will hold, what it is for, and one thing to do. */
+export const FirstStep=({icon,title,children})=><div className="first-step"><span className="first-picture" aria-hidden="true"><Pixel name={icon} size={icon==='blankSheet'?66:92}/></span><div><h3>{title}</h3>{children}</div></div>;
+/* One page of the planner: a window, one row of tools, sometimes a second row with a smaller choice, and what it is about. Only the inside scrolls, so the tools
    stay where they are. `fill` is for pages that are as tall as the screen, like a calendar. `narrow` is for a list. */
-export function Page({file,icon,bar,children,fill,narrow,className=''}) {
-  return <Window title={file} icon={icon} collapsible={false} className={'page'+(fill?' fills':'')+(narrow?' narrow':'')+(className?' '+className:'')}>{bar&&<div className="page-bar">{bar}</div>}<div className="page-body">{children}</div></Window>;
+export function Page({file,icon,bar,sub,foot,children,fill,narrow,className=''}) {
+  return <Window title={file} icon={icon} collapsible={false} leave={useLeave()} className={'page'+(fill?' fills':'')+(narrow?' narrow':'')+(className?' '+className:'')}>{bar&&<div className="page-bar">{bar}</div>}{sub&&<div className="page-sub">{sub}</div>}<div className="page-body">{children}</div>{foot&&<div className="page-foot">{foot}</div>}</Window>;
 }
 // Something that matters for a moment slides in from the side, over the page it belongs to.
 export function SideSheet({title,file,close,children}) {

@@ -10,7 +10,7 @@
 .inking .rich-tools,.inking .page-prompt .square { visibility:hidden; }
 /* Holds the page open as far down as the writing goes, beside the words rather than under them. */
 .ink-room { float:left; width:0; pointer-events:none; } :is(.page-sheet,.ink-sheet)::after { content:''; display:block; clear:both; }
-.ink-tools { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; padding:7px 12px; color:var(--ink); background:var(--wash,var(--paper)); border-bottom:1px solid var(--line); }
+.ink-tools { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:8px 12px; color:var(--ink); background:var(--wash,var(--paper)); border-bottom:1px solid var(--line); }
 .ink-tools .square { width:36px; min-height:36px; } .ink-tools .button-group { gap:3px; } .ink-tools i { display:block; } .ink-color i { width:18px; height:18px; border:1px solid var(--ink); } .ink-size i { border-radius:50%; background:currentColor; }
 .ink-tools .square[aria-pressed=true] { outline:2px solid var(--ink); outline-offset:-4px; } .ink-tools > .button { margin-left:auto; } .ink-ask { flex-basis:100%; }
 .note-page.alone > .ink-tools { width:min(820px,100%); margin-inline:auto; top:50px; }
