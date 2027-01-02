@@ -217,7 +217,10 @@ const profileSchema = z.object({
   waterUnit: z.enum(['glasses','ml','fl oz']).default('glasses'),
   notices: z.object({off:z.array(z.enum(Object.keys(noticeTopics))).max(20).default([]),morning:clockSchema.default('09:00'),quietStart:clockSchema.or(z.literal('')).default(''),quietEnd:clockSchema.or(z.literal('')).default(''),pausedUntil:z.iso.date().or(z.literal('')).default(''),digest:z.enum(Object.keys(digests)).default(''),nudges:z.partialRecord(z.enum(Object.keys(nudgeTypes)),clockSchema).default({})}).prefault({}),
   lockMinutes: z.number().int().min(0).max(1440).default(0),
-  companion: z.object({topics:z.array(z.enum(Object.keys(topics))).max(20).default([]),history:z.boolean().default(false),retentionDays:z.number().int().min(0).max(3650).default(0),memory:z.boolean().default(true)}).prefault({}),
+  companion: z.object({topics:z.array(z.enum(Object.keys(topics))).max(20).default([]),history:z.boolean().default(false),retentionDays:z.number().int().min(0).max(3650).default(0),memory:z.boolean().default(true),closedNotebooks:z.array(z.string().trim().min(1).max(60)).max(100).default([])}).prefault({}),
+  journalLock: z.boolean().default(false),
+  inks: z.array(z.string().regex(/^#[0-9a-f]{6}$/)).max(24).default([]),
+  notebooks: z.array(z.string().trim().min(1).max(60)).max(100).default([]),
   insights: z.array(z.enum(Object.keys(insightTopics))).max(10).default([]),
   resurfacing: z.boolean().default(true),
   news: z.object({sources:z.array(z.string().max(40)).max(24).default(['bbc-world','new-yorker']),topics:z.array(z.enum(newsTopics)).max(20).default([]),muted:z.array(z.string().trim().min(1).max(40)).max(40).default([]),weatherPlace:z.string().max(80).default('')}).prefault({}),
@@ -381,7 +384,7 @@ async function checkPassword(req) {
 }
 
 // Hosts and container tools ask this to see whether the server and its database answer.
-app.get('/api/health',(_req,res)=>res.json({ok:query('SELECT 1 AS ok').get().ok===1,handwriting:true}));
+app.get('/api/health',(_req,res)=>res.json({ok:query('SELECT 1 AS ok').get().ok===1,handwriting:true,journal:true,colors:true}));
 app.get('/api/workspace',(req,res) => res.json(req.owner ? {profile:profile(req.owner), records:records(req.owner),draftScope:req.owner,emailStatus:emailStatus(req.owner)} : {profile:null,records:[],emailStatus:emailStatus()}));
 app.post('/api/register', limitAuth, async (req,res) => {
   const {email,password} = loginSchema.parse(req.body);
@@ -1142,14 +1145,14 @@ app.post('/api/companion',needAccount,async(req,res)=>{
   spendCall(req.owner);
   const allowed=new Set(['goal','milestone','task','event','habit','project','skill','companionMemory']);
   const sensitive=new Set(['journal','reflection','checkin','water','sleep','workout','meal']);
+  const settings=profile(req.owner),closed=settings.companion.closedNotebooks||[];
   const selected=context.map(id=>linkedRecord(req.owner,id)).map(record=>{
-    if(!record||!allowed.has(record.kind)&&!(allowSensitive&&sensitive.has(record.kind)))throw problem(400,'Selected companion context is unavailable.');
+    if(!record||record.data?.private||closed.includes(record.data?.notebook)||!allowed.has(record.kind)&&!(allowSensitive&&sensitive.has(record.kind)))throw problem(400,'Selected companion context is unavailable.');
     return {type:record.kind,title:record.title,date:record.date,nextAction:record.nextAction,notes:record.notes?.slice(0,600),done:record.done};
   });
-  const settings=profile(req.owner);
   // Standing permissions come from Settings. Newest and unfinished records are the most useful, so they go first.
   const shared=settings.companion.topics.length||settings.companion.memory?records(req.owner):[];
-  const open=permitted(shared,settings.companion.topics).filter(entry=>!context.includes(entry.id)).sort((a,b)=>Number(a.done)-Number(b.done)||b.updated.localeCompare(a.updated)).slice(0,70)
+  const open=permitted(shared,settings.companion.topics,settings.companion.closedNotebooks).filter(entry=>!context.includes(entry.id)).sort((a,b)=>Number(a.done)-Number(b.done)||b.updated.localeCompare(a.updated)).slice(0,70)
     .map(entry=>JSON.parse(JSON.stringify({type:entry.kind,title:entry.title.slice(0,160),date:entry.date||undefined,time:entry.time||undefined,done:entry.done||undefined,state:entry.state||undefined,period:entry.goalPeriod,next:entry.nextAction||undefined,amount:entry.amount||undefined,mood:entry.rating||undefined,energy:entry.energy||undefined,notes:entry.notes?.slice(0,160)||undefined})));
   const memories=settings.companion.memory?shared.filter(entry=>entry.kind==='companionMemory').slice(0,40).map(entry=>({title:entry.title,notes:entry.notes.slice(0,300)})):[];
   const voices={gentle:'warm and unhurried',witty:'light, dry and kind',scholarly:'thoughtful and curious, with the occasional literary reference',direct:'brief and plain-spoken',encouraging:'upbeat and specific',quiet:'very brief and calm'};

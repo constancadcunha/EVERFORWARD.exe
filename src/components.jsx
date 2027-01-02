@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Star, ArrowDownToLine,ArrowRight,CalendarDays,Check,ChevronDown,ChevronLeft,ChevronRight,ClipboardList,DoorOpen,Ellipsis,Folder,ListChecks,Maximize2,Minimize2,Minus,NotebookPen,Pin,Plus,Timer,X } from './glyphs.js';
+import { Star, ArrowDownToLine,ArrowRight,BookOpen,CalendarDays,Check,ChevronDown,ChevronLeft,ChevronRight,ClipboardList,DoorOpen,Ellipsis,Folder,Heart,ListChecks,Mail,Maximize2,Minimize2,Minus,NotebookPen,Pin,Plus,Timer,X } from './glyphs.js';
 import { dateKey, eventOnDate, fileUrl, fullDate, kinds, localDate, money, monthKey, route, shortDate } from './model';
 import { PixelIcon } from './pixels';
 import { InkView } from './ink';
@@ -35,9 +35,9 @@ export const usePhone=sizeOf('(max-width:760px),(max-height:500px) and (pointer:
 export const useUpright=sizeOf('(min-width:761px) and (max-width:1100px) and (orientation:portrait)');
 /* A button that opens a small panel. On a phone the panel comes up from the bottom of the screen.
    It closes when something in it is chosen, on Escape, and when someone presses anywhere else. */
-export function Drop({label,name,icon:Icon,children,className='',bare,stay,arrow=true}) {
+export function Drop({label,name,icon:Icon,children,className='',bare,stay,arrow=true,home}) {
   const [open,setOpen]=useState(false),trigger=useRef(),panel=useRef(),close=()=>setOpen(false);
-  useFloat({open,close,anchor:trigger,panel});
+  useFloat({open,close,anchor:trigger,panel,home});
   // Whatever was chosen may open something of its own, so the button has the focus back before that happens.
   const choose=event=>{if(stay||!event.target.closest('button,a'))return;focusOn(trigger.current);close();};
   return <span className={'drop '+className}><button type="button" ref={trigger} className={bare?undefined:'button'} aria-expanded={open} aria-label={name&&typeof label==='string'?label+'. '+name:label?undefined:name} title={name} onClick={()=>setOpen(!open)} onKeyDown={event=>{if(!open&&event.key==='ArrowDown'){event.preventDefault();setOpen(true);requestAnimationFrame(()=>panel.current&&focusOn(panel.current));}}}>{Icon&&<Icon size={15}/>}{label&&<span>{label}</span>}{arrow&&<ChevronDown size={13} className="drop-arrow"/>}</button>
@@ -51,17 +51,16 @@ export function Floating({anchor,close,className='',label,match=false,children})
 }
 /* The ways around a section. Pages that belong together sit side by side, and the rest wait in their own drawer,
    so a section with fifteen pages never shows fifteen buttons. A phone has room for one button, which lists them all. */
-const marks={Today:ClipboardList,Calendar:CalendarDays,Tasks:ListChecks,Projects:Folder,Focus:Timer,Review:NotebookPen};
+const marks={Today:ClipboardList,Calendar:CalendarDays,Tasks:ListChecks,Projects:Folder,Focus:Timer,Review:NotebookPen,Entries:BookOpen,'Calendar & Pixels':CalendarDays,Letters:Mail,Reflections:NotebookPen,Intentions:Heart};
 const PlaceMark=({name})=>{const Icon=marks[name];return Icon?<Icon size={18}/>:null;};
 export function Places({space,tab,inRoom,clock}) {
-  const names=tabsOf(space,clock),{groups,room}=worlds[space],phone=usePhone(),snug=useSnug(),{mode}=useLayout();
+  const names=tabsOf(space,clock),{groups,room,main}=worlds[space],phone=usePhone(),snug=useSnug(),{mode}=useLayout();
   const go=id=>{location.hash=space+'/'+id;};
   if(!Object.keys(names).length)return null;
   const page=id=>names[id]&&<button type="button" key={id} aria-pressed={tab===id} className={tab===id?'active':''} onClick={()=>go(id)}>{names[id]}</button>;
-  const home=names.room&&mode==='room',called=phone&&space!=='planner'?'Room':names.room==='The room'?room.replace(/^the /,'').replace(/^./,letter=>letter.toUpperCase()):names.room;
-  const back=home&&<button type="button" className="go-back" aria-pressed={tab==='room'} title={tab==='room'?undefined:'Back to '+room} aria-label={space==='planner'||tab==='room'?called:('back to '+room).includes(called.toLowerCase())?'Back to '+room:called+'. Back to '+room} onClick={()=>tab!=='room'&&go('room')}>{phone&&<DoorOpen size={16}/>}<span>{called}</span></button>;
+  const home=names.room&&mode==='room',called=phone&&!main?'Room':names.room==='The room'?room.replace(/^the /,'').replace(/^./,letter=>letter.toUpperCase()):names.room;
+  const back=home&&<button type="button" className="go-back" aria-pressed={tab==='room'} title={tab==='room'?undefined:'Back to '+room} aria-label={main||tab==='room'?called:('back to '+room).includes(called.toLowerCase())?'Back to '+room:called+'. Back to '+room} onClick={()=>tab!=='room'&&go('room')}>{phone&&<DoorOpen size={16}/>}<span>{called}</span></button>;
   // A section with a few main places shows the same ones everywhere, on a phone too.
-  const {main}=worlds[space];
   if(main)return <nav className="places main-places" aria-label="Pages in this section">{phone&&back}<span className="place-group">{!phone&&back}{Object.entries(main).map(([name,ids])=><button type="button" key={name} aria-pressed={ids.includes(tab)} className={ids.includes(tab)?'active':''} onClick={()=>tab!==ids[0]&&go(ids[0])}>{phone&&<PlaceMark name={name}/>}<span>{phone?name.split(' ')[0]:name}</span></button>)}</span></nav>;
   const drawers=Object.entries(groups||{Pages:Object.keys(names)}).map(([name,ids])=>[name,Object.keys(names).filter(id=>id!=='room'&&ids.includes(id))]);
   if(phone)return <nav className="places" aria-label="Pages in this section">{!inRoom&&back}<Drop bare className="place-drawer" label={inRoom&&names[tab]===names.room?'Go to':names[tab]}><span className="sheet-title">{'Pages in this section'}</span>{mode!=='room'&&page('room')}{drawers.map(([name,ids])=><span className="place-list" role="group" aria-label={name} key={name}>{drawers.length>1&&<small aria-hidden="true">{name}</small>}{ids.map(page)}</span>)}</Drop></nav>;

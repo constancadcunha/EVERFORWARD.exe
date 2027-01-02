@@ -39,7 +39,8 @@ describe('calm',{concurrency:1},()=>{
       for(const line of await main.locator('.fold-line[aria-expanded=false]').elementHandles()){await line.click().catch(()=>{});opened++;}
       assert.ok((await measure(page)).wide<=1,path+' still fits');
     }
-    assert.ok(opened>45,opened+' things were waiting');assert.deepEqual(problems,[]);
+    // The Journal keeps nothing folded any more, so there are fewer than there were.
+    assert.ok(opened>40,opened+' things were waiting');assert.deepEqual(problems,[]);
     await go('budget/bills');const window=main.locator('.window').filter({has:page.getByRole('heading',{name:'debts.txt'})});
     if(await window.count()){await go('home');await go('budget/bills');assert.equal(await window.count(),1,'an open window is still open');}
   });

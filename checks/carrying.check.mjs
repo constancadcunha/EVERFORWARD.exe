@@ -84,13 +84,13 @@ describe('carrying',{concurrency:3},()=>{
   test('records connect to one another, carry photos, sound, video and files, and can be found by any of their words',async t=>{
     const {person}=await visit(t);const {page,dialog,add,records,reload,main,sees}=await person();
     await add('trip','Porto in the rain',{date:shift(-40),data:{country:'Portugal'}});await add('book','Middlemarch',{creator:'George Eliot'});await add('idea','A map of smells',{tags:['senses'],notes:'Start with the bakery'});
-    await reload('journal/entries');await main.getByRole('button',{name:'Free writing',exact:true}).click();const leaf=main.locator('.note-page');await leaf.locator('[contenteditable=true]').click();await page.keyboard.type('We read on the train');
-    await leaf.locator('.page-pocket > summary').click();const extras=leaf.locator('.page-pocket details',{has:page.getByText(/^Files, tags and connections/)});if(!await extras.evaluate(element=>element.open))await extras.locator('summary').first().click();
+    await reload('journal/entries');await main.getByRole('button',{name:'New entry'}).click();const leaf=main.locator('.note-page');await leaf.locator('[contenteditable=true]').click();await page.keyboard.type('We read on the train');
+    await leaf.getByRole('button',{name:'Page details'}).click();const extras=dialog.locator('details',{has:page.getByText(/^Files, tags and connections/)}).last();if(!await extras.evaluate(element=>element.open))await extras.locator('summary').first().click();
     for(const name of ['Porto in the rain','Middlemarch']){await extras.getByLabel(/^Connect to another record/).fill(name.slice(0,6));await extras.locator('.connection-results button').first().click();}
     await extras.locator('input[type=file]').first().setInputFiles([picture('window.png'),{name:'rain.wav',mimeType:'audio/wav',buffer:tone(1)},text('ticket.txt','Seat 21')]);await extras.locator('figure').nth(2).waitFor();
     // The WebKit used here has no pretend microphone.
     if(!safari){await extras.getByRole('button',{name:/voice|record/i}).first().click();await page.waitForTimeout(1300);await extras.getByRole('button',{name:/stop/i}).click();await extras.locator('figure').nth(3).waitFor();}
-    assert.ok(await extras.locator('audio').count()>=1);await leaf.getByText(/^Kept/).waitFor();await page.waitForTimeout(2300);
+    assert.ok(await extras.locator('audio').count()>=1);await dialog.getByRole('button',{name:'Done'}).click();await leaf.getByText(/^Saved \d/).waitFor();await page.waitForTimeout(2300);
     const [entry]=await records('journal');assert.equal(entry.links.length,2);assert.equal(entry.assets.length,safari?3:4);
     const audio=await page.evaluate(async ids=>Promise.all(ids.map(async id=>(await fetch('/api/assets/'+id+'?view=1',{method:'HEAD'})).headers.get('content-type'))),entry.assets);assert.ok(audio.some(type=>/^audio\//.test(type)),audio.join());assert.ok(audio.some(type=>/^image\//.test(type)));
     // Any word finds it: a tag, a note, a country, an author.

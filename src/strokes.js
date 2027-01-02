@@ -3,8 +3,11 @@
 export const pageWide=4000;           // How many steps there are across a page.
 export const inkRoom=600000;          // The most one page holds, well inside what the server accepts.
 export const inkColors={ink:'Ink',blue:'Blue',red:'Red',green:'Green',purple:'Purple',yellow:'Yellow',pink:'Pink'};
+// The same colours as numbers, for words, pictures and lists. Midnight paper has lighter ones.
+export const inkHex={ink:'#1b1b22',blue:'#1f4fa8',red:'#b3202c',green:'#1f6b3b',purple:'#6a3596',yellow:'#f2c200',pink:'#ee5b9b'};
+export const nightHex={ink:'#f5f0df',blue:'#9cc2ff',red:'#ff9c98',green:'#9fdcb0',purple:'#d6b4ff',yellow:'#f2c200',pink:'#ee5b9b'};
 export const inkTools={pen:'Pen',marker:'Highlighter',eraser:'Eraser'};
-export const strokeShape=/^[pm] [a-z]{2,8} \d{1,3} [A-Za-z0-9_-]{3,60000}$/;
+export const strokeShape=/^[pm] (?:[a-z]{2,8}|#[0-9a-f]{6}) \d{1,3} [A-Za-z0-9_-]{3,60000}$/;
 const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const places=Object.fromEntries([...letters].map((letter,index)=>[letter,index]));
 

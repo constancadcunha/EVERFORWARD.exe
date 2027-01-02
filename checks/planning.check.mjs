@@ -107,7 +107,7 @@ describe('planning',{concurrency:3},()=>{
     await dialog.getByLabel('Status').selectOption('Completed');await dialog.getByRole('button',{name:'Save project'}).click();await page.waitForTimeout(500);
     assert.equal((await records('project'))[0].done,true);
     await main.getByRole('button',{name:'Reflect on it'}).click();
-    assert.equal(await dialog.getByLabel('Reflection',{exact:true}).inputValue(),'Project completion');
+    assert.equal(await dialog.getByLabel('Kind of reflection').inputValue(),'Project completion');
   });
   test('goals: hierarchy, dependencies, next actions, periods and history',async t=>{
     const {person}=await visit(t);

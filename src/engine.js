@@ -24,10 +24,21 @@ export const topics={
   money:['Money',['transaction','budgetLimit','saving','contribution','recurring'],true],
 };
 export const topicOf=(kind)=>Object.keys(topics).find(topic=>topics[topic][1].includes(kind));
-export function permitted(records,allowed) {
+// `closed` are the notebooks someone keeps to themselves, whatever else the companion may read.
+export function permitted(records,allowed,closed=[]) {
   const kinds=new Set(allowed.flatMap(topic=>topics[topic]?.[1]||[]));
-  return records.filter(entry=>kinds.has(entry.kind)&&!data(entry).private);
+  return records.filter(entry=>kinds.has(entry.kind)&&!data(entry).private&&!closed.includes(data(entry).notebook));
 }
+
+/* ---------- Letters ---------- */
+// A letter with a date still ahead is closed everywhere: on its envelope, in search, in notices and for the companion.
+export function letterState(entry,today) {
+  const details=data(entry);
+  return details.draft?'draft':details.opened?'opened':details.opens>today?'sealed':details.opens?'ready':'kept';
+}
+export const isSealed=(entry,today)=>entry?.kind==='letter'&&letterState(entry,today)==='sealed';
+// What may be said about a letter before it is open: what stands on its envelope, and nothing that was written in it.
+export const veiled=(entry,today)=>isSealed(entry,today)?{...entry,title:'Sealed letter',notes:'',tags:[],assets:[],links:[],veil:true,data:{opens:entry.data.opens,type:entry.data.type,to:entry.data.to,sealed:entry.data.sealed,stamp:entry.data.stamp,color:entry.data.color}}:entry;
 
 /* ---------- Notices ---------- */
 export const noticeTopics={reminders:'Reminders',events:'Calendar events',deadlines:'Deadlines',money:'Bills and subscriptions',dates:'Birthdays and important dates',letters:'Letters to open',trips:'Upcoming trips',home:'Home and staying in touch',reviews:'Decisions and reviews'};
@@ -128,7 +139,7 @@ export function dueNotices(records,today,clock,profile) {
     if(['task','careerItem','project'].includes(entry.kind)&&isOpen(entry)&&[today,tomorrow].includes(details.due))add('deadlines',details.due,entry,entry.title,details.due===today?'Deadline today':'Deadline tomorrow');
     if(['assignment','exam'].includes(entry.kind)&&isOpen(entry)&&[today,tomorrow].includes(entry.date))add('deadlines',entry.date,entry,entry.title,entry.date===today?'Today':'Tomorrow');
     if(entry.kind==='careerItem'&&isOpen(entry)&&details.followUp&&details.followUp<=today)add('deadlines','follow'+details.followUp,entry,'Follow up: '+entry.title,'Planned for '+details.followUp);
-    if(entry.kind==='letter'&&!details.opened&&details.opens<=today)add('letters',details.opens,entry,'A letter is ready to open',entry.title);
+    if(entry.kind==='letter'&&letterState(entry,today)==='ready')add('letters',details.opens,entry,'A letter is ready to open',entry.date?'Written '+shortDate(entry.date):'');
     if(entry.kind==='trip'&&!entry.done&&entry.date&&entry.date>=today&&daysBetween(today,entry.date)<=3)add('trips',entry.date,entry,entry.title,entry.date===today?'Leaving today':'Leaving '+shortDate(entry.date));
     if(entry.kind==='chore'&&details.every&&choreDue(entry,today)<=today)add('home',choreDue(entry,today),entry,entry.title,details.last?'Last done '+shortDate(details.last):'Ready when you are');
     if(entry.kind==='contact'&&details.keepInTouch&&details.lastContact&&addDays(details.lastContact,details.keepInTouch)<=today)add('home',details.lastContact,entry,'Say hello to '+entry.title,'Last in touch '+shortDate(details.lastContact));
@@ -585,7 +596,7 @@ export function yearsCompared(records,today) {
 }
 // What the memory jar holds. A trip or concert still ahead isn’t a memory yet.
 const jarKinds=['memory','photostrip','passage','concert','trip','hobbyEntry'];
-export const keptInJar=(records,today)=>records.filter(entry=>jarKinds.includes(entry.kind)&&!entry.data?.private&&!(entry.date>today)&&(entry.kind!=='trip'||entry.date));
+export const keptInJar=(records,today)=>records.filter(entry=>(jarKinds.includes(entry.kind)||entry.kind==='journal'&&entry.data?.jar&&!entry.data.archived)&&!entry.data?.private&&!(entry.date>today)&&(entry.kind!=='trip'||entry.date));
 export function yearRecords(records,year) {
   const inside=entry=>entry.date?.startsWith(String(year));
   const pick=(kinds,test=()=>true)=>records.filter(entry=>kinds.includes(entry.kind)&&inside(entry)&&test(entry)&&!data(entry).private).sort((a,b)=>a.date.localeCompare(b.date));

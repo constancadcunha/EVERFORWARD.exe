@@ -98,7 +98,7 @@ function Talk({mood,corner}) {
     else if(action.record){const entry=records.find(item=>item.id===action.record);if(entry)edit(entry.kind,entry);}
     else edit(action.edit,null,action.defaults);
   }
-  const shareable=records.filter(entry=>contextKinds.includes(entry.kind)||sensitive&&privateKinds.includes(entry.kind)).slice(0,150);
+  const closed=profile?.companion?.closedNotebooks||[],shareable=records.filter(entry=>!entry.data?.private&&!closed.includes(entry.data?.notebook)&&(contextKinds.includes(entry.kind)||sensitive&&privateKinds.includes(entry.kind))).slice(0,150);
   return <>{!corner&&<div className="room-frame"><Room profile={profile} mood={busy?'thinking':mood} height={260} size={74}/></div>}
     {available&&<label className="inline"><input type="checkbox" checked={ai} disabled={busy} onChange={event=>setAi(event.target.checked)}/>Use AI for this conversation</label>}
     {ai&&<details className="revision"><summary>What gets sent to OpenAI</summary><p>Your message, the last few replies{settings.topics.length?', up to 70 short records from '+settings.topics.map(id=>topics[id][0].toLowerCase()).join(', '):''}{settings.memory?', and the memories you approved':''}. Nothing else is shared.</p><TextButton onClick={()=>open('settings',{start:'companion'})}>Change what I can read</TextButton>

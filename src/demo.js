@@ -63,10 +63,13 @@ export function demoWorkspace(today,timeZone) {
   add('challenge','Draw every day in a small book',{state:'Active',date:day(-12),data:{measure:'manual',target:30,current:11}});
 
   /* Journal */
-  add('journal','The ferry was late',{date:day(-1),notes:'So I drew the ropes. Forty minutes, four pages, and nobody looked twice. The best drawings happen when the day has been cancelled.',tags:['drawing']});
+  add('journal','The ferry was late',{date:day(-1),notes:'So I drew the ropes. Forty minutes, four pages, and nobody looked twice. The best drawings happen when the day has been cancelled.',tags:['drawing'],data:{notebook:'Trips'}});
   add('journal','First warm evening',{date:day(-7),notes:'Ate on the steps with the door open. Biscuit found the only patch of sun left on the street.'});
-  add('journal','On starting again',{date:day(-19),notes:'Ruined a plate today and was oddly relieved. The second one is better already.'});
-  add('letter','For when the studio opens',{date:day(-30),notes:'I hope there are crumbs on the good table.',data:{opens:day(200)}});
+  add('journal','On starting again',{date:day(-19),notes:'Ruined a plate today and was oddly relieved. The second one is better already.',data:{notebook:'Studio'}});
+  add('letter','For when the studio opens',{date:day(-30),notes:'I hope there are crumbs on the good table.',data:{type:'Letter to future me',opens:day(200),sealed:day(-30),color:'sage',stamp:'star'}});
+  add('letter','Open this after the first exhibition',{date:day(-210),notes:'Did you sleep the night before? I hope somebody brought flowers, and that you let them.',data:{type:'Letter to future me',opens:day(-3),sealed:day(-210),color:'rose',stamp:'heart'}});
+  add('letter','To who I was the first winter',{date:day(-44),notes:'You were right to keep the small press. Buy better boots.',data:{type:'Letter to past me',color:'blue'}});
+  add('letter','Thank you, Mr. Pires',{date:day(-6),notes:'You lent me the key and never asked when I would bring it back.',data:{type:'A letter I won’t send',draft:true,color:'butter'}});
   add('reflection','A slow week',{date:day(-4),data:{type:'Weekly review',proud:'Asked for help with the press'}});
 
   /* Library */

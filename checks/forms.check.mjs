@@ -58,7 +58,9 @@ describe('the record editor',{concurrency:3},()=>{for(const [round,label] of [[0
   await menu();
   const listed=(await dialog.locator('.quick-menu button').allInnerTexts()).map(text=>text.trim()).filter(kind=>!elsewhere.includes(kind)&&!notAKind.test(kind));
   assert.ok(listed.length>70,'the New menu lists every kind');
-  const kinds=listed.filter((_,index)=>index%2===part);
+  // Journal pages, letters and reflections are written on a page of their own. checks/journal.check.mjs looks after their answers.
+  const pages=['Journal entry','Letter','Reflection'];for(const name of pages)assert.ok(listed.includes(name),name+' can be made from the New menu');
+  const kinds=listed.filter((name,index)=>index%2===part&&!pages.includes(name));
   const kept=[],failures=[];
   for(const kind of kinds){
     if(!await dialog.locator('.quick-menu').count()){await page.keyboard.press('Escape');await menu();}

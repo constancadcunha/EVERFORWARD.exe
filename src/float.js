@@ -17,10 +17,12 @@ export function placeBeside(anchor,panel,{sheet=true,match=false}={}) {
   style.top=Math.round(Math.max(top+edge,Math.min(top+high-edge-tall,down?from.bottom+gap:from.top-gap-tall)))+'px';
   style.maxHeight=room+'px';panel.dataset.opens=down?'down':'up';style.setProperty('--from',Math.round(from.left+from.width/2-parseFloat(style.left))+'px '+(down?'0':'100%'));panel.scrollTop=scroll;
 }
+// The menu on top answers the keys, when one was opened from another.
+const stack=[];const onTop=box=>{while(stack.length&&!stack.at(-1).isConnected)stack.pop();return stack.at(-1)===box;};
 const rows=panel=>[...panel.querySelectorAll('button:not(:disabled),a[href]')].filter(item=>item.offsetParent!==null||item.getClientRects().length);
 /* Everything a menu does besides being looked at. `anchor` is what it opens from. */
-export function useFloat({open,close,anchor,panel,sheet=true,match=false}) {
-  const shut=useRef(close),again=useRef();shut.current=close;
+export function useFloat({open,close,anchor,panel,sheet=true,match=false,arrows=true,home}) {
+  const shut=useRef(close),again=useRef(),leave=useRef();shut.current=close;leave.current=home;
   useLayoutEffect(()=>{
     if(!open||!panel.current||!anchor.current)return;
     const box=panel.current,from=anchor.current;
@@ -43,18 +45,22 @@ export function useFloat({open,close,anchor,panel,sheet=true,match=false}) {
   useLayoutEffect(()=>{again.current?.();});
   useEffect(()=>{
     if(!open)return;
+    const box=panel.current;stack.push(box);
     const inside=target=>panel.current?.contains(target)||anchor.current?.contains(target);
-    const away=event=>{if(!inside(event.target))shut.current();};
-    const left=event=>{if(event.relatedTarget&&panel.current?.contains(event.target)&&!inside(event.relatedTarget))shut.current();};
+    // Safari doesn't focus a box or a button that is clicked. It focuses the page behind it, which isn't the same as leaving.
+    let pressed=-1000;
+    const away=event=>{if(inside(event.target))pressed=event.timeStamp;else shut.current();};
+    const left=event=>{if(event.timeStamp-pressed<800)return;if(event.relatedTarget&&panel.current?.contains(event.target)&&!inside(event.relatedTarget))shut.current();};
     const press=event=>{
-      if(event.key==='Escape'){event.preventDefault();event.stopPropagation();shut.current();focusOn(anchor.current);return;}
-      if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key)||!inside(event.target)||event.target.matches('input:not([type=checkbox]),select,textarea'))return;
+      pressed=-1000;if(!onTop(box))return;
+      if(event.key==='Escape'){event.preventDefault();event.stopPropagation();shut.current();leave.current?leave.current():focusOn(anchor.current);return;}
+      if(!arrows||!['ArrowDown','ArrowUp','Home','End'].includes(event.key)||!inside(event.target)||event.target.matches('input:not([type=checkbox]),select,textarea'))return;
       const all=rows(panel.current),now=all.indexOf(document.activeElement);if(!all.length)return;
       event.preventDefault();
       all[event.key==='Home'?0:event.key==='End'?all.length-1:now<0?(event.key==='ArrowUp'?all.length-1:0):(now+(event.key==='ArrowDown'?1:-1)+all.length)%all.length].focus();
     };
     document.addEventListener('pointerdown',away);document.addEventListener('focusout',left);document.addEventListener('keydown',press,true);
-    return()=>{document.removeEventListener('pointerdown',away);document.removeEventListener('focusout',left);document.removeEventListener('keydown',press,true);};
+    return()=>{const at=stack.indexOf(box);if(at>=0)stack.splice(at,1);document.removeEventListener('pointerdown',away);document.removeEventListener('focusout',left);document.removeEventListener('keydown',press,true);};
   },[open]);
 }
 export const focusOn=item=>(item?.matches?.('button,a,input,[tabindex]')?item:item?.querySelector('button,a,input'))?.focus({preventScroll:true});

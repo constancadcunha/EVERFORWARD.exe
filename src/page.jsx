@@ -4,9 +4,10 @@ import { ChevronLeft } from './glyphs.js';
 import { Dialog,Window,useLayout,usePhone } from './components';
 import { Pixel } from './pixels';
 import { keep,kept } from './worlds';
+import { route } from './model';
 
 // Closing one of these windows is the same as getting up from it: back to the desk it lies on.
-export const useLeave=()=>useLayout().mode==='room'?{name:'Close and go back to The Desk',act:()=>{location.hash='planner/room';}}:undefined;
+export const useLeave=()=>useLayout().mode==='room'?{name:'Close and go back to '+(route()==='journal'?'the writing desk':'The Desk'),act:()=>{location.hash=route()+'/room';}}:undefined;
 /* A page with nothing on it yet: a small drawing of what it will hold, what it is for, and one thing to do. */
 export const FirstStep=({icon,title,children})=><div className="first-step"><span className="first-picture" aria-hidden="true"><Pixel name={icon} size={icon==='blankSheet'?66:92}/></span><div><h3>{title}</h3>{children}</div></div>;
 /* One page of the planner: a window, one row of tools, sometimes a second row with a smaller choice, and what it is about. Only the inside scrolls, so the tools
@@ -29,7 +30,7 @@ export function Choose(props) {
 export function useSub(page) {
   const read=()=>location.hash.split('/')[2]||'',[sub,show]=useState(read);
   useEffect(()=>{const look=()=>{if(location.hash.split('/')[1]===page)show(read());};look();addEventListener('hashchange',look);return()=>removeEventListener('hashchange',look);},[page]);
-  return [sub,next=>{location.hash='planner/'+page+(next?'/'+next:'');}];
+  return [sub,next=>{location.hash=route()+'/'+page+(next?'/'+next:'');}];
 }
 // A choice about how something looks. It belongs to this device.
 export function useKept(name,first) {const [value,set]=useState(()=>kept('everforward-'+name,first));return [value,next=>{set(next);keep('everforward-'+name,next);}];}

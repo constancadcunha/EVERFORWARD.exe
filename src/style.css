@@ -552,12 +552,6 @@ dialog:has(.companion,.photobooth,.importer,.settings-form) { width:min(720px,ca
 .rich-area img,.rich-view img { max-width:100%; height:auto; border:1px solid var(--rule); }
 .journal-entry { padding:12px 0; border-bottom:1px solid var(--rule); }
 .journal-entry .card-title { font:var(--w-title) var(--t-xl)/1.25 var(--serif); }
-.letter-shelf { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin:12px 0; }
-.letter-shelf article { display:grid; justify-items:center; gap:8px; padding:12px 8px; text-align:center; border:1px solid var(--rule); background:var(--cream); font-size:var(--t-xs); }
-.letter-shelf article.ready { border-color:var(--brick); }
-.letter-shelf article > button { display:grid; justify-items:center; gap:8px; border:0; background:none; }
-.letter-shelf small { color:var(--muted); }
-.opened-letter { padding:24px; margin-top:12px; border:1px solid var(--line); background:repeating-linear-gradient(var(--cream) 0 26px,var(--rule) 26px 27px); line-height:27px; font-family:var(--serif); }
 .note-wall { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; margin:12px 0; }
 .note-wall article { --ink:#26394a; --muted:#4c5a63; padding:12px 12px; color:#26394a; background:#f2dfb2; box-shadow:2px 2px 0 var(--wash); overflow-wrap:anywhere; font-size:var(--t-sm); line-height:1.45; }
 .note-wall article:nth-child(3n+2) { background:#d7e4eb; } .note-wall article:nth-child(3n) { background:#dfe5d3; }

@@ -27,7 +27,8 @@ async function everyMenu(page,main,path,size) {
     // The page is as long with the menu open as without it. Compared with afterwards, because news can arrive in between.
     const after=await main.evaluate(main=>main.scrollHeight);
     assert.deepEqual({cut:seen.cut,inside:seen.inside,scrolls:seen.scrolls,sideways:seen.sideways,page:Math.max(0,seen.page-after)},{cut:[],inside:true,scrolls:true,sideways:false,page:0},[size,path,name].join(' · '));
-    assert.equal(await button.evaluate(button=>document.activeElement===button),true,name+' has the keyboard back');
+    // A menu of the writing tools gives the keyboard back to the page being written, so the next letter lands there.
+    assert.equal(await button.evaluate(button=>document.activeElement===button||!!button.closest('.style-drop,.color-drop')&&document.activeElement.isContentEditable),true,name+' gives the keyboard back');
   }
   return found;
 }

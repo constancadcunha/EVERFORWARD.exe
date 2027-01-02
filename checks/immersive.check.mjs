@@ -9,7 +9,7 @@ describe('immersive',{concurrency:2},()=>{
     const {person}=await visit(t,{list:false,look:'painted'});const {page,main,go,reload,view}=await person('Robin',{motion:false});
     await go('journal');await page.locator('main.in-room').waitFor();
     await go('journal/entries');await page.locator('main.in-world .world-view').waitFor();assert.equal(await page.locator('main').getAttribute('data-surface'),'notebook');
-    await main.getByRole('button',{name:/^Back to/}).click();await page.locator('main.in-room').waitFor();assert.match(page.url(),/#journal(\/room)?$/);
+    await main.getByRole('button',{name:'Writing desk',exact:true}).click();await page.locator('main.in-room').waitFor();assert.match(page.url(),/#journal(\/room)?$/);
     await view('Practical');await go('wellness/sleep');assert.equal(await page.locator('.world-view').count(),0);assert.equal(await page.locator('main.plain-page').count(),1);
     await reload('budget/month');assert.equal(await page.locator('main.plain-page').count(),1,'practical mode is remembered');
     await view('Room');assert.equal(await page.locator('main.in-world').count(),1);
@@ -17,21 +17,21 @@ describe('immersive',{concurrency:2},()=>{
     const window=main.locator('.window').first();await window.getByRole('button',{name:/^Maximize/}).click();await main.getByRole('button',{name:/^Restore/}).first().click();
   });
   test('the notebook keeps a page by itself, with its paper, stickers, bookmark and quiet mode',async t=>{
-    const {person}=await visit(t);const {page,main,records,reload,add,sees}=await person('Writer',{motion:false});
+    const {person}=await visit(t);const {page,main,records,reload,add,sees,dialog}=await person('Writer',{motion:false});
     await add('journal','An older page',{date:shift(-40),notes:'Snow.',data:{format:'Free writing'}});await reload('journal/entries');
     const leaf=main.locator('.note-page');await leaf.getByLabel('Title').fill('Harbour');await leaf.locator('[contenteditable=true]').click();await page.keyboard.type('Ropes and gulls.');
-    await leaf.getByText(/^Kept/).waitFor();let kept=(await records('journal')).find(entry=>entry.title==='Harbour');assert.equal(kept.notes.trim(),'Ropes and gulls.');
-    await page.keyboard.type(' And rain.');await leaf.getByLabel('Paper',{exact:true}).selectOption('dotted');await leaf.getByRole('button',{name:'Bookmark this page'}).click();await leaf.getByRole('button',{name:'Stickers'}).click();await leaf.getByRole('button',{name:'Stick Star'}).click();
+    await leaf.getByText(/^Saved \d/).waitFor();let kept=(await records('journal')).find(entry=>entry.title==='Harbour');assert.equal(kept.notes.trim(),'Ropes and gulls.');
+    await page.keyboard.type(' And rain.');await leaf.getByRole('button',{name:'Page details'}).click();await dialog.getByLabel('Paper',{exact:true}).selectOption('dotted');await dialog.getByRole('button',{name:'Done'}).click();await leaf.getByRole('button',{name:'Bookmark this page'}).click();await leaf.getByRole('button',{name:'Add',exact:true}).click();await leaf.getByRole('button',{name:'Stickers'}).click();await leaf.getByRole('button',{name:'Stick Star'}).click();
     await page.waitForTimeout(2600);const all=await records('journal');assert.equal(all.length,2,'writing on makes no second page');kept=all.find(entry=>entry.title==='Harbour');
     assert.match(kept.notes,/And rain/);assert.equal(kept.data.paper,'dotted');assert.equal(kept.pinned,true);assert.equal(kept.data.stickers[0].sticker,'star');
     await leaf.getByRole('button',{name:'Only the page'}).click();assert.equal(await main.locator('.note-page.alone').count(),1);await page.keyboard.press('Escape');assert.equal(await main.locator('.note-page.alone').count(),0);
     await leaf.getByRole('button',{name:'Earlier page'}).click();await page.waitForTimeout(150);assert.equal(await main.locator('.note-page').getByLabel('Title').inputValue(),'An older page');
-    await main.locator('.volumes button').last().click();assert.equal(await main.locator('.journal-entry').count(),1);
-    await reload();await sees('Harbour');assert.equal(await main.locator('.note-page .page-stickers > *').count(),1);
+    await main.locator('.filter-drop > button').click();await main.getByRole('combobox',{name:/^Month/}).selectOption(shift(-40).slice(0,7));assert.equal(await main.locator('.journal-entry').count(),1);
+    await reload('journal/entries');await main.locator('.journal-entry').filter({hasText:'Harbour'}).getByRole('button').first().click();await sees('Harbour');assert.equal(await main.locator('.note-page .page-stickers > *').count(),1);
     // Leaving straight after a word still keeps it, and a torn-out page needs a second yes.
     await main.locator('.note-page [contenteditable=true]').click();await page.keyboard.press('End');await page.keyboard.type(' Last word.');await page.evaluate(()=>{location.hash='home';});await page.waitForTimeout(900);
     assert.match((await records('journal')).find(entry=>entry.title==='Harbour').notes,/Last word/);
-    await reload('journal/entries');await main.getByRole('button',{name:'Tear out this page'}).click();assert.equal((await records('journal')).length,2);await main.getByRole('button',{name:'Tear it out'}).click();await page.waitForTimeout(500);assert.equal((await records('journal')).length,1);
+    await reload('journal/entries');await main.locator('.journal-entry').filter({hasText:'Harbour'}).getByRole('button').first().click();await main.getByRole('button',{name:'More for this page'}).click();await main.getByRole('button',{name:'Tear out this page'}).click();assert.equal((await records('journal')).length,2);await main.getByRole('button',{name:'Tear it out'}).click();await page.waitForTimeout(500);assert.equal((await records('journal')).length,1);
   });
   test('the road opens a chapter for each year, and the corkboard moves, dresses and exports its cards',async t=>{
     const {person}=await visit(t);const {page,main,add,records,reload,go,sees}=await person('Planner',{motion:false});
@@ -70,11 +70,11 @@ describe('immersive',{concurrency:2},()=>{
     await desktop('My Desktop');await main.locator('.quick-launch').getByRole('button',{name:'Vision Board'}).click();await page.waitForTimeout(300);assert.match(page.url(),/future\/board/);
     await page.getByRole('button',{name:/^Say hello to/}).click();const chat=page.getByRole('dialog',{name:/^A conversation with/});await chat.waitFor();await page.evaluate(()=>{location.hash='study';});await page.waitForTimeout(300);assert.equal(await chat.count(),1,'the conversation comes along');await page.keyboard.press('Escape');
   });
-  test('on a phone nothing runs off the side, and the notebook opens on its page',async t=>{
+  test('on a phone nothing runs off the side, and the journal shows its pages or one page',async t=>{
     const {person}=await visit(t,{width:390,height:844,hasTouch:true,isMobile:true});const {page,main,add,go}=await person('Pocket',{motion:false});
     await add('goal','A goal with quite a long name to carry',{year});await add('vision','A place');await add('transaction','Tea',{date:today(),amount:-4.5});await add('memory','The pier',{date:today()});
     for(const path of ['home','journal/entries','future/roadmap','future/board','wellness/sleep','wellness/mood','wellness/challenges','budget/month','archive/memories','archive/files','admin/people','planner/day','planner/week','planner/projects','planner/focus','stats']){await go(path);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=1,path+' fits');}
-    await go('journal/entries');const [leaf,list]=[await main.locator('.note-page').boundingBox(),await main.locator('.contents-leaf').boundingBox()];assert.ok(leaf.y<list.y);
+    await go('journal/entries');await main.locator('.contents-leaf').waitFor();assert.equal(await main.locator('.note-page').count(),0);await main.getByRole('button',{name:'New entry'}).click();await main.locator('.note-page').waitFor();assert.equal(await main.locator('.contents-leaf').count(),0);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=1);await main.getByRole('button',{name:'Entries',exact:true}).last().click();await main.locator('.contents-leaf').waitFor();
   });
 });
 describe('looking back',{concurrency:2},()=>{
@@ -97,9 +97,9 @@ describe('looking back',{concurrency:2},()=>{
   });
   test('a blank account shows blank objects, not thin messages',async t=>{
     const {person}=await visit(t);const {main,go}=await person('Newcomer',{motion:false});
-    for(const [path,shape] of [['wellness/habits','stamps'],['budget/savings','jars'],['archive/memories','photos'],['archive/photobooth','strips'],['study/cards','cards'],['admin/people','index'],['journal/letters','letters']]){await go(path);await main.locator('.waiting-'+shape).waitFor();}
+    for(const [path,shape] of [['wellness/habits','stamps'],['budget/savings','jars'],['archive/memories','photos'],['archive/photobooth','strips'],['study/cards','cards'],['admin/people','index']]){await go(path);await main.locator('.waiting-'+shape).waitFor();}
     // The Planner says what a page is for and offers one thing to do instead.
-    for(const [path,action] of [['planner/projects','Create your first project'],['planner/tasks','Get everything out of my head']]){await go(path);await main.locator('.first-step').getByRole('button',{name:action}).waitFor();}
+    for(const [path,action] of [['journal/letters','Write a letter'],['journal/intentions','Write the first one'],['planner/projects','Create your first project'],['planner/tasks','Get everything out of my head']]){await go(path);await main.locator('.first-step').getByRole('button',{name:action}).waitFor();}
   });
   test('pictures can be dropped on the board and pasted into the album, and a reached milestone can be kept',async t=>{
     const {person}=await visit(t);const {page,main,records,reload,add,dialog}=await person('Gatherer',{motion:false});

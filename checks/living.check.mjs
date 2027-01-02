@@ -13,7 +13,7 @@ describe('living',{concurrency:3},()=>{
     await add('journal','Second page that day',{date:shift(-1),notes:'It lifted by noon',data:{format:'Gratitude'}});
     await add('checkin','Mood check-in',{date:shift(-1),rating:4,energy:3});
     await reload('journal/entries');
-    const formats=await main.locator('.tag-list').first().getByRole('button').allInnerTexts();
+    await main.getByRole('button',{name:'Begin with an idea'}).click();const formats=await main.locator('.begin-with .drop-panel').getByRole('button').allInnerTexts();
     for(const name of ['Free writing','Morning pages','Evening reflection','Gratitude','Dream journal','Emotional reflection','Brain dump','Creative writing','Private letter','Future self'])assert.ok(formats.includes(name),name);
     await main.getByRole('button',{name:'Dream journal'}).click();
     const leaf=main.locator('.note-page'),editor=leaf.locator('[contenteditable=true]');
@@ -23,20 +23,21 @@ describe('living',{concurrency:3},()=>{
     // On a slow computer the page may already have been saved, and then it waits in the contents.
     if(!await editor.getByText('made of paper').waitFor({timeout:2500}).then(()=>true,()=>false))await main.locator('.journal-entry').filter({hasText:'staircase'}).getByRole('button').first().click();
     assert.match(await editor.innerText(),/A staircase made of paper/,'an unsaved page is kept');
-    await editor.click();await page.keyboard.press('End');await page.keyboard.type('.');await leaf.getByText(/^Kept/).waitFor();
+    await editor.click();await page.keyboard.press('End');await page.keyboard.type('.');await leaf.getByText(/^Saved \d/).waitFor();
     const dream=(await records('journal')).find(entry=>entry.data.format==='Dream journal');
     assert.match(dream.data.html,/<(b|strong)>made of paper/);
     await main.getByLabel('Search').fill('harbor');await sees('A gray morning');assert.equal(await main.locator('.journal-entry').count(),1);
-    await main.getByLabel('Search').fill('');await main.getByRole('combobox',{name:/^Kind(?! of)/}).selectOption('Gratitude');assert.equal(await main.locator('.journal-entry').count(),1);
+    const filters=main.locator('.filter-drop > button');
+    await main.getByLabel('Search').fill('');await filters.click();await main.getByRole('combobox',{name:/^Kind(?! of)/}).selectOption('Gratitude');assert.equal(await main.locator('.journal-entry').count(),1);
     await main.getByRole('combobox',{name:/^Kind(?! of)/}).selectOption('');await main.getByRole('combobox',{name:/^Tag/}).selectOption('sea');assert.equal(await main.locator('.journal-entry').count(),1);
-    await main.getByRole('button',{name:'Add A gray morning to favorites'}).click();await page.waitForTimeout(300);
+    await page.keyboard.press('Escape');await main.getByRole('button',{name:'Add A gray morning to favorites'}).click();await page.waitForTimeout(300);await filters.click();
     await main.getByRole('combobox',{name:/^Tag/}).selectOption('');await main.getByLabel('Favorites',{exact:true}).check();assert.equal(await main.locator('.journal-entry').count(),1);
     await go('journal/calendar');
-    const cells=await main.locator('.day-grid').first().evaluate(grid=>[...grid.querySelectorAll('button')].map(cell=>{const box=cell.getBoundingClientRect();return [box.left,box.top,box.right,box.bottom];}));
+    const cells=await main.locator('.journal-month').first().evaluate(grid=>[...grid.querySelectorAll('button')].map(cell=>{const box=cell.getBoundingClientRect();return [box.left,box.top,box.right,box.bottom];}));
     assert.ok(cells.length>=28);
     for(let i=0;i<cells.length;i++)for(let j=i+1;j<cells.length;j++){const [a,b]=[cells[i],cells[j]];assert.ok(a[2]<=b[0]+.6||b[2]<=a[0]+.6||a[3]<=b[1]+.6||b[3]<=a[1]+.6,'no two days overlap');}
     assert.ok(cells.every(cell=>cell[2]-cell[0]>=24&&cell[3]-cell[1]>=24),'days are large enough to read and press');
-    if(shift(-1).slice(0,7)===today().slice(0,7)){await main.locator('.day-grid').first().locator('button').nth(Number(shift(-1).slice(8))-1).click();await sees('A gray morning','Second page that day');}
+    if(shift(-1).slice(0,7)===today().slice(0,7)){await main.locator('.journal-month button').nth(Number(shift(-1).slice(8))-1).click();await sees('A gray morning','Second page that day');}
   });
   test('letters stay sealed until their day, reflections cover every occasion, and intentions become tasks',async t=>{
     const {person}=await visit(t);
@@ -47,14 +48,15 @@ describe('living',{concurrency:3},()=>{
     await add('affirmation','I can begin quietly',{date:shift(0),data:{type:'Reframe',oldThought:'I freeze on stage',collection:'Stage',goal:goal.id,step:'Read aloud for five minutes'}});
     await reload('journal/letters');
     await sees('Sealed letter');assert.equal(await main.getByText('A secret title').count(),0);
-    assert.equal(await main.locator('.letter-shelf button:disabled').count(),1);
-    await main.getByRole('button',{name:/To me in spring/}).click();await sees('Did you plant the garden?');
-    await main.getByRole('button',{name:'Annual capsule'}).click();
-    assert.equal(await dialog.getByLabel('Opens on').inputValue(),String(Number(today().slice(0,4))+1)+today().slice(4).replace('02-29','02-28'));
-    await go('journal/reflections');await sees('Happy birthday to you.');
-    for(const type of ['Morning check-in','Evening reflection','Weekly review','Monthly review','Quarterly review','Annual review','Birthday reflection','Five-year reflection','Goal completion','Project completion'])await main.locator('.tag-list').getByRole('button',{name:type,exact:true}).waitFor();
-    await main.locator('.tag-list').getByRole('button',{name:'Five-year reflection'}).click();assert.equal(await dialog.getByLabel('Reflection',{exact:true}).inputValue(),'Five-year reflection');
-    await go('journal/intentions');await sees('Instead of: I freeze on stage');
+    // A sealed one can be picked up, and says nothing but when it opens.
+    await main.locator('.envelope[data-state=sealed]').click();await dialog.getByRole('heading',{name:'This letter is sealed.'}).waitFor();assert.ok(!/Not yet|A secret title/.test(await page.locator('.shell').innerText()));await dialog.getByRole('button',{name:'Put it back'}).click();
+    await main.getByRole('button',{name:/To me in spring/}).click();await dialog.getByText('Did you plant the garden?').waitFor();await go('journal/letters');
+    await main.getByRole('button',{name:'Choose who it’s for'}).click();await main.getByRole('button',{name:'Annual time capsule',exact:true}).click();await dialog.getByRole('button',{name:'Finish',exact:true}).click();
+    assert.equal(await dialog.getByLabel('Open it on').inputValue(),String(Number(today().slice(0,4))+1)+today().slice(4).replace('02-29','02-28'));
+    await go('journal/reflections');await sees('Happy birthday to you.');const kinds=main.locator('.reflect-kind');await kinds.getByRole('button').first().click();
+    for(const type of ['Morning check-in','Evening reflection','Weekly review','Monthly review','Quarterly review','Annual review','Birthday reflection','Five-year reflection','Goal completion','Project completion'])await kinds.getByRole('button',{name:type,exact:true}).waitFor();
+    await kinds.getByRole('button',{name:'Five-year reflection'}).click();await main.getByRole('button',{name:'Begin with this'}).click();assert.equal(await dialog.getByLabel('Kind of reflection').inputValue(),'Five-year reflection');
+    await go('journal/intentions/becoming');await sees('Instead of: I freeze on stage');
     await main.getByRole('button',{name:'Do today: Read aloud for five minutes'}).click();await page.waitForTimeout(400);
     const task=(await records('task'))[0];assert.equal(task.title,'Read aloud for five minutes');assert.equal(task.parent,goal.id);assert.equal(task.date,today());
     assert.ok(await api('workspace'));

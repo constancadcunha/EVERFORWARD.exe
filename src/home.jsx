@@ -217,7 +217,7 @@ function Widget({id}) {
     return body(<div className="future-widget"><span className="future-emblem"><Star size={20}/></span><h3>{goal?.title||'My five-year plan'}</h3>{goal&&progress(goal.id).total?<progress aria-label={'Completed '+progress(goal.id).unit} value={progress(goal.id).done} max={progress(goal.id).total}/>:<p>{profile?.ambition||'What would you love to be working toward?'}</p>}<TextButton onClick={()=>go('future')}>Open Future</TextButton></div>);
   }
   if(id==='journal'){
-    const journal=records.find(entry=>entry.kind==='journal'&&entry.data?.format!=='Private letter');
+    const journal=records.find(entry=>entry.kind==='journal'&&entry.data?.format!=='Private letter'&&!entry.data?.archived);
     return body(<><div className="widget-heading"><h3>{journal?.title||'A moment to reflect'}</h3><TextButton icon={Plus} onClick={()=>edit('journal')}>New entry</TextButton></div>{journal?<p className="journal-preview">{journal.notes}</p>:<p className="muted">What do you want to remember about today?</p>}</>);
   }
   if(id==='calendar'){

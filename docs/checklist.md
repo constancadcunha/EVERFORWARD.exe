@@ -1,6 +1,6 @@
 # EVERFORWARD.exe checklist
 
-Product by Constança Cunha. Updated 31 December 2026. For the earlier briefs, see the [row-by-row audit](implementation-audit.md).
+Product by Constança Cunha. Updated 2 January 2027. For the earlier briefs, see the [row-by-row audit](implementation-audit.md).
 
 **Working** means the feature exists and its main path was tried, by an automated test or in a browser. It doesn’t mean every detail was tried.
 
@@ -155,6 +155,26 @@ Pictures: [desktop](softer-windows/desktop.jpg), [phone](softer-windows/phone.jp
 - [x] Small touches of the early internet: glossy buttons, pixel lettering on title bars, progress bars in little blocks, sparkles, and shortcuts that stand in the meadow.
 - [x] The earlier app icon is back.
 
+## The Journal as a diary
+
+Before and after, with the fictional example: [with things in it](journal/before-and-after.jpg), [empty](journal/before-and-after-empty.jpg), [on a phone](journal/before-and-after-phone.jpg), [on an upright iPad](journal/before-and-after-tablet.jpg). In the middle of a page: [desktop and iPad](journal/writing.jpg), [upright](journal/writing-upright.jpg).
+
+- [x] The writing room is the same room. The diary, the pen, the shelves, the photographs, the letter box, the armchair and the lamp each do something, by mouse, touch or keyboard.
+- [x] Six places in one bar: Writing desk, Entries, Calendar & Pixels, Letters, Reflections and Intentions. Pressing the folder you are in leaves the page alone.
+- [x] One editor for a new page, an old one and a changed one, with headings, lists, checklists, quotes, links, pictures, sound, video, files, undo and redo. Several pages a day, and pages for earlier days.
+- [x] Drafts on the device, sending again after a lost connection, and both versions kept when a page was changed in two places.
+- [x] Typing and handwriting in one space with one row of tools. An iPad begins with the pen, a phone and a computer with typing. Selected words can have a style, font, size, color and highlight, and anyone can make colors of their own for words and for the pen.
+- [x] Lists, calendars, clocks, color boxes and suggestions are the app’s own everywhere, instead of the browser’s.
+- [x] Photos as prints, instant photos, strips or tickets, with words and a date, and a scrapbook of every page that has them.
+- [x] A month and a year in pixels that always stand on the same day, in the time zone of the workspace. Moods are the Wellness check-ins. An empty day is shown as empty, never as a bad one.
+- [x] Letters as envelopes: to later, to earlier, to someone, or never to be sent, with paper, stamps and a seal. A sealed letter asks before it opens early. A capsule for each year, once.
+- [x] One reflection question at a time, another one, or none. Weekly, monthly and yearly reviews are shared with the Planner and Stats.
+- [x] My intentions, Becoming and Evidence of progress in one notebook. A note can lead to a goal or a small task, and doesn’t have to.
+- [x] The companion helps with a page when asked. Private pages, closed notebooks and letters are never sent to an AI service, even when a page is picked by hand.
+- [x] A printed diary, Markdown that can be read back in, and the full backup.
+- [x] An optional lock that asks for the password once in each window. It hides the journal on this screen and doesn’t encrypt it.
+- [ ] The screen recording named in the brief didn’t arrive, so nothing was compared with it.
+
 ## Partly there
 
 - [ ] **Apple Pencil and iPad.** The pen was checked with simulated pen input in Chrome, WebKit and Firefox, at iPad sizes. The iPad app was also tried in Apple’s simulator, where lines drawn by touch were kept after closing it. No real iPad or Pencil has been tried.
@@ -193,7 +213,7 @@ These are explained in [What needs you](foundation.md#what-needs-you).
 
 ### By automated tests
 
-`npm test` runs 88 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, twelve people writing at once, and how Home places its windows.
+`npm test` runs 99 tests, and all pass. They start the real server on a temporary database and cover account separation, stale edits, migrations from the first release, backup and restore, storage limits, offline sync, imports and undo, money calculations, repeats and time zones, planning, patterns, notices, permissions for the companion, checks on AI suggestions, shared pages, nudges, feeds, the rooms and their artwork, the fictional example, scans, a daily backup restored on a second server, protection against reading private network addresses, two-way calendars, phone readings, who the phone’s connection lets in, every kind of pattern at and just below its threshold, twelve people writing at once, and how Home places its windows.
 
 ### What was checked in a browser
 
@@ -222,11 +242,13 @@ Those early scripts weren’t kept. The checks below are part of the project, so
 
 ### By repeatable browser checks
 
-The browser checks hold 193 tests, which use the whole app against a real server and a temporary database. They need about fifteen minutes in each browser. Run on 1 January 2027, after the work on one design system. The tests that failed were run again on the final version, together with the tests for menus, phones, decorating, the focus room, Home, small movements and steady windows. All of them passed.
+The browser checks hold 225 tests, which use the whole app against a real server and a temporary database. They need about fifteen minutes in each browser. Run in Chrome on 2 January 2027, after writing and typing became one page and every list, date and color got a picker of the app’s own.
 
-- **Chrome** (`npm run check`): 191 passed. One found a real fault, a panel over a button on a phone when every window starts open. That is fixed. One waited too long while recording a sound, and passed when run again.
-- **WebKit, the engine inside Safari** (`npm run check:safari`): 186 passed and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page. Five failed: the fault above, two tests that looked too late, one that waited too long, and the plan for a day.
-- **Firefox** (`npm run check:firefox`): 188 passed and 2 are skipped, because only Chrome can draw the printed page here, and Firefox can’t pretend to be a phone on its side. Three failed: one picture was lost while it was loading, one test looked too late, and the plan for a day.
+- **Chrome** (`npm run check`): 219 passed and six failed on a computer that was busy with other work. Two of the six were tests that needed correcting: one expected a writing menu to give the keyboard back to its button, where it goes back to the page, and one mixed up a field with its picker. With that done, each of the six was run again on its own and passed.
+- **WebKit, the engine inside Safari** (`npm run check:safari`), before those last changes: 208 passed and 2 are skipped, because WebKit has no pretend camera and can’t draw the printed page. Nine failed: five that still looked for the old Journal forms and have been corrected since, two because of a real fault in menus that is now fixed, and the two about music.
+- **Firefox** (`npm run check:firefox`), before those last changes: 215 passed and 2 are skipped, because only Chrome can draw the printed page here, and Firefox can’t pretend to be a phone on its side. Three failed: one sign-up waited too long and passed when run again, and the two about music.
+
+**Still open:** the two tests in which the turntable and the cassette deck play someone’s own files fail in WebKit and Firefox on this run. They pass in Chrome, and passed in both on 1 January. Nothing in the players changed since. A bare page outside the app couldn’t play a sound in WebKit at that time either, so the sound of this computer is the likely cause. They should be run again.
 
 The plan for a day is made with the real clock, so that test needs about forty minutes left before midnight. It was run again the next day.
 
@@ -242,6 +264,7 @@ Each file in [checks/](../checks/) covers one part of the app:
 - [x] The small movements, and that none of them runs when animations are off.
 - [x] Decorating on five screen sizes, and the buttons of every planner window.
 - [x] The period calendar, and that the wardrobe is gone without losing anything saved in it.
+- [x] The Journal: its places, one window, several pages a day, drafts, a lost connection, two versions, formatting, pictures and the scrapbook, filters, exports read back in, dates in two far time zones, moods, letters, capsules, shared reviews, intentions, what the companion may see, one person’s journal closed to another, the lock, and five screen sizes.
 - [x] Journal, letters, water, habits, sleep, movement, meals, calm, challenges and money.
 - [x] Library, hobbies, favorites, memories, travel, study, life admin and the Gazette.
 - [x] Every field of every record type, filled in, saved and opened again.
@@ -257,6 +280,8 @@ Each file in [checks/](../checks/) covers one part of the app:
 - [x] Every page on five phone sizes: nothing scrolls sideways, is cut off or makes an iPhone zoom in. This includes everything open, all three workspaces, an empty workspace, and very long names and large amounts.
 - [x] The calm layout: every page on a small laptop and a phone, with and without records, folded things, the three workspaces, quick adding, finding pages by name and accessibility.
 - [x] The two looks: the painted rooms first, changing the look and the background, the Start menu, and every folder by keyboard, on a desk and a phone.
+- [x] Lists, calendars, clocks and suggestions of the app’s own, by mouse, by keyboard and by finger, inside menus and windows.
+- [x] Typing and the pen on one page: colors made by the person, fonts, sizes, highlights, words under a drawing, two fingers to scroll, and letters read on the sheet they were written on.
 - [x] Handwriting: a pen, a palm, the eraser, undo, a highlighter, a long page, typed words beside it, letters, and a finger on a phone.
 - [x] Yearbook, vision board, canceled and delegated tasks, snoozing, private notes, receipts, undo, recipe links and every companion.
 
@@ -268,6 +293,10 @@ Each workflow in the newest brief was carried out by a script and recorded. They
 
 ### Problems these checks found, now fixed
 
+- In Safari’s engine, ticking a box or pressing a face inside an open menu closed the menu instead. This was so in every folder.
+- A record picked by hand for the companion could come from a notebook someone had closed to it.
+- Turning on the journal’s lock closed the journal at once, although it said it would ask the next time.
+- An older weekly review kept its answer about what you are proud of, and no longer showed it.
 - The menu on the Agenda was cut off by the window it belonged to.
 - In a small window, **Take it down** slid under the buttons of the decorating toolbox.
 - In the practical layout the Focus clock had disappeared, and without distractions its buttons were cut off.

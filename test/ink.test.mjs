@@ -44,3 +44,8 @@ test('records keep handwriting, and refuse anything that isn’t',()=>{
   const full=Array(Math.ceil(inkRoom/line.length)+1).fill(line);
   assert.ok(inkSize(full)>inkRoom);assert.throws(()=>cleanDetails('journal',{ink:{v:1,strokes:full}}),/full/);
 });
+test('a stroke can have a colour someone made, and nothing else in its place',()=>{
+  const line=pack({tool:'pen',color:'#c2410c',size:10,points:[[10,10,.5],[60,40,.5]]});
+  assert.match(line,strokeShape);assert.equal(unpack(line).color,'#c2410c');assert.deepEqual(cleanDetails('journal',{ink:{v:1,strokes:[line]}}).ink.strokes,[line]);
+  for(const color of ['#C2410C','#c24','url(x)','#c2410c;'])assert.throws(()=>cleanDetails('journal',{ink:{v:1,strokes:[line.replace('#c2410c',color)]}}));
+});
